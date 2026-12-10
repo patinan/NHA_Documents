@@ -1,0 +1,1 @@
+"D:\OraHome1\jdk\bin\java" -classpath "D:\OraHome1\j2ee\home\oc4j.jar;D:\OraHome1\j2ee\nha\applications\nha\nhaWEB\WEB-INF\classes;D:\OraHome1\j2ee\nha\applications\nha\log4j-1.2.7.jar;D:\OraHome1\j2ee\nha\applications\nha\nhaEJB.jar;"  nha.process.auto.AutoProcessUpdateStatusReCustBook > D:\nha_autoprocess_log\AutoProcessUpdateStatusReCustBook.log

@@ -1,0 +1,641 @@
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: API Document สำหรับการใช้งาน Linkage Center
+
+tags:
+  - name: Login
+    description: เข้าสู่ระบบ
+  - name: User Information
+    description: ข้อมูลผู้ใช้งาน
+  - name: Request
+    description: ร้องขอข้อมูล
+  - name: Renew Token
+    description: ต่ออายุการใช้งาน
+  - name: Logout
+    description: ออกจากระบบ
+
+paths:
+  /api/center/login/:
+    post:
+      tags:
+        - Login
+      summary: ขอเข้าใช้งาน
+      parameters:
+        - $ref: "#/components/parameters/X-Use-Sandbox"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestLoginByDID"
+      responses:
+        "200":
+          $ref: "#/components/responses/LoginSuccess"
+        "400":
+          $ref: "#/components/responses/FormatError"
+        "401":
+          $ref: "#/components/responses/FormatError"
+        "403":
+          $ref: "#/components/responses/FormatError"
+        "404":
+          $ref: "#/components/responses/FormatError"
+        "408":
+          $ref: "#/components/responses/FormatError"
+        "500":
+          $ref: "#/components/responses/FormatError"
+
+    delete:
+      tags:
+        - Logout
+      summary: ออกจากระบบ
+      parameters:
+        - $ref: "#/components/parameters/X-Use-Sandbox"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: "Success: ออกจากระบบสำเร็จ"
+        "400":
+          $ref: "#/components/responses/FormatError"
+        "401":
+          $ref: "#/components/responses/FormatError"
+        "403":
+          $ref: "#/components/responses/FormatError"
+        "408":
+          $ref: "#/components/responses/FormatError"
+        "500":
+          $ref: "#/components/responses/FormatError"
+
+  /api/center/login/confirm:
+    post:
+      tags:
+        - Login
+      summary: ยืนยันเข้าใช้งาน
+      parameters:
+        - $ref: "#/components/parameters/X-Use-Sandbox"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmLoginByDID"
+
+      responses:
+        "201":
+          $ref: "#/components/responses/ConfirmLoginSuccess"
+        "400":
+          $ref: "#/components/responses/FormatError"
+        "401":
+          $ref: "#/components/responses/FormatError"
+        "403":
+          $ref: "#/components/responses/FormatError"
+        "404":
+          $ref: "#/components/responses/FormatError"
+        "408":
+          $ref: "#/components/responses/FormatError"
+        "500":
+          $ref: "#/components/responses/FormatError"
+
+  /api/center/user/job:
+    get:
+      tags:
+        - User Information
+      summary: ข้อมูลกระบวนงานที่มีสิทธิ
+      parameters:
+        - $ref: "#/components/parameters/X-Use-Sandbox"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          $ref: "#/components/responses/CenterUserJobListResponse"
+        "400":
+          $ref: "#/components/responses/FormatError"
+        "401":
+          $ref: "#/components/responses/FormatError"
+        "403":
+          $ref: "#/components/responses/FormatError"
+        "404":
+          $ref: "#/components/responses/FormatError"
+        "408":
+          $ref: "#/components/responses/FormatError"
+        "500":
+          $ref: "#/components/responses/FormatError"
+
+  /api/center/request/:
+    post:
+      tags:
+        - Request
+      summary: ร้องขอข้อมูล
+      parameters:
+        - $ref: "#/components/parameters/X-Use-Sandbox"
+      security:
+        - Authorization: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestDataByDID"
+      responses:
+        "200":
+          $ref: "#/components/responses/CenterRequestSuccess"
+        "400":
+          $ref: "#/components/responses/FormatError"
+        "401":
+          $ref: "#/components/responses/FormatError"
+        "403":
+          $ref: "#/components/responses/FormatError"
+        "404":
+          $ref: "#/components/responses/FormatError"
+        "408":
+          $ref: "#/components/responses/FormatError"
+        "500":
+          $ref: "#/components/responses/FormatError"
+
+  /api/center/login/renew:
+    post:
+      tags:
+        - Renew Token
+      summary: ต่ออายุการใช้งาน
+      parameters:
+        - $ref: "#/components/parameters/X-Use-Sandbox"
+      security:
+        - Authorization: []
+      responses:
+        "201":
+          $ref: "#/components/responses/RenewSuccess"
+        "400":
+          $ref: "#/components/responses/FormatError"
+        "401":
+          $ref: "#/components/responses/FormatError"
+        "403":
+          $ref: "#/components/responses/FormatError"
+        "404":
+          $ref: "#/components/responses/FormatError"
+        "408":
+          $ref: "#/components/responses/FormatError"
+        "500":
+          $ref: "#/components/responses/FormatError"
+
+components:
+  securitySchemes:
+    Authorization:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: ระบุ Token สำหรับการใช้งานระบบ
+  parameters:
+    X-Use-Sandbox:
+      name: X-Use-Sandbox
+      description: กำหนด HTTP Request Header นี้ เมื่อต้องการใช้งาน Linkage Sandbox (ไม่ต้องกำหนดหากต้องการใช้งาน Production)
+      in: header
+      required: true
+      schema:
+        type: string
+        default: "1"
+
+  responses:
+    FormatError:
+      description: "Error: ตัวอย่างข้อมูลตอบกลับเมื่อเกิดข้อผิดพลาด"
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errorNumber:
+                type: number
+                example: 9999
+                description: หมายเลขปัญหา
+              errorMessage:
+                type: string
+                example: "[9999] ข้อความอธิบายปัญหา"
+                description: ข้อความตอบกลับที่ประกอบไปด้วย หมายเลขปัญหา และ ข้อความอธิบายปัญหา
+
+    # Login
+    LoginSuccess:
+      description: "Success: ตัวอย่างข้อมูลตอบกลับเมื่อขอเข้าใช้งานสำเร็จ"
+      content:
+        application/json:
+          schema:
+            description: ตัวอย่างข้อมูลตอบกลับเมื่อขอเข้าใช้งานสำเร็จ
+            type: object
+            properties:
+              office:
+                type: array
+                items:
+                  description: รายการหน่วยงานของผู้ใช้งาน
+                  anyOf:
+                    - $ref: "#/components/schemas/Office1"
+                    - $ref: "#/components/schemas/Office2"
+              random:
+                type: string
+                example: ff000000000000000000000000000000000000000000000000000000000000ff
+                description: "*(OPTIONAL) ค่า Random ที่ได้มาจากขั้นตอนการขอเข้าใช้งานด้วย Smart Card*"
+
+    # Confirm
+    ConfirmLoginSuccess:
+      description: "Success: ตัวอย่างข้อมูลตอบกลับที่ได้หลังจากยืนยันเข้าใช้งานสำเร็จ"
+      content:
+        application/json:
+          schema:
+            description: ตัวอย่างข้อมูลตอบกลับที่ได้หลังจากยืนยันเข้าใช้งานสำเร็จ
+            type: object
+            properties:
+              token:
+                type: string
+                example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyUGVyc29uYWxJRCI6NDQ0NDQ0NDQ0NDQ0MywidXNlck9mZmljZUlEIjoxMDAwMDAsInByb3h5T2ZmaWNlSUQiOjIwMDAwMCwibG9naW5UeXBlIjoyLCJleHAiOjIyMDAwMDAwMDB9.3mXv5g_ta8TWRkjDwtpPuGiKYw5LfDLXf30snHvxt8c
+                description: Token สำหรับการใช้งานระบบ
+
+    # User Info
+    CenterUserJobListResponse:
+      description: "Success: ตัวอย่างรายการกระบวนงานตอบกลับ"
+      content:
+        application/json:
+          schema:
+            description: รายการกระบวนงาน
+            type: object
+            properties:
+              job:
+                type: array
+                items:
+                  type: string
+                example:
+                  - "ffffffff-ffff-4fff-bfff-ffffffffffff"
+                  - "eeeeeeee-eeee-4eee-aeee-eeeeeeeeeeee"
+                  - "dddddddd-dddd-4ddd-9ddd-dddddddddddd"
+
+    # Request
+    CenterRequestSuccess:
+      description: "Success: ตัวอย่างข้อมูลตอบกลับที่ได้หลังจากการร้องขอข้อมูลสำเร็จ"
+      content:
+        application/json:
+          schema:
+            description: ตัวอย่างข้อมูลตอบกลับที่ได้หลังจากการร้องขอข้อมูลสำเร็จ
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  anyOf:
+                    - $ref: "#/components/schemas/ResponseFromService1"
+                    - $ref: "#/components/schemas/ResponseFromService2"
+                    # - $ref: "#/components/schemas/ResponseFromService3"
+              executeTimeMs:
+                type: integer
+                format: int64
+                example: 900
+                description: เวลาที่ใช้ในการร้องขอข้อมูล (หน่วย Milliseconds)
+
+    UserNoPermissionRequest:
+      description: ตัวอย่างข้อมูลตอบกลับที่ได้หลังจากการร้องขอข้อมูลด้วยบัญชีหรือกระบวนงานที่ไม่มีสิทธิ์
+      content:
+        application/json:
+          schema:
+            description: ตัวอย่างข้อมูลตอบกลับที่ได้หลังจากการร้องขอข้อมูลด้วยบัญชีหรือกระบวนงานที่ไม่มีสิทธิ์
+            type: object
+            properties:
+              data:
+                type: string
+                example: null
+              info:
+                type: object
+                properties:
+                  errorMessage:
+                    type: string
+                    example: jobID not found or user has no permission
+              executeTimeMs:
+                type: integer
+                format: int64
+                example: 0
+
+    # Renew
+    RenewSuccess:
+      description: "Success: ตัวอย่างข้อมูลตอบกลับที่ได้หลังจาก Renew Token สำเร็จ"
+      content:
+        application/json:
+          schema:
+            description: ตัวอย่างข้อมูลตอบกลับที่ได้หลังจาก Renew Token สำเร็จ
+            type: object
+            properties:
+              token:
+                type: string
+                example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyUGVyc29uYWxJRCI6NDQ0NDQ0NDQ0NDQ0MywidXNlck9mZmljZUlEIjoxMDAwMDAsInByb3h5T2ZmaWNlSUQiOjIwMDAwMCwibG9naW5UeXBlIjoyLCJleHAiOjI1MDAwMDAwMDB9.-fcATfi6QfqMniRbwa_bn6EUqbbVSARm1z_NI1pdXEQ
+                description: Token สำหรับการใช้งานระบบ (ใหม่)
+
+  schemas:
+    # Login Schemas
+    RequestLoginBySMC:
+      type: object
+      properties:
+        loginType:
+          type: integer
+          format: int64
+          example: 1
+          description: "ประเภทของการ Login (1: Smart Card, 2: Digital ID (ThaID))"
+        personalID:
+          type: integer
+          format: int64
+          example: 4444444444443
+          description: เลขประจำตัวประชาชนของผู้ขอเข้าใช้งาน
+        chipNo:
+          type: string
+          example: f00000000000000f
+          description: หมายเลข Chip ของบัตรประจำตัวประชาชน
+    RequestLoginByDID:
+      type: object
+      properties:
+        loginType:
+          type: integer
+          format: int64
+          example: 2
+          description: "ประเภทของการ Login (1: Smart Card, 2: Digital ID (ThaID))"
+        personalID:
+          type: integer
+          format: int64
+          example: 4444444444443
+          description: เลขประจำตัวประชาชนของผู้ขอเข้าใช้งาน
+    Office1:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 100000
+          description: รหัสหน่วยงาน
+        name:
+          type: string
+          example: หน่วยงาน sandbox 1
+          description: ชื่อหน่วยงาน
+    Office2:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 200000
+          description: รหัสหน่วยงาน
+        name:
+          type: string
+          example: หน่วยงาน sandbox 2
+          description: ขื่อหน่วยงาน
+
+    # Confirm Login Schemas
+    ConfirmLoginBySMC:
+      type: object
+      properties:
+        loginType:
+          type: integer
+          format: int64
+          example: 1
+          description: "ประเภทของการ Login (1: Smart Card, 2: Digital ID (ThaID))"
+        officeID:
+          type: integer
+          format: int64
+          example: 100000
+          description: รหัสหน่วยงานที่ต้องการเข้าสู่ระบบ
+        random:
+          type: string
+          example: ff000000000000000000000000000000000000000000000000000000000000ff
+          description: ค่า Random ที่ได้มาจากขั้นตอนการขอเข้าใช้งานด้วย Smart Card
+        envelope:
+          type: string
+          example: 206:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+          description: ข้อมูลยืนยันตัวตนตามประเภทการยืนยัน
+    ConfirmLoginByDID:
+      type: object
+      properties:
+        loginType:
+          type: integer
+          format: int64
+          example: 2
+          description: "ประเภทของการ Login (1: Smart Card, 2: Digital ID (ThaID))"
+        officeID:
+          type: integer
+          format: int64
+          example: 100000
+          description: รหัสหน่วยงานที่ต้องการเข้าสู่ระบบ
+        personalID:
+          type: integer
+          format: int64
+          example: 4444444444443
+          description: เลขประจำตัวประชาชนของผู้ขอเข้าใช้งาน
+        accessToken:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3NJRCI6ImZmZmZmZmZmLWZmZmYtZmZmZi1mZmZmLWZmZmZmZmZmZmZmZiIsImFwcElEIjoiOTk5OSIsImF1dGhvcml6ZWQiOnRydWUsIm9yZ0lEIjoiOTk5IiwicmVmcmVzaElEIjoiZWVlZWVlZWUtZWVlZS1lZWVlLWVlZWUtZWVlZWVlZWVlZWVlIiwic2NvcGUiOiJwaWQiLCJ0eXBlIjoiQUNDRVNTIiwidmVyc2lvbiI6Mn0.00KPNei_5mxf93jPHNVPQ6H1txVaYrANOzoSdFLRQTo
+          description: Access Token จาก Digital ID (ThaID)
+
+    # Request Schema
+    RequestDataBySMC:
+      type: object
+      properties:
+        jobID:
+          type: string
+          example: eeeeeeee-eeee-4eee-aeee-eeeeeeeeeeee
+          description: รหัสกระบวนงาน
+        consent:
+          type: object
+          description: "*(OPTIONAL) การทำ Consent*"
+          properties:
+            type:
+              type: integer
+              format: int64
+              example: 1
+              description: "*(OPTIONAL) ประเภทของการทำ Consent (1: ด้วย Smart Card, 2: ด้วย Digital ID (ThaID))*"
+            smartCard:
+              description: "*(OPTIONAL) ทำ Consent ด้วย Smart Card*"
+              type: object
+              properties:
+                chipNo:
+                  type: string
+                  example: 1ffffffffffffff1
+                verification:
+                  type: object
+                  properties:
+                    authType:
+                      type: number
+                      format: int64
+                      example: 1
+                      description: "ประเภทของการยืนยัน (1: ยืนยันตัวตนเจ้าของบัตรประจำตัวประชาชนด้วยรหัสลับหรือลายพิมพ์นิ้วมือ, 2: ยืนยันบัตรประจำตัวประชาชน)"
+                    random:
+                      type: string
+                      example: 11ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff11
+                      description: ค่า Hex ขนาด 64 ตัวอักษร (แนะนำให้สร้างจาก SHA-256)
+                    envelope:
+                      type: string
+                      example: "204:ffffffffffffffffffffffffffffffffffffffffffffffff1ffffffffffffff1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                      description: ข้อมูลการยืนยันตัวตนเจ้าของบัตรประจำตัวประชาชนหรือบัตรประจำตัวประชาชน
+        data:
+          type: array
+          description: ข้อมูลสำหรับการร้องขอข้อมูล ดูรายละเอียดเพิ่มเติมที่ ระบบ [Linkage Management](https://lk2management.bora.dopa.go.th/) (เมนูนักพัฒนา)
+          items:
+            anyOf:
+              - $ref: "#/components/schemas/RequestToService1"
+              - $ref: "#/components/schemas/RequestToService2"
+              # - $ref: "#/components/schemas/RequestToService3"
+    RequestDataByDID:
+      type: object
+      properties:
+        jobID:
+          type: string
+          example: eeeeeeee-eeee-4eee-aeee-eeeeeeeeeeee
+          description: รหัสกระบวนงาน
+        consent:
+          type: object
+          description: "*(OPTIONAL) การทำ Consent*"
+          properties:
+            type:
+              type: integer
+              format: int64
+              example: 2
+              description: "*(OPTIONAL) ประเภทของการทำ Consent (1: ด้วย Smart Card, 2: ด้วย Digital ID (ThaID))*"
+            digitalID:
+              description: "*(OPTIONAL) ทำ Consent ด้วย DigitalID (ThaID)*"
+              type: object
+              properties:
+                transactionID:
+                  type: string
+                  example: ffffffff-ffff-4fff-bfff-ffffffffffff
+                  description: Transaction ID ที่ได้จากการทำ Consent ด้วย Digital ID (ThaID)
+        data:
+          type: array
+          description: ข้อมูลสำหรับการร้องขอข้อมูล ดูรายละเอียดเพิ่มเติมที่ ระบบ [Linkage Management](https://lk2management.bora.dopa.go.th/) (เมนูนักพัฒนา)
+          items:
+            anyOf:
+              - $ref: "#/components/schemas/RequestToService1"
+              - $ref: "#/components/schemas/RequestToService2"
+              # - $ref: "#/components/schemas/RequestToService3"
+    RequestToService1:
+      type: object
+      properties:
+        serviceID:
+          type: integer
+          example: 1
+          description: รหัส Service
+        query:
+          type: object
+          description: ข้อมูลที่ใช้ในการร้องขอ
+          properties:
+            personalID:
+              type: string
+              example: "4444444444443"
+    RequestToService2:
+      type: object
+      properties:
+        serviceID:
+          type: integer
+          example: 2
+          description: รหัส Service
+        query:
+          type: object
+          description: ข้อมูลที่ใช้ในการร้องขอ
+          properties:
+            hid:
+              type: string
+              example: "44444444444"
+            limit:
+              type: string
+              example: "2"
+    # RequestToService3:
+    #   type: object
+    #   properties:
+    #     serviceID:
+    #       type: integer
+    #       example: 3
+    #       description: รหัส Service
+    #     isTestNotFound:
+    #       type: boolean
+    #       example: true
+    #       description: "*(OPTIONAL) ทดสอบค้นหาข้อมูลไม่เจอ (true: บังคับให้ Service นี้ค้นหาข้อมูลไม่เจอ, false: ค้นหาตามปกติ)*"
+    #     query:
+    #       type: object
+    #       properties:
+    #         personalID:
+    #           type: string
+    #           example: "4444444444443"
+    #           description: เลขประจำตัวประชาชน
+    ResponseFromService1:
+      type: object
+      properties:
+        serviceID:
+          type: integer
+          example: 1
+          description: รหัส Service
+        responseStatus:
+          type: integer
+          example: 200
+          description: สถานะตอบกลับ HTTP Status ของ Service
+        responseContentType:
+          type: string
+          example: application/json; charset=utf-8
+          description: Response Content-Type ของ Service
+        responseData:
+          type: object
+          description: ข้อมูลที่ตอบกลับจาก Service
+          properties:
+            example:
+              type: string
+              example: example response data from service1
+        responseError:
+          type: string
+          example: null
+        responseTimeMs:
+          type: integer
+          example: 500
+          description: เวลาที่ใช้ในการตอบกลับ (หน่วย Milliseconds)
+    ResponseFromService2:
+      type: object
+      properties:
+        serviceID:
+          type: integer
+          example: 2
+          description: รหัส Service
+        responseStatus:
+          type: integer
+          example: 200
+          description: สถานะตอบกลับ HTTP Status ของ Service
+        responseContentType:
+          type: string
+          example: application/json; charset=utf-8
+          description: Response Content-Type ของ Service
+        responseData:
+          type: object
+          description: ข้อมูลที่ตอบกลับจาก Service
+          properties:
+            example:
+              type: string
+              example: example response data from service2
+        responseError:
+          type: string
+          example: null
+        responseTimeMs:
+          type: integer
+          example: 800
+          description: เวลาที่ใช้ในการตอบกลับ (หน่วย Milliseconds)
+    # ResponseFromService3:
+    #   type: object
+    #   properties:
+    #     serviceID:
+    #       type: integer
+    #       example: 3
+    #       description: รหัส Service
+    #     responseStatus:
+    #       type: integer
+    #       example: 404
+    #       description: สถานะตอบกลับ HTTP Status ของ Service
+    #     responseContentType:
+    #       type: string
+    #       example: application/json; charset=utf-8
+    #       description: Response Content-Type ของ Service
+    #     responseData:
+    #       type: object
+    #       description: ข้อมูลที่ตอบกลับจาก Service
+    #       properties:
+    #         info:
+    #           type: string
+    #           example: ไม่พบข้อมูล
+    #     responseError:
+    #       type: string
+    #       example: null
+    #     responseTimeMs:
+    #       type: integer
+    #       example: 800
+    #       description: เวลาที่ใช้ในการตอบกลับ (หน่วย Milliseconds)

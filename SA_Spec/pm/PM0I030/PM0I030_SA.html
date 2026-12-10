@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM0I030 - นำเข้าข้อมูลศูนย์กำไร/ศูนย์ต้นทุนจาก SAP (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>นำเข้าข้อมูลศูนย์กำไร / ศูนย์ต้นทุน จาก SAP</h1>
+      <p class="refid">Ref ID: PM0I030 &nbsp;|&nbsp; Module: PM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>PM0I030</td></tr>
+        <tr><td>ชื่อจอ</td><td>นำเข้าข้อมูลศูนย์กำไร / ศูนย์ต้นทุน จาก SAP (ปุ่ม "ข้อมูลศูนย์กำไร" / "ข้อมูลศูนย์ต้นทุน")</td></tr>
+        <tr><td>Module</td><td>PM</td></tr>
+        <tr><td>Program ID</td><td>PM0I030 / PM0I030_1 / PM0I030_2</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>22/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>22/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/pm/PM0I030.jsp, PM0I030frm.jsp (หน้าหลัก)</li>
+        <li>nhaWEB/WebContent/nha/pm/PM0I030_1.jsp, PM0I030_1frm.jsp (popup ศูนย์กำไรผิดพลาด)</li>
+        <li>nhaWEB/WebContent/nha/pm/PM0I030_2.jsp, PM0I030_2frm.jsp (popup ศูนย์ต้นทุนผิดพลาด)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-pm.xml (form-bean + action mapping)</li>
+        <li>nhaWEB/src/nha/pm/action/PM0I030Action.java, PreparePM0I030Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/PM0I030_1Action.java, PreparePM0I030_1Action.java, PM0I030_2Action.java, PreparePM0I030_2Action.java</li>
+        <li>nhaEJB/ejbModule/nha/pm/session/PMCtrlBean.java (deletePmCost/Profit, savePmCost/ProfitNode/Ctr)</li>
+        <li>nhaEJB/ejbModule/bapiUtil/yar/CallBapiYar.java (getDataBapiYarI029, getDataBapiYarI032)</li>
+        <li>nhaEJB/ejbModule/META-INF/orion-ejb-jar.xml (CMP field -&gt; column mapping)</li>
+        <li>../nha-backend/db/existing_schema.sql (PM_COST_NODE, PM_COST_CTR, PM_PROFIT_NODE, PM_PROFIT_CTR)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>หน้าจอ <code>PM0I030</code> เป็นหน้าจอ <strong>นำเข้า (sync) ข้อมูลโครงสร้างศูนย์กำไรและศูนย์ต้นทุนจากระบบ SAP</strong>
+      เข้าสู่ฐานข้อมูลของ NHA หน้าจอไม่มีฟอร์มกรอกข้อมูล มีเพียงปุ่มสองปุ่มให้กดสั่งนำเข้า:</p>
+      <ul>
+        <li><strong>ข้อมูลศูนย์กำไร</strong> (ปุ่ม <code>savePmProfit</code>) — เรียก BAPI <code>BAPI_YAR_I_029</code> ดึงโครงสร้างกลุ่มศูนย์กำไร (node) และรายการศูนย์กำไร (leaf) จาก SAP มาเขียนลงตาราง <code>PM_PROFIT_NODE</code> และ <code>PM_PROFIT_CTR</code></li>
+        <li><strong>ข้อมูลศูนย์ต้นทุน</strong> (ปุ่ม <code>savePmCost</code>) — เรียก BAPI <code>BAPI_YAR_I_032</code> ดึงโครงสร้างกลุ่มศูนย์ต้นทุน (node) และรายการศูนย์ต้นทุน (leaf) จาก SAP มาเขียนลงตาราง <code>PM_COST_NODE</code> และ <code>PM_COST_CTR</code></li>
+      </ul>
+      <p>กระบวนการทำงานคือ <strong>ลบข้อมูลเดิมทั้งหมดออกก่อน แล้วเขียนข้อมูลชุดใหม่จาก SAP ทับลงไป (full refresh)</strong>
+      รายการที่ขาด key (เช่น <code>setname</code>/<code>kostl</code>/<code>prctr</code> เป็น null) จะถูกคัดออกไม่บันทึก และแสดงใน popup
+      "ข้อมูลที่มีความผิดพลาด" (<code>PM0I030_1</code> สำหรับศูนย์กำไร, <code>PM0I030_2</code> สำหรับศูนย์ต้นทุน)
+      อยู่ในกลุ่มงานการตั้งค่า master data ของระบบ PM (Property/Project Management).</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>เข้าผ่านเมนูระบบ NHA โดยลงทะเบียน <code>programID = "PM0I030"</code> (page type <code>u</code> = update/process).
+      ระบบบันทึกผู้ทำรายการจาก <code>session.getAttribute("userID")</code> ลงคอลัมน์ <code>USER_ID</code>
+      ของทุกตาราง ดังนั้นต้อง login เข้าระบบและมีสิทธิ์เข้าเมนูนี้.</p>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์ / การใช้งาน</th><th>ที่มา</th></tr>
+        <tr><td>เจ้าหน้าที่ผู้ดูแล master data PM</td><td>กดปุ่มเพื่อนำเข้า/refresh ข้อมูลศูนย์กำไรและศูนย์ต้นทุนจาก SAP</td><td>PM0I030frm.jsp (ปุ่ม savePmProfit / savePmCost)</td></tr>
+      </table>
+      <p class="note">หมายเหตุ: ในโค้ดต้นฉบับไม่พบการกำหนดสิทธิ์ add/edit/delete แยกย่อย หน้าจอนี้มีเฉพาะการกระทำ "นำเข้าข้อมูล" เท่านั้น (ไม่มีปุ่มลบ/แก้ไขให้ผู้ใช้)</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ login เข้าระบบ NHA แล้ว (มี <code>userID</code> ใน session) — ใช้บันทึก <code>USER_ID</code></li>
+        <li>ระบบเชื่อมต่อ SAP ได้ (CallBapiYar เปิด connect / execute / commit SAP) โดยส่งค่าคงที่ <code>CONTROLLING_AREA = "1000"</code> และ <code>GROUP_NAME = "NHA"</code> (NhaConstants.CONTROLLINGAREA / GROUPNAME)</li>
+        <li>BAPI <code>BAPI_YAR_I_029</code> (ศูนย์กำไร) และ <code>BAPI_YAR_I_032</code> (ศูนย์ต้นทุน) ใช้งานได้ และคืนค่า node/leaf list</li>
+        <li>ตาราง <code>PM_PROFIT_NODE / PM_PROFIT_CTR</code> และ <code>PM_COST_NODE / PM_COST_CTR</code> มีอยู่ในฐานข้อมูล (การลบเดิมต้องสำเร็จก่อนจึงจะเขียนชุดใหม่)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+      <p>หน้าจอหลัก <code>PM0I030</code> ไม่มีฟิลด์ input ของผู้ใช้ — มีเพียงปุ่มสั่งงาน 2 ปุ่ม และ hidden fields ของ Struts.
+      "ฟิลด์" ที่เกี่ยวข้องคือ ข้อมูลที่ดึงจาก BAPI แล้วเขียนลง DB (4.1) และคอลัมน์ที่แสดงในตาราง popup ข้อมูลผิดพลาด (4.2).</p>
+
+      <h3>4.0 Controls บนหน้าจอหลัก</h3>
+      <table>
+        <tr><th>Label (verbatim)</th><th>ชนิด</th><th>Action handler</th><th>หน้าที่</th></tr>
+        <tr><td>ข้อมูลศูนย์กำไร</td><td>button</td><td><code>savePmProfit</code></td><td>นำเข้าข้อมูลศูนย์กำไรจาก SAP (BAPI_YAR_I_029)</td></tr>
+        <tr><td>ข้อมูลศูนย์ต้นทุน</td><td>button</td><td><code>savePmCost</code></td><td>นำเข้าข้อมูลศูนย์ต้นทุนจาก SAP (BAPI_YAR_I_032)</td></tr>
+        <tr><td>(hidden) button1</td><td>hidden</td><td>—</td><td>เก็บชื่อ action ที่ถูกกด</td></tr>
+        <tr><td>(hidden) programID</td><td>hidden</td><td>—</td><td>ค่า "PM0I030"</td></tr>
+      </table>
+
+      <h3>4.1 Mapping ข้อมูล BAPI -&gt; DB (ผลของการนำเข้า)</h3>
+      <p class="note">PK ของ <code>PM_xxx_CTR</code> ผูกจาก leaf bean: ศูนย์ต้นทุน <code>home.create(kostl, setname)</code> -&gt; (CO_CODE, ND_CODE); ศูนย์กำไร <code>home.create(setname, prctr)</code> -&gt; (ND_CODE, PR_CODE). การเขียนใช้ CMP entity bean (setter -&gt; column) ไม่มี SQL INSERT แบบ literal.</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field (bean)</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>GROUPNAME</td><td>node.groupname</td><td>PM_PROFIT_NODE.ND_CODE / PM_COST_NODE.ND_CODE</td><td>VARCHAR2</td><td>—</td><td>15</td><td>OK</td><td><span class="required">Yes</span></td><td>SAP BAPI (node)</td><td>—</td><td>ระบบเขียน (ผู้ใช้ไม่แก้)</td><td>—</td><td>PK ของ NODE; ถ้า null จะถูกคัดออก (BR-04)</td></tr>
+        <tr><td>HIERLEVEL</td><td>node.hierlevel</td><td>PM_PROFIT_NODE.ND_LEVEL / PM_COST_NODE.ND_LEVEL</td><td>NUMBER</td><td>—</td><td>5</td><td>OK</td><td>No</td><td>SAP BAPI (node)</td><td>—</td><td>ระบบเขียน</td><td>BigDecimal(String.valueOf(hierlevel))</td><td>ระดับชั้น</td></tr>
+        <tr><td>VALCOUNT</td><td>node.valcount</td><td>PM_PROFIT_NODE.CHILD_COUNT / PM_COST_NODE.CHILD_COUNT</td><td>NUMBER</td><td>—</td><td>5</td><td>OK</td><td>No</td><td>SAP BAPI (node)</td><td>—</td><td>ระบบเขียน</td><td>BigDecimal(String.valueOf(valcount))</td><td>จำนวนศูนย์ในกลุ่ม</td></tr>
+        <tr><td>PARENT</td><td>node.parent</td><td>PM_PROFIT_NODE.PARENT_ND / PM_COST_NODE.PARENT_NODE</td><td>VARCHAR2</td><td>—</td><td>15</td><td>OK</td><td>No</td><td>SAP BAPI (node)</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>รหัสกลุ่มแม่ (ชื่อคอลัมน์ต่างกันระหว่าง profit/cost)</td></tr>
+        <tr><td>DESCRIPT</td><td>node.descript</td><td>PM_PROFIT_NODE.ND_NAME / PM_COST_NODE.ND_NAME</td><td>VARCHAR2</td><td>—</td><td>40</td><td>OK</td><td>No</td><td>SAP BAPI (node)</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>ชื่อกลุ่ม</td></tr>
+        <tr><td>SETNAME</td><td>leaf.setname</td><td>PM_PROFIT_CTR.ND_CODE / PM_COST_CTR.ND_CODE</td><td>VARCHAR2</td><td>—</td><td>15</td><td>OK</td><td><span class="required">Yes</span></td><td>SAP BAPI (leaf)</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>ส่วนหนึ่งของ PK; null = คัดออก (BR-04)</td></tr>
+        <tr><td>KOSTL</td><td>leaf.kostl</td><td>PM_COST_CTR.CO_CODE</td><td>VARCHAR2</td><td>—</td><td>15</td><td>OK</td><td><span class="required">Yes</span> (cost)</td><td>SAP BAPI (leaf I032)</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>รหัสศูนย์ต้นทุน; null = คัดออก (BR-04)</td></tr>
+        <tr><td>PRCTR</td><td>leaf.prctr</td><td>PM_PROFIT_CTR.PR_CODE</td><td>VARCHAR2</td><td>—</td><td>15</td><td>OK</td><td><span class="required">Yes</span> (profit)</td><td>SAP BAPI (leaf I029)</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>รหัสศูนย์กำไร; null = คัดออก (BR-04)</td></tr>
+        <tr><td>SEQNR</td><td>leaf.seqnr</td><td>PM_PROFIT_CTR.PR_SORT / PM_COST_CTR.CO_SORT</td><td>NUMBER</td><td>—</td><td>5</td><td>OK</td><td>No</td><td>SAP BAPI (leaf)</td><td>—</td><td>ระบบเขียน</td><td>BigDecimal(String.valueOf(seqnr))</td><td>ลำดับการเรียง</td></tr>
+        <tr><td>KTEXT</td><td>leaf.ktext</td><td>PM_PROFIT_CTR.PR_NAME / PM_COST_CTR.CO_NAME</td><td>VARCHAR2</td><td>—</td><td>50</td><td>OK</td><td>No</td><td>SAP BAPI (leaf)</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>ชื่อศูนย์ (สั้น)</td></tr>
+        <tr><td>LTEXT</td><td>leaf.ltext</td><td>PM_PROFIT_CTR.PR_LNAME / PM_COST_CTR.CO_LNAME</td><td>VARCHAR2</td><td>—</td><td>50</td><td>OK</td><td>No</td><td>SAP BAPI (leaf)</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>ชื่อศูนย์ (ยาว)</td></tr>
+        <tr><td>VERAK</td><td>leaf.verak</td><td>PM_PROFIT_CTR.PR_LEADER / PM_COST_CTR.CO_LEADER</td><td>VARCHAR2</td><td>—</td><td>20</td><td>OK</td><td>No</td><td>SAP BAPI (leaf)</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>ผู้รับผิดชอบศูนย์</td></tr>
+        <tr><td>(userId)</td><td>user.getUserID()</td><td>ทุกตาราง.USER_ID</td><td>VARCHAR2</td><td>—</td><td>15</td><td>OK</td><td>—</td><td>session userID</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>ผู้ปรับปรุงข้อมูล</td></tr>
+        <tr><td>(time)</td><td>new Timestamp(now)</td><td>ทุกตาราง.LAST_DATE</td><td>TIMESTAMP(6)</td><td>—</td><td>—</td><td>OK</td><td>—</td><td>เวลาปัจจุบันตอนกดปุ่ม</td><td>—</td><td>ระบบเขียน</td><td>—</td><td>วันที่ปรับปรุง</td></tr>
+      </table>
+      </div>
+
+      <h3>4.2 คอลัมน์ในตาราง popup "ข้อมูลที่มีความผิดพลาด"</h3>
+      <p class="note">ลำดับ index ตาม struts-config (PM0I030_1_Table = ศูนย์กำไร, PM0I030_2_Table = ศูนย์ต้นทุน). ทั้งสองตารางเป็น read-only (displayAddButton/EditButton/RemoveButton = false, disableClickRow = true, pageSize = 14).</p>
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>field</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>PRCTR / KOSTL</td><td>prctr (กำไร) / kostl (ต้นทุน)</td><td>รหัสศูนย์ที่ขาด key</td></tr>
+        <tr><td>1</td><td>SETNAME</td><td>setname</td><td>รหัสกลุ่ม</td></tr>
+        <tr><td>2</td><td>SEQNR</td><td>seqnr</td><td>ลำดับ</td></tr>
+        <tr><td>3</td><td>KTEXT</td><td>ktext</td><td>ชื่อสั้น</td></tr>
+        <tr><td>4</td><td>LTEXT</td><td>ltext</td><td>ชื่อยาว</td></tr>
+        <tr><td>5</td><td>VERAK</td><td>verak</td><td>ผู้รับผิดชอบ</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>Full refresh (ลบทั้งหมดก่อนเขียนใหม่).</strong> ก่อนเขียนข้อมูลชุดใหม่ ระบบลบข้อมูลเดิมทั้งตาราง:
+          <br>ศูนย์ต้นทุน → <code>PMCtrlBean.deletePmCost()</code> = <code>delete from PM_COST_NODE</code> และ <code>delete from PM_COST_CTR</code> (ไม่มี WHERE).
+          <br>ศูนย์กำไร → <code>PMCtrlBean.deletePmProfit()</code> = <code>delete from PM_PROFIT_NODE</code> และ <code>delete from PM_PROFIT_CTR</code> (ไม่มี WHERE).
+          ถ้าลบล้มเหลว (catch Exception) method คืน <code>false</code> และหยุด ไม่เขียนข้อมูลใหม่ (แสดง "ไม่สามารถลบข้อมูลเดิมได้").</li>
+        <li><span class="tag tag-br">BR-02</span> <strong>แหล่งข้อมูลคือ SAP BAPI.</strong> ข้อมูล node/leaf ดึงจาก SAP เท่านั้น
+          (ศูนย์กำไร: <code>CallBapiYar.getDataBapiYarI029()</code> → <code>BAPI_YAR_I_029</code>; ศูนย์ต้นทุน: <code>getDataBapiYarI032()</code> → <code>BAPI_YAR_I_032</code>)
+          โดยส่ง <code>CONTROLLING_AREA="1000"</code>, <code>GROUP_NAME="NHA"</code>. คืนค่าเป็น list 2 ก้อน: index 0 = nodeList, index 1 = leafList.</li>
+        <li><span class="tag tag-br">BR-03</span> <strong>ถ้า SAP คืน RETURN type = E หรือ A ถือว่า error.</strong> ใน CallBapiYar ถ้า returnRowBean.getType() = <code>STRING_E</code> ("E") หรือ <code>STRING_A</code> ("A") จะ <code>throw CallSapException</code> พร้อมข้อความ <code>ERROR_ON_SAP + message</code> — การนำเข้าจะไม่ดำเนินต่อ.</li>
+        <li><span class="tag tag-br">BR-04</span> <strong>คัดแยก record ที่ key เป็น null (deep-dive).</strong> หลังได้ nodeList/leafList ระบบวน loop คัดออก:
+          <ol>
+            <li>NODE: ถ้า <code>nodeBean.getGroupname() == null</code> → เก็บเข้า keyNullNodeList (ไม่บันทึก); ที่เหลือเข้า keyNotNullNodeList แล้วนำไปบันทึก.</li>
+            <li>LEAF (ศูนย์ต้นทุน): ถ้า <code>leafBean.getKostl() == null</code> หรือ <code>leafBean.getSetname() == null</code> → เก็บเข้า keyNullLeafList; ที่เหลือนำไปบันทึก. keyNullLeafList ถูกเก็บใน session ชื่อ <code>PmCostKeyNullLeafList</code>.</li>
+            <li>LEAF (ศูนย์กำไร): ถ้า <code>leafBean.getPrctr() == null</code> หรือ <code>leafBean.getSetname() == null</code> → เก็บเข้า keyNullLeafList; เก็บ session ชื่อ <code>PmProfitKeyNullLeafList</code>.</li>
+          </ol>
+          (ดู PM0I030Action.savePmCost / savePmProfit)</li>
+        <li><span class="tag tag-br">BR-05</span> <strong>บันทึก 2 ขั้นต่อเนื่อง: NODE ก่อน แล้วจึง CTR (leaf).</strong>
+          เรียก <code>savePmXxxNode(nodeList, userId, time)</code> ก่อน; ถ้าสำเร็จ (คืน true) จึงเรียก <code>savePmXxxCtr(leafList, userId, time)</code>.
+          ถ้าบันทึก leaf สำเร็จ → แสดง "นำข้อมูลเข้าเรียบร้อย"; ถ้าไม่สำเร็จ → "ไม่สามารถนำข้อมูลเข้าได้".
+          (method คืน false เมื่อ list ว่าง; เกิด CreateException/DuplicateKeyException จะ <code>setRollbackOnly()</code>)</li>
+        <li><span class="tag tag-br">BR-06</span> <strong>เงื่อนไขเพิ่มของ savePmCostCtr.</strong> ใน <code>savePmCostCtr</code> จะเขียนเฉพาะ record ที่ <code>kostl</code> และ <code>setname</code> ไม่ null และ trim().length()&gt;0 เท่านั้น (กรองซ้ำอีกชั้นก่อนเรียก home.create(kostl, setname)). สำหรับศูนย์กำไร (<code>savePmProfitCtr</code>) สร้างทุก record ด้วย home.create(setname, prctr) โดยไม่กรองซ้ำ.</li>
+        <li><span class="tag tag-br">BR-07</span> <strong>ไม่มีคอลัมน์ "สถานะ"; สถานะดูจากการมีข้อมูลในตาราง.</strong> ระบบเดิมไม่มี status column สำหรับการ sync; "นำเข้าสำเร็จ" คือผลของ delete-all + insert-all สำเร็จ และมีข้อความแจ้ง. record ที่ผิดพลาด (key null) ไม่ถูกเขียนลง DB แต่แสดงผ่าน popup จาก list ใน session เท่านั้น (ไม่ persist).</li>
+        <li><span class="tag tag-br">BR-08</span> <strong>UI control (popup ข้อมูลผิดพลาด).</strong> หลังจบการบันทึก หน้าหลัก (PM0I030frm.jsp) ตรวจ session:
+          ถ้า <code>PmProfitKeyNullLeafList</code> มีสมาชิก &gt; 0 → <code>openDGDialog('nha/pm/preparePM0I030_1.do', 600, 500,'')</code>;
+          ถ้า <code>PmCostKeyNullLeafList</code> มีสมาชิก &gt; 0 → <code>openDGDialog('nha/pm/preparePM0I030_2.do', 600, 500,'')</code>.
+          PreparePM0I030_1/2Action ดึง list จาก session มาใส่ table แล้ว set session list = null (กันแสดงซ้ำ). popup เป็น read-only แสดงหัวเรื่อง "ข้อมูลที่มีความผิดพลาด" มีปุ่ม "ตกลง" (window.close()).</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <p class="note">หน้าจอนี้ไม่มีฟอร์มกรอกข้อมูล จึง <strong>ไม่มี client-side validation (JS)</strong> สำหรับ input — validation ทั้งหมดเป็น decision gate ฝั่ง server ในระหว่างการนำเข้า.</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field / เงื่อนไข</th><th>ข้อความ (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>ลบข้อมูลเดิมต้องสำเร็จ (deletePmCost/deletePmProfit คืน true)</td><td><code>ไม่สามารถลบข้อมูลเดิมได้</code></td><td>หลังกดปุ่ม ก่อนเรียก BAPI (server)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>SAP RETURN type ต้องไม่เป็น E หรือ A</td><td><code>ERROR_ON_SAP</code> + ข้อความจาก SAP (returnRowBean.getMessage()) — โยน CallSapException</td><td>ระหว่าง getDataBapiYarI029/032 (server)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>leaf ต้องมี key ครบ (setname และ kostl/prctr ไม่ null)</td><td>(ไม่มีข้อความ error โดยตรง) → record ถูกคัดออกและแสดงใน popup <code>ข้อมูลที่มีความผิดพลาด</code></td><td>หลังรับข้อมูลจาก SAP (server BR-04)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>บันทึก NODE list สำเร็จ (savePmXxxNode คืน true; list ไม่ว่าง)</td><td><code>ไม่สามารถนำข้อมูลเข้าได้</code> (เมื่อขั้นต่อไปไม่สำเร็จ)</td><td>หลัง delete สำเร็จ (server)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>บันทึก CTR (leaf) list สำเร็จ (savePmXxxCtr คืน true)</td><td>สำเร็จ → <code>นำข้อมูลเข้าเรียบร้อย</code>; ไม่สำเร็จ → <code>ไม่สามารถนำข้อมูลเข้าได้</code></td><td>หลังบันทึก NODE สำเร็จ (server)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>Key ซ้ำขณะ create entity (DuplicateKeyException / CreateException)</td><td><code>ข้อมูลมีอยู่แล้ว ไม่สามารถเพิ่มได้</code> (message code 00004) — และ setRollbackOnly()</td><td>ระหว่าง home.create (server EJB)</td></tr>
+      </table>
+      </div>
+      <p class="note">รหัสข้อความที่ Action อ้าง (handleException): "00005" = <code>ไม่สามารถลบข้อมูลได้ เนื่องจากมีรายละเอียดปลีกย่อย</code> (error.properties) ใช้กรณี RowWasUpdated/Finder; "00004" = <code>ไม่สามารถปรับปรุงข้อมูลได้ เนื่องจากฐานข้อมูลมีปัญหา</code> (error.properties) / <code>ข้อมูลมีอยู่แล้ว ไม่สามารถเพิ่มได้</code> (message.properties) ใช้กรณี CreateException.</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>เมื่อผู้ใช้กดปุ่ม "ข้อมูลศูนย์กำไร" หรือ "ข้อมูลศูนย์ต้นทุน" form จะ submit ไปยัง <code>PM0I030Action.execute()</code>
+      ซึ่งแยกตาม <code>button1</code> ไปยัง <code>savePmProfit()</code> หรือ <code>savePmCost()</code>. ขั้นตอน (ดู diagram 8.1):</p>
+      <ol>
+        <li>ลบข้อมูลเดิม (NODE + CTR) ผ่าน <code>PMCtrlBean.deletePmProfit()/deletePmCost()</code> — ถ้าไม่สำเร็จแสดง "ไม่สามารถลบข้อมูลเดิมได้" แล้วจบ.</li>
+        <li>เรียก BAPI จาก SAP ดึง nodeList + leafList.</li>
+        <li>คัดแยก record ที่ key เป็น null ออก (BR-04); record ที่ผิดพลาดเก็บใน session.</li>
+        <li>บันทึก NODE list; ถ้าสำเร็จจึงบันทึก CTR (leaf) list.</li>
+        <li>แสดงข้อความผล ("นำข้อมูลเข้าเรียบร้อย" / "ไม่สามารถนำข้อมูลเข้าได้") และเปิด popup record ผิดพลาดถ้ามี (BR-08).</li>
+      </ol>
+      <p>การ validate เป็น decision gate ตามลำดับ (ดู diagram 8.2) และลำดับการคุยกับ SAP/DB (ดู diagram 8.3).</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="760" height="900" viewBox="0 0 760 900"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M380,70 L380,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M380,180 L380,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="320" y="190" width="170" height="16" fill="#ffffff"/><text x="380" y="199" text-anchor="middle" font-size="11">savePmProfit / savePmCost</text>
+  <path d="M380,270 L380,310" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M470,345 L540,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="475" y="328" width="60" height="16" fill="#ffffff"/><text x="505" y="337" text-anchor="middle" font-size="11">ไม่สำเร็จ</text>
+  <path d="M380,380 L380,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="350" y="388" width="60" height="16" fill="#ffffff"/><text x="380" y="397" text-anchor="middle" font-size="11">สำเร็จ</text>
+  <path d="M380,475 L380,515" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M380,570 L380,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M380,660 L380,695" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M470,730 L540,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="478" y="713" width="50" height="16" fill="#ffffff"/><text x="503" y="722" text-anchor="middle" font-size="11">สำเร็จ</text>
+  <path d="M380,765 L380,830 L540,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="350" y="773" width="60" height="16" fill="#ffffff"/><text x="380" y="782" text-anchor="middle" font-size="11">ไม่สำเร็จ</text>
+  <path d="M640,757 L640,800" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M640,375 L640,800" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="280" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="380" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม / เข้าหน้าจอ PM0I030</text>
+  <polygon points="380,110 490,145 380,180 270,145" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="380" y="145" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้เลือกปุ่มนำเข้าข้อมูล</text>
+  <rect x="280" y="220" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="380" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">ลบข้อมูลเดิม (NODE + CTR)</text>
+  <polygon points="380,310 470,345 380,380 290,345" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="380" y="345" text-anchor="middle" dominant-baseline="central" font-size="12">ลบสำเร็จ?</text>
+  <rect x="540" y="315" width="200" height="60" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="640" y="345" text-anchor="middle" dominant-baseline="central" font-size="12">ไม่สามารถลบข้อมูลเดิมได้</text>
+  <polygon points="280,447 490,447 480,420 290,420" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="385" y="448" text-anchor="middle" dominant-baseline="central" font-size="11">เรียก BAPI ดึงจาก SAP</text>
+  <rect x="280" y="515" width="200" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="380" y="535" text-anchor="middle" dominant-baseline="central" font-size="12">คัดแยก record key=null</text>
+  <text x="380" y="551" text-anchor="middle" dominant-baseline="central" font-size="11">ออก (BR-04)</text>
+  <rect x="280" y="610" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="380" y="635" text-anchor="middle" dominant-baseline="central" font-size="12">บันทึก NODE list</text>
+  <polygon points="380,695 470,730 380,765 290,730" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="380" y="730" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึก NODE สำเร็จ?</text>
+  <rect x="540" y="702" width="200" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="640" y="729" text-anchor="middle" dominant-baseline="central" font-size="12">บันทึก CTR (leaf) list</text>
+  <rect x="540" y="800" width="200" height="60" rx="10" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="640" y="824" text-anchor="middle" dominant-baseline="central" font-size="11">แสดงข้อความผล + popup</text>
+  <text x="640" y="840" text-anchor="middle" dominant-baseline="central" font-size="11">record ผิดพลาด (ถ้ามี)</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="720" height="760" viewBox="0 0 720 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M340,70 L340,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M450,150 L500,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="455" y="133" width="40" height="16" fill="#ffffff"/><text x="475" y="142" text-anchor="middle" font-size="11">No</text>
+  <path d="M340,190 L340,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="345" y="200" width="40" height="16" fill="#ffffff"/><text x="365" y="209" text-anchor="middle" font-size="11">Yes</text>
+  <path d="M450,270 L500,270" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="455" y="253" width="40" height="16" fill="#ffffff"/><text x="475" y="262" text-anchor="middle" font-size="11">Yes</text>
+  <path d="M340,310 L340,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="345" y="320" width="40" height="16" fill="#ffffff"/><text x="365" y="329" text-anchor="middle" font-size="11">No</text>
+  <path d="M460,395 L500,395" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="462" y="378" width="40" height="16" fill="#ffffff"/><text x="482" y="387" text-anchor="middle" font-size="11">Yes</text>
+  <path d="M340,440 L340,480" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="345" y="450" width="40" height="16" fill="#ffffff"/><text x="365" y="459" text-anchor="middle" font-size="11">No</text>
+  <path d="M450,520 L500,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="455" y="503" width="40" height="16" fill="#ffffff"/><text x="475" y="512" text-anchor="middle" font-size="11">No</text>
+  <path d="M340,560 L340,600" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="345" y="570" width="40" height="16" fill="#ffffff"/><text x="365" y="579" text-anchor="middle" font-size="11">Yes</text>
+  <path d="M450,640 L500,640" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="455" y="623" width="40" height="16" fill="#ffffff"/><text x="475" y="632" text-anchor="middle" font-size="11">No</text>
+  <path d="M230,640 L160,640 L160,700" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="165" y="623" width="40" height="16" fill="#ffffff"/><text x="185" y="632" text-anchor="middle" font-size="11">Yes</text>
+  <rect x="240" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="340" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่มนำเข้าข้อมูล</text>
+  <polygon points="340,110 450,150 340,190 230,150" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="340" y="150" text-anchor="middle" dominant-baseline="central" font-size="11">VR-01 ลบเดิมสำเร็จ?</text>
+  <rect x="500" y="125" width="200" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="600" y="150" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่สามารถลบข้อมูลเดิมได้</text>
+  <polygon points="340,230 450,270 340,310 230,270" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="340" y="270" text-anchor="middle" dominant-baseline="central" font-size="11">VR-02 BAPI TYPE=E/A?</text>
+  <rect x="500" y="245" width="200" height="55" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="600" y="265" text-anchor="middle" dominant-baseline="central" font-size="10">throw CallSapException</text>
+  <text x="600" y="280" text-anchor="middle" dominant-baseline="central" font-size="10">(ERROR_ON_SAP + message)</text>
+  <polygon points="340,350 460,395 340,440 220,395" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="340" y="389" text-anchor="middle" dominant-baseline="central" font-size="10">VR-03 key (setname/code)</text>
+  <text x="340" y="402" text-anchor="middle" dominant-baseline="central" font-size="10">เป็น null?</text>
+  <rect x="500" y="365" width="200" height="60" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="600" y="388" text-anchor="middle" dominant-baseline="central" font-size="10">เข้า list ผิดพลาด -&gt; popup</text>
+  <text x="600" y="403" text-anchor="middle" dominant-baseline="central" font-size="10">ข้อมูลที่มีความผิดพลาด</text>
+  <polygon points="340,480 450,520 340,560 230,520" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="340" y="520" text-anchor="middle" dominant-baseline="central" font-size="11">VR-04 บันทึก NODE สำเร็จ?</text>
+  <rect x="500" y="495" width="200" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="600" y="520" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่สามารถนำข้อมูลเข้าได้</text>
+  <polygon points="340,600 450,640 340,680 230,640" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="340" y="640" text-anchor="middle" dominant-baseline="central" font-size="11">VR-05 บันทึก CTR สำเร็จ?</text>
+  <rect x="500" y="615" width="200" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="600" y="640" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่สามารถนำข้อมูลเข้าได้</text>
+  <rect x="60" y="700" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="160" y="725" text-anchor="middle" dominant-baseline="central" font-size="12">นำข้อมูลเข้าเรียบร้อย</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System &lt;-&gt; SAP &lt;-&gt; DB)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1020" height="640" viewBox="0 0 1020 640"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <line x1="100" y1="60" x2="100" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="310" y1="60" x2="310" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="530" y1="60" x2="530" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="750" y1="60" x2="750" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="950" y1="60" x2="950" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <rect x="30" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="100" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="230" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="310" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">หน้าจอ PM0I030 (Action)</text>
+  <rect x="460" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="530" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">PMCtrl (EJB)</text>
+  <rect x="670" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="750" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">SAP (BAPI YAR_I_029/032)</text>
+  <rect x="900" y="20" width="100" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="950" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">DB (Oracle)</text>
+  <path d="M100,100 L310,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="205" y="92" text-anchor="middle" font-size="11">1. กดปุ่ม ศูนย์กำไร / ศูนย์ต้นทุน</text>
+  <path d="M310,140 L530,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="420" y="132" text-anchor="middle" font-size="11">2. deletePmProfit() / deletePmCost()</text>
+  <path d="M530,180 L950,180" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="740" y="172" text-anchor="middle" font-size="11">3. DELETE NODE + CTR</text>
+  <path d="M950,210 L530,210" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="740" y="202" text-anchor="middle" font-size="11">4. ลบสำเร็จ (true/false)</text>
+  <path d="M530,250 L750,250" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="640" y="242" text-anchor="middle" font-size="11">5. CallBapiYar.getDataBapiYarI029/032</text>
+  <path d="M750,290 L530,290" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="640" y="282" text-anchor="middle" font-size="11">6. nodeList + leafList + RETURN</text>
+  <rect x="430" y="320" width="200" height="20" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="530" y="330" text-anchor="middle" dominant-baseline="central" font-size="10">7. คัดแยก record key=null (BR-04)</text>
+  <path d="M310,370 L530,370" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="420" y="362" text-anchor="middle" font-size="11">8. savePmXxxNode(nodeList)</text>
+  <path d="M530,400 L950,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="740" y="392" text-anchor="middle" font-size="11">9. INSERT NODE (CMP create)</text>
+  <path d="M310,440 L530,440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="420" y="432" text-anchor="middle" font-size="11">10. savePmXxxCtr(leafList)</text>
+  <path d="M530,470 L950,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="740" y="462" text-anchor="middle" font-size="11">11. INSERT CTR (CMP create)</text>
+  <path d="M950,500 L310,500" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="630" y="492" text-anchor="middle" font-size="11">12. commit / ผลการบันทึก</text>
+  <path d="M310,540 L100,540" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="205" y="532" text-anchor="middle" font-size="11">13. alert "นำข้อมูลเข้าเรียบร้อย"</text>
+  <path d="M310,580 L100,580" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="205" y="572" text-anchor="middle" font-size="11">14. popup "ข้อมูลที่มีความผิดพลาด" (ถ้ามี)</text>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>นำเข้าข้อมูลศูนย์กำไรสำเร็จ</td><td>SAP คืน node/leaf ครบ key; ตาราง profit ลบได้</td><td>กดปุ่ม "ข้อมูลศูนย์กำไร"</td><td>ลบ PM_PROFIT_NODE/CTR เดิม แล้วบันทึกชุดใหม่; แสดง "นำข้อมูลเข้าเรียบร้อย"</td><td>Positive</td><td>BR-01,02,05; VR-01,04,05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>นำเข้าข้อมูลศูนย์ต้นทุนสำเร็จ</td><td>SAP คืน node/leaf ครบ key; ตาราง cost ลบได้</td><td>กดปุ่ม "ข้อมูลศูนย์ต้นทุน"</td><td>ลบ PM_COST_NODE/CTR เดิม แล้วบันทึกชุดใหม่; แสดง "นำข้อมูลเข้าเรียบร้อย"</td><td>Positive</td><td>BR-01,02,05,06; VR-01,04,05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>ลบข้อมูลเดิมไม่สำเร็จ</td><td>ทำให้ delete throw exception (เช่น lock/permission)</td><td>กดปุ่มนำเข้า</td><td>หยุดกระบวนการ ไม่เรียก BAPI; แสดง <code>ไม่สามารถลบข้อมูลเดิมได้</code></td><td>Negative</td><td>VR-01; BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>SAP คืน RETURN type = E/A</td><td>กำหนดให้ BAPI ส่ง return type "E"</td><td>กดปุ่มนำเข้า</td><td>โยน CallSapException ข้อความ <code>ERROR_ON_SAP</code> + message; ไม่บันทึกข้อมูล</td><td>Negative</td><td>VR-02; BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>มี record ที่ key เป็น null</td><td>SAP คืน leaf บาง row ที่ setname หรือ kostl/prctr = null</td><td>กดปุ่มนำเข้า</td><td>row ที่ key null ไม่ถูกบันทึก; เปิด popup "ข้อมูลที่มีความผิดพลาด" แสดง row เหล่านั้น</td><td>Negative</td><td>VR-03; BR-04, BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>บันทึก NODE สำเร็จแต่ CTR ไม่สำเร็จ</td><td>nodeList มีข้อมูล; leafList ว่าง/ผิดพลาด</td><td>กดปุ่มนำเข้า</td><td>แสดง <code>ไม่สามารถนำข้อมูลเข้าได้</code></td><td>Negative</td><td>VR-04, VR-05; BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>เฉพาะ cost: leaf trim ว่าง</td><td>cost leaf มี kostl/setname = ช่องว่าง</td><td>กดปุ่ม "ข้อมูลศูนย์ต้นทุน"</td><td>row นั้นไม่ถูก create (ผ่าน guard trim().length()&gt;0)</td><td>Negative</td><td>BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>Key ซ้ำขณะ create</td><td>SAP คืน node/leaf ที่ PK ซ้ำกัน</td><td>กดปุ่มนำเข้า</td><td>เกิด DuplicateKey/CreateException → rollback; แสดงข้อความ error (00004 / ไม่สามารถนำข้อมูลเข้าได้)</td><td>Negative</td><td>VR-06; BR-05</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>ขึ้นกับ SAP (กระบวนการนอกจอ).</strong> ข้อมูลทั้งหมดมาจาก SAP ผ่าน <code>BAPI_YAR_I_029</code> (ศูนย์กำไร) และ <code>BAPI_YAR_I_032</code> (ศูนย์ต้นทุน) โดยส่งค่าคงที่ <code>CONTROLLING_AREA="1000"</code>, <code>GROUP_NAME="NHA"</code> — ต้องยืนยันว่ายังคงใช้ BAPI/ค่าคงที่เดิมในระบบใหม่ และมี environment เชื่อม SAP ให้ทดสอบ.</li>
+          <li><strong>Full refresh แบบ delete-all (ไม่มี WHERE).</strong> ทุกครั้งที่กดปุ่ม ระบบ <code>delete from PM_PROFIT_NODE/CTR</code> หรือ <code>PM_COST_NODE/CTR</code> ทั้งตารางก่อนเขียนใหม่ — ต้องยืนยันว่าตารางเหล่านี้ใช้เก็บข้อมูลจาก SAP เพียงอย่างเดียว (ไม่มีข้อมูลที่ผู้ใช้กรอกเองปะปน) มิฉะนั้นข้อมูลจะถูกลบหมด.</li>
+          <li><strong>หน้าจอไม่มี input/ลบ/แก้ไขให้ผู้ใช้.</strong> มีเฉพาะปุ่มนำเข้า 2 ปุ่ม — ยืนยันว่าระบบใหม่ต้องคง UX แบบนี้ (ปุ่มสั่ง sync) หรือปรับเป็นรูปแบบอื่น.</li>
+          <li><strong>Record ผิดพลาดไม่ถูกบันทึก.</strong> row ที่ key (setname/kostl/prctr) เป็น null จะถูกข้าม และแสดงเฉพาะใน popup ชั่วคราว (จาก session ที่ถูก clear ทันที) — ไม่มีการ log ถาวร. ต้องยืนยันว่าต้องการ persist/แจ้งเตือน record ที่ตกหล่นหรือไม่.</li>
+          <li><strong>การเขียนใช้ CMP entity bean (EJB).</strong> ไม่มี SQL INSERT/UPDATE แบบ literal — column ที่เขียนถอดจาก orion-ejb-jar.xml (mapping ใน Appendix A). ระบบใหม่ต้อง implement INSERT เองตาม mapping นี้.</li>
+          <li><strong>คอลัมน์เพิ่มเติมในตาราง CTR ที่ไม่ได้เขียนจากหน้าจอนี้:</strong> <code>PM_COST_CTR.XXX</code>, <code>PM_COST_CTR.CO_NAMEDIV</code>, <code>PM_PROFIT_CTR.OLD_PR_CODE</code>, <code>PM_PROFIT_CTR.DELETE_FLAG</code> — มีในตารางแต่ไม่ถูก set โดย PM0I030 (อาจถูกใช้โดยหน้าจออื่น) ควรยืนยันว่าการ delete-all มีผลกระทบต่อ flag เหล่านี้หรือไม่.</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>PM0I030frm.jsp; PM0I030Action.java</td><td>ปุ่ม + handler savePmProfit/savePmCost</td></tr>
+        <tr><td>2 Actors</td><td>PM0I030.jsp (programID, pageType "u"); PM0I030Action (session userID)</td><td>—</td></tr>
+        <tr><td>3 Pre-conditions</td><td>CallBapiYar.java (NhaConstants.CONTROLLINGAREA/GROUPNAME); PMCtrlBean delete*</td><td>—</td></tr>
+        <tr><td>4 Field Spec</td><td>struts-config-pm.xml (form-bean + table columns); CallBapiYar (bean fields); orion-ejb-jar.xml (column map); existing_schema.sql</td><td>—</td></tr>
+        <tr><td>5 Business Rules</td><td>PM0I030Action.savePmCost/savePmProfit; PMCtrlBean.delete*/save*; CallBapiYar; PM0I030frm.jsp (openDGDialog)</td><td>BR-01..08</td></tr>
+        <tr><td>6 Validation Rules</td><td>PM0I030Action (handleException); CallBapiYar (return type E/A); message.properties / error.properties</td><td>VR-01..06</td></tr>
+        <tr><td>7 Process Flow</td><td>PM0I030Action.execute / savePmCost / savePmProfit</td><td>—</td></tr>
+        <tr><td>8 Diagrams</td><td>synthesized จาก Section 5/6/7</td><td>—</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก BR/VR</td><td>—</td></tr>
+        <tr><td>A Appendix SQL</td><td>PMCtrlBean.deletePmCost/deletePmProfit; orion-ejb-jar.xml; CallBapiYar.java</td><td>SQL literal เฉพาะ DELETE; INSERT เป็น CMP</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ด้านล่างถอด verbatim จาก <code>nhaEJB/ejbModule/nha/pm/session/PMCtrlBean.java</code>.
+      หมายเหตุสำคัญ: การ <strong>บันทึก (INSERT)</strong> ของหน้าจอนี้ใช้ CMP entity bean (home.create + setter) จึงไม่มี SQL INSERT แบบ literal ในซอร์ส
+      — column ที่เขียนถอดจาก <code>orion-ejb-jar.xml</code> (แสดงใน A.5). มี SQL literal เฉพาะส่วน DELETE.</p>
+
+      <h3>A.1 deletePmCost — DELETE (ลบข้อมูลศูนย์ต้นทุนเดิมทั้งหมด)</h3>
+      <pre>delete from PM_COST_NODE;
+
+delete from PM_COST_CTR;</pre>
+      <p class="note">ไม่มี bind parameter (ลบทั้งตาราง). ทำใน transaction เดียว (2 PreparedStatement). PMCtrlBean.deletePmCost()</p>
+
+      <h3>A.2 deletePmProfit — DELETE (ลบข้อมูลศูนย์กำไรเดิมทั้งหมด)</h3>
+      <pre>delete from PM_PROFIT_NODE;
+
+delete from PM_PROFIT_CTR;</pre>
+      <p class="note">ไม่มี bind parameter (ลบทั้งตาราง). PMCtrlBean.deletePmProfit()</p>
+
+      <h3>A.3 savePmCostNode / savePmCostCtr — INSERT (เขียนศูนย์ต้นทุน, ผ่าน CMP)</h3>
+      <pre>-- PM_COST_NODE (PK = ND_CODE) ; home.create(groupname)
+INSERT INTO PM_COST_NODE
+  (ND_CODE, ND_LEVEL, CHILD_COUNT, PARENT_NODE, ND_NAME, USER_ID, LAST_DATE)
+VALUES
+  (?, ?, ?, ?, ?, ?, ?);
+--  ND_CODE      = node.groupname
+--  ND_LEVEL     = node.hierlevel
+--  CHILD_COUNT  = node.valcount
+--  PARENT_NODE  = node.parent
+--  ND_NAME      = node.descript
+--  USER_ID      = session userID
+--  LAST_DATE    = now (Timestamp)
+
+-- PM_COST_CTR (PK = CO_CODE, ND_CODE) ; home.create(kostl, setname)
+-- เขียนเฉพาะ row ที่ kostl และ setname ไม่ null และ trim().length() > 0 (BR-06)
+INSERT INTO PM_COST_CTR
+  (CO_CODE, ND_CODE, CO_SORT, CO_NAME, CO_LNAME, CO_LEADER, USER_ID, LAST_DATE)
+VALUES
+  (?, ?, ?, ?, ?, ?, ?, ?);
+--  CO_CODE   = leaf.kostl
+--  ND_CODE   = leaf.setname
+--  CO_SORT   = leaf.seqnr
+--  CO_NAME   = leaf.ktext
+--  CO_LNAME  = leaf.ltext
+--  CO_LEADER = leaf.verak
+--  USER_ID   = session userID
+--  LAST_DATE = now</pre>
+      <p class="note">INSERT ข้างต้น <strong>สร้างขึ้นจาก CMP field mapping</strong> (orion-ejb-jar.xml + setter ใน PMCtrlBean.savePmCostNode/savePmCostCtr) ไม่ใช่ SQL literal ในซอร์ส — ใช้เป็นแนวทาง implement mapper.</p>
+
+      <h3>A.4 savePmProfitNode / savePmProfitCtr — INSERT (เขียนศูนย์กำไร, ผ่าน CMP)</h3>
+      <pre>-- PM_PROFIT_NODE (PK = ND_CODE) ; home.create(groupname)
+INSERT INTO PM_PROFIT_NODE
+  (ND_CODE, ND_LEVEL, CHILD_COUNT, PARENT_ND, ND_NAME, USER_ID, LAST_DATE)
+VALUES
+  (?, ?, ?, ?, ?, ?, ?);
+--  ND_CODE     = node.groupname
+--  ND_LEVEL    = node.hierlevel
+--  CHILD_COUNT = node.valcount
+--  PARENT_ND   = node.parent
+--  ND_NAME     = node.descript
+--  USER_ID     = session userID
+--  LAST_DATE   = now
+
+-- PM_PROFIT_CTR (PK = ND_CODE, PR_CODE) ; home.create(setname, prctr)
+INSERT INTO PM_PROFIT_CTR
+  (ND_CODE, PR_CODE, PR_SORT, PR_NAME, PR_LNAME, PR_LEADER, USER_ID, LAST_DATE)
+VALUES
+  (?, ?, ?, ?, ?, ?, ?, ?);
+--  ND_CODE   = leaf.setname
+--  PR_CODE   = leaf.prctr
+--  PR_SORT   = leaf.seqnr
+--  PR_NAME   = leaf.ktext
+--  PR_LNAME  = leaf.ltext
+--  PR_LEADER = leaf.verak
+--  USER_ID   = session userID
+--  LAST_DATE = now</pre>
+      <p class="note">สร้างจาก CMP field mapping (orion-ejb-jar.xml + setter ใน PMCtrlBean.savePmProfitNode/savePmProfitCtr) ไม่ใช่ SQL literal.</p>
+
+      <h3>A.5 CMP field → column mapping (orion-ejb-jar.xml)</h3>
+      <pre>PmCostNode  (table PM_COST_NODE, PK ND_CODE):
+  childCount=CHILD_COUNT, lastDate=LAST_DATE, ndLevel=ND_LEVEL,
+  ndName=ND_NAME, parentNode=PARENT_NODE, userId=USER_ID, ndCode=ND_CODE
+
+PmCostCtr   (table PM_COST_CTR, PK {CO_CODE, ND_CODE}):
+  coLeader=CO_LEADER, coLname=CO_LNAME, coName=CO_NAME, coSort=CO_SORT,
+  lastDate=LAST_DATE, userId=USER_ID, coCode=CO_CODE, ndCode=ND_CODE
+
+PmProfitNode(table PM_PROFIT_NODE, PK ND_CODE):
+  childCount=CHILD_COUNT, lastDate=LAST_DATE, ndLevel=ND_LEVEL,
+  ndName=ND_NAME, parentNd=PARENT_ND, userId=USER_ID, ndCode=ND_CODE
+
+PmProfitCtr (table PM_PROFIT_CTR, PK {ND_CODE, PR_CODE}):
+  lastDate=LAST_DATE, prLeader=PR_LEADER, prLname=PR_LNAME, prName=PR_NAME,
+  prSort=PR_SORT, userId=USER_ID, ndCode=ND_CODE, prCode=PR_CODE</pre>
+
+      <h3>A.6 SAP Integration</h3>
+      <p class="note">ถอดจาก <code>nhaEJB/ejbModule/bapiUtil/yar/CallBapiYar.java</code> และ PM0I030Action.java.</p>
+      <table>
+        <tr><th>BAPI / RFC</th><th>Trigger</th><th>Input</th><th>Output ที่ใช้</th><th>Java method ที่เรียก</th></tr>
+        <tr><td><code>BAPI_YAR_I_029</code> (ศูนย์กำไร)</td><td>ปุ่ม "ข้อมูลศูนย์กำไร" (savePmProfit)</td><td>CONTROLLING_AREA = "1000", GROUP_NAME = "NHA" (NhaConstants)</td><td>NodeTableBean.NodeRowBean (groupname, hierlevel, valcount, parent, descript); LeafTableBean.LeafRowBean (setname, prctr, seqnr, ktext, ltext, verak); ReturnTableBean (type, message)</td><td>CallBapiYar.getDataBapiYarI029()</td></tr>
+        <tr><td><code>BAPI_YAR_I_032</code> (ศูนย์ต้นทุน)</td><td>ปุ่ม "ข้อมูลศูนย์ต้นทุน" (savePmCost)</td><td>CONTROLLING_AREA = "1000", GROUP_NAME = "NHA" (NhaConstants)</td><td>NodeTableBean.NodeRowBean (groupname, hierlevel, valcount, parent, descript); LeafTableBean.LeafRowBean (setname, kostl, seqnr, ktext, ltext, verak); ReturnTableBean (type, message)</td><td>CallBapiYar.getDataBapiYarI032()</td></tr>
+      </table>
+      <p class="note">การเชื่อม: ProxyProcessSapBean.connectSap() → executeSap(bapiBean) → commitSap() → closeConnectSap(). ถ้า return type = "E"/"A" จะ throw CallSapException (BR-03 / VR-02).</p>
+
+      <div class="doc-footer">
+        PM0I030 — นำเข้าข้อมูลศูนย์กำไร / ศูนย์ต้นทุน จาก SAP · SA Document · Version 1.0 · 22/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

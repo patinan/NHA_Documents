@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM4I011 - ประมวลผล Turnaround (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผล Turnaround</h1>
+      <p class="refid">Ref ID: DM4I011 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM4I011</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผล Turnaround</td></tr>
+        <tr><td>Module</td><td>DM</td></tr>
+        <tr><td>Program ID</td><td>DM4I011</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>21/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>21/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/dm/DM4I011.jsp</code> — entry popup (Template-PopUp, pageType="q")</li>
+        <li><code>nhaWEB/WebContent/nha/dm/DM4I011frm.jsp</code> — form body (prototype mockup)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessTurnAroundUtils.java</code> — backend logic ประมวลผล Turnaround (conceptual; method <code>allProcess</code>)</li>
+        <li><code>db/existing_schema.sql</code> — ตาราง <code>DM_TR_RFG_TMP</code>, <code>DM_TR_RFG1/2/3</code>, <code>DM_STOCK_MOVEMENT</code>, <code>CT_CONTRACT</code>, <code>CL_PROJECT</code>, <code>CL_MODEL</code></li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <strong>ประมวลผล Turnaround</strong> (DM4I011) เป็นจอ pop-up สำหรับสั่ง <em>ประมวลผล</em> ข้อมูล Turnaround ของหน่วยงาน/โครงการ ตามช่วงเดือน/ปีที่ระบุ โดยผู้ใช้เลือกโครงการและกำหนดช่วง <strong>ตั้งแต่ เดือน/ปี ถึง เดือน/ปี</strong> แล้วกดปุ่ม <strong>ประมวลผล</strong> ระบบจะรวบรวมสัญญาที่เข้าเงื่อนไข ดึงรายการเคลื่อนไหวสต็อก (Goodsmvt) จาก SAP แล้วบันทึกลงตารางผลลัพธ์ Turnaround (DM_TR_RFG1/2/3 และตารางพัก DM_TR_RFG_TMP)</p>
+      <div class="warn-box"><strong>หมายเหตุสำคัญ:</strong> ในระบบเดิม ไฟล์ <code>DM4I011frm.jsp</code> เป็น <strong>prototype (mockup) เท่านั้น</strong> — ค่าในฟอร์มเป็นค่าตายตัว (hard-coded เช่น หน่วยงาน <code>00000001</code> / <code>สำนักงานเคหะชุมชนร่มเกล้า</code>, โครงการ <code>ทุกโครงการ</code>, ช่วงเดือน <code>03/2548 - 06/2548</code>) และปุ่มประมวลผลเรียกเพียง <code>window.confirm('ประมวลผลเรียบร้อย')</code> โดยยังไม่มี struts-config mapping และไม่มี Action class ใด ๆ ผูกอยู่ ตรรกะการประมวลผลจริงอยู่ที่ <code>ProcessTurnAroundUtils.allProcess(...)</code> (เกี่ยวข้องกับ batch DM6P010) ซึ่งเอกสารนี้นำมาอ้างเป็น “พฤติกรรมที่จอนี้ตั้งใจจะทำ” ดูข้อ 10.</div>
+      <p>ตำแหน่งใน flow: เป็นจอสั่งประมวลผลในกลุ่มงาน DM (Debt/Demand Management) เพื่อเตรียมข้อมูล Turnaround Rent Forgone ที่ใช้ในรายงาน/การคำนวณค่าเช่าสูญเสียจากบ้าน/ที่ดินที่หมุนเวียนเข้า-ออกสต็อก</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor / Role</th><th>สิทธิ์</th><th>ที่มา</th></tr>
+        <tr><td>เจ้าหน้าที่ DM (ผู้ใช้ที่มีสิทธิ์เมนู DM4I011)</td><td>เปิดจอ + กดปุ่ม ประมวลผล (สั่งรัน), ยกเลิก (ปิดจอ)</td><td><code>DM4I011.jsp</code>: <code>programID="DM4I011"</code>, <code>pageType="q"</code>, <code>FWStandard</code> register programID</td></tr>
+      </table>
+      <p class="note">ระบบเดิมระบุ <code>programID="DM4I011"</code> และลงทะเบียนสิทธิ์ผ่าน <code>FWStandard</code> framework. ไม่พบการกำหนด role-level เฉพาะ (add/edit/delete) เพราะจอนี้เป็นจอสั่งประมวลผล ไม่ใช่จอ CRUD. <code>pageType="q"</code> = query/process popup.</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และมีสิทธิ์เข้าถึงเมนู/โปรแกรม <code>DM4I011</code></li>
+        <li>ต้องมีข้อมูลสัญญาใน <code>CT_CONTRACT</code> ที่ <code>CONTRACT_TYPE_CODE in ('50','20')</code> และ <code>CT_STATUS_CODE in ('A01','A03','A05')</code> จึงจะมีรายการให้ประมวลผล (BR-01)</li>
+        <li>ต้องมีการเชื่อมต่อ SAP (Proxy) พร้อมใช้งาน เพื่อเรียก BAPI Goodsmvt Getitems ดึงรายการเคลื่อนไหวสต็อก (BR-02)</li>
+        <li>ต้องมีข้อมูลอ้างอิงประเภทการเคลื่อนไหวสต็อกใน <code>DM_STOCK_MOVEMENT</code> เพื่อแปลง move_type เป็น stock_type (BR-03)</li>
+        <li>ผู้ใช้ระบุช่วง <strong>ตั้งแต่ เดือน/ปี – ถึง เดือน/ปี</strong> ก่อนกดประมวลผล (VR-01)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+      <p class="note">ฟิลด์ในจอ DM4I011 เป็น prototype: ค่าทั้งหมดเป็นค่าตายตัวในมาร์กอัป (ดูข้อ 10). คอลัมน์ DB Column อ้างจากตารางที่ <code>ProcessTurnAroundUtils.allProcess</code> ใช้จริง.</p>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน (รหัส)</td><td>textfield422442323272222</td><td>—</td><td>text (readonly)</td><td>size=10</td><td>—</td><td>OK</td><td>—</td><td>manual / hard-coded</td><td><code>00000001</code></td><td>readonly (style bg #CCCCCC)</td><td>—</td><td>prototype hard-coded; ไม่ผูก DB</td>
+        </tr>
+        <tr>
+          <td>หน่วยงาน (ชื่อ)</td><td>textfield422442323272222</td><td>—</td><td>text (readonly)</td><td>size=40</td><td>—</td><td>OK</td><td>—</td><td>manual / hard-coded</td><td><code>สำนักงานเคหะชุมชนร่มเกล้า</code></td><td>readonly (bg #CCCCCC)</td><td>—</td><td>prototype hard-coded</td>
+        </tr>
+        <tr>
+          <td>โครงการ (รหัส)</td><td>textfield422442323272222</td><td>CL_PROJECT.PROJ_CODE</td><td>text + LOV (<code>lov.gif</code>)</td><td>size=10</td><td>VARCHAR2(20)</td><td>OK</td><td>—</td><td>LOV (รูปไอคอน lov.gif)</td><td>(ว่าง)</td><td>editable + LOV</td><td>—</td><td>มีปุ่ม LOV (imageField); ระบบ prototype ไม่ผูก action จริง</td>
+        </tr>
+        <tr>
+          <td>โครงการ (ชื่อ)</td><td>textfield422442323272222</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td><td>size=37</td><td>VARCHAR2(200)</td><td>OK</td><td>—</td><td>LOV (auto-fill)</td><td><code>ทุกโครงการ</code></td><td>readonly (bg #CCCCCC)</td><td>—</td><td>prototype hard-coded</td>
+        </tr>
+        <tr>
+          <td>ตั้งแต่ เดือน/ปี</td><td>textfield4224423232722223</td><td>(ใช้กับช่วง POSTING_DATE ของ BAPI)</td><td>text (MM/yyyy)</td><td>size=10</td><td>CHAR(8) (DM_TR_RFG_TMP.POSTING_DATE = yyyymmdd)</td><td>OK</td><td><span class="required">Yes</span> (VR-01)</td><td>manual</td><td><code>03/2548</code></td><td>editable</td><td>แสดง MM/yyyy (พ.ศ.); ส่งเข้า BAPI เป็น pstngDateRaLow (yyyymmdd ค.ศ.)</td><td>prototype hard-coded</td>
+        </tr>
+        <tr>
+          <td>(ถึง) เดือน/ปี</td><td>textfield42244232327222232</td><td>(ใช้กับช่วง POSTING_DATE ของ BAPI)</td><td>text (MM/yyyy)</td><td>size=10</td><td>CHAR(8)</td><td>OK</td><td><span class="required">Yes</span> (VR-01)</td><td>manual</td><td><code>06/2548</code></td><td>editable</td><td>แสดง MM/yyyy (พ.ศ.); ส่งเข้า BAPI เป็น pstngDateRaHigh</td><td>prototype hard-coded</td>
+        </tr>
+      </table>
+      </div>
+      <h3>4.1 ปุ่ม (Buttons)</h3>
+      <table>
+        <tr><th>Label (verbatim)</th><th>onClick handler</th><th>พฤติกรรมในระบบเดิม</th></tr>
+        <tr><td>ประมวลผล</td><td><code>window.confirm('ประมวลผลเรียบร้อย')</code></td><td>prototype: แสดง confirm popup เท่านั้น ไม่ submit/ไม่เรียก server (ตรรกะจริงคาดว่าเรียก <code>ProcessTurnAroundUtils.allProcess</code> — ดูข้อ 5/10)</td></tr>
+        <tr><td>ยกเลิก</td><td><code>javascript:closeWindow()</code></td><td>ปิดหน้าต่าง popup (<code>window.close()</code>)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <p class="note">BR-01..BR-08 อ้างอิงตรรกะใน <code>ProcessTurnAroundUtils.allProcess(...)</code> (และ helper methods) — ตรรกะการประมวลผล Turnaround ที่จอ DM4I011 ตั้งใจสั่งรัน.</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>คัดเลือกสัญญาที่เข้าเงื่อนไข:</strong> ดึงสัญญาจาก <code>CT_CONTRACT a, CL_PROJECT b, CL_MODEL c</code> โดย join <code>a.proj_id=b.proj_id</code>, <code>a.proj_id=c.PROJ_ID</code>, <code>a.model_id=c.model_id</code> และกรอง <code>a.contract_type_code in ('50','20')</code> และ <code>a.ct_status_code in ('A01','A03','A05')</code>; กรณีระบุ material number ให้เพิ่มเงื่อนไข <code>between ? and ?</code> หรือ <code>= ?</code>; เรียงตาม <code>a.material_number</code>. (method <code>allProcess</code>)</li>
+        <li><span class="tag tag-br">BR-02</span> <strong>ดึงการเคลื่อนไหวสต็อกจาก SAP:</strong> สำหรับแต่ละ material_number ที่ไม่ซ้ำ เรียก <code>CallBapiGoodSmvt.getDataBapiGoodsmvtGetitems(bapiBean, pb)</code> โดยส่งช่วงวันที่ posting (<code>pstngDateRaLow</code>=ตั้งแต่, <code>pstngDateRaHigh</code>=ถึง) และ material (<code>materrialRaLow</code>); ถ้าเรียก BAPI ล้มเหลวให้ <code>continue</code> (ข้าม material นั้น). (method <code>allProcess</code>)</li>
+        <li><span class="tag tag-br">BR-03</span> <strong>แปลง move_type เป็น stock_type:</strong> สำหรับแต่ละ move_type ที่ไม่ซ้ำจาก BAPI ให้ query <code>SELECT A.stock_type FROM DM_STOCK_MOVEMENT A WHERE A.move_type_code = ?</code>; <code>stock_type='1'</code> = รับเข้า Stock, <code>'2'</code> = ตัดออกจาก Stock. (SQL_QUERY_STOCK_TYPE / <code>DM_STOCK_MOVEMENT.STOCK_TYPE</code>)</li>
+        <li><span class="tag tag-br">BR-04</span> <strong>กรณี stock_type = 1 (รับเข้า):</strong> INSERT ลง <code>DM_TR_RFG1</code> (insertDmTrRfg1) แล้ว UPDATE <code>DM_TR_RFG2</code> และ <code>DM_TR_RFG3</code> ตั้ง <code>ret_date = posting_date</code> WHERE <code>material_number = ? AND ret_date IS NULL</code> (ปิดรอบ rent forgone เดิม).</li>
+        <li><span class="tag tag-br">BR-05</span> <strong>กรณี stock_type = 2 (ตัดออก):</strong> INSERT ลง <code>DM_TR_RFG2</code> (insertDmTrRfg2; ใช้ posting_date เป็น sale_date) แล้ว UPDATE <code>DM_TR_RFG1</code> ตั้ง <code>ret_date = posting_date</code> WHERE <code>material_number = ? AND ret_date IS NULL</code>.</li>
+        <li><span class="tag tag-br">BR-06</span> <strong>บันทึกตารางพักทุกแถว:</strong> ทุก record ที่ผ่านเงื่อนไข move_type ไม่ซ้ำ จะ INSERT ลง <code>DM_TR_RFG_TMP</code> (insertDmTrRfgTmp) เก็บ proj/model/house/contract_date/posting_date/sale_price/move_type/material_number (<code>sub_model_id</code> ตั้งเป็น null). ใช้เป็นตารางพักของการประมวลผล.</li>
+        <li><span class="tag tag-br">BR-07</span> <strong>กันการประมวลผลซ้ำต่อ material/move_type:</strong> โค้ดข้ามถ้า <code>material_number</code> เท่ากับตัวก่อนหน้า (<code>material2</code>) และข้าม BAPI row ที่ <code>move_type</code> ซ้ำกับตัวก่อนหน้า (<code>moveType</code>) — กันบันทึกซ้ำในรอบเดียวกัน. (method <code>allProcess</code>)</li>
+        <li><span class="tag tag-br">BR-08</span> <strong>ไม่มีคอลัมน์สถานะ (status) แยกต่างหาก:</strong> สถานะ Turnaround ถูกสื่อด้วยค่า <em>วันที่</em> ในตาราง RFG: การมีค่า <code>RET_DATE</code> (ไม่ null) = รอบ rent forgone ถูกปิด (มีการรับเข้า/ตัดออกใหม่แล้ว); <code>RET_DATE IS NULL</code> = ยังเปิดอยู่; <code>POSTING_DATE</code> = วันทำรายการของ SAP ที่ใช้ปิดยอด. ระบบอ่านสถานะจากค่าเหล่านี้ในโค้ด ไม่ใช่จากคอลัมน์ status. (UPDATE...SET ret_date / WHERE ret_date IS NULL)</li>
+        <li><span class="tag tag-br">BR-09</span> <strong>UI control (prototype):</strong> ฟิลด์หน่วยงาน(รหัส/ชื่อ) และชื่อโครงการ เป็น readonly (พื้นหลังเทา <code>#CCCCCC</code>); รหัสโครงการ + ช่วงเดือน/ปี เป็นช่อง editable; โครงการมีปุ่ม LOV (<code>images/lov.gif</code>). ปุ่ม ประมวลผล แสดง confirm; ปุ่ม ยกเลิก ปิด popup.</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>ตั้งแต่ เดือน/ปี – ถึง เดือน/ปี</td><td>ต้องระบุช่วงเดือน/ปีก่อนประมวลผล (ใช้เป็น pstngDateRaLow/High ส่งเข้า BAPI)</td><td><code>—</code> (ระบบเดิม prototype ไม่มี validateForm; ปุ่มแสดง <code>ประมวลผลเรียบร้อย</code> เสมอ — ต้องยืนยัน requirement การ validate ช่วงวันที่ ดูข้อ 10)</td><td>กดปุ่ม ประมวลผล</td></tr>
+      </table>
+      </div>
+      <p class="note">ใน <code>DM4I011frm.jsp</code> ไม่มี JavaScript validateForm() — ปุ่มประมวลผลเรียก <code>window.confirm('ประมวลผลเรียบร้อย')</code> ตรง ๆ. VR-01 เป็น validation ที่ระบบใหม่ <em>ควร</em> มี (ช่วงวันที่จำเป็นต่อ BAPI) — ต้องยืนยันกับผู้ใช้.</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้เปิด popup ประมวลผล Turnaround เลือกโครงการ (ผ่าน LOV) และระบุช่วง <strong>ตั้งแต่ เดือน/ปี – ถึง เดือน/ปี</strong> จากนั้นกดปุ่ม <strong>ประมวลผล</strong>. ในเชิงตรรกะ (ProcessTurnAroundUtils.allProcess) ระบบจะ: (1) Query สัญญาที่เข้าเงื่อนไขจาก <code>CT_CONTRACT</code>/<code>CL_PROJECT</code>/<code>CL_MODEL</code> (BR-01) → (2) วนแต่ละ material แล้วเรียก SAP BAPI Goodsmvt Getitems ตามช่วงวันที่ posting (BR-02) → (3) แปลง move_type → stock_type จาก <code>DM_STOCK_MOVEMENT</code> (BR-03) → (4) ถ้า stock_type=1 INSERT <code>DM_TR_RFG1</code> + UPDATE ret_date ของ RFG2/RFG3 (BR-04); ถ้า stock_type=2 INSERT <code>DM_TR_RFG2</code> + UPDATE ret_date ของ RFG1 (BR-05) → (5) INSERT ทุกแถวลงตารางพัก <code>DM_TR_RFG_TMP</code> (BR-06) → (6) แสดงผล <code>ประมวลผลเรียบร้อย</code>. ปุ่ม <strong>ยกเลิก</strong> ปิด popup. ดูแผนภาพในข้อ 8.</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="760" viewBox="0 0 560 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M240,70 L240,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,165 L240,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,260 L240,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,355 L240,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,450 L240,490" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M350,512 L380,508" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M350,540 L380,565" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,560 L240,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,660 L240,700" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="360" y="500" width="22" height="16" fill="#ffffff"/><text x="371" y="508" text-anchor="middle" dominant-baseline="central" font-size="12">1</text>
+  <rect x="360" y="552" width="22" height="16" fill="#ffffff"/><text x="371" y="560" text-anchor="middle" dominant-baseline="central" font-size="12">2</text>
+  <rect x="120" y="20" width="240" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">เริ่ม - เปิดจอ ประมวลผล Turnaround</text>
+  <rect x="120" y="115" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="132" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกโครงการ + ระบุ</text>
+  <text x="240" y="150" text-anchor="middle" dominant-baseline="central" font-size="12">ตั้งแต่ เดือน/ปี ถึง เดือน/ปี</text>
+  <rect x="120" y="210" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="235" text-anchor="middle" dominant-baseline="central" font-size="12">กดปุ่ม ประมวลผล</text>
+  <polygon points="135,305 345,305 360,330 345,355 135,355 120,330" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="240" y="323" text-anchor="middle" dominant-baseline="central" font-size="11">Query CT_CONTRACT</text>
+  <text x="240" y="339" text-anchor="middle" dominant-baseline="central" font-size="11">(50/20, A01/A03/A05)</text>
+  <rect x="120" y="400" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="418" text-anchor="middle" dominant-baseline="central" font-size="11">เรียก SAP BAPI Goodsmvt</text>
+  <text x="240" y="434" text-anchor="middle" dominant-baseline="central" font-size="11">Getitems ต่อ material</text>
+  <polygon points="240,490 350,525 240,560 130,525" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="525" text-anchor="middle" dominant-baseline="central" font-size="12">STOCK_TYPE = ?</text>
+  <rect x="380" y="480" width="170" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="465" y="497" text-anchor="middle" dominant-baseline="central" font-size="10">1=รับเข้า: INSERT RFG1</text>
+  <text x="465" y="511" text-anchor="middle" dominant-baseline="central" font-size="10">+ UPDATE RFG2/RFG3</text>
+  <text x="465" y="525" text-anchor="middle" dominant-baseline="central" font-size="10">ret_date</text>
+  <rect x="380" y="545" width="170" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="465" y="562" text-anchor="middle" dominant-baseline="central" font-size="10">2=ตัดออก: INSERT RFG2</text>
+  <text x="465" y="576" text-anchor="middle" dominant-baseline="central" font-size="10">+ UPDATE RFG1</text>
+  <text x="465" y="590" text-anchor="middle" dominant-baseline="central" font-size="10">ret_date</text>
+  <polygon points="135,610 345,610 360,635 345,660 135,660 120,635" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="240" y="635" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT DM_TR_RFG_TMP (ทุกแถว)</text>
+  <rect x="120" y="700" width="240" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="725" text-anchor="middle" dominant-baseline="central" font-size="12">แสดง ประมวลผลเรียบร้อย</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="560" viewBox="0 0 560 560"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,70 L260,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M370,160 L420,160" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,200 L260,250" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M370,290 L420,290" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,330 L260,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M370,420 L420,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,460 L260,490" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="375" y="142" width="38" height="16" fill="#ffffff"/><text x="394" y="150" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ครบ</text>
+  <rect x="248" y="212" width="26" height="16" fill="#ffffff"/><text x="261" y="220" text-anchor="middle" dominant-baseline="central" font-size="11">ครบ</text>
+  <rect x="375" y="272" width="34" height="16" fill="#ffffff"/><text x="392" y="280" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่พบ</text>
+  <rect x="248" y="342" width="24" height="16" fill="#ffffff"/><text x="260" y="350" text-anchor="middle" dominant-baseline="central" font-size="11">พบ</text>
+  <rect x="375" y="402" width="34" height="16" fill="#ffffff"/><text x="392" y="410" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+  <rect x="248" y="472" width="26" height="16" fill="#ffffff"/><text x="261" y="480" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+  <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">กดปุ่ม ประมวลผล</text>
+  <polygon points="260,120 370,160 260,200 150,160" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="153" text-anchor="middle" dominant-baseline="central" font-size="11">ระบุช่วง เดือน/ปี ครบ?</text>
+  <text x="260" y="169" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-01)</text>
+  <rect x="420" y="135" width="120" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="480" y="153" text-anchor="middle" dominant-baseline="central" font-size="10">แสดง error /</text>
+  <text x="480" y="167" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่ประมวลผล</text>
+  <polygon points="260,250 370,290 260,330 150,290" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="283" text-anchor="middle" dominant-baseline="central" font-size="11">พบสัญญาเข้าเงื่อนไข?</text>
+  <text x="260" y="299" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-01)</text>
+  <rect x="420" y="265" width="120" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="480" y="290" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่มีข้อมูลให้ประมวลผล</text>
+  <polygon points="260,380 370,420 260,460 150,420" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="413" text-anchor="middle" dominant-baseline="central" font-size="11">STOCK_TYPE = 1/2?</text>
+  <text x="260" y="429" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-03)</text>
+  <rect x="420" y="395" width="120" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="480" y="413" text-anchor="middle" dominant-baseline="central" font-size="10">บันทึกเฉพาะ</text>
+  <text x="480" y="427" text-anchor="middle" dominant-baseline="central" font-size="10">DM_TR_RFG_TMP</text>
+  <rect x="150" y="490" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="508" text-anchor="middle" dominant-baseline="central" font-size="10">บันทึก RFG1/RFG2 + TMP :</text>
+  <text x="260" y="522" text-anchor="middle" dominant-baseline="central" font-size="10">ประมวลผลเรียบร้อย</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="900" height="560" viewBox="0 0 900 560"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="30" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="100" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="220" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="300" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ DM4I011 (Frontend)</text>
+  <rect x="430" y="20" width="180" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="520" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessTurnAroundUtils (Backend)</text>
+  <rect x="660" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="735" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">SAP BAPI Goodsmvt</text>
+  <rect x="820" y="20" width="60" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="850" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">DB (Oracle)</text>
+  <line x1="100" y1="60" x2="100" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="300" y1="60" x2="300" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="520" y1="60" x2="520" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="735" y1="60" x2="735" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="850" y1="60" x2="850" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <text x="200" y="92" text-anchor="middle" font-size="11">1. เลือกโครงการ + ระบุช่วง เดือน/ปี</text>
+  <path d="M100,100 L300,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="200" y="132" text-anchor="middle" font-size="11">2. กดปุ่ม ประมวลผล</text>
+  <path d="M100,140 L300,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="410" y="172" text-anchor="middle" font-size="11">3. allProcess(...)</text>
+  <path d="M300,180 L520,180" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="685" y="212" text-anchor="middle" font-size="11">4. SELECT CT_CONTRACT / CL_PROJECT / CL_MODEL</text>
+  <path d="M520,220 L850,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="685" y="252" text-anchor="middle" font-size="11">5. รายการสัญญา (50/20, A01/A03/A05)</text>
+  <path d="M850,260 L520,260" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="627" y="292" text-anchor="middle" font-size="11">6. getDataBapiGoodsmvtGetitems(material)</text>
+  <path d="M520,300 L735,300" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="627" y="332" text-anchor="middle" font-size="11">7. move_type, posting_date</text>
+  <path d="M735,340 L520,340" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="685" y="372" text-anchor="middle" font-size="11">8. SELECT STOCK_TYPE (DM_STOCK_MOVEMENT)</text>
+  <path d="M520,380 L850,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="685" y="412" text-anchor="middle" font-size="11">9. INSERT RFG1/RFG2 + UPDATE ret_date + INSERT RFG_TMP</text>
+  <path d="M520,420 L850,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="410" y="452" text-anchor="middle" font-size="11">10. ประมวลผลสำเร็จ</text>
+  <path d="M520,460 L300,460" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="200" y="492" text-anchor="middle" font-size="11">11. แสดง ประมวลผลเรียบร้อย</text>
+  <path d="M300,500 L100,500" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ประมวลผล Turnaround สำเร็จ (main flow)</td>
+          <td>มีสัญญาเข้าเงื่อนไข (50/20, A01/A03/A05); SAP พร้อม; มีข้อมูล DM_STOCK_MOVEMENT</td>
+          <td>1) เปิดจอ DM4I011 2) เลือกโครงการ 3) ระบุ ตั้งแต่ 03/2548 ถึง 06/2548 4) กดปุ่ม ประมวลผล</td>
+          <td>ระบบดึงสัญญา → เรียก BAPI → INSERT DM_TR_RFG1/RFG2 + UPDATE ret_date + INSERT DM_TR_RFG_TMP → แสดง <code>ประมวลผลเรียบร้อย</code></td>
+          <td>Positive</td><td>BR-01,BR-02,BR-03,BR-04,BR-05,BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ไม่ระบุช่วงเดือน/ปี</td>
+          <td>เปิดจอ DM4I011</td>
+          <td>1) เว้นช่อง ตั้งแต่ เดือน/ปี ว่าง 2) กดปุ่ม ประมวลผล</td>
+          <td>ระบบไม่ควรประมวลผล/แจ้งเตือนให้ระบุช่วงวันที่ (ต้องยืนยัน requirement — prototype ปัจจุบันไม่ validate)</td>
+          <td>Negative</td><td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ไม่มีสัญญาเข้าเงื่อนไข</td>
+          <td>ไม่มีแถวใน CT_CONTRACT ที่ตรง 50/20 และ A01/A03/A05 ในช่วงที่เลือก</td>
+          <td>1) เลือกโครงการที่ไม่มีสัญญาเข้าเงื่อนไข 2) ระบุช่วงเดือน/ปี 3) กดประมวลผล</td>
+          <td>ไม่มี record ถูก INSERT ลง RFG1/RFG2/RFG_TMP; ระบบจบโดยไม่มีข้อมูลให้ประมวลผล</td>
+          <td>Negative</td><td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>stock_type = 1 (รับเข้า)</td>
+          <td>BAPI คืน move_type ที่ map เป็น stock_type=1</td>
+          <td>1) ประมวลผล material ที่มีการรับเข้า</td>
+          <td>INSERT DM_TR_RFG1 + UPDATE DM_TR_RFG2 และ DM_TR_RFG3 SET ret_date = posting_date WHERE material_number=? AND ret_date IS NULL</td>
+          <td>Positive</td><td>BR-03,BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>stock_type = 2 (ตัดออก)</td>
+          <td>BAPI คืน move_type ที่ map เป็น stock_type=2</td>
+          <td>1) ประมวลผล material ที่มีการตัดออก</td>
+          <td>INSERT DM_TR_RFG2 (sale_date = posting_date) + UPDATE DM_TR_RFG1 SET ret_date WHERE material_number=? AND ret_date IS NULL</td>
+          <td>Positive</td><td>BR-03,BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>move_type ไม่ map เป็น 1/2 (stock_type อื่น/null)</td>
+          <td>move_type ที่ไม่พบ stock_type หรือ stock_type นอกเหนือ 1/2</td>
+          <td>1) ประมวลผล material ที่มี move_type ดังกล่าว</td>
+          <td>ไม่ INSERT RFG1/RFG2; บันทึกเฉพาะ DM_TR_RFG_TMP</td>
+          <td>Negative</td><td>BR-03,BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>material/move_type ซ้ำ (กันประมวลซ้ำ)</td>
+          <td>มี material_number ซ้ำติดกัน และ move_type ซ้ำติดกันจาก BAPI</td>
+          <td>1) ประมวลผลชุดข้อมูลที่มีค่าซ้ำ</td>
+          <td>ระบบข้าม record ที่ material_number/move_type ซ้ำตัวก่อนหน้า ไม่บันทึกซ้ำในรอบเดียวกัน</td>
+          <td>Negative</td><td>BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>กดปุ่ม ยกเลิก</td>
+          <td>เปิดจอ DM4I011</td>
+          <td>1) กดปุ่ม ยกเลิก</td>
+          <td>ปิดหน้าต่าง popup (window.close)</td>
+          <td>Positive</td><td>BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>BAPI ล้มเหลวสำหรับ material หนึ่ง</td>
+          <td>SAP คืน exception สำหรับ material บางตัว</td>
+          <td>1) ประมวลผลโดยมี material ที่ BAPI ล้มเหลว</td>
+          <td>ระบบ continue ข้าม material นั้น และประมวลผล material อื่นต่อ ไม่ล้มทั้งรอบ</td>
+          <td>Negative</td><td>BR-02</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>จอ DM4I011 ในระบบเดิมเป็น prototype (mockup) เท่านั้น:</strong> ไม่มี struts-config mapping และไม่มี Action class ผูกอยู่; ค่าฟอร์มทั้งหมดเป็น hard-coded; ปุ่ม <code>ประมวลผล</code> เรียกเพียง <code>window.confirm('ประมวลผลเรียบร้อย')</code> ไม่ได้เรียก server. <strong>ต้องยืนยันกับผู้ใช้</strong> ว่าจอนี้ต้องผูกเข้ากับตรรกะ <code>ProcessTurnAroundUtils.allProcess</code> (ที่อยู่ในชุด batch DM6P010) หรือไม่ และพารามิเตอร์ที่ต้องส่งจริง (หน่วยงาน, โครงการ, ช่วงเดือน/ปี, material number).</li>
+          <li><strong>ไม่มี client-side validation:</strong> <code>DM4I011frm.jsp</code> ไม่มี <code>validateForm()</code>. VR-01 (ต้องระบุช่วงเดือน/ปี) เป็นข้อเสนอ — <strong>ต้องยืนยัน</strong> ว่าระบบใหม่ต้องตรวจช่วงวันที่ก่อนประมวลผลหรือไม่ และข้อความ error ที่ต้องใช้.</li>
+          <li><strong>ความสัมพันธ์ของ material number:</strong> <code>DM_TR_RFG_TMP.MATERIAL_NUMBER</code> = <code>PROJ_CODE || MODEL_CODE || HOUSE_NO_STD</code> (สูงสุด 18 หลัก). ฟอร์ม DM4I011 ไม่มีช่อง material number — ตรรกะ allProcess รับ begin/end material เป็นพารามิเตอร์. <strong>ต้องยืนยัน</strong> ว่าจอใหม่ต้องมีเงื่อนไข material number หรือใช้เฉพาะหน่วยงาน/โครงการ/ช่วงเดือน.</li>
+          <li><strong>ตารางผลลัพธ์ที่กระทบ:</strong> การประมวลผล INSERT/UPDATE หลายตาราง (<code>DM_TR_RFG_TMP</code>, <code>DM_TR_RFG1</code>, <code>DM_TR_RFG2</code>, <code>DM_TR_RFG3</code>). โค้ดเดิมมีบางส่วน comment ปิดไว้ (truncate TMP, insert RFG3 ตอนท้าย, update stock_type) — <strong>ต้องยืนยัน</strong> ว่าระบบใหม่ต้องรวม logic ส่วน comment เหล่านั้นด้วยหรือไม่ (เช่น INSERT DM_TR_RFG3 จาก TMP, การ truncate ตารางพักก่อนรัน).</li>
+          <li><strong>ไม่มีคอลัมน์ status:</strong> สถานะ Turnaround สื่อด้วยค่าวันที่ <code>RET_DATE</code>/<code>POSTING_DATE</code> (BR-08) ไม่ใช่คอลัมน์สถานะ — เป็นข้อสังเกตเชิงออกแบบเมื่อ migrate.</li>
+          <li><strong>SAP dependency:</strong> ตรรกะจริงพึ่ง SAP BAPI Goodsmvt Getitems (<code>CallBapiGoodSmvt.getDataBapiGoodsmvtGetitems</code>). <strong>ต้องยืนยัน</strong> การเชื่อมต่อ SAP/Proxy ในระบบใหม่ และ mapping ของ pstngDate/material.</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0, 2</td><td><code>nha/dm/DM4I011.jsp</code></td><td>programID, pageType, FWStandard register</td></tr>
+        <tr><td>1, 4, 6, 9 (TC-02, TC-08)</td><td><code>nha/dm/DM4I011frm.jsp</code></td><td>ฟอร์ม prototype, ฟิลด์ verbatim, ปุ่ม ประมวลผล/ยกเลิก</td></tr>
+        <tr><td>3, 5, 7, 8, 9</td><td><code>nha/process/utils/ProcessTurnAroundUtils.java</code></td><td>method <code>allProcess</code> + helpers (insertDmTrRfgTmp/Rfg1/Rfg2); BR-01..BR-08</td></tr>
+        <tr><td>4 (DB Size), 5</td><td><code>db/existing_schema.sql</code></td><td>DM_TR_RFG_TMP, DM_TR_RFG1/2/3, DM_STOCK_MOVEMENT, CT_CONTRACT, CL_PROJECT, CL_MODEL</td></tr>
+        <tr><td>5 (BR-02), 8.3</td><td><code>CallBapiGoodSmvt.getDataBapiGoodsmvtGetitems</code> (bapiUtil.goodSmvt)</td><td>SAP BAPI Goodsmvt Getitems</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดแบบ verbatim จาก <code>nhaWEB/src/nha/process/utils/ProcessTurnAroundUtils.java</code> (จัด format เพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/JOIN/WHERE/`?`). จอ DM4I011 เป็น prototype ยังไม่ผูก SQL — SQL เหล่านี้คือ logic การประมวลผล Turnaround ที่จอนี้ตั้งใจสั่งรัน.</p>
+
+      <h3>A.1 allProcess (query สัญญา) — SELECT (ค้นสัญญาที่เข้าเงื่อนไขเพื่อประมวลผล Turnaround)</h3>
+      <pre>Select b.proj_id, b.proj_code, b.proj_name, c.model_code,
+       c.model_name, a.model_id, a.house_no_std, a.material_number, a.contract_type_code,
+       a.contract_date, a.sale_price
+  from ct_contract a, cl_project b, cl_model c
+ where a.proj_id = b.proj_id and a.proj_id = c.PROJ_ID
+   and b.proj_id = c.proj_id and a.model_id = c.model_id
+   and a.contract_type_code in ('50','20') and a.ct_status_code in ('A01','A03','A05')
+   and a.material_number between ? and ?    -- ถ้า beginMaterialNo และ endMaterialNo ไม่ null
+   and a.material_number = ?                -- ถ้า beginMaterialNo ระบุค่าเดียว (length &gt; 0)
+ order by a.material_number</pre>
+      <p class="note">Bind: <code>?1</code> = beginMaterialNo, <code>?2</code> = endMaterialNo (กรณี between); หรือ <code>?1</code> = beginMaterialNo (กรณี = เดี่ยว). WHERE material_number เป็น dynamic (ผูกเมื่อมีการระบุ material).</p>
+
+      <h3>A.2 SQL_QUERY_STOCK_TYPE — SELECT (แปลง move_type เป็น stock_type)</h3>
+      <pre>SELECT A.stock_type
+  FROM DM_STOCK_MOVEMENT A
+ WHERE A.move_type_code = ?</pre>
+      <p class="note">Bind: <code>?1</code> = move_type (bean.getStgeMov() ที่ได้จาก BAPI). คืน STOCK_TYPE ('1' รับเข้า / '2' ตัดออก).</p>
+
+      <h3>A.3 SQL_INSERT_INTO_DM_TR_RFG_TMP — INSERT (บันทึกตารางพักประมวลผล)</h3>
+      <pre>insert into DM_TR_RFG_TMP (proj_id, proj_code, proj_name, model_id, model_code, model_name, sub_model_id, house_no_std, contract_date,
+       posting_date, sale_price, move_type, material_number)
+values (?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">Bind: <code>?1</code> proj_id, <code>?2</code> proj_code, <code>?3</code> proj_name, <code>?4</code> model_id, <code>?5</code> model_code, <code>?6</code> model_name, <code>?7</code> sub_model_id (=null), <code>?8</code> house_no_std, <code>?9</code> contract_date, <code>?10</code> posting_date, <code>?11</code> sale_price, <code>?12</code> move_type (stgeMov), <code>?13</code> material_number.</p>
+
+      <h3>A.4 SQL_INSERT_INTO_DM_TR_RFG1 — INSERT (รับเข้า stock_type=1)</h3>
+      <pre>Insert into DM_TR_RFG1 (proj_id, proj_code, proj_name, model_id,
+       model_code, model_name, sub_model_id, house_no_std, sale_date,
+       sale_price, posting_date, material_number, contract_type_code)
+values (?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">Bind: <code>?1</code> proj_id, <code>?2</code> proj_code, <code>?3</code> proj_name, <code>?4</code> model_id, <code>?5</code> model_code, <code>?6</code> model_name, <code>?7</code> sub_model_id (=null), <code>?8</code> house_no_std, <code>?9</code> sale_date (=contract_date), <code>?10</code> sale_price, <code>?11</code> posting_date, <code>?12</code> material_number, <code>?13</code> contract_type_code.</p>
+
+      <h3>A.5 SQL_INSERT_INTO_DM_TR_RFG2 — INSERT (ตัดออก stock_type=2)</h3>
+      <pre>Insert into DM_TR_RFG2 (proj_id, proj_code, proj_name, model_id,
+       model_code, model_name, sub_model_id, house_no_std, sale_date,
+       sale_price, posting_date, material_number, contract_type_code)
+values (?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">Bind: <code>?1</code> proj_id, <code>?2</code> proj_code, <code>?3</code> proj_name, <code>?4</code> model_id, <code>?5</code> model_code, <code>?6</code> model_name, <code>?7</code> sub_model_id (=null), <code>?8</code> house_no_std, <code>?9</code> sale_date (=posting_date), <code>?10</code> sale_price, <code>?11</code> posting_date, <code>?12</code> material_number, <code>?13</code> contract_type_code.</p>
+
+      <h3>A.6 SQL_INSERT_INTO_DM_TR_RFG3 — INSERT...SELECT (จากตารางพัก กรณี stock_type=3)</h3>
+      <pre>Insert into DM_TR_RFG3 (proj_id, proj_code, proj_name, model_id,
+       model_code, model_name, sub_model_id, house_no_std, rent_month,
+       sale_price, posting_date, material_number)
+  select proj_id, proj_code, proj_name, model_id, model_code, model_name, sub_model_id,
+         house_no_std, contract_date, sale_price, posting_date, material_number
+    From DM_TR_RFG_TMP
+   WHERE stock_Type = '3' AND posting_date = ?
+   Order by proj_id, model_id, sub_model_id, house_no_std, contract_date</pre>
+      <p class="note">Bind: <code>?1</code> = posting_date (currentDate). หมายเหตุ: ในระบบเดิมการเรียก insert RFG3 ตอนท้ายถูก comment ปิดไว้ — ดูข้อ 10.</p>
+
+      <h3>A.7 SQL_UPDATE_DM_TR_RFG1 — UPDATE (ปิด ret_date)</h3>
+      <pre>UPDATE DM_TR_RFG1 SET ret_date = ? WHERE material_number = ? AND ret_date IS NULL</pre>
+      <p class="note">Bind: <code>?1</code> = ret_date (posting_date), <code>?2</code> = material_number. ใช้ตอน stock_type=2 (ตัดออก) เพื่อปิดรอบรับเข้าเดิม.</p>
+
+      <h3>A.8 SQL_UPDATE_DM_TR_RFG2 — UPDATE (ปิด ret_date)</h3>
+      <pre>UPDATE DM_TR_RFG2 SET ret_date = ? WHERE material_number = ? AND ret_date IS NULL</pre>
+      <p class="note">Bind: <code>?1</code> = ret_date (posting_date), <code>?2</code> = material_number. ใช้ตอน stock_type=1 (รับเข้า).</p>
+
+      <h3>A.9 SQL_UPDATE_DM_TR_RFG3 — UPDATE (ปิด ret_date)</h3>
+      <pre>UPDATE DM_TR_RFG3 SET ret_date = ? WHERE material_number = ? AND ret_date IS NULL</pre>
+      <p class="note">Bind: <code>?1</code> = ret_date (posting_date), <code>?2</code> = material_number. ใช้ตอน stock_type=1 (รับเข้า).</p>
+
+      <h3>A.10 SAP Integration</h3>
+      <table>
+        <tr><th>รายการ</th><th>รายละเอียด</th></tr>
+        <tr><td>ฟังก์ชัน BAPI</td><td>Goodsmvt Getitems (เรียกผ่าน <code>CallBapiGoodSmvt.getDataBapiGoodsmvtGetitems(BapiGoodsmvtGetitemsBean, ProxyProcessSapBean)</code>; bean ผลลัพธ์ <code>BapiGoodsmvtGetitemsExportBean</code>)</td></tr>
+        <tr><td>Trigger</td><td>เรียกในลูปของ <code>ProcessTurnAroundUtils.allProcess(...)</code> ต่อ material_number ที่ไม่ซ้ำ (กดปุ่ม ประมวลผล)</td></tr>
+        <tr><td>Input</td><td><code>pstngDateRaLow</code> = beginDate (ตั้งแต่ เดือน/ปี, yyyymmdd), <code>pstngDateRaHigh</code> = toDate (ถึง เดือน/ปี), <code>materrialRaLow</code> = material_number</td></tr>
+        <tr><td>Output</td><td>List ของ <code>BapiGoodsmvtGetitemsExportBean</code> → ใช้ <code>pstngDate</code> (posting date), <code>moveType</code>, <code>plant</code>, <code>stgeLoc</code>, <code>moveReas</code></td></tr>
+        <tr><td>ผู้เรียก (Java)</td><td><code>nha/process/utils/ProcessTurnAroundUtils.java</code> method <code>allProcess</code></td></tr>
+      </table>
+
+      <div class="doc-footer">
+        DM4I011 — ประมวลผล Turnaround · SA Document · Version 1.0 · 21/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

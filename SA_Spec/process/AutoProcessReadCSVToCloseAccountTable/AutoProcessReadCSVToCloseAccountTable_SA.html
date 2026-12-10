@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessReadCSVToCloseAccountTable - นำเข้าข้อมูลลูกหนี้ปิดบัญชีจากไฟล์ CSV (Read CSV To Close Account Table) (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>นำเข้าข้อมูลลูกหนี้ปิดบัญชีจากไฟล์ CSV (Read CSV To Close Account Table)</h1>
+      <p class="refid">Ref ID: AutoProcessReadCSVToCloseAccountTable &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessReadCSVToCloseAccountTable</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>นำเข้าข้อมูลลูกหนี้ปิดบัญชีจากไฟล์ CSV (Read CSV To Close Account Table) (Batch Job — Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessReadCSVToCloseAccountTable</code> / Engine: <code>readCSVFileToDb()</code> (อยู่ในคลาสเดียวกัน)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>11/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>11/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+<li><code>nhaWEB/src/nha/process/auto/AutoProcessReadCSVToCloseAccountTable.java</code> — Batch orchestrator + engine (<code>main()</code>, <code>readCSVFileToDb()</code>, <code>closeResources()</code>)</li>
+<li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> — <code>getJDBCConnection()</code> (บรรทัด 80-110)</li>
+<li><code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code> — <code>readLines(filePath, fileName)</code> / <code>encoding = "TIS620"</code></li>
+<li><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code> — <code>getDateFromGeneralDateThaiFormatEn()</code> (บรรทัด 1724-1743)</li>
+<li><code>nhaWEB/src/resources/AutoProcess.properties</code> — <code>jdbc_driver_class</code> / <code>jdbc_url</code> / <code>jdbc_username</code> / <code>jdbc_password</code></li>
+<li><code>nhaEJB/ejbModule/META-INF/ejb-modeler-schema.xml</code> — โครงสร้างตาราง <code>EX_F_AR_CLOSE_ACCOUNT_AR</code> (schema NHAFE)</li>
+<li><code>../nha-backend/db/existing_schema.sql</code> — ตรวจสอบชนิด/ขนาดคอลัมน์ (บรรทัด 38236)</li>
+<li><code>nhaWEB/src/nha/process/auto/AutoProcessReadCSVToApprovedBadDEBTTable.java</code> — คลาสฝาแฝด (โค้ดเหมือนกันทุกบรรทัด ต่างเฉพาะชื่อไฟล์ CSV และชื่อตาราง ใช้เปรียบเทียบที่มาของข้อความ log)</li>
+<li><code>nhaWEB/src/nha/process/test/TestReadWriteExcelFile.java</code> — คลาสทดลองที่เขียนลงตารางเดียวกัน (ไม่ใช่ job ที่ตั้งเวลารัน)</li>
+</ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+
+<p><strong>AutoProcessReadCSVToCloseAccountTable</strong> เป็นโปรแกรม Batch (Java <code>main()</code>) สำหรับ
+<strong>นำเข้าข้อมูลลูกหนี้ปิดบัญชี (Close Account AR)</strong> จากไฟล์ CSV ที่จัดเตรียมไว้ภายนอกระบบ
+เข้าสู่ตาราง <code>EX_F_AR_CLOSE_ACCOUNT_AR</code> ของฐานข้อมูล NHAFE</p>
+<ul>
+  <li><strong>ทำอะไร</strong> — อ่านไฟล์ <code>EX_F_AR_Close_account_AR.csv</code> ทั้งไฟล์ แปลงค่าบางคอลัมน์
+      (ปี พ.ศ. เป็น ค.ศ., รูปแบบวันที่, รูปแบบจำนวนเงิน) แล้วบันทึกลงตารางแบบ <em>Delete-then-Insert</em>
+      คือลบข้อมูลของงวด (ปีงบประมาณ + เดือน) นั้นทิ้งก่อน แล้วนำเข้าใหม่ทั้งหมด</li>
+  <li><strong>1 ไฟล์ = 1 งวด</strong> — คำสั่ง DELETE ใช้ค่า <code>FISCAL_YEAR</code> และ <code>MONTH</code> ของ
+      <em>แถวข้อมูลแรก</em> เพียงแถวเดียว (BR-07, BR-11)</li>
+  <li><strong>รันเมื่อไร</strong> — ไม่พบไฟล์ตั้งค่า scheduler ใดในระบบเดิมที่อ้างถึงคลาสนี้ จึงเป็นการเรียกด้วยมือ
+      หรือด้วย scheduler ของระบบปฏิบัติการภายนอก หลังจากวางไฟล์ CSV ไว้ใน path ที่กำหนด (ดู Section 10 ข้อ 1)</li>
+  <li><strong>ผลลัพธ์ปลายทาง</strong> — ตาราง <code>EX_F_AR_CLOSE_ACCOUNT_AR</code> มีข้อมูลของงวดที่นำเข้าล่าสุด
+      พร้อมคอลัมน์ <code>IMPORT_DATE</code> = <code>sysDate</code> ของรอบที่นำเข้า สำหรับให้ระบบรายงานผู้บริหาร (EIS) นำไปใช้ต่อ</li>
+  <li><strong>ไม่มีหน้าจอ</strong> — ไม่มี JSP, ไม่มี struts-config, ไม่มี form field, ไม่รับ argument</li>
+</ul>
+<div class="info-box">
+  <strong>ขอบเขตที่แคบมาก</strong> — ทั้งโปรแกรมมีเพียง 2 คำสั่ง SQL คือ DELETE และ INSERT บนตารางเดียว
+  ไม่มีการ SELECT ข้อมูลใด ๆ ไม่เชื่อมต่อ SAP และไม่เขียนไฟล์ผลลัพธ์ (ดู BR-12)
+</div>
+
+      <hr>
+      <h2 id="s2">2. Execution Context &amp; Actors</h2>
+
+<p>โปรแกรมนี้ไม่มีผู้ใช้ปลายทาง (end-user) ไม่มีหน้าจอ และไม่รับค่าจากผู้ใช้ ทำงานเป็น process เดียว ไม่มีการแบ่งงานขนาน
+(ไม่มี <code>processIndex</code> / ไม่มี <code>Thread.sleep</code>) ตั้งแต่ต้นจนจบอยู่ใน method เดียวคือ
+<code>readCSVFileToDb()</code></p>
+<table>
+  <tr><th style="width:290px">Actor / ระบบ</th><th>บทบาท</th></tr>
+  <tr><td>OS Scheduler / ผู้ดูแลระบบ</td><td>สั่งรัน <code>AutoProcessReadCSVToCloseAccountTable.main()</code> — ไม่ส่ง argument ใด ๆ</td></tr>
+  <tr><td><code>AutoProcessReadCSVToCloseAccountTable</code></td><td>ทำหน้าที่ทั้ง orchestrator และ engine ในคลาสเดียว ผ่าน method <code>readCSVFileToDb()</code></td></tr>
+  <tr><td>File System<br><code>D:\autoprocess\AutoProcessReadCSVToDB\csv</code></td><td>ที่เก็บไฟล์ CSV ต้นทาง <code>EX_F_AR_Close_account_AR.csv</code> (path ถูก hard code ไว้ในโค้ด)</td></tr>
+  <tr><td><code>FileMessagesUtils</code></td><td>อ่านไฟล์ทั้งไฟล์ออกมาเป็น <code>Collection</code> ของบรรทัด ด้วย encoding <code>TIS620</code></td></tr>
+  <tr><td><code>ProcessUtils</code></td><td>เปิด JDBC Connection ไปยัง Oracle โดยอ่านค่าจาก <code>AutoProcess.properties</code></td></tr>
+  <tr><td>Oracle DB (schema <code>NHAFE</code>)</td><td>ปลายทางของข้อมูล — ตาราง <code>EX_F_AR_CLOSE_ACCOUNT_AR</code> (DELETE + INSERT เท่านั้น)</td></tr>
+  <tr><td>ระบบรายงานผู้บริหาร (EIS)</td><td>ผู้ใช้ข้อมูลปลายทาง — อยู่นอก workspace นี้ ไม่พบโค้ดใดในระบบเดิมที่อ่านตารางนี้ (Section 10 ข้อ 9)</td></tr>
+  <tr><td><code>log4j</code> (Logger)</td><td>ช่องทางเดียวที่บันทึกข้อผิดพลาด — <code>log.debug</code> / <code>log.error</code> (ไม่มีการเขียนไฟล์ error)</td></tr>
+</table>
+<div class="info-box">
+  <strong>ไม่มีระบบภายนอก</strong> — ไม่มีการเรียก SAP / BAPI / RFC, ไม่มี email, ไม่มี SMS, ไม่มี report server
+  ตรวจสอบแล้วจาก import list และตัวโค้ดทั้งคลาส (BR-12)
+</div>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+
+<ul>
+  <li>มีไฟล์ <code>EX_F_AR_Close_account_AR.csv</code> วางอยู่ที่ <code>D:\autoprocess\AutoProcessReadCSVToDB\csv</code>
+      บนเครื่องที่รัน batch (path และชื่อไฟล์ hard code ในโค้ด ไม่ได้อยู่ใน properties)</li>
+  <li>ไฟล์เข้ารหัส <strong>TIS620</strong> (กำหนดตายตัวที่ <code>FileMessagesUtils.encoding</code>) และคั่นคอลัมน์ด้วยเครื่องหมาย <code>|</code> (pipe)</li>
+  <li><strong>บรรทัดที่ 1 ต้องเป็นชื่อคอลัมน์จริงของตาราง</strong> เรียงตามลำดับ
+      <code>FISCAL_YEAR|MONTH|BASE_LINE_DATE|PROJECT_ID|GL|CUSTOMER_NUMBER|CLOSE_ACCOUNT_AR|SPECIAL_REVENUE</code>
+      เพราะคำสั่ง SQL ถูกสร้างจากบรรทัดนี้โดยตรง (BR-01)</li>
+  <li>บรรทัดข้อมูลทุกบรรทัดต้องมีค่าครบทุกคอลัมน์ ไม่มีคอลัมน์ว่าง และไม่ปิดท้ายบรรทัดด้วย <code>|</code> (VR-02)</li>
+  <li>คอลัมน์จำนวนเงิน (<code>CLOSE_ACCOUNT_AR</code>, <code>SPECIAL_REVENUE</code>) ต้องมีจุดทศนิยมเสมอ มิฉะนั้นโปรแกรมจะหยุดด้วย
+      <code>ArrayIndexOutOfBoundsException</code> (VR-05)</li>
+  <li>ข้อมูลทั้งไฟล์ต้องเป็น <strong>งวดเดียวกัน</strong> (<code>FISCAL_YEAR</code> + <code>MONTH</code> ชุดเดียว) (BR-11)</li>
+  <li><code>AutoProcess.properties</code> ต้องชี้ <code>jdbc_url</code> / <code>jdbc_username</code> / <code>jdbc_password</code>
+      ไปยัง schema ที่มีตาราง <code>EX_F_AR_CLOSE_ACCOUNT_AR</code> อยู่แล้ว (batch ไม่สร้างตารางให้)</li>
+  <li>ผู้ใช้ฐานข้อมูลต้องมีสิทธิ์ <code>DELETE</code> และ <code>INSERT</code> บนตารางดังกล่าว</li>
+  <li>มี Oracle JDBC driver (<code>oracle.jdbc.driver.OracleDriver</code>) อยู่ใน classpath</li>
+</ul>
+
+      <hr>
+      <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+
+<h3>4.1 Command-line Arguments</h3>
+<div class="scroll-x">
+<table>
+  <tr><th style="width:110px">Argument</th><th style="width:240px">ความหมาย</th><th style="width:150px">ค่า / ช่วงค่า</th><th>หมายเหตุ</th></tr>
+  <tr><td><code>args[0..n]</code></td><td>ไม่มีการใช้งาน</td><td>—</td>
+      <td><code>main(String[] args)</code> ประกาศรับ <code>args</code> ตามรูปแบบมาตรฐานของ Java แต่ method
+      <code>readCSVFileToDb()</code> ที่ถูกเรียกต่อ <strong>ไม่รับพารามิเตอร์ใดเลย</strong>
+      จึงไม่มีการตรวจสอบ (guard) จำนวน argument และค่าที่ส่งมาจะถูกละเลยทั้งหมด</td></tr>
+</table>
+</div>
+<p class="note">โค้ดทั้งหมดของ <code>main()</code> คือ
+<code>new AutoProcessReadCSVToCloseAccountTable().readCSVFileToDb();</code> — ทุกค่าที่โปรแกรมต้องใช้มาจากไฟล์ CSV
+และ <code>AutoProcess.properties</code> เท่านั้น</p>
+
+<h3>4.2 โครงสร้างคอลัมน์ของไฟล์ CSV (แทน group / code map)</h3>
+<p>ลำดับคอลัมน์ในไฟล์คือตัวกำหนดทั้งชื่อคอลัมน์ใน SQL และกฎการแปลงค่า เพราะโค้ดอ้างถึงดัชนี <code>j</code> ของ array ที่ได้จาก
+<code>item.split("\\|")</code> โดยตรง</p>
+<div class="scroll-x">
+<table>
+  <tr><th style="width:60px">j</th><th style="width:190px">ชื่อคอลัมน์<br>(จากบรรทัด Header)</th><th style="width:150px">ชนิด / ขนาด<br>(existing_schema.sql)</th><th>การแปลงค่าในโค้ด</th></tr>
+  <tr><td>0</td><td><code>FISCAL_YEAR</code></td><td>VARCHAR2(6)</td><td>แปลง พ.ศ. เป็น ค.ศ. โดยลบ 543 และเก็บค่าไว้ในตัวแปร <code>fiYear</code> เพื่อใช้เป็น bind ของ DELETE (BR-03, BR-07)</td></tr>
+  <tr><td>1</td><td><code>MONTH</code></td><td>VARCHAR2(6)</td><td>ไม่แปลงค่า — เก็บค่าไว้ในตัวแปร <code>month</code> เพื่อใช้เป็น bind ของ DELETE (BR-07)</td></tr>
+  <tr><td>2</td><td><code>BASE_LINE_DATE</code></td><td>VARCHAR2(20)</td><td><code>dd/MM/yyyy</code> (พ.ศ.) แปลงเป็นสตริง <code>yyyyMMdd</code> (ค.ศ.) แบบต่อสตริง ไม่เติมศูนย์หน้า (BR-04)</td></tr>
+  <tr><td>3</td><td><code>PROJECT_ID</code></td><td>VARCHAR2(20)</td><td>ตัดอักขระ <code>/</code> และ <code>.</code> ออกทั้งหมด (BR-05)</td></tr>
+  <tr><td>4</td><td><code>GL</code></td><td>VARCHAR2(20)</td><td>ไม่แปลงค่า</td></tr>
+  <tr><td>5</td><td><code>CUSTOMER_NUMBER</code></td><td>VARCHAR2(20)</td><td>ไม่แปลงค่า</td></tr>
+  <tr><td>6</td><td><code>CLOSE_ACCOUNT_AR</code></td><td>VARCHAR2(20)</td><td>ตัด <code>,</code> ออก แล้วตรวจทศนิยมหลักแรก (BR-06)</td></tr>
+  <tr><td>7</td><td><code>SPECIAL_REVENUE</code></td><td>VARCHAR2(20)</td><td>ตัด <code>,</code> ออก แล้วตรวจทศนิยมหลักแรก (BR-06)</td></tr>
+  <tr><td>—</td><td><code>IMPORT_DATE</code></td><td>DATE</td><td>ไม่ได้มาจากไฟล์ — โค้ดต่อ <code>,sysDate</code> ไว้ใน VALUES ของ INSERT โดยตรง (BR-08)</td></tr>
+</table>
+</div>
+<p class="note">คอลัมน์ทั้ง 9 ตรงกับ <code>existing_schema.sql</code> (บรรทัด 38236) และ <code>ejb-modeler-schema.xml</code>
+ทุกคอลัมน์ ทั้งชื่อ ชนิด ขนาด และลำดับ — ไม่พบ mismatch ค่าทุกคอลัมน์ถูกส่งด้วย <code>setString()</code> ลงคอลัมน์ชนิด
+<code>VARCHAR2</code> จึงไม่มีการแปลงชนิดโดยปริยายฝั่ง Oracle</p>
+
+<h3>4.3 Derived Values (ค่าที่คำนวณขณะรัน)</h3>
+<div class="scroll-x">
+<table>
+  <tr><th style="width:150px">ค่า</th><th style="width:330px">ที่มา / สูตร</th><th style="width:170px">รูปแบบ</th><th>ตัวอย่าง</th></tr>
+  <tr><td><code>fiYear</code></td><td><code>String.valueOf(Integer.parseInt(strArr[0]) - 543)</code> ของแถวข้อมูลแรกเท่านั้น</td><td><code>yyyy</code> (ค.ศ.)</td><td><code>2566</code> &rarr; <code>2023</code></td></tr>
+  <tr><td><code>month</code></td><td><code>strArr[1]</code> ของแถวข้อมูลแรก (ไม่แปลงค่า)</td><td>ตามที่อยู่ในไฟล์</td><td><code>10</code> &rarr; <code>10</code></td></tr>
+  <tr><td><code>dataItemStr</code> (j = 2)</td><td><code>(Integer.parseInt(itemStrArr[2]) - 543) + itemStrArr[1] + itemStrArr[0]</code></td><td><code>yyyyMMdd</code> (ไม่เติมศูนย์หน้า)</td><td><code>05/03/2566</code> &rarr; <code>20230305</code><br><code>5/3/2566</code> &rarr; <code>202335</code></td></tr>
+  <tr><td><code>deleteSql</code></td><td>สร้างจาก <code>SQL_DELETE</code> + ชื่อคอลัมน์ 2 ตัวแรกของบรรทัด Header</td><td>SQL</td><td>ดูภาคผนวก A.1</td></tr>
+  <tr><td><code>query</code></td><td>สร้างจาก <code>SQL_INSERT</code> + ชื่อคอลัมน์ทั้งหมดของบรรทัด Header</td><td>SQL</td><td>ดูภาคผนวก A.2</td></tr>
+  <tr><td><code>IMPORT_DATE</code></td><td><code>sysDate</code> ของ Oracle (ประเมินตอน execute แต่ละ INSERT)</td><td>DATE</td><td>วันเวลาที่รัน batch</td></tr>
+  <tr><td><code>questionmarks</code></td><td><code>StringUtils.repeat("?,", strArr.length)</code> ตัด <code>,</code> ท้าย แล้วต่อ <code>,sysDate</code></td><td>ส่วน VALUES</td><td>8 คอลัมน์ &rarr; <code>?,?,?,?,?,?,?,?,sysDate</code></td></tr>
+</table>
+</div>
+
+<h3>4.4 Config File Keys</h3>
+<p>โปรแกรมไม่ได้อ่าน properties เอง แต่ได้รับผลจาก <code>ProcessUtils.getJDBCConnection()</code> ซึ่งอ่าน
+<code>AutoProcess.properties</code> ผ่าน <code>getAutoProcessResource()</code></p>
+<div class="scroll-x">
+<table>
+  <tr><th style="width:200px">Key</th><th style="width:380px">ค่า (verbatim จากไฟล์)</th><th>วัตถุประสงค์</th></tr>
+  <tr><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td>JDBC driver ที่ <code>Class.forName()</code> โหลด</td></tr>
+  <tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td><td>URL ของฐานข้อมูลปลายทาง (ถูกพิมพ์ออก <code>System.out</code> ทุกครั้งที่เชื่อมต่อ)</td></tr>
+  <tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ผู้ใช้ฐานข้อมูล (ถูกพิมพ์ออก <code>System.out</code> ทุกครั้งที่เชื่อมต่อ)</td></tr>
+  <tr><td><code>jdbc_password</code></td><td><code>fetest</code></td><td>รหัสผ่านฐานข้อมูล</td></tr>
+</table>
+</div>
+<div class="warn-box">
+  <strong>ไม่มีไฟล์ควบคุมของ batch เอง</strong> — ต่างจาก <code>AutoProcessDue</code> / <code>AutoProcessFine</code>
+  โปรแกรมนี้ไม่อ่านไฟล์โควตา (<code>quantity_*.txt</code>) ไม่มีการแบ่งงานขนาน และ
+  <strong>path ของไฟล์ CSV ไม่ได้อยู่ใน <code>AutoProcess.properties</code></strong> แต่เขียนตายตัวไว้ในโค้ด
+  (<code>"D:\autoprocess\AutoProcessReadCSVToDB\csv"</code>) — การย้ายเครื่องหรือเปลี่ยน drive ต้องแก้โค้ดและ compile ใหม่
+</div>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+
+<p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+<h3>5.1 การสร้างคำสั่ง SQL</h3>
+<p><span class="tag tag-br">BR-01</span> <strong>คำสั่ง SQL ถูกสร้างแบบ dynamic จากบรรทัด Header ของไฟล์ CSV ไม่ได้เขียนตายตัวในโค้ด</strong>
+(<code>readCSVFileToDb()</code> ช่วง <code>loopCount == 0</code>) — มีเพียง <em>ชื่อตาราง</em> เท่านั้นที่ hard code
+ส่วนรายชื่อคอลัมน์และจำนวน <code>?</code> คำนวณจากบรรทัดแรกของไฟล์ทั้งหมด</p>
+<pre>SQL_INSERT = "INSERT INTO ${table}(${keys}) VALUES(${values})"
+SQL_DELETE = "DELETE ${table} WHERE ${keys} = ${values}"
+
+${table}              = "ex_f_ar_close_account_ar"                     // hard code ทั้ง 2 คำสั่ง
+${keys}   (INSERT)    = StringUtils.join(strArr, ",") + ",IMPORT_DATE"     // strArr = บรรทัด Header
+${values} (INSERT)    = StringUtils.repeat("?,", strArr.length)            // "?,?,?,...,?,"
+                        .subSequence(0, length - 1) + ",sysDate"           // ตัด , ท้าย แล้วต่อ sysDate
+${keys}   (DELETE)    = StringUtils.join({strArr[0], strArr[1]}, " = ? and ")
+${values} (DELETE)    = "?"</pre>
+<p class="note">ผลลัพธ์ของ <code>${keys}</code> ฝั่ง DELETE คือ <code>FISCAL_YEAR = ? and MONTH</code> แล้วจึงถูกต่อท้ายด้วย
+<code> = ?</code> จาก template จนได้ <code>WHERE FISCAL_YEAR = ? and MONTH = ?</code> — โครงสร้างนี้ผูกกับสมมติฐานว่า
+2 คอลัมน์แรกของไฟล์คือคีย์ของงวดเสมอ ทั้ง 2 คำสั่งถูกพิมพ์ลง log ก่อนใช้งานด้วย
+<code>log.debug("QueryDelete: " + deleteSql)</code> และ <code>log.debug("Query: " + query)</code></p>
+
+<h3>5.2 การอ่านและแยกข้อมูลแต่ละบรรทัด</h3>
+<p><span class="tag tag-br">BR-02</span> <strong>1 บรรทัด = 1 record คั่นคอลัมน์ด้วย <code>|</code></strong>
+(<code>item.split("\\|")</code>) — ไฟล์ถูกอ่านเข้าหน่วยความจำทั้งไฟล์ในครั้งเดียวผ่าน
+<code>FileMessagesUtils.readLines()</code> ซึ่งใช้ <code>FileUtils.readLines(file, "TIS620")</code>
+พฤติกรรมสำคัญของ <code>String.split()</code> ใน Java คือ <strong>ตัดสตริงว่างท้าย array ทิ้ง</strong>
+ดังนั้นบรรทัดที่คอลัมน์สุดท้ายว่าง หรือปิดท้ายด้วย <code>|</code> จะได้ <code>strArr</code> สั้นกว่าจำนวนคอลัมน์จริง
+และดัชนีที่ขาดไปจะไม่ถูก <code>setString()</code> เลย (ผลกระทบดู VR-02)</p>
+
+<h3>5.3 การแปลงค่าแต่ละคอลัมน์</h3>
+<p><span class="tag tag-br">BR-03</span> <strong>คอลัมน์ที่ 0 (<code>FISCAL_YEAR</code>) แปลงปี พ.ศ. เป็น ค.ศ.</strong> —
+comment ในโค้ดระบุว่า <code>//String field แรก เป็น พศ. แปลงให้เป็น คศ.</code></p>
+<pre>if(j == 0){
+    dataItemStr = String.valueOf(Integer.parseInt(dataItemStr) - 543);
+    fiYear = dataItemStr;                     // เก็บไว้ใช้เป็น bind ตัวที่ 1 ของ DELETE
+}</pre>
+<p class="note">คอลัมน์ที่ 1 (<code>MONTH</code>) <strong>ไม่ถูกแปลงค่า</strong> โค้ดเพียงคัดลอกไปเก็บในตัวแปร <code>month</code>
+(comment ในโค้ดที่บรรทัดนี้เขียนว่า <code>//String field แรก เป็น พศ. แปลงให้เป็น คศ.</code> ซ้ำกับกรณี <code>j == 0</code>
+แต่ไม่มีการคำนวณใดเกิดขึ้นจริง)</p>
+
+<p><span class="tag tag-br">BR-04</span> <strong>คอลัมน์ที่ 2 (<code>BASE_LINE_DATE</code>) แปลง <code>dd/MM/yyyy</code> (พ.ศ.)
+เป็นสตริง <code>yyyyMMdd</code> (ค.ศ.) แบบต่อสตริง</strong></p>
+<pre>if(j == 2){
+    //แปลง String เป็น type Date
+    date = NhaDateTimeUtil.getDateFromGeneralDateThaiFormatEn(dataItemStr);
+    date = null;
+
+    //แปลง String date En
+    String[] itemStrArr = dataItemStr.split("\\/");
+    if(itemStrArr.length == 3){
+        dataItemStr = String.valueOf(Integer.parseInt(itemStrArr[2]) - 543) + itemStrArr[1] + itemStrArr[0];
+    }
+}</pre>
+<ul>
+  <li>ค่าที่บันทึกลงตารางเป็น <strong>สตริง</strong> ไม่ใช่ชนิด Date (คอลัมน์เป็น <code>VARCHAR2(20)</code>)</li>
+  <li><strong>ไม่มีการเติมศูนย์หน้า</strong> — ค่าที่ได้คือการนำสตริงมาต่อกันตรง ๆ ดังนั้น <code>05/03/2566</code> ได้
+      <code>20230305</code> แต่ <code>5/3/2566</code> ได้ <code>202335</code> ซึ่งไม่ใช่รูปแบบ <code>yyyyMMdd</code></li>
+  <li>ถ้าค่าที่ได้จาก <code>split("/")</code> ไม่ครบ 3 ส่วน (เช่นไม่มี <code>/</code> เลย) เงื่อนไข <code>if</code> ไม่ทำงาน
+      และค่าเดิมจากไฟล์จะถูกบันทึกลงตารางตามที่เป็น</li>
+  <li>บรรทัด <code>date = null;</code> ทำให้ผลลัพธ์จาก <code>getDateFromGeneralDateThaiFormatEn()</code> ถูกทิ้งทันที
+      และบล็อกที่เตรียมใช้ <code>pstm.setDate(index++, new java.sql.Date(date.getTime()))</code> ถูก comment ไว้ทั้งบล็อก
+      อย่างไรก็ตาม <strong>method ดังกล่าวยังถูกเรียกใช้จริง</strong> ถ้ารูปแบบวันที่ผิด <code>NhaDateTimeUtil</code> จะเขียน
+      <code>log.error("เกิดข้อผิดพลาด เปลี่ยนวันที่แบบไทย ให้เป็นอังกฤษ dd/MM/yyyyThai &gt; yyyyMMdd getGeneralEnglishFormatFromyyyyMMddThai ", ex)</code>
+      ลง log โดยที่ batch ยังทำงานต่อไปตามปกติ</li>
+</ul>
+
+<p><span class="tag tag-br">BR-05</span> <strong>คอลัมน์ที่ 3 (<code>PROJECT_ID</code>) ตัดอักขระ <code>/</code> และ <code>.</code> ออกทั้งหมด</strong></p>
+<pre>if(j == 3){
+    dataItemStr = dataItemStr.replaceAll("[\\/.]", "");
+}</pre>
+
+<p><span class="tag tag-br">BR-06</span> <strong>คอลัมน์ที่ 6 และ 7 (จำนวนเงิน) ตัดเครื่องหมายคั่นหลักพันออก แล้วตัดสินใจเก็บทศนิยม
+จาก "ทศนิยมหลักแรก" เพียงหลักเดียว</strong></p>
+<pre>if(j == 6 || j == 7){
+    //convert String to format currency number
+    String itemField = dataItemStr.replaceAll("[\\,]", "");
+    String[] itemStrArr = itemField.split("\\.");
+
+    int nubValue = Integer.parseInt(itemStrArr[1].substring(0,1));
+    if(nubValue&gt;0){
+        dataItemStr = itemField;          // เก็บทั้งจำนวน พร้อมทศนิยม
+    }else{
+        dataItemStr = itemStrArr[0];      // เก็บเฉพาะส่วนจำนวนเต็ม
+    }
+}</pre>
+<p class="note">ตัวอย่างผลลัพธ์ที่ได้จริงจากสูตรนี้ &mdash;
+<code>1,234.50</code> &rarr; <code>1234.50</code> (หลักแรก = 5) &nbsp;|&nbsp;
+<code>1,234.05</code> &rarr; <code>1234</code> (หลักแรก = 0 จึงตัดทิ้งทั้งทศนิยม ค่า .05 หายไป) &nbsp;|&nbsp;
+<code>1,234.00</code> &rarr; <code>1234</code>. ถ้าค่าไม่มีจุดทศนิยมเลย <code>itemStrArr</code> จะมีสมาชิกเดียว และ
+<code>itemStrArr[1]</code> จะเกิด <code>ArrayIndexOutOfBoundsException</code> (VR-05)</p>
+
+<h3>5.4 การล้างข้อมูลงวดเดิมและการบันทึก</h3>
+<p><span class="tag tag-br">BR-07</span> <strong>รูปแบบ Delete-then-Insert — DELETE ทำงานเพียงครั้งเดียวต่อการรัน 1 รอบ
+ที่จังหวะ <code>loopCount == 1</code></strong> (คือแถวข้อมูลแรกถัดจาก Header) โดยใช้ค่า <code>fiYear</code> และ
+<code>month</code> ที่เพิ่งอ่านจากแถวนั้น ลำดับการทำงานภายในแถวแรกตามลำดับจริงในโค้ดคือ</p>
+<ol>
+  <li>วน <code>for(j)</code> แปลงค่าและ <code>pstm.setString(j + 1, dataItemStr)</code> จนครบทุกคอลัมน์ของแถว
+      (ในรอบนี้เองที่ <code>fiYear</code> และ <code>month</code> ถูกกำหนดค่า)</li>
+  <li><code>pstmDelete.setString(1, fiYear); pstmDelete.setString(2, month); pstmDelete.executeUpdate();</code>
+      &mdash; ลบข้อมูลงวดนั้นออกจากตารางทั้งหมด</li>
+  <li><code>pstm.executeUpdate();</code> &mdash; INSERT แถวแรก</li>
+  <li>แถวถัดไปทั้งหมดทำเฉพาะขั้นตอนที่ 1 และ 3 (ไม่มีการ DELETE ซ้ำ)</li>
+</ol>
+
+<p><span class="tag tag-br">BR-08</span> <strong><code>IMPORT_DATE</code> ถูกเติมด้วย <code>sysDate</code> ของฐานข้อมูล
+ไม่ใช่เวลาของเครื่องที่รัน batch และไม่ใช่ bind parameter</strong> — โค้ดต่อสตริง <code>",sysDate"</code> เข้าไปใน
+ส่วน VALUES ของ INSERT โดยตรง ทำให้ทุกแถวได้เวลาตามจังหวะที่ Oracle execute คำสั่งนั้น (ต่างกันเล็กน้อยในแต่ละแถว)</p>
+
+<p><span class="tag tag-br">BR-09</span> <strong>ขอบเขต Transaction &mdash; ทั้งไฟล์เป็น 1 transaction (all-or-nothing)</strong>
+<code>conn.setAutoCommit(false)</code> ถูกเรียกทันทีหลังเปิด connection และ <code>conn.commit()</code> ถูกเรียกเพียงครั้งเดียว
+หลังจบ loop ทุกบรรทัด ไม่มี commit รายบรรทัด &mdash; ต่างจาก <code>AutoProcessDue</code> ที่ commit ต่อ 1 สัญญา
+ข้อยกเว้นที่ทำให้ขอบเขตนี้ไม่สมบูรณ์คือ RuntimeException ซึ่งไม่มีบล็อก <code>catch</code> รองรับ จึงข้ามการ rollback
+ไปปิด connection ทันที และเกิด implicit COMMIT ของข้อมูลบางส่วน (VR-05)</p>
+
+<h3>5.5 การกำหนดสถานะ (Status Code-Logic)</h3>
+<p><span class="tag tag-br">BR-10</span> <strong>ตาราง <code>EX_F_AR_CLOSE_ACCOUNT_AR</code> ไม่มีคอลัมน์สถานะ</strong>
+&mdash; ไม่มี <code>STATUS</code>, <code>DELETE_FLAG</code>, <code>ACTIVE_FLAG</code> หรือ <code>UPDATE_DATE</code>
+สถานะของข้อมูลถูกตีความจากค่าใน 3 คอลัมน์ต่อไปนี้แทน</p>
+<table>
+  <tr><th style="width:220px">คอลัมน์</th><th>ค่าที่มีความหมายอย่างไร</th></tr>
+  <tr><td><code>FISCAL_YEAR</code> + <code>MONTH</code></td><td>ระบุงวดของข้อมูล เป็นคีย์เดียวที่ใช้ลบข้อมูลเก่า — แถวที่มีคู่ค่านี้เหมือนกันถือเป็นชุดเดียวกันทั้งหมด</td></tr>
+  <tr><td><code>IMPORT_DATE</code></td><td>ระบุรอบการนำเข้า ถ้าแถวในงวดเดียวกันมี <code>IMPORT_DATE</code> ต่างกัน แสดงว่า DELETE ไม่ได้ทำงาน (ดู VR-01) หรือไฟล์ถูกแยกนำเข้าหลายรอบ</td></tr>
+</table>
+<p class="note">ไม่มีการบันทึกประวัติการรัน — ต่างจาก <code>AutoProcessDue</code> ที่เขียน <code>CL_AUTO_PROCESS_LOG</code>
+โปรแกรมนี้ไม่เขียนตาราง log ใด ๆ หลักฐานเดียวที่ยืนยันว่ารันสำเร็จคือค่า <code>IMPORT_DATE</code> ในตาราง และไฟล์ log4j</p>
+
+<h3>5.6 ข้อจำกัดของไฟล์นำเข้าและการเชื่อมต่อภายนอก</h3>
+<p><span class="tag tag-br">BR-11</span> <strong>ไฟล์ 1 ไฟล์ต้องเป็นข้อมูลงวดเดียว</strong> เพราะ DELETE ใช้ค่าจากแถวข้อมูลแรก
+เพียงแถวเดียว ถ้าไฟล์มีหลายงวดปนกัน ระบบจะลบเฉพาะงวดของแถวแรก แล้ว INSERT ข้อมูลของทุกงวดต่อท้าย
+ทำให้งวดอื่นที่มีอยู่เดิมในตารางกลายเป็นข้อมูลซ้ำ</p>
+
+<p><span class="tag tag-br">BR-12</span> <strong>ไม่มี integration ภายนอกใด ๆ</strong> &mdash; ตรวจสอบจาก import list
+และโค้ดทั้งคลาสแล้ว ไม่มีการเรียก SAP / BAPI / RFC, ไม่มี email, ไม่มี SMS, ไม่มี report server และไม่เขียนไฟล์ผลลัพธ์
+เส้นทางข้อมูลมีทิศทางเดียวคือ <em>ไฟล์ CSV &rarr; ตาราง Oracle</em> การส่งต่อไปยังระบบรายงานผู้บริหาร (EIS)
+เกิดขึ้นโดยระบบปลายทางอ่านตารางนี้เอง ซึ่งอยู่นอกขอบเขตของ workspace นี้</p>
+
+      <hr>
+      <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+
+<p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+<div class="scroll-x">
+<table>
+  <tr><th style="width:80px">ID</th><th style="width:310px">เงื่อนไข</th><th style="width:330px">ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+
+  <tr><td><span class="tag tag-vr">VR-01</span></td>
+      <td>บรรทัดที่อ่านมาว่างหรือเป็น null<br><code>GenericValidator.isBlankOrNull(item)</code></td>
+      <td><em>ไม่มีข้อความใด ๆ</em> (ไม่เขียน log และไม่เขียนไฟล์)</td>
+      <td><strong>ข้าม 1 บรรทัด</strong> (record-level) แต่ <code>loopCount++</code> ยังทำงาน จึงมีผลต่อการนับลำดับบรรทัด
+      &mdash; ถ้าบรรทัดที่ 2 ของไฟล์เป็นบรรทัดว่าง จังหวะ <code>loopCount == 1</code> จะตกที่บรรทัดว่างนั้น
+      ทำให้ <strong>คำสั่ง DELETE ไม่ถูกเรียกเลยทั้งรอบ</strong> และข้อมูลใหม่จะถูกต่อท้ายข้อมูลงวดเดิม</td></tr>
+
+  <tr><td><span class="tag tag-vr">VR-02</span></td>
+      <td>ค่าคอลัมน์ใดคอลัมน์หนึ่งว่าง (<code>GenericValidator.isBlankOrNull(dataItemStr)</code>)
+      หรือบรรทัดปิดท้ายด้วย <code>|</code> ทำให้ <code>split()</code> คืน array สั้นกว่าจำนวนคอลัมน์ (BR-02)</td>
+      <td><em>ไม่มีข้อความของตัวโปรแกรมเอง</em> &mdash; ถ้าเกิด SQLException ข้อความจะเป็นของ Oracle JDBC
+      เช่น <code>Missing IN or OUT parameter at index::</code></td>
+      <td><strong>ไม่เรียก <code>pstm.setString(j + 1, ...)</code> ของคอลัมน์นั้น</strong> ผลต่างกันตามลำดับแถว:<br>
+      &bull; <em>แถวข้อมูลแรก</em> &mdash; parameter ยังไม่เคยถูกผูกค่า &rarr; SQLException &rarr; เข้าเส้นทาง VR-03 (ยกเลิกทั้งไฟล์)<br>
+      &bull; <em>แถวที่ 2 เป็นต้นไป</em> &mdash; JDBC ยังจำค่าที่ผูกไว้จากแถวก่อนหน้า &rarr; <strong>INSERT สำเร็จโดยได้ค่าของแถวก่อนหน้ามาแทน
+      ไม่เป็น NULL และไม่มีข้อความเตือนใด ๆ</strong> (ข้อมูลผิดแบบเงียบ)</td></tr>
+
+  <tr><td><span class="tag tag-vr">VR-03</span></td>
+      <td><code>SQLException</code> ใด ๆ ระหว่างการทำงาน (DELETE, INSERT, prepareStatement, commit หรือ getJDBCConnection)</td>
+      <td><code>Can't insert data EX_F_AR_Close_account_AR.csv file to data base in row = </code> + <code>loopCount</code></td>
+      <td><strong>ยกเลิกทั้งไฟล์ (batch-level abort)</strong> &mdash; <code>conn.rollback()</code> &rarr;
+      <code>log.error(...)</code> &rarr; <code>throw ex</code> ออกจาก <code>main()</code>
+      ข้อความถูกเขียนลง log4j เท่านั้น ไม่มีไฟล์ error</td></tr>
+
+  <tr><td><span class="tag tag-vr">VR-04</span></td>
+      <td><code>IOException</code> จาก <code>FileMessagesUtils.readLines()</code> &mdash; ไม่พบไฟล์ CSV, ไม่พบโฟลเดอร์
+      หรืออ่านไฟล์ไม่ได้</td>
+      <td><code>Can't insert data EX_F_AR_Close_account_AR.csv file to data base in row = </code> + <code>loopCount</code><br>
+      (ก่อนหน้านั้น <code>FileMessagesUtils</code> เขียน <code>เกิดข้อผิดพลาด ในการใช้งาน IO </code> ไว้ด้วย)</td>
+      <td><strong>จบการทำงานแบบเงียบ</strong> &mdash; ข้อผิดพลาดถูก catch แล้ว <strong>ไม่ rethrow และไม่เรียก
+      <code>conn.rollback()</code></strong> โปรแกรมไหลเข้า <code>finally</code> ตามปกติ ซึ่งยังเขียน
+      <code>log.debug("Insert >>> Succesfully.")</code> ออกมาเหมือนกรณีสำเร็จ
+      (ในกรณีนี้ยังไม่มีคำสั่ง SQL ใดถูกรัน ข้อมูลในตารางจึงไม่เปลี่ยนแปลง)</td></tr>
+
+  <tr><td><span class="tag tag-vr">VR-05</span></td>
+      <td><code>RuntimeException</code> ระหว่างแปลงค่า ที่พบได้จริงคือ<br>
+      &bull; <code>NumberFormatException</code> ที่ <code>j == 0</code> (FISCAL_YEAR ไม่ใช่ตัวเลข) หรือ <code>j == 2</code> (ปีในวันที่ไม่ใช่ตัวเลข)<br>
+      &bull; <code>ArrayIndexOutOfBoundsException</code> ที่ <code>j == 6</code> / <code>j == 7</code> เมื่อค่าจำนวนเงินไม่มีจุดทศนิยม (BR-06)</td>
+      <td><em>ไม่มีข้อความของตัวโปรแกรม</em> &mdash; stack trace ของ JVM ถูกส่งออกจาก <code>main()</code></td>
+      <td><strong>ยกเลิกทันทีโดยไม่ rollback</strong> &mdash; <code>catch</code> ในโค้ดมีเฉพาะ <code>IOException</code> และ
+      <code>SQLException</code> จึงไม่มีบล็อกใดรับ RuntimeException โปรแกรมข้ามไปที่ <code>finally</code> ซึ่งเรียก
+      <code>closeResources(rs, pstm, conn)</code> ทันที
+      <strong>คำสั่ง DELETE และ INSERT ของแถวก่อนหน้าที่ทำไปแล้วจะค้างอยู่ใน transaction</strong>
+      และตามที่เอกสาร Oracle JDBC Developer's Guide ระบุไว้ (หัวข้อ Closing the Connection) การเรียก
+      <code>close()</code> ขณะ <code>autoCommit = false</code> และยังมี transaction ค้าง จะทำ
+      <strong>implicit COMMIT</strong> &mdash; ผลคือ <strong>ข้อมูลถูกนำเข้าเพียงบางส่วน</strong>
+      ซึ่งขัดกับเจตนา all-or-nothing ของ BR-09 (ดู Section 10 ข้อ 6)</td></tr>
+
+  <tr><td><span class="tag tag-vr">VR-06</span></td>
+      <td>เปิด connection ไม่สำเร็จ (<code>ProcessUtils.getJDBCConnection()</code> โยน <code>SQLException</code>)
+      ขณะที่ตัวแปร <code>conn</code> ยังเป็น <code>null</code></td>
+      <td><code>เกิดข้อผิดพลาด</code> (จาก <code>ProcessUtils</code>) แล้วตามด้วย stack trace ของ <code>NullPointerException</code></td>
+      <td><strong>ยกเลิกทันที</strong> &mdash; บล็อก <code>catch(SQLException ex)</code> เรียก <code>conn.rollback()</code>
+      เป็นคำสั่งแรกโดยไม่ตรวจ null ทำให้เกิด <code>NullPointerException</code> ทับ SQLException ต้นทาง
+      <strong>ข้อความ <code>Can't insert data ... in row = 0</code> จะไม่ถูกเขียนลง log เลย</strong>
+      ทำให้สาเหตุจริง (ฐานข้อมูลเชื่อมต่อไม่ได้) หาได้ยากจากปลายทาง</td></tr>
+</table>
+</div>
+<div class="warn-box">
+  <strong>ข้อสังเกตเรื่องข้อความ</strong> &mdash; ข้อความของ VR-03 และ VR-04 ระบุชื่อไฟล์เป็น
+  <code>EX_F_AR_Close_account_AR.csv</code> ซึ่ง<strong>ตรงกับไฟล์ที่โปรแกรมนี้อ่านจริง</strong>
+  ข้อความชุดเดียวกันนี้ปรากฏในคลาสฝาแฝด <code>AutoProcessReadCSVToApprovedBadDEBTTable</code> ด้วย
+  (คลาสนั้นอ่านไฟล์ <code>EX_F_AR_APPROVED_BAD_DEBT_AR.csv</code> แต่เขียน log เป็นชื่อไฟล์ของคลาสนี้)
+  จึงต้องระวังเมื่อตรวจ log ของระบบเดิม: <strong>ตัวข้อความอย่างเดียวไม่พอที่จะบอกว่ามาจาก batch ตัวใด</strong>
+  สิ่งที่แยกให้ได้คือรูปแบบ log ของระบบเดิม <code>log4j.appender.stdout.layout.ConversionPattern=%5p %d{dd MMM HH:mm:ss}[%t]%20F:%4L-&gt; %m%n</code>
+  (<code>nhaEJB/ejbModule/log4j.properties</code>) ซึ่งมี <code>%F</code> = ชื่อไฟล์ source จึงพิมพ์
+  <code>AutoProcessReadCSVToCloseAccountTable.java</code> นำหน้าข้อความเสมอ
+  เอกสารนี้คัดลอกข้อความมาตามที่ปรากฏในโค้ดทุกตัวอักษร (ดู Section 10 ข้อ 5)
+</div>
+<p class="note"><strong>ไม่มีการเขียนไฟล์รายงานข้อผิดพลาด</strong> &mdash; ต่างจาก <code>AutoProcessDue</code>
+(<code>can_not_due_list.txt</code>) โปรแกรมนี้ไม่เรียก <code>FileMessagesUtils.writeLines()</code> เลย
+ข้อผิดพลาดทุกชนิดปรากฏเฉพาะใน log4j และ <code>System.out</code> เท่านั้น</p>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+
+<h3>7.1 ระดับ Batch (Orchestration)</h3>
+<ol>
+  <li><code>main()</code> ถูกเรียกโดยไม่มี argument แล้วเรียก <code>readCSVFileToDb()</code> ต่อทันที</li>
+  <li>เปิด JDBC Connection ผ่าน <code>ProcessUtils.getJDBCConnection()</code> ซึ่งอ่านค่าจาก <code>AutoProcess.properties</code>
+      และพิมพ์ URL กับ Username ออกทาง <code>System.out</code></li>
+  <li><code>conn.setAutoCommit(false)</code> &mdash; เปิด transaction เดียวครอบทั้งไฟล์ (BR-09)</li>
+  <li>อ่านไฟล์ <code>EX_F_AR_Close_account_AR.csv</code> จาก path ที่ hard code ไว้ ทั้งไฟล์เข้าหน่วยความจำ
+      ด้วย encoding <code>TIS620</code> &mdash; ถ้าไม่พบไฟล์จะเข้าเส้นทาง VR-04</li>
+  <li>วนอ่านทีละบรรทัดตามลำดับในไฟล์ โดยนับด้วยตัวแปร <code>loopCount</code> (เริ่มที่ 0)
+      <ul>
+        <li><code>loopCount == 0</code> &mdash; ถือเป็นบรรทัด Header ใช้สร้างคำสั่ง DELETE และ INSERT พร้อม
+            <code>prepareStatement()</code> ทั้งสองคำสั่ง (BR-01)</li>
+        <li><code>loopCount &gt;= 1</code> &mdash; เป็นบรรทัดข้อมูล เข้าสู่ขั้นตอนระดับ record ตามข้อ 7.2</li>
+      </ul></li>
+  <li>เมื่อวนครบทุกบรรทัด เรียก <code>conn.commit()</code> ครั้งเดียว</li>
+  <li><code>finally</code> เรียก <code>closeResources(rs, pstm, conn)</code> แล้วเขียน
+      <code>log.debug("Insert &gt;&gt;&gt; Succesfully.")</code> &mdash; บรรทัดนี้ถูกเขียนทุกครั้งไม่ว่าจะสำเร็จหรือไม่ (VR-04)</li>
+</ol>
+<p class="note">ดูภาพประกอบที่ <strong>8.1 Batch Process Flow</strong></p>
+
+<h3>7.2 ระดับ Record (ต่อ 1 บรรทัดข้อมูล)</h3>
+<ol>
+  <li>ถ้าบรรทัดว่าง &rarr; ข้าม แต่ <code>loopCount</code> ยังเดินต่อ (VR-01)</li>
+  <li><code>split("|")</code> แยกคอลัมน์ออกเป็น <code>strArr</code> (BR-02)</li>
+  <li>วนทีละคอลัมน์ <code>j = 0 .. strArr.length - 1</code>
+      <ul>
+        <li>ถ้าค่าคอลัมน์ว่าง &rarr; ข้ามการ bind ของคอลัมน์นั้นทั้งหมด (VR-02)</li>
+        <li><code>j = 0</code> แปลง พ.ศ. เป็น ค.ศ. และเก็บ <code>fiYear</code> (BR-03)</li>
+        <li><code>j = 1</code> เก็บ <code>month</code> ไว้เฉย ๆ ไม่แปลงค่า</li>
+        <li><code>j = 2</code> แปลงวันที่เป็นสตริง <code>yyyyMMdd</code> (BR-04)</li>
+        <li><code>j = 3</code> ตัด <code>/</code> และ <code>.</code> ออกจากรหัสโครงการ (BR-05)</li>
+        <li><code>j = 6, 7</code> ตัดเครื่องหมายคั่นหลักพัน แล้วตัดสินใจเก็บทศนิยม (BR-06)</li>
+        <li>ปิดท้ายด้วย <code>pstm.setString(j + 1, dataItemStr)</code></li>
+      </ul></li>
+  <li>ถ้าเป็นแถวข้อมูลแรก (<code>loopCount == 1</code>) &rarr; ผูกค่า <code>fiYear</code>, <code>month</code> แล้วรัน DELETE
+      ล้างข้อมูลงวดเดิมทั้งหมด (BR-07)</li>
+  <li><code>pstm.executeUpdate()</code> &mdash; INSERT แถวนั้นลงตาราง โดย <code>IMPORT_DATE</code> ได้ค่าจาก
+      <code>sysDate</code> (BR-08)</li>
+  <li><code>loopCount++</code> แล้ววนอ่านบรรทัดถัดไป &mdash; <strong>ไม่มี commit รายบรรทัด</strong></li>
+</ol>
+<p class="note">ดูภาพประกอบที่ <strong>8.2 Per-Record Validation / Decision Logic</strong> และลำดับการเรียกระหว่างระบบที่
+<strong>8.3 Sequence</strong></p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Batch Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="1310" viewBox="0 0 760 1310" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessReadCSVToCloseAccountTable Batch Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;760&quot; pageHeight=&quot;1310&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม AutoProcessReadCSVTo-&amp;lt;br&amp;gt;CloseAccountTable.main()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;เชื่อมต่อฐานข้อมูล Oracle (JDBC)&amp;lt;br&amp;gt;ProcessUtils.getJDBCConnection()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;conn.setAutoCommit(false)&amp;lt;br&amp;gt;1 Transaction ต่อ 1 ไฟล์ (BR-09)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;อ่านไฟล์ CSV ทั้งไฟล์ (TIS620)&amp;lt;br&amp;gt;EX_F_AR_Close_account_AR.csv&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;อ่านไฟล์สำเร็จ? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;บรรทัดที่ 1 = Header (ชื่อคอลัมน์)&amp;lt;br&amp;gt;สร้าง SQL DELETE + INSERT (BR-01)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;DELETE EX_F_AR_CLOSE_ACCOUNT_AR&amp;lt;br&amp;gt;ครั้งเดียวตอน loopCount = 1 (BR-06)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;วนทุกบรรทัดข้อมูล : แปลงค่า + INSERT&amp;lt;br&amp;gt;(BR-02..BR-05, VR-01, VR-02)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;เกิด SQLException? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;820&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;เกิด RuntimeException? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;conn.commit()&amp;lt;br&amp;gt;ยืนยันข้อมูลทั้งไฟล์ (BR-09)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;closeResources(rs, pstm, conn)&amp;lt;br&amp;gt;log.debug 'Insert &amp;gt;&amp;gt;&amp;gt; Succesfully.'&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;จบการทำงาน&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;log.error &quot;Can't insert data ... row = 0&quot;&amp;lt;br&amp;gt;ไม่ rollback / ไม่ throw → จบเงียบ&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;430&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;conn.rollback() + log.error&amp;lt;br&amp;gt;throw ex → ยกเลิกทั้งไฟล์&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;830&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ไม่ถูก catch → ไม่ rollback&amp;lt;br&amp;gt;close() → ข้อมูลบางส่วนถูก commit&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;930&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;nt1&quot; value=&quot;ค่าเชื่อมต่อฐานข้อมูล : AutoProcess.properties&amp;lt;br&amp;gt;jdbc_driver_class = oracle.jdbc.driver.OracleDriver&amp;lt;br&amp;gt;jdbc_url = jdbc:oracle:thin:@192.168.142.137:1521:fedb10&amp;lt;br&amp;gt;jdbc_username = nhafe  /  jdbc_password = fetest&amp;lt;br&amp;gt;ไม่มี argument : main(String[] args) ไม่ถูกนำไปใช้&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;verticalAlign=top;align=left;fillColor=#fff9d6;strokeColor=#d6b656;fontSize=10;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;100&quot; width=&quot;350&quot; height=&quot;95&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;nt2&quot; value=&quot;ไฟล์นำเข้า : EX_F_AR_Close_account_AR.csv&amp;lt;br&amp;gt;Path : D:\autoprocess\AutoProcessReadCSVToDB\csv (Hard code)&amp;lt;br&amp;gt;Encoding : TIS620 (FileMessagesUtils.readLines)&amp;lt;br&amp;gt;ตัวคั่นคอลัมน์ : | (pipe)&amp;lt;br&amp;gt;บรรทัดที่ 1 = ชื่อคอลัมน์จริงของตาราง (8 คอลัมน์)&amp;lt;br&amp;gt;บรรทัดที่ 2 เป็นต้นไป = ข้อมูล (1 บรรทัด = 1 record)&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;verticalAlign=top;align=left;fillColor=#fff9d6;strokeColor=#d6b656;fontSize=10;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;285&quot; width=&quot;350&quot; height=&quot;110&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed5&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed6&quot; value=&quot;IOException&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed10&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed11&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;e2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed12&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed13&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;e3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;nt1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;nt2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="760" height="1310" fill="#ffffff"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,490 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,455 L400,455" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,570 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,670 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,770 L170,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,890 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,855 L400,855" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,990 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,955 L400,955" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1070 L170,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M300,145 L370,147.5" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M300,345 L370,340" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<text x="186" y="505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="340" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">IOException</text>
+<text x="186" y="905" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ไม่</text>
+<text x="340" y="846" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ใช่</text>
+<text x="186" y="1005" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ไม่</text>
+<text x="340" y="946" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ใช่</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="37" text-anchor="middle" dominant-baseline="central" font-size="11">เริ่ม AutoProcessReadCSVTo-</text>
+<text x="170" y="53" text-anchor="middle" dominant-baseline="central" font-size="11">CloseAccountTable.main()</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="137" text-anchor="middle" dominant-baseline="central" font-size="11">เชื่อมต่อฐานข้อมูล Oracle (JDBC)</text>
+<text x="170" y="153" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessUtils.getJDBCConnection()</text>
+<rect x="40" y="220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="237" text-anchor="middle" dominant-baseline="central" font-size="11">conn.setAutoCommit(false)</text>
+<text x="170" y="253" text-anchor="middle" dominant-baseline="central" font-size="11">1 Transaction ต่อ 1 ไฟล์ (BR-09)</text>
+<polygon points="58,320 300,320 282,370 40,370" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="337" text-anchor="middle" dominant-baseline="central" font-size="11">อ่านไฟล์ CSV ทั้งไฟล์ (TIS620)</text>
+<text x="170" y="353" text-anchor="middle" dominant-baseline="central" font-size="11">EX_F_AR_Close_account_AR.csv</text>
+<polygon points="170,420 280,455 170,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="455" text-anchor="middle" dominant-baseline="central" font-size="11">อ่านไฟล์สำเร็จ? (VR-04)</text>
+<rect x="40" y="520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="537" text-anchor="middle" dominant-baseline="central" font-size="11">บรรทัดที่ 1 = Header (ชื่อคอลัมน์)</text>
+<text x="170" y="553" text-anchor="middle" dominant-baseline="central" font-size="11">สร้าง SQL DELETE + INSERT (BR-01)</text>
+<polygon points="58,620 300,620 282,670 40,670" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="637" text-anchor="middle" dominant-baseline="central" font-size="11">DELETE EX_F_AR_CLOSE_ACCOUNT_AR</text>
+<text x="170" y="653" text-anchor="middle" dominant-baseline="central" font-size="11">ครั้งเดียวตอน loopCount = 1 (BR-06)</text>
+<rect x="40" y="720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="737" text-anchor="middle" dominant-baseline="central" font-size="11">วนทุกบรรทัดข้อมูล : แปลงค่า + INSERT</text>
+<text x="170" y="753" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-02..BR-05, VR-01, VR-02)</text>
+<polygon points="170,820 280,855 170,890 60,855" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="855" text-anchor="middle" dominant-baseline="central" font-size="11">เกิด SQLException? (VR-03)</text>
+<polygon points="170,920 280,955 170,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="955" text-anchor="middle" dominant-baseline="central" font-size="11">เกิด RuntimeException? (VR-05)</text>
+<rect x="40" y="1020" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1037" text-anchor="middle" dominant-baseline="central" font-size="11">conn.commit()</text>
+<text x="170" y="1053" text-anchor="middle" dominant-baseline="central" font-size="11">ยืนยันข้อมูลทั้งไฟล์ (BR-09)</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1137" text-anchor="middle" dominant-baseline="central" font-size="11">closeResources(rs, pstm, conn)</text>
+<text x="170" y="1153" text-anchor="middle" dominant-baseline="central" font-size="11">log.debug 'Insert &gt;&gt;&gt; Succesfully.'</text>
+<rect x="40" y="1220" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1245" text-anchor="middle" dominant-baseline="central" font-size="11">จบการทำงาน</text>
+<rect x="400" y="430" width="300" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="550" y="447" text-anchor="middle" dominant-baseline="central" font-size="11">log.error "Can't insert data ... row = 0"</text>
+<text x="550" y="463" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ rollback / ไม่ throw → จบเงียบ</text>
+<rect x="400" y="830" width="300" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="550" y="847" text-anchor="middle" dominant-baseline="central" font-size="11">conn.rollback() + log.error</text>
+<text x="550" y="863" text-anchor="middle" dominant-baseline="central" font-size="11">throw ex → ยกเลิกทั้งไฟล์</text>
+<rect x="400" y="930" width="300" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="550" y="947" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ถูก catch → ไม่ rollback</text>
+<text x="550" y="963" text-anchor="middle" dominant-baseline="central" font-size="11">close() → ข้อมูลบางส่วนถูก commit</text>
+<path d="M370,100 L706,100 L720,114 L720,195 L370,195 Z" fill="#fff9d6" stroke="#d6b656"/>
+<path d="M706,100 L706,114 L720,114" fill="none" stroke="#d6b656"/>
+<text x="378" y="116" font-size="10" fill="#5f5320">ค่าเชื่อมต่อฐานข้อมูล : AutoProcess.properties</text>
+<text x="378" y="131" font-size="10" fill="#5f5320">jdbc_driver_class = oracle.jdbc.driver.OracleDriver</text>
+<text x="378" y="146" font-size="10" fill="#5f5320">jdbc_url = jdbc:oracle:thin:@192.168.142.137:1521:fedb10</text>
+<text x="378" y="161" font-size="10" fill="#5f5320">jdbc_username = nhafe  /  jdbc_password = fetest</text>
+<text x="378" y="176" font-size="10" fill="#5f5320">ไม่มี argument : main(String[] args) ไม่ถูกนำไปใช้</text>
+<path d="M370,285 L706,285 L720,299 L720,395 L370,395 Z" fill="#fff9d6" stroke="#d6b656"/>
+<path d="M706,285 L706,299 L720,299" fill="none" stroke="#d6b656"/>
+<text x="378" y="301" font-size="10" fill="#5f5320">ไฟล์นำเข้า : EX_F_AR_Close_account_AR.csv</text>
+<text x="378" y="316" font-size="10" fill="#5f5320">Path : D:\autoprocess\AutoProcessReadCSVToDB\csv (Hard code)</text>
+<text x="378" y="331" font-size="10" fill="#5f5320">Encoding : TIS620 (FileMessagesUtils.readLines)</text>
+<text x="378" y="346" font-size="10" fill="#5f5320">ตัวคั่นคอลัมน์ : | (pipe)</text>
+<text x="378" y="361" font-size="10" fill="#5f5320">บรรทัดที่ 1 = ชื่อคอลัมน์จริงของตาราง (8 คอลัมน์)</text>
+<text x="378" y="376" font-size="10" fill="#5f5320">บรรทัดที่ 2 เป็นต้นไป = ข้อมูล (1 บรรทัด = 1 record)</text>
+</svg>
+
+      </div>
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="1330" viewBox="0 0 800 1330" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessReadCSVToCloseAccountTable Per-Record Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;800&quot; pageHeight=&quot;1330&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;รับ 1 บรรทัดจากไฟล์ CSV&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;บรรทัดว่าง / null? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;loopCount = 0 (บรรทัด Header)?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;split(&quot;|&quot;) แยกคอลัมน์ (BR-02)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;ค่าคอลัมน์ j ว่าง? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;j = 0  FISCAL_YEAR&amp;lt;br&amp;gt;แปลง พ.ศ. − 543 (BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;j = 2  BASE_LINE_DATE&amp;lt;br&amp;gt;dd/MM/yyyy → yyyyMMdd (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;j = 3  PROJECT_ID&amp;lt;br&amp;gt;ตัด &quot;/&quot; และ &quot;.&quot; ออก (BR-05)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;j = 6, 7  จำนวนเงิน : ตัด &quot;,&quot;&amp;lt;br&amp;gt;ทศนิยมหลักแรก = 0 → ตัดทิ้ง (BR-06)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;pstm.setString(j + 1, dataItemStr)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;920&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;loopCount = 1 (แถวข้อมูลแรก)?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;INSERT EX_F_AR_CLOSE_ACCOUNT_AR&amp;lt;br&amp;gt;IMPORT_DATE = sysDate (BR-08)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;loopCount++ → อ่านบรรทัดถัดไป&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve1&quot; value=&quot;ข้ามทั้งบรรทัด แต่ loopCount++ เดินต่อ&amp;lt;br&amp;gt;บรรทัดที่ 2 ว่าง → DELETE ไม่ทำงาน&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;130&quot; width=&quot;340&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;vp1&quot; value=&quot;สร้าง SQL DELETE + INSERT จากชื่อคอลัมน์&amp;lt;br&amp;gt;แล้วอ่านบรรทัดถัดไป (BR-01)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;230&quot; width=&quot;340&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve2&quot; value=&quot;ไม่เรียก setString(j+1)  →  แถวข้อมูลแรก :&amp;lt;br&amp;gt;SQLException / แถวถัดไป : ค่าค้างจากแถวก่อน&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;430&quot; width=&quot;340&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;vio1&quot; value=&quot;DELETE EX_F_AR_CLOSE_ACCOUNT_AR&amp;lt;br&amp;gt;WHERE FISCAL_YEAR = ? and MONTH = ? (BR-07)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;1030&quot; width=&quot;340&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed2&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed3&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;ve1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed4&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed5&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;vp1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed7&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed8&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;ve2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed13&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed14&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed15&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;vio1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;vio1&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="800" height="1330" fill="#ffffff"/>
+<path d="M190,70 L190,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,190 L190,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M320,155 L420,155" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,290 L190,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M320,255 L420,255" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,370 L190,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,490 L190,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M320,455 L420,455" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,570 L190,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,670 L190,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,770 L190,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,870 L190,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,970 L190,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,1090 L190,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M320,1055 L420,1055" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M190,1170 L190,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M590,1080 L590,1145 L340,1145" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<text x="206" y="205" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ไม่</text>
+<text x="370" y="146" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ใช่</text>
+<text x="206" y="305" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ไม่</text>
+<text x="370" y="246" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ใช่</text>
+<text x="206" y="505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ไม่</text>
+<text x="370" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ใช่</text>
+<text x="206" y="1105" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ไม่</text>
+<text x="370" y="1046" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ใช่</text>
+<rect x="40" y="20" width="300" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="190" y="45" text-anchor="middle" dominant-baseline="central" font-size="11">รับ 1 บรรทัดจากไฟล์ CSV</text>
+<polygon points="190,120 320,155 190,190 60,155" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190" y="155" text-anchor="middle" dominant-baseline="central" font-size="11">บรรทัดว่าง / null? (VR-01)</text>
+<polygon points="190,220 320,255 190,290 60,255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190" y="255" text-anchor="middle" dominant-baseline="central" font-size="11">loopCount = 0 (บรรทัด Header)?</text>
+<rect x="40" y="320" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190" y="345" text-anchor="middle" dominant-baseline="central" font-size="11">split("|") แยกคอลัมน์ (BR-02)</text>
+<polygon points="190,420 320,455 190,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190" y="455" text-anchor="middle" dominant-baseline="central" font-size="11">ค่าคอลัมน์ j ว่าง? (VR-02)</text>
+<rect x="40" y="520" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190" y="537" text-anchor="middle" dominant-baseline="central" font-size="11">j = 0  FISCAL_YEAR</text>
+<text x="190" y="553" text-anchor="middle" dominant-baseline="central" font-size="11">แปลง พ.ศ. − 543 (BR-03)</text>
+<rect x="40" y="620" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190" y="637" text-anchor="middle" dominant-baseline="central" font-size="11">j = 2  BASE_LINE_DATE</text>
+<text x="190" y="653" text-anchor="middle" dominant-baseline="central" font-size="11">dd/MM/yyyy → yyyyMMdd (BR-04)</text>
+<rect x="40" y="720" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190" y="737" text-anchor="middle" dominant-baseline="central" font-size="11">j = 3  PROJECT_ID</text>
+<text x="190" y="753" text-anchor="middle" dominant-baseline="central" font-size="11">ตัด "/" และ "." ออก (BR-05)</text>
+<rect x="40" y="820" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190" y="837" text-anchor="middle" dominant-baseline="central" font-size="11">j = 6, 7  จำนวนเงิน : ตัด ","</text>
+<text x="190" y="853" text-anchor="middle" dominant-baseline="central" font-size="11">ทศนิยมหลักแรก = 0 → ตัดทิ้ง (BR-06)</text>
+<rect x="40" y="920" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190" y="945" text-anchor="middle" dominant-baseline="central" font-size="11">pstm.setString(j + 1, dataItemStr)</text>
+<polygon points="190,1020 320,1055 190,1090 60,1055" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190" y="1055" text-anchor="middle" dominant-baseline="central" font-size="11">loopCount = 1 (แถวข้อมูลแรก)?</text>
+<polygon points="58,1120 340,1120 322,1170 40,1170" fill="#fff2cc" stroke="#d6b656"/>
+<text x="190" y="1137" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT EX_F_AR_CLOSE_ACCOUNT_AR</text>
+<text x="190" y="1153" text-anchor="middle" dominant-baseline="central" font-size="11">IMPORT_DATE = sysDate (BR-08)</text>
+<rect x="40" y="1220" width="300" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="190" y="1245" text-anchor="middle" dominant-baseline="central" font-size="11">loopCount++ → อ่านบรรทัดถัดไป</text>
+<rect x="420" y="130" width="340" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="590" y="147" text-anchor="middle" dominant-baseline="central" font-size="11">ข้ามทั้งบรรทัด แต่ loopCount++ เดินต่อ</text>
+<text x="590" y="163" text-anchor="middle" dominant-baseline="central" font-size="11">บรรทัดที่ 2 ว่าง → DELETE ไม่ทำงาน</text>
+<rect x="420" y="230" width="340" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="590" y="247" text-anchor="middle" dominant-baseline="central" font-size="11">สร้าง SQL DELETE + INSERT จากชื่อคอลัมน์</text>
+<text x="590" y="263" text-anchor="middle" dominant-baseline="central" font-size="11">แล้วอ่านบรรทัดถัดไป (BR-01)</text>
+<rect x="420" y="430" width="340" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="590" y="447" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่เรียก setString(j+1)  →  แถวข้อมูลแรก :</text>
+<text x="590" y="463" text-anchor="middle" dominant-baseline="central" font-size="11">SQLException / แถวถัดไป : ค่าค้างจากแถวก่อน</text>
+<polygon points="438,1030 760,1030 742,1080 420,1080" fill="#fff2cc" stroke="#d6b656"/>
+<text x="590" y="1047" text-anchor="middle" dominant-baseline="central" font-size="11">DELETE EX_F_AR_CLOSE_ACCOUNT_AR</text>
+<text x="590" y="1063" text-anchor="middle" dominant-baseline="central" font-size="11">WHERE FISCAL_YEAR = ? and MONTH = ? (BR-07)</text>
+</svg>
+
+      </div>
+      <h3>8.3 Sequence (Batch &harr; File &harr; JDBC &harr; DB)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="612" viewBox="0 0 1200 612" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessReadCSVToCloseAccountTable Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1200&quot; pageHeight=&quot;612&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l1&quot; value=&quot;OS Scheduler / ผู้ดูแลระบบ&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;15&quot; y=&quot;20&quot; width=&quot;210&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l2&quot; value=&quot;AutoProcessReadCSVTo-&amp;lt;br&amp;gt;CloseAccountTable (Batch main)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;235&quot; y=&quot;20&quot; width=&quot;210&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l3&quot; value=&quot;FileMessagesUtils&amp;lt;br&amp;gt;(File System)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;475&quot; y=&quot;20&quot; width=&quot;210&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l4&quot; value=&quot;ProcessUtils&amp;lt;br&amp;gt;(JDBC Connection)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;715&quot; y=&quot;20&quot; width=&quot;210&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l5&quot; value=&quot;Oracle DB : NHAFE&amp;lt;br&amp;gt;EX_F_AR_CLOSE_ACCOUNT_AR&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;955&quot; y=&quot;20&quot; width=&quot;210&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms1&quot; value=&quot;1. รัน main() (ไม่มี argument — args ไม่ถูกใช้งาน)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms2&quot; value=&quot;2. ProcessUtils.getJDBCConnection() — อ่าน AutoProcess.properties (jdbc_url / jdbc_username / jdbc_password)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms3&quot; value=&quot;3. คืนค่า java.sql.Connection&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms4&quot; value=&quot;4. conn.setAutoCommit(false) — เปิด Transaction เดียวทั้งไฟล์ (BR-09)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms5&quot; value=&quot;5. readLines(&quot;D:\autoprocess\AutoProcessReadCSVToDB\csv&quot;, &quot;EX_F_AR_Close_account_AR.csv&quot;)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms6&quot; value=&quot;6. Collection ของทุกบรรทัด (TIS620) — ถ้าไม่พบไฟล์ → IOException (VR-04)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms7&quot; value=&quot;7. prepareStatement DELETE + INSERT ที่สร้างจากบรรทัด Header (BR-01)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms8&quot; value=&quot;8. executeUpdate() DELETE WHERE FISCAL_YEAR = ? and MONTH = ? (ครั้งเดียว ตอน loopCount = 1, BR-07)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms9&quot; value=&quot;9. executeUpdate() INSERT 1 ครั้งต่อ 1 บรรทัดข้อมูล (IMPORT_DATE = sysDate, BR-08)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms10&quot; value=&quot;10. SQLException (ถ้ามี) → conn.rollback() + throw ex (VR-03)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l5&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms11&quot; value=&quot;11. conn.commit() — ยืนยันข้อมูลทั้งไฟล์&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ms12&quot; value=&quot;12. closeResources(rs, pstm, conn) + log.debug &quot;Insert &amp;gt;&amp;gt;&amp;gt; Succesfully.&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="1200" height="612" fill="#ffffff"/>
+<path d="M120,72 L120,592" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M340,72 L340,592" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M580,72 L580,592" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M820,72 L820,592" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M1060,72 L1060,592" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M120,110 L340,110" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,150 L820,150" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M820,190 L340,190" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340,230 L1060,230" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,270 L580,270" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M580,310 L340,310" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340,350 L1060,350" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,390 L1060,390" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,430 L1060,430" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M1060,470 L340,470" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340,510 L1060,510" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,550 L1060,550" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<text x="230" y="100" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">1. รัน main() (ไม่มี argument — args ไม่ถูกใช้งาน)</text>
+<text x="580" y="140" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">2. ProcessUtils.getJDBCConnection() — อ่าน AutoProcess.properties (jdbc_url / jdbc_username / jdbc_password)</text>
+<text x="580" y="180" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">3. คืนค่า java.sql.Connection</text>
+<text x="700" y="220" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">4. conn.setAutoCommit(false) — เปิด Transaction เดียวทั้งไฟล์ (BR-09)</text>
+<text x="460" y="260" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">5. readLines("D:\autoprocess\AutoProcessReadCSVToDB\csv", "EX_F_AR_Close_account_AR.csv")</text>
+<text x="460" y="300" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">6. Collection ของทุกบรรทัด (TIS620) — ถ้าไม่พบไฟล์ → IOException (VR-04)</text>
+<text x="700" y="340" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">7. prepareStatement DELETE + INSERT ที่สร้างจากบรรทัด Header (BR-01)</text>
+<text x="700" y="380" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">8. executeUpdate() DELETE WHERE FISCAL_YEAR = ? and MONTH = ? (ครั้งเดียว ตอน loopCount = 1, BR-07)</text>
+<text x="700" y="420" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">9. executeUpdate() INSERT 1 ครั้งต่อ 1 บรรทัดข้อมูล (IMPORT_DATE = sysDate, BR-08)</text>
+<text x="700" y="460" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">10. SQLException (ถ้ามี) → conn.rollback() + throw ex (VR-03)</text>
+<text x="700" y="500" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">11. conn.commit() — ยืนยันข้อมูลทั้งไฟล์</text>
+<text x="700" y="540" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">12. closeResources(rs, pstm, conn) + log.debug "Insert &gt;&gt;&gt; Succesfully."</text>
+<rect x="15" y="20" width="210" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="120" y="46" text-anchor="middle" dominant-baseline="central" font-size="11">OS Scheduler / ผู้ดูแลระบบ</text>
+<rect x="235" y="20" width="210" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="340" y="38" text-anchor="middle" dominant-baseline="central" font-size="11">AutoProcessReadCSVTo-</text>
+<text x="340" y="54" text-anchor="middle" dominant-baseline="central" font-size="11">CloseAccountTable (Batch main)</text>
+<rect x="475" y="20" width="210" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="580" y="38" text-anchor="middle" dominant-baseline="central" font-size="11">FileMessagesUtils</text>
+<text x="580" y="54" text-anchor="middle" dominant-baseline="central" font-size="11">(File System)</text>
+<rect x="715" y="20" width="210" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="820" y="38" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessUtils</text>
+<text x="820" y="54" text-anchor="middle" dominant-baseline="central" font-size="11">(JDBC Connection)</text>
+<rect x="955" y="20" width="210" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1060" y="38" text-anchor="middle" dominant-baseline="central" font-size="11">Oracle DB : NHAFE</text>
+<text x="1060" y="54" text-anchor="middle" dominant-baseline="central" font-size="11">EX_F_AR_CLOSE_ACCOUNT_AR</text>
+</svg>
+
+      </div>
+      <p class="note">ไฟล์ <code>.svg</code> ทั้ง 3 รูปในโฟลเดอร์เดียวกับเอกสารนี้เป็นต้นฉบับที่แก้ไขได้
+      (draw.io / VS Code "Draw.io Integration") โดย XML ของไดอะแกรมฝังอยู่ใน attribute <code>content</code> ของ SVG</p>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+
+<p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+<div class="scroll-x">
+<table>
+  <tr><th style="width:70px">ID</th><th style="width:220px">คำอธิบาย</th><th style="width:230px">Pre-condition</th><th style="width:230px">Steps</th><th style="width:300px">Expected result</th><th style="width:80px">ชนิด</th><th style="width:110px">Covers</th></tr>
+
+  <tr><td><span class="tag tag-tc">TC-01</span></td><td>นำเข้าไฟล์ปกติครบถ้วน (happy path)</td>
+      <td>ไฟล์ CSV ถูกต้อง 1 Header + 10 บรรทัดข้อมูล งวดเดียวกัน ตารางว่าง</td>
+      <td>รัน <code>AutoProcessReadCSVToCloseAccountTable</code></td>
+      <td>ตารางมี 10 แถว ค่าครบทุกคอลัมน์ <code>IMPORT_DATE</code> เป็นวันเวลาที่รัน log ขึ้น <code>Insert &gt;&gt;&gt; Succesfully.</code></td>
+      <td>Positive</td><td>BR-01, BR-02, BR-08, BR-09</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-02</span></td><td>รันซ้ำงวดเดิม ต้องล้างของเดิมก่อน</td>
+      <td>ตารางมีข้อมูลงวด 2023/10 อยู่ 10 แถวจากการรันครั้งก่อน</td>
+      <td>รันซ้ำด้วยไฟล์งวด 2023/10 ที่มี 8 บรรทัดข้อมูล</td>
+      <td>ตารางเหลือ 8 แถวของงวด 2023/10 เท่านั้น (ไม่ใช่ 18) ทุกแถวมี <code>IMPORT_DATE</code> ของรอบล่าสุด</td>
+      <td>Positive</td><td>BR-07</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-03</span></td><td>แปลงปีงบประมาณ พ.ศ. เป็น ค.ศ.</td>
+      <td>ไฟล์มี <code>FISCAL_YEAR</code> = <code>2566</code></td>
+      <td>รัน batch แล้วตรวจค่าในตาราง</td>
+      <td><code>FISCAL_YEAR</code> ในตารางเป็น <code>2023</code> และ DELETE ใช้ค่า <code>2023</code> เป็น bind ตัวที่ 1</td>
+      <td>Positive</td><td>BR-03, BR-07</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-04</span></td><td>คอลัมน์ MONTH ต้องไม่ถูกแปลงค่า</td>
+      <td>ไฟล์มี <code>MONTH</code> = <code>10</code></td>
+      <td>รัน batch แล้วตรวจค่าในตาราง</td>
+      <td><code>MONTH</code> ในตารางเป็น <code>10</code> เท่าเดิม (ไม่ถูกลบ 543 แม้ comment ในโค้ดจะเขียนไว้เหมือน <code>j == 0</code>)</td>
+      <td>Positive</td><td>BR-03</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-05</span></td><td>แปลงวันที่แบบ 2 หลักครบ</td>
+      <td>ไฟล์มี <code>BASE_LINE_DATE</code> = <code>05/03/2566</code></td>
+      <td>รัน batch แล้วตรวจค่าในตาราง</td>
+      <td>ค่าในตารางเป็น <code>20230305</code></td>
+      <td>Positive</td><td>BR-04</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-06</span></td><td>วันที่ที่วัน/เดือนเป็นหลักเดียว</td>
+      <td>ไฟล์มี <code>BASE_LINE_DATE</code> = <code>5/3/2566</code></td>
+      <td>รัน batch แล้วตรวจค่าในตาราง</td>
+      <td>ค่าในตารางเป็น <code>202335</code> (ไม่ใช่ <code>20230305</code>) เพราะโค้ดไม่เติมศูนย์หน้า &mdash; ยืนยันพฤติกรรมจริงของระบบเดิม</td>
+      <td>Negative</td><td>BR-04</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-07</span></td><td>วันที่ผิดรูปแบบ ไม่มีเครื่องหมาย <code>/</code></td>
+      <td>ไฟล์มี <code>BASE_LINE_DATE</code> = <code>20230305</code></td>
+      <td>รัน batch แล้วตรวจค่าและ log</td>
+      <td>ค่าเดิม <code>20230305</code> ถูกบันทึกลงตารางตามที่เป็น และ log มี
+      <code>เกิดข้อผิดพลาด เปลี่ยนวันที่แบบไทย ให้เป็นอังกฤษ dd/MM/yyyyThai &gt; yyyyMMdd getGeneralEnglishFormatFromyyyyMMddThai </code>
+      แต่ batch ทำงานต่อจนจบ</td>
+      <td>Negative</td><td>BR-04</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-08</span></td><td>ตัดอักขระในรหัสโครงการ</td>
+      <td>ไฟล์มี <code>PROJECT_ID</code> = <code>10/20.30</code></td>
+      <td>รัน batch แล้วตรวจค่าในตาราง</td>
+      <td>ค่าในตารางเป็น <code>102030</code></td>
+      <td>Positive</td><td>BR-05</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-09</span></td><td>จำนวนเงินที่ทศนิยมหลักแรกมากกว่า 0</td>
+      <td>ไฟล์มี <code>CLOSE_ACCOUNT_AR</code> = <code>1,234.50</code></td>
+      <td>รัน batch แล้วตรวจค่าในตาราง</td>
+      <td>ค่าในตารางเป็น <code>1234.50</code> (คงทศนิยมไว้)</td>
+      <td>Positive</td><td>BR-06</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-10</span></td><td>จำนวนเงินที่ทศนิยมหลักแรกเป็น 0 &mdash; ทศนิยมหาย</td>
+      <td>ไฟล์มี <code>CLOSE_ACCOUNT_AR</code> = <code>1,234.05</code></td>
+      <td>รัน batch แล้วตรวจค่าในตาราง</td>
+      <td>ค่าในตารางเป็น <code>1234</code> &mdash; ค่า <code>.05</code> หายไปตามตรรกะระบบเดิม (ต้องยืนยันความตั้งใจ &mdash; Section 10 ข้อ 4)</td>
+      <td>Negative</td><td>BR-06</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-11</span></td><td>จำนวนเงินไม่มีจุดทศนิยม</td>
+      <td>ไฟล์มี <code>SPECIAL_REVENUE</code> = <code>1234</code> (ไม่มี <code>.</code>)</td>
+      <td>รัน batch</td>
+      <td>เกิด <code>ArrayIndexOutOfBoundsException</code> ที่ <code>itemStrArr[1]</code> โปรแกรมหยุดทันทีโดยไม่ rollback
+      และไม่มีข้อความ <code>Can't insert data ...</code> ใน log</td>
+      <td>Negative</td><td>VR-05, BR-06</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-12</span></td><td>FISCAL_YEAR ไม่ใช่ตัวเลข</td>
+      <td>ไฟล์มี <code>FISCAL_YEAR</code> = <code>25xx</code></td>
+      <td>รัน batch</td>
+      <td>เกิด <code>NumberFormatException</code> ที่ <code>j == 0</code> โปรแกรมหยุดทันทีโดยไม่ rollback</td>
+      <td>Negative</td><td>VR-05, BR-03</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-13</span></td><td>มีบรรทัดว่างคั่นกลางไฟล์</td>
+      <td>ไฟล์มีบรรทัดว่าง 1 บรรทัดอยู่ระหว่างบรรทัดข้อมูลที่ 5 และ 6</td>
+      <td>รัน batch แล้วนับจำนวนแถวในตาราง</td>
+      <td>บรรทัดว่างถูกข้าม ตารางได้จำนวนแถวเท่ากับจำนวนบรรทัดข้อมูลจริง ไม่มี error</td>
+      <td>Positive</td><td>VR-01</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-14</span></td><td>บรรทัดที่ 2 ของไฟล์เป็นบรรทัดว่าง &mdash; DELETE ไม่ทำงาน</td>
+      <td>ตารางมีข้อมูลงวด 2023/10 เดิมอยู่ 10 แถว และไฟล์ใหม่มีบรรทัดว่างต่อจาก Header ทันที</td>
+      <td>รัน batch ด้วยไฟล์งวด 2023/10 ที่มี 8 บรรทัดข้อมูล</td>
+      <td>ตารางมี 18 แถว (ของเดิม 10 + ใหม่ 8) เพราะจังหวะ <code>loopCount == 1</code> ตกที่บรรทัดว่าง
+      คำสั่ง DELETE จึงไม่ถูกเรียกเลย ตรวจพบได้จาก <code>IMPORT_DATE</code> ที่มี 2 ค่าในงวดเดียวกัน</td>
+      <td>Negative</td><td>VR-01, BR-07, BR-10</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-15</span></td><td>แถวข้อมูลแรกมีคอลัมน์ว่าง / ปิดท้ายด้วย <code>|</code></td>
+      <td>บรรทัดข้อมูลแรกมี <code>SPECIAL_REVENUE</code> ว่าง</td>
+      <td>รัน batch</td>
+      <td>เกิด SQLException (เช่น <code>Missing IN or OUT parameter at index::</code>) &rarr; <code>conn.rollback()</code>
+      &rarr; log มี <code>Can't insert data EX_F_AR_Close_account_AR.csv file to data base in row = 1</code>
+      &rarr; ข้อยกเว้นถูกโยนออก ตารางไม่เปลี่ยนแปลงเลย</td>
+      <td>Negative</td><td>VR-02, VR-03, BR-09</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-16</span></td><td>คอลัมน์ว่างที่แถวกลางไฟล์ &mdash; ค่าค้างจากแถวก่อนหน้า</td>
+      <td>บรรทัดข้อมูลที่ 1 มี <code>GL</code> = <code>410100</code> และบรรทัดที่ 2 มี <code>GL</code> ว่าง</td>
+      <td>รัน batch แล้วตรวจค่า <code>GL</code> ของแถวที่ 2 ในตาราง</td>
+      <td>แถวที่ 2 ได้ <code>GL</code> = <code>410100</code> (ค่าของแถวก่อนหน้า) <strong>ไม่ใช่ NULL</strong>
+      และไม่มีข้อความเตือนใด ๆ &mdash; เป็นข้อมูลผิดแบบเงียบที่ต้องดักด้วยการตรวจไฟล์ต้นทาง</td>
+      <td>Negative</td><td>VR-02, BR-02</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-17</span></td><td>ไม่พบไฟล์ CSV</td>
+      <td>ลบไฟล์ <code>EX_F_AR_Close_account_AR.csv</code> ออกจากโฟลเดอร์</td>
+      <td>รัน batch แล้วอ่าน log</td>
+      <td>log มี <code>เกิดข้อผิดพลาด ในการใช้งาน IO </code> และ
+      <code>Can't insert data EX_F_AR_Close_account_AR.csv file to data base in row = 0</code>
+      ตามด้วย <code>Insert &gt;&gt;&gt; Succesfully.</code> โปรแกรมจบด้วย exit code ปกติ ตารางไม่เปลี่ยนแปลง</td>
+      <td>Negative</td><td>VR-04</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-18</span></td><td>เชื่อมต่อฐานข้อมูลไม่ได้</td>
+      <td>แก้ <code>jdbc_url</code> ใน <code>AutoProcess.properties</code> ให้ชี้ไปยัง host ที่ไม่มีอยู่จริง</td>
+      <td>รัน batch แล้วอ่าน log</td>
+      <td>log มี <code>เกิดข้อผิดพลาด</code> จาก <code>ProcessUtils</code> ตามด้วย <code>NullPointerException</code>
+      ที่บรรทัด <code>conn.rollback()</code> และ <strong>ไม่มี</strong> ข้อความ <code>Can't insert data ... in row = 0</code></td>
+      <td>Negative</td><td>VR-06, VR-03</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-19</span></td><td>ไฟล์มีข้อมูลหลายงวดปนกัน</td>
+      <td>ตารางมีข้อมูลงวด 2023/10 และ 2023/11 อยู่เดิม ไฟล์ใหม่มีทั้ง 2 งวด โดยแถวแรกเป็นงวด 2023/10</td>
+      <td>รัน batch แล้วนับแถวแยกตามงวด</td>
+      <td>งวด 2023/10 ถูกล้างและแทนที่ถูกต้อง แต่งวด 2023/11 <strong>ซ้ำ</strong> (ของเดิม + ของใหม่)
+      เพราะ DELETE ใช้เฉพาะค่าของแถวแรก</td>
+      <td>Negative</td><td>BR-11, BR-07</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-20</span></td><td>Header มีชื่อคอลัมน์ไม่ตรงกับตาราง</td>
+      <td>บรรทัด Header เขียนว่า <code>FISCALYEAR|MONTH|...</code> (สะกดผิด)</td>
+      <td>รัน batch</td>
+      <td><code>prepareStatement()</code> ที่บรรทัด Header ผ่านไปได้ (Oracle thin driver ยังไม่ส่ง SQL ไป parse)
+      ข้อผิดพลาดเกิดตอน execute ครั้งแรกคือ <code>pstmDelete.executeUpdate()</code> ที่ <code>loopCount == 1</code>
+      &rarr; SQLException <code>ORA-00904: invalid identifier</code> &rarr; <code>conn.rollback()</code>
+      &rarr; log มี <code>Can't insert data EX_F_AR_Close_account_AR.csv file to data base in row = 1</code>
+      &rarr; ตารางไม่เปลี่ยนแปลง</td>
+      <td>Negative</td><td>BR-01, VR-03</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-21</span></td><td>ไฟล์มีอักขระภาษาไทย</td>
+      <td>ไฟล์บันทึกด้วย encoding <code>TIS620</code> และมีอักขระไทยในคอลัมน์ข้อความ</td>
+      <td>รัน batch แล้วอ่านค่าในตาราง</td>
+      <td>อักขระไทยแสดงถูกต้อง &mdash; ถ้าไฟล์ถูกบันทึกเป็น UTF-8 จะได้อักขระเพี้ยน เพราะ encoding ถูกกำหนดตายตัวเป็น
+      <code>TIS620</code> ที่ <code>FileMessagesUtils</code></td>
+      <td>Negative</td><td>BR-02</td></tr>
+
+  <tr><td><span class="tag tag-tc">TC-22</span></td><td>ไฟล์มีเฉพาะบรรทัด Header ไม่มีข้อมูล</td>
+      <td>ไฟล์มี 1 บรรทัดคือ Header เท่านั้น ตารางมีข้อมูลงวดเดิมอยู่</td>
+      <td>รัน batch แล้วนับแถวในตาราง</td>
+      <td>คำสั่ง DELETE ไม่ถูกเรียก (ไม่มีแถวที่ <code>loopCount == 1</code>) ข้อมูลเดิมยังอยู่ครบ
+      <code>commit()</code> ทำงานตามปกติ log ขึ้น <code>Insert &gt;&gt;&gt; Succesfully.</code></td>
+      <td>Negative</td><td>BR-07, VR-01</td></tr>
+</table>
+</div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+
+<div class="warn-box">
+<p>รายการต่อไปนี้คือประเด็นที่ต้องยืนยันกับผู้ใช้งาน / ฝ่าย IT ก่อนพัฒนาระบบใหม่ ทุกข้อเป็นพฤติกรรมที่พบจริงในโค้ดระบบเดิม
+คำถามคือ <em>ตั้งใจให้เป็นเช่นนั้นหรือไม่</em> และระบบใหม่ควรทำตามหรือแก้ไข</p>
+<ol>
+  <li><strong>ไม่พบไฟล์ตั้งค่า scheduler</strong> &mdash; ค้นทั้ง workspace ของระบบเดิมแล้วไม่มีไฟล์ตั้งค่าหรือสคริปต์ใด
+      อ้างถึงคลาสนี้ จึงสรุปว่าเป็นการรันด้วยมือหรือด้วย scheduler ของระบบปฏิบัติการภายนอกที่ไม่ได้อยู่ในโค้ด
+      <strong>ต้องยืนยัน</strong>: ใครเป็นผู้รัน รันเมื่อไร (รายเดือนหลังปิดงวดบัญชีหรือไม่) และใครเป็นผู้จัดเตรียมไฟล์ CSV</li>
+
+  <li><strong>Path ของไฟล์ CSV เขียนตายตัวในโค้ด</strong> &mdash;
+      <code>D:\autoprocess\AutoProcessReadCSVToDB\csv</code> ไม่ได้อยู่ใน <code>AutoProcess.properties</code>
+      ต่างจากไฟล์อื่นของระบบ batch ที่กำหนด path ผ่าน properties ทั้งหมด
+      <strong>ต้องยืนยัน</strong>: ระบบใหม่ควรย้ายค่านี้ไปอยู่ในไฟล์ตั้งค่า หรือเปลี่ยนเป็นการอัปโหลดไฟล์ผ่านหน้าจอ</li>
+
+  <li><strong>รูปแบบวันที่ไม่เติมศูนย์หน้า (BR-04)</strong> &mdash; <code>5/3/2566</code> จะได้ค่า <code>202335</code>
+      ซึ่งไม่ใช่ <code>yyyyMMdd</code> ที่ถูกต้อง
+      <strong>ต้องยืนยัน</strong>: ไฟล์ที่ระบบต้นทางส่งมาเป็นรูปแบบ 2 หลักครบเสมอหรือไม่
+      และระบบใหม่ควรเติมศูนย์หน้าให้หรือคงพฤติกรรมเดิม</li>
+
+  <li><strong>จำนวนเงินถูกตัดทศนิยมเมื่อทศนิยมหลักแรกเป็น 0 (BR-06)</strong> &mdash; <code>1,234.05</code>
+      จะถูกบันทึกเป็น <code>1234</code> ค่า <code>.05</code> หายไป
+      <strong>ต้องยืนยัน</strong>: เป็นข้อกำหนดทางธุรกิจ (เช่นต้องการตัดเศษสตางค์) หรือเป็นข้อบกพร่องของโค้ดเดิม</li>
+
+  <li><strong>ข้อความ log ซ้ำกับคลาสฝาแฝด แยกที่มาไม่ได้</strong> &mdash; ข้อความของ VR-03 และ VR-04
+      (<code>Can't insert data EX_F_AR_Close_account_AR.csv file to data base in row = </code>) ระบุชื่อไฟล์ถูกต้อง
+      สำหรับโปรแกรมนี้ แต่คลาสฝาแฝด <code>AutoProcessReadCSVToApprovedBadDEBTTable</code> ซึ่งอ่านไฟล์
+      <code>EX_F_AR_APPROVED_BAD_DEBT_AR.csv</code> กลับใช้ข้อความเดียวกันนี้ (โค้ดถูกคัดลอกมาแล้วไม่ได้แก้ชื่อไฟล์)
+      ในระบบเดิมยังแยกที่มาได้เพราะ layout ของ log4j มี <code>%F</code> (ชื่อไฟล์ source) นำหน้าข้อความ
+      แต่ถ้าระบบใหม่ใช้รูปแบบ log ที่ไม่มีชื่อคลาส จะแยกไม่ออกทันที
+      <strong>ต้องยืนยัน</strong>: ระบบใหม่ควรใส่ชื่อ job / ชื่อไฟล์ที่อ่านจริงลงในข้อความ log ของแต่ละ batch หรือไม่</li>
+
+  <li><strong>พฤติกรรมของ transaction เมื่อเกิด RuntimeException (VR-05)</strong> &mdash; โค้ดจับเฉพาะ
+      <code>IOException</code> และ <code>SQLException</code> เมื่อเกิดข้อยกเว้นชนิดอื่นระหว่าง loop
+      โปรแกรมจะไปที่ <code>finally</code> และเรียก <code>conn.close()</code> ทันทีโดยไม่ rollback
+      ตามเอกสาร Oracle JDBC Developer's Guide (หัวข้อ Closing the Connection) การปิด connection ขณะ
+      <code>autoCommit = false</code> และยังมี transaction ค้าง จะเกิด <strong>implicit COMMIT</strong>
+      ผลลัพธ์จึงเป็น <strong>ข้อมูลถูกนำเข้าเพียงบางส่วน</strong> ซึ่งขัดกับเจตนา all-or-nothing ของ BR-09
+      <strong>ต้องยืนยันกับ DBA</strong>: driver รุ่นที่ใช้งานจริงมีพฤติกรรมตามเอกสารหรือไม่ และระบบใหม่ควรเพิ่ม
+      <code>catch(Exception)</code> เพื่อ rollback ให้ครบทุกกรณีหรือไม่</li>
+
+  <li><strong>ไม่มีการตรวจ null ก่อน rollback (VR-06)</strong> &mdash; บล็อก <code>catch(SQLException ex)</code>
+      เรียก <code>conn.rollback()</code> เป็นคำสั่งแรกโดยไม่ตรวจว่า <code>conn</code> เป็น null หรือไม่
+      ทำให้กรณีเชื่อมต่อฐานข้อมูลไม่ได้ สาเหตุจริงถูกกลบด้วย <code>NullPointerException</code>
+      <strong>เป็นข้อบกพร่องที่ควรแก้ในระบบใหม่</strong></li>
+
+  <li><strong>คีย์ของงวดผูกกับลำดับคอลัมน์ในไฟล์ (BR-01)</strong> &mdash; คำสั่ง DELETE ใช้ชื่อคอลัมน์ 2 ตัวแรกของ Header
+      เสมอ ถ้าระบบต้นทางสลับลำดับคอลัมน์ คำสั่ง DELETE จะเปลี่ยนไปโดยไม่มีการแจ้งเตือน
+      <strong>ต้องยืนยัน</strong>: ระบบใหม่ควรกำหนดชื่อคอลัมน์และลำดับไว้ตายตัว พร้อมตรวจสอบ Header ก่อนนำเข้าหรือไม่</li>
+
+  <li><strong>ไม่พบผู้ใช้ข้อมูลปลายทางในระบบเดิม</strong> &mdash; ค้นทั้ง workspace แล้ว ตาราง
+      <code>ex_f_ar_close_account_ar</code> ถูกอ้างถึงเพียง 3 แห่ง คือคลาส batch นี้, คลาสทดลอง
+      <code>nha/process/test/TestReadWriteExcelFile.java</code> (โค้ดชุดเดียวกันแต่เป็นตัวทดสอบ ไม่ใช่ job ที่ตั้งเวลารัน)
+      และไฟล์นิยาม schema <code>ejb-modeler-schema.xml</code> &mdash; <strong>ไม่มีหน้าจอหรือรายงานใดในระบบเดิมอ่านตารางนี้</strong>
+      <strong>ต้องยืนยัน</strong>: ระบบ EIS ปลายทางอ่านตารางนี้ด้วยวิธีใด (view, ETL, หรือเชื่อมตรง) และคาดหวังรูปแบบข้อมูลอย่างไร
+      โดยเฉพาะคอลัมน์ <code>BASE_LINE_DATE</code> ที่เป็น <code>VARCHAR2</code> ไม่ใช่ <code>DATE</code></li>
+
+  <li><strong>ไม่มีการบันทึกประวัติการรัน</strong> &mdash; ไม่เขียน <code>CL_AUTO_PROCESS_LOG</code> และไม่เขียนไฟล์รายงาน
+      ข้อผิดพลาด ทำให้ตรวจสอบย้อนหลังได้เพียงจาก <code>IMPORT_DATE</code> ในตารางกับไฟล์ log4j
+      <strong>ต้องยืนยัน</strong>: ระบบใหม่ต้องการบันทึกผลการนำเข้า (จำนวนแถว, ผู้รัน, สถานะ) หรือไม่</li>
+
+  <li><strong>ค่า <code>jdbc_password</code> เก็บเป็นข้อความธรรมดา</strong> ใน <code>AutoProcess.properties</code>
+      และ <code>ProcessUtils.getJDBCConnection()</code> พิมพ์ <code>jdbc_url</code> กับ <code>jdbc_username</code>
+      ออกทาง <code>System.out</code> ทุกครั้งที่เชื่อมต่อ
+      <strong>ควรทบทวนในระบบใหม่</strong>ให้เป็นไปตามมาตรฐานความปลอดภัยขององค์กร</li>
+</ol>
+</div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+
+<table>
+  <tr><th style="width:290px">Section</th><th style="width:430px">ไฟล์ต้นฉบับ (Reference Project)</th><th>หมายเหตุ</th></tr>
+  <tr><td>1. Purpose</td><td><code>nha/process/auto/AutoProcessReadCSVToCloseAccountTable.java</code></td><td>class header comment (<code>By Piya Hitkampang</code>, <code>Copyright (c) 2548</code>), <code>main()</code>, <code>readCSVFileToDb()</code></td></tr>
+  <tr><td>2. Execution Context &amp; Actors</td><td>คลาสเดียวกัน + <code>nha/process/utils/ProcessUtils.java</code> + <code>nha/common/utils/FileMessagesUtils.java</code></td><td>ตรวจ import list ทั้งหมดเพื่อยืนยันว่าไม่มี SAP / email / SMS</td></tr>
+  <tr><td>3. Pre-conditions</td><td>คลาสเดียวกัน (ค่า path และชื่อไฟล์) + <code>resources/AutoProcess.properties</code></td><td>path และชื่อไฟล์ CSV อยู่ในโค้ด ไม่ได้อยู่ใน properties</td></tr>
+  <tr><td>4.1 Command-line Arguments</td><td><code>AutoProcessReadCSVToCloseAccountTable.main()</code></td><td><code>args</code> ไม่ถูกส่งต่อไปยัง <code>readCSVFileToDb()</code></td></tr>
+  <tr><td>4.2 โครงสร้างคอลัมน์ CSV</td><td>คลาสเดียวกัน (loop <code>for(int j)</code>) + <code>../nha-backend/db/existing_schema.sql</code> บรรทัด 38236 + <code>ejb-modeler-schema.xml</code></td><td>ลำดับ <code>j</code> เทียบกับลำดับคอลัมน์ในตาราง (ordinal 1-9)</td></tr>
+  <tr><td>4.3 Derived Values</td><td>คลาสเดียวกัน (ตัวแปร <code>fiYear</code>, <code>month</code>, <code>questionmarks</code>, <code>deleteSql</code>, <code>query</code>)</td><td>&mdash;</td></tr>
+  <tr><td>4.4 Config File Keys</td><td><code>resources/AutoProcess.properties</code> ผ่าน <code>ProcessUtils.getJDBCConnection()</code> (บรรทัด 80-110)</td><td>ค่าที่แสดงคัดลอกจากไฟล์ verbatim</td></tr>
+  <tr><td>5. Business Rules</td><td>คลาสเดียวกัน (<code>readCSVFileToDb()</code>) + <code>NhaDateTimeUtil.getDateFromGeneralDateThaiFormatEn()</code> บรรทัด 1724-1743</td><td>BR-01..BR-12 อ้างเลขบรรทัด/method ในแต่ละข้อ</td></tr>
+  <tr><td>6. Processing &amp; Skip Rules</td><td>คลาสเดียวกัน (บล็อก <code>catch</code> / <code>finally</code>) + <code>FileMessagesUtils.readLines()</code></td><td>ข้อความ log คัดลอก verbatim ทุกตัวอักษร</td></tr>
+  <tr><td>7. Process Flow</td><td>คลาสเดียวกัน (ลำดับคำสั่งใน <code>readCSVFileToDb()</code>)</td><td>&mdash;</td></tr>
+  <tr><td>8. Diagrams</td><td>สังเคราะห์จาก Section 5-7</td><td>ไฟล์ <code>.svg</code> ในโฟลเดอร์เดียวกันเป็นต้นฉบับที่แก้ไขได้ด้วย draw.io</td></tr>
+  <tr><td>9. Test Scenarios</td><td>สังเคราะห์จาก Section 5 และ 6</td><td>ทุก TC อ้าง BR-/VR- ที่ครอบคลุม</td></tr>
+  <tr><td>10. Remarks &amp; Notes</td><td>ผลการวิเคราะห์ช่องว่าง + ผลการค้นทั้ง workspace</td><td>ข้อ 1 และ 9 มาจากการ grep ทั้ง workspace ของระบบเดิม</td></tr>
+  <tr><td>ภาคผนวก A</td><td>ค่าคงที่ <code>SQL_INSERT</code> / <code>SQL_DELETE</code> และการประกอบสตริงใน <code>readCSVFileToDb()</code></td><td>SQL ถอดแบบ verbatim จากการประกอบสตริงจริง</td></tr>
+</table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+
+<p class="note">SQL ทั้งหมดในภาคผนวกนี้ถอดมาจาก
+<code>nhaWEB/src/nha/process/auto/AutoProcessReadCSVToCloseAccountTable.java</code> โดยตรง
+โปรแกรมนี้ไม่ได้เขียน SQL ไว้เป็นสตริงสำเร็จรูป แต่ประกอบขึ้นขณะรันจากค่าคงที่ (template) รวมกับชื่อคอลัมน์ที่อ่านได้จาก
+บรรทัด Header ของไฟล์ CSV ดังนั้น SQL ที่แสดงด้านล่างคือผลลัพธ์ที่ได้จริงเมื่อ Header เป็นชุดคอลัมน์มาตรฐาน 8 คอลัมน์
+ของตาราง <code>EX_F_AR_CLOSE_ACCOUNT_AR</code> การจัดบรรทัดและย่อหน้าทำเพื่อให้อ่านง่ายเท่านั้น
+ชื่อตาราง ชื่อคอลัมน์ ลำดับ และเครื่องหมาย <code>?</code> ไม่ถูกเปลี่ยนแปลง &mdash;
+ในโค้ดระบบเดิมชื่อตารางเขียนเป็นตัวพิมพ์เล็ก <code>"ex_f_ar_close_account_ar"</code> ภาคผนวกนี้จึงคงไว้ตามนั้น
+ส่วนแผนภาพใน Section 8 และเนื้อความส่วนอื่นใช้ตัวพิมพ์ใหญ่ <code>EX_F_AR_CLOSE_ACCOUNT_AR</code> ตามที่ประกาศไว้ใน schema
+ทั้งสองรูปแบบหมายถึงตารางเดียวกัน (Oracle ไม่แยกตัวพิมพ์เล็ก-ใหญ่ของชื่อ object เมื่อไม่ได้ครอบด้วย double quote)</p>
+
+<div class="info-box">
+<strong>โปรแกรมนี้ไม่มีคำสั่ง SELECT เลย</strong> &mdash; ไม่มีการอ่านข้อมูลจากตารางใดทั้งสิ้น
+มีเพียง 2 คำสั่งคือ DELETE และ INSERT บนตารางเดียว และไม่มี integration ภายนอก จึงไม่มีหัวข้อ SAP Integration ในภาคผนวกนี้
+</div>
+
+<h3>A.1 SQL_DELETE &rarr; deleteSql &mdash; DELETE (ล้างข้อมูลของงวดเดิมก่อนนำเข้าใหม่)</h3>
+<p class="note">ค่าคงที่ต้นทางในโค้ด:
+<code>private static final String SQL_DELETE = "DELETE ${table} WHERE ${keys} = ${values}";</code></p>
+<pre>DELETE ex_f_ar_close_account_ar
+WHERE  FISCAL_YEAR = ?
+  and  MONTH       = ?</pre>
+<p class="note"><strong>Bind parameters</strong> &mdash;
+<code>? 1</code> &rarr; <code>fiYear</code> = คอลัมน์ที่ 0 ของ<strong>แถวข้อมูลแรก</strong> หลังแปลง พ.ศ. เป็น ค.ศ. (BR-03) &nbsp;|&nbsp;
+<code>? 2</code> &rarr; <code>month</code> = คอลัมน์ที่ 1 ของแถวข้อมูลแรก (ไม่แปลงค่า)<br>
+<strong>การสร้างแบบ dynamic</strong> &mdash; <code>${table}</code> hard code เป็น <code>"ex_f_ar_close_account_ar"</code>;
+<code>${keys}</code> = <code>StringUtils.join(headersList, " = ? and ")</code> โดย <code>headersList</code> คือ
+<code>{strArr[0], strArr[1]}</code> = ชื่อคอลัมน์ 2 ตัวแรกของบรรทัด Header; <code>${values}</code> = <code>"?"</code>
+&mdash; ถ้าไฟล์เปลี่ยนลำดับหรือชื่อ 2 คอลัมน์แรก คำสั่งนี้จะเปลี่ยนตามทันทีโดยไม่มีการแจ้งเตือน<br>
+<strong>จังหวะที่รัน</strong> &mdash; <code>pstmDelete.executeUpdate()</code> ถูกเรียกครั้งเดียวต่อการรัน 1 รอบ
+ที่เงื่อนไข <code>if(loopCount == 1)</code> (BR-07) ก่อนคำสั่ง INSERT ของแถวแรก<br>
+<strong>หมายเหตุไวยากรณ์</strong> &mdash; คำสั่งไม่มีคำว่า <code>FROM</code> ซึ่ง Oracle ยอมรับ (<code>DELETE table</code>
+เทียบเท่า <code>DELETE FROM table</code>)</p>
+
+<h3>A.2 SQL_INSERT &rarr; query &mdash; INSERT (นำเข้าข้อมูลทีละบรรทัด)</h3>
+<p class="note">ค่าคงที่ต้นทางในโค้ด:
+<code>private static final String SQL_INSERT = "INSERT INTO ${table}(${keys}) VALUES(${values})";</code></p>
+<pre>INSERT INTO ex_f_ar_close_account_ar(
+    FISCAL_YEAR,
+    MONTH,
+    BASE_LINE_DATE,
+    PROJECT_ID,
+    GL,
+    CUSTOMER_NUMBER,
+    CLOSE_ACCOUNT_AR,
+    SPECIAL_REVENUE,
+    IMPORT_DATE)
+VALUES(?,?,?,?,?,?,?,?,sysDate)</pre>
+<p class="note"><strong>Bind parameters</strong> (ลำดับตรงกับลำดับคอลัมน์ในบรรทัด Header เสมอ เพราะโค้ดผูกด้วย
+<code>pstm.setString(j + 1, dataItemStr)</code>) &mdash;
+<code>? 1</code> &rarr; <code>FISCAL_YEAR</code> (แปลง พ.ศ. เป็น ค.ศ., BR-03) &nbsp;|&nbsp;
+<code>? 2</code> &rarr; <code>MONTH</code> &nbsp;|&nbsp;
+<code>? 3</code> &rarr; <code>BASE_LINE_DATE</code> (สตริง <code>yyyyMMdd</code>, BR-04) &nbsp;|&nbsp;
+<code>? 4</code> &rarr; <code>PROJECT_ID</code> (ตัด <code>/</code> และ <code>.</code>, BR-05) &nbsp;|&nbsp;
+<code>? 5</code> &rarr; <code>GL</code> &nbsp;|&nbsp;
+<code>? 6</code> &rarr; <code>CUSTOMER_NUMBER</code> &nbsp;|&nbsp;
+<code>? 7</code> &rarr; <code>CLOSE_ACCOUNT_AR</code> (ตัด <code>,</code> + ปัดทศนิยม, BR-06) &nbsp;|&nbsp;
+<code>? 8</code> &rarr; <code>SPECIAL_REVENUE</code> (ตัด <code>,</code> + ปัดทศนิยม, BR-06)<br>
+<strong><code>IMPORT_DATE</code> ไม่ใช่ bind parameter</strong> &mdash; โค้ดต่อสตริง <code>",sysDate"</code>
+เข้าไปในส่วน VALUES โดยตรง ค่าจึงมาจากนาฬิกาของฐานข้อมูล ไม่ใช่ของเครื่องที่รัน batch (BR-08)<br>
+<strong>การสร้างแบบ dynamic</strong> &mdash; <code>${keys}</code> = <code>StringUtils.join(strArr, ",") + ",IMPORT_DATE"</code>
+โดย <code>strArr</code> คือบรรทัด Header ทั้งบรรทัด; <code>${values}</code> = <code>StringUtils.repeat("?,", strArr.length)</code>
+ตัดเครื่องหมาย <code>,</code> ตัวสุดท้ายออก แล้วต่อ <code>",sysDate"</code>
+&mdash; ถ้าไฟล์มีจำนวนคอลัมน์ต่างจาก 8 จำนวน <code>?</code> จะเปลี่ยนตามอัตโนมัติ<br>
+<strong>จังหวะที่รัน</strong> &mdash; <code>pstm.executeUpdate()</code> ถูกเรียก 1 ครั้งต่อ 1 บรรทัดข้อมูลที่ไม่ว่าง
+โดยไม่มี <code>commit()</code> คั่นระหว่างแถว (BR-09)</p>
+
+<h3>A.3 การเปิด Connection (ไม่มี SQL)</h3>
+<p class="note">โปรแกรมไม่ได้เปิด connection เอง แต่เรียก <code>ProcessUtils.getJDBCConnection()</code> ซึ่งอ่าน
+<code>AutoProcess.properties</code> แล้วเรียก <code>Class.forName(className)</code> และ
+<code>DriverManager.getConnection(url, username, password)</code> ตามลำดับ ก่อนหน้านั้นจะพิมพ์
+<code>ทำการ Connect ไปยังฐานข้อมูลด้วย JDBC</code>, <code>URL [...]</code> และ <code>Username [...]</code>
+ออกทาง <code>System.out</code> ทุกครั้ง (ดู Section 4.4 และ Section 10 ข้อ 11)</p>
+
+      <div class="doc-footer">
+        AutoProcessReadCSVToCloseAccountTable — นำเข้าข้อมูลลูกหนี้ปิดบัญชีจากไฟล์ CSV (Read CSV To Close Account Table) · SA Document · Version 1.0 · 11/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

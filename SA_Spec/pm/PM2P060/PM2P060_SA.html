@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM2P060 - ประมวลผลรับชำระ กรณีมีรับล่วงหน้า แบบ Batch (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลรับชำระ กรณีมีรับล่วงหน้า แบบ Batch</h1>
+      <p class="refid">Ref ID: PM2P060 &nbsp;|&nbsp; Module: PM</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>PM2P060</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลรับชำระ กรณีมีรับล่วงหน้า แบบ Batch</td></tr>
+        <tr><td>Module</td><td>PM (Payment)</td></tr>
+        <tr><td>Program ID</td><td>PM2P060</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>24/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>24/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/pm/PM2P060frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/pm/PM2P060.jsp</li>
+        <li>nhaWEB/src/nha/pm/action/PM2P060Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/PM2P040Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/PM2P04XAction.java</li>
+        <li>nhaWEB/src/nha/pm/action/PreparePM2P060Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</li>
+        <li>nhaEJB/ejbModule/bapiUtil/zar/CallBapiZar.java</li>
+        <li>nha-backend/db/existing_schema.sql</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>หน้าจอ PM2P060 ใช้สำหรับ <strong>ประมวลผลรับชำระ กรณีที่ลูกค้ามีเงินรับล่วงหน้า (Advance Payment) แบบ Batch</strong>
+      โดยระบบจะตัดรายการล่วงหน้าออกจากยอดค้างชำระโดยอัตโนมัติ สำหรับโครงการประเภท "I" (อยู่ระหว่างดำเนินการ) ในส่วนงาน (BP Code) ของผู้ใช้งาน
+      รองรับ 2 โหมด คือ (1) ประมวลผลตาม Text File ที่ระบุรายการ projectId และ (2) ประมวลผลทุกโครงการของ BP Code นั้นโดยอัตโนมัติ</p>
+      <p>หน้าจอนี้อยู่ใน flow: <strong>PM → รับชำระ → ประมวลผล → PM2P060</strong> เป็น Batch version ของ PM2P040</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่สช. (BP User)</td><td>ประมวลผล, ดูรายงาน</td><td>ระบบใช้ BP Code ของผู้ Login เป็นตัวกรองโครงการ</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง Login และมี <strong>BP Code</strong> ในระบบ (NhaOrg.getBpCode())</li>
+        <li>ต้องมีใบเสร็จที่เบิกแล้ว (DR_CR = 'CR') ในช่วงเลขที่ใบเสร็จ TRN + bpCode</li>
+        <li>ต้องมีสัญญา CT_CONTRACT ที่ active (CT_STATUS_CODE IN ('A01','A03','A05')) และมีรายการล่วงหน้า (PM_BILL_ACTION.ACTION='D0042', PM_BILL_TRANSFERED.CLS_AMT_FLAG='N')</li>
+        <li>ลูกค้าต้องมี Open Item ใน SAP ผ่าน BAPI_ZAR_I_011</li>
+        <li>หาก upload Text File — ไฟล์ต้องมีข้อมูล (fileSize &gt; 0) และแต่ละบรรทัดคือ projectId ที่ถูกต้อง</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 Input Fields</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add Editable</th><th>Display Conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>ประมวลผลตาม Text File</td><td>projectsFile</td><td>—</td><td>file</td>
+          <td>—</td><td>—</td><td>OK</td><td>—</td>
+          <td>file upload</td><td>—</td><td>Yes</td><td>—</td><td>ไม่บังคับ; ถ้าไม่มีจะ query CL_PROJECT</td>
+        </tr>
+        <tr>
+          <td>วันที่รับชำระ</td><td>keyDate (webuikeyDate)</td><td>PM_BILL.BILL_DATE</td><td>date</td>
+          <td>—</td><td>VARCHAR2(8)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>DatePicker (readonly)</td><td>วันสิ้นเดือนปัจจุบัน/ถัดไป (BR-01)</td><td>No (readonly)</td>
+          <td>yyyyMMdd → dd/MM/yyyy (พ.ศ.)</td><td>auto-filled by PreparePM2P060Action</td>
+        </tr>
+        <tr>
+          <td>เลขที่ใบเสร็จ (จาก)</td><td>billNoBegin</td><td>PM_BILL.BILL_NO</td><td>text</td>
+          <td>12</td><td>VARCHAR2(25)</td><td>OK (form ≤ DB)</td><td><span class="required">Yes</span></td>
+          <td>manual (readonly)</td><td>TRN + bpCode + 000001</td><td>No (readonly)</td>
+          <td>—</td><td>auto-filled BR-02; onKeyCheckFormat จำกัดเฉพาะตัวเลขหลังตัวอักษร</td>
+        </tr>
+        <tr>
+          <td>เลขที่ใบเสร็จ (ถึง)</td><td>billNoEnd</td><td>PM_BILL.BILL_NO</td><td>text</td>
+          <td>12</td><td>VARCHAR2(25)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>manual (readonly)</td><td>TRN + bpCode + 999999</td><td>No (readonly)</td>
+          <td>—</td><td>auto-filled BR-02</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 Buttons</h3>
+      <table>
+        <tr><th>Label</th><th>Action</th><th>เงื่อนไข</th></tr>
+        <tr><td>ประมวลผล</td><td>checkCommitForm('ok') → fwOk</td><td>VR-01~03 ผ่านก่อน submit</td></tr>
+        <tr><td>ยกเลิก</td><td>checkCommitForm('cancel') → fwCancel</td><td>เสมอ</td></tr>
+        <tr><td>รายงาน</td><td>onReport() → เปิด PM2P06XReportAction.do?batchNo=</td><td>VR-05: batchNo ต้องไม่ว่างและไม่เป็น '0'</td></tr>
+      </table>
+
+      <h3>4.3 Summary Table (pmAdvLogSummary)</h3>
+      <table>
+        <tr><th>Column</th><th>DB Column</th><th>คำอธิบาย</th></tr>
+        <tr><td>สถานะ (Status)</td><td>PM_BILL_ADV_LOG.STATUS</td><td>00=สำเร็จ, 03=exception, 04=บัญชีไม่ตรง, 05=เงิน&gt;50,000</td></tr>
+        <tr><td>จำนวน (Count)</td><td>COUNT(*) AS Status_Count</td><td>นับตาม Batch_No ปัจจุบัน</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>Default วันที่รับชำระ (keyDate)</strong><br>
+      ระบบคำนวณค่าเริ่มต้นของ keyDate ใน <code>PMQueryUtils.getPM2P06XDate()</code>:
+      <br>— ถ้าวันปัจจุบัน &lt; 15 → keyDate = วันสิ้นเดือนของเดือนปัจจุบัน
+      <br>— ถ้าวันปัจจุบัน ≥ 15 → keyDate = วันสิ้นเดือนของเดือนถัดไป
+      <br>(ตั้งค่าโดย <code>PreparePM2P060Action.resetForm()</code>)</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>รูปแบบและค่าเริ่มต้นเลขที่ใบเสร็จ</strong><br>
+      เลขที่ใบเสร็จถูก auto-fill เป็น <code>TRN + bpCode + 000001</code> ถึง <code>TRN + bpCode + 999999</code>
+      โดย <code>PreparePM2P060Action.resetForm()</code> ใช้ bpCode จาก NhaOrg ของ User ที่ Login
+      ฟิลด์เป็น readonly ผู้ใช้ไม่สามารถแก้ไขได้โดยตรง</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>โหมดประมวลผลจาก Text File</strong><br>
+      หากผู้ใช้อัพโหลด Text File ระบบจะ:
+      <ol>
+        <li>ตรวจสอบ fileSize &gt; 0 (VR-04)</li>
+        <li>อ่านทีละบรรทัด (<code>BufferedReader.readLine()</code>); ข้ามบรรทัดว่าง</li>
+        <li>trim() projectId แต่ละบรรทัดก่อนประมวลผล</li>
+        <li>หา BP Code ของ projectId นั้นจาก CL_PROJECT.BP_CODE แทน loginBpCode</li>
+        <li>วนประมวลผลตาม projectId ในไฟล์เท่านั้น</li>
+      </ol>
+      (ที่มา: <code>PM2P060Action.fwOk2()</code>)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>โหมดประมวลผลจาก Query (ไม่มีไฟล์)</strong><br>
+      หากไม่มี Text File ระบบ query:
+      <pre>Select Proj_Id
+From Cl_Project
+Where Substr(Proj_Code,1,1)='I'
+  And Bp_Code = ?
+Order By Bp_Code, Proj_Code</pre>
+      โดยใช้ loginBpCode วนประมวลผลทุก projectId ที่ได้
+      (ที่มา: <code>PM2P060Action.SQL_QUERY_FROM_CL_PROJECT</code>)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>เงื่อนไขสัญญาที่มีสิทธิ์ประมวลผล</strong><br>
+      Query CT_CONTRACT (ผ่าน <code>PMQueryUtils.getPM2P040PreparedStatement()</code>) เลือกเฉพาะสัญญาที่:
+      <ul>
+        <li>CT_STATUS_CODE IN ('A01','A03','A05')</li>
+        <li>CONTRACT_CODE ขึ้นต้นด้วย '1' หรือ '4'</li>
+        <li>CUST_CODE อยู่ใน PM_BILL ที่มี ACTION='D0042' (ล่วงหน้า) และ PM_BILL_TRANSFERED.CLS_AMT_FLAG='N' (ยังไม่ตัด)</li>
+        <li>ไม่มีสัญญาประเภท '05'/'10' ที่ active</li>
+        <li>กรองเพิ่มด้วย BP_CODE และ PROJ_ID</li>
+      </ul>
+      (ที่มา: <code>PMQueryUtils.getPM2P040PreparedStatement()</code>)</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>BAPI_ZAR_I_011 — ดึง Open Items ต่อลูกค้า</strong><br>
+      สำหรับแต่ละ CT_CONTRACT ที่ผ่านเงื่อนไข ระบบเรียก <code>CallBapiZar.getDataBapiZarI011()</code> โดยส่ง:
+      <ul>
+        <li>COMPANYCODE = BUKRS (company code ระบบ)</li>
+        <li>KEYDATE = keyDate (วันที่รับชำระ)</li>
+        <li>NOTEDITEMS = 'X'</li>
+        <li>CUSTOMER = CUST_CODE ของสัญญา</li>
+      </ul>
+      ผลลัพธ์ = รายการ Open Item (LineitemsRowBean) ที่ยังไม่ถูก clear
+      (ที่มา: <code>PM2P060Action.postPopulateBean()</code>, <code>PM2P04XAction.fwOk()</code>)</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>Algorithm จับคู่รายการล่วงหน้ากับยอดค้างชำระ</strong><br>
+      รายละเอียด algorithm ใน <code>PM2P060Action.process(DynaActionForm, HttpServletRequest, PM2P040Bean, Connection, Long)</code>:
+      <ol>
+        <li>แยก Open Items เป็น spGlList (SpGlInd='D' = ล่วงหน้า), itemList (รายการปกติ), vatList (ภาษี)</li>
+        <li>ตรวจสอบแต่ละ spGlBean ว่า refDocNo มาจากใบเสร็จระบบเก่า (query <code>pm2P040QryRcbillNo()</code>)</li>
+        <li>ถ้ามีใบเสร็จเก่า: ดึงรายละเอียดใบเสร็จเก่า (<code>pm2P040QryDetailRcbillNo()</code>) และจับคู่ตาม FMappingId</li>
+        <li>คำนวณ partial payment: ถ้า detailAmount &gt; itemAmount → จ่ายบางส่วน (setPayAmount)</li>
+        <li>คำนวณ VAT: <code>cashAmount = payAmount × 100 / 107</code>, <code>vatAmount = payAmount - cashAmount</code></li>
+        <li>เฉพาะเมื่อ sumAmount &gt; 0 AND sumAdvance &gt; 0 ถึงจะดำเนินการต่อ</li>
+      </ol>
+      (ที่มา: <code>PM2P060Action.process()</code> บรรทัด 386–1026)</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ข้อจำกัดจำนวนเงิน</strong><br>
+      ต่อ 1 สัญญา: <code>amount &lt; 50,000</code> AND <code>amountAdvance &lt; 50,000</code> (BigDecimal 50000)
+      <br>— ถ้าเกิน: บันทึก Log status "05", ข้อความ <code>"เงินมากกว่า 50,000 บาท"</code> → ข้ามสัญญานั้น
+      <br>— ถ้ารายการบัญชีไม่ตรง/เงินล่วงหน้าไม่พอ: Log status "04", ข้อความ <code>"รายการบัญชีไม่ตรงหรือเงินล่วงหน้าไม่พอ"</code>
+      (ที่มา: <code>PM2P060Action.process()</code> บรรทัด 447, 998)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>การตรวจสอบและเพิ่มเลขที่ใบเสร็จ</strong><br>
+      สำหรับแต่ละรายการที่ผ่านเงื่อนไข ระบบวนหาเลขที่ใบเสร็จที่ใช้ได้:
+      <ol>
+        <li><code>PMQueryUtils.pmCheckBillNo(billNo)</code> → ถ้า null = ยังไม่มีการใช้</li>
+        <li><code>PMQueryUtils.pmCheckBillDrCr(bpCode, billNo, date)</code> → ต้องได้ 'CR' (เบิกแล้ว) จึงใช้ได้</li>
+        <li>ถ้าใบเสร็จใช้แล้ว หรือยังไม่เบิก → <code>addBillNo()</code> เพิ่มเลขใบเสร็จ วนซ้ำจนเจอที่ใช้ได้</li>
+        <li>ถ้าเลขใบเสร็จเกิน billNoEnd → บันทึก warning</li>
+      </ol>
+      (ที่มา: <code>PM2P060Action.process()</code> บรรทัด 402–1020)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>การอัปเดตข้อมูลหลังบันทึกสำเร็จ</strong><br>
+      หลังจาก BAPI_ZAR_I_005 สำเร็จ ระบบดำเนินการ:
+      <ol>
+        <li>Update <code>PM_BILL.FIDOC</code> และ <code>FIYEAR</code> ด้วยค่าจาก BAPI return (<code>pmBillUpdateFidoc</code>)</li>
+        <li>ถ้า <code>billDate == วันปัจจุบัน</code> → <code>PmLocal.pm2i020UpdateCtContract(contractId, "1", userId, "PM2P04X")</code></li>
+        <li>ถ้า <code>custStatusCode == 'D01'</code> → <code>PmLocal.pm2i020UpdateCtContract(contractId, "2", userId, "PM2P04X")</code></li>
+        <li>ถ้า <code>custStatusCode == 'D05'</code> (หยุดรับรู้รายได้) → เรียก BAPI_ZAR_I_024 แล้ว BAPI_ZAR_I_003</li>
+      </ol>
+      (ที่มา: <code>PM2P060Action.process()</code> บรรทัด 923–963)</p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>Log สถานะและ Summary Table</strong><br>
+      ทุกรายการที่ประมวลผลจะถูกบันทึกลง <code>PM_BILL_ADV_LOG</code> (method <code>insertPmBillAdvLog()</code>):
+      <table>
+        <tr><th>Status Code</th><th>ความหมาย</th></tr>
+        <tr><td>00</td><td>ผ่านรายการไปยัง SAP เรียบร้อยแล้ว</td></tr>
+        <tr><td>03</td><td>เกิด exception ขณะประมวลผล</td></tr>
+        <tr><td>04</td><td>รายการบัญชีไม่ตรงหรือเงินล่วงหน้าไม่พอ</td></tr>
+        <tr><td>05</td><td>เงินมากกว่า 50,000 บาท</td></tr>
+      </table>
+      หลังประมวลผลครบทุก project ระบบ query <code>querySummaryPmBillAdvLog(batchNo)</code> เพื่อแสดง Summary Table
+      (ที่มา: <code>PMQueryUtils.insertPmBillAdvLog()</code>, <code>querySummaryPmBillAdvLog()</code>)</p>
+
+      <p><span class="tag tag-br">BR-12</span> <strong>UI Control — ฟิลด์ที่ระบบควบคุม</strong><br>
+      ฟิลด์ keyDate, billNoBegin, billNoEnd ถูก set เป็น <code>readonly="true"</code> ใน JSP ผู้ใช้ไม่สามารถพิมพ์เองได้
+      ค่าถูกกำหนดโดยระบบใน PreparePM2P060Action เท่านั้น</p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ Error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>billNoBegin, billNoEnd, webuikeyDate</td>
+          <td>ทั้ง 3 ค่าต้องไม่ว่าง</td>
+          <td><code>กรุณาข้อมูล เลขที่ใบเสร็จ และ วันที่รับชำระ</code></td>
+          <td>Client — checkCommitForm('ok') ก่อน submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>billNoBegin, billNoEnd</td>
+          <td>prefix (ส่วนตัวอักษร) ของทั้งสองต้องเหมือนกัน</td>
+          <td><code>เลขที่ใบเสร็จไม่ถูกต้องกรุณาตรวจสอบ</code></td>
+          <td>Client — checkBillNo() onblur ของแต่ละ field</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>billNoBegin, billNoEnd</td>
+          <td>ส่วนตัวเลขของ billNoBegin ต้องน้อยกว่าหรือเท่ากับ billNoEnd</td>
+          <td><code>เลขที่ใบเสร็จไม่ถูกต้องกรุณาตรวจสอบ</code></td>
+          <td>Client — checkBillNo() onblur</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>projectsFile</td>
+          <td>ถ้า filename ไม่ว่าง → fileSize ต้องมากกว่า 0</td>
+          <td><code>ขนาด File = 0, File Name : {fileName}</code></td>
+          <td>Server — PM2P060Action.fwOk2() หลัง submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td>
+          <td>batchNo</td>
+          <td>ต้องไม่ว่างและไม่เท่ากับ '0' เมื่อกด รายงาน</td>
+          <td><code>ยังไม่ได้ประมวลผล</code></td>
+          <td>Client — onReport() ก่อนเปิดรายงาน</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>เมื่อกดปุ่ม <strong>ประมวลผล</strong> ระบบจะ:</p>
+      <ol>
+        <li>Validate VR-01~03 ฝั่ง Client ก่อน submit (checkCommitForm)</li>
+        <li>แสดง popup loading ("showModelessDialog")</li>
+        <li>Action <code>fwOk()</code> → <code>fwOk2()</code>: รับ Batch No จาก Sequence PM_ADV</li>
+        <li>ตรวจ Text File: ถ้ามีไฟล์ → อ่านทีละบรรทัด; ถ้าไม่มี → Query CL_PROJECT</li>
+        <li>วนรอบ per projectId: Query CT_CONTRACT → BAPI_ZAR_I_011 → จับคู่รายการ → ตรวจ billNo → Insert + BAPI_ZAR_I_005</li>
+        <li>Log ผลลัพธ์แต่ละรายการ (00/03/04/05)</li>
+        <li>หลังครบทุก project → <code>fwQuery()</code>: query Summary → แสดงตาราง pmAdvLogSummary</li>
+        <li>ปุ่ม <strong>รายงาน</strong>: เปิด PM2P06XReportAction.do?batchNo={currentBatchNo}</li>
+        <li>ปุ่ม <strong>ยกเลิก</strong>: <code>fwCancel()</code> → <code>resetForm()</code> ล้างข้อมูล</li>
+      </ol>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="560" height="1590" viewBox="0 0 560 1590"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <!-- edges -->
+          <path d="M150,70 L150,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,165 L150,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M270,245 L320,255" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="275" y="237" width="40" height="14" fill="white"/>
+          <text x="295" y="248" text-anchor="middle" font-size="11" fill="#444">Yes(ไฟล์)</text>
+          <path d="M150,280 L150,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="155" y="293" width="55" height="14" fill="white"/>
+          <text x="183" y="304" text-anchor="middle" font-size="11" fill="#444">No</text>
+          <path d="M420,280 L420,450 L270,450" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,380 L150,425" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,475 L150,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,570 L150,615" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,665 L150,710" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M270,745 L320,755" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="275" y="742" width="20" height="14" fill="white"/>
+          <text x="285" y="753" text-anchor="middle" font-size="11" fill="#c0392b">No</text>
+          <path d="M150,780 L150,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="155" y="793" width="22" height="14" fill="white"/>
+          <text x="166" y="804" text-anchor="middle" font-size="11" fill="#16a085">Yes</text>
+          <path d="M150,880 L150,925" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,975 L150,1020" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,1070 L150,1115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,1165 L150,1210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,1260 L150,1305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M270,1340 L320,1350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="275" y="1337" width="22" height="14" fill="white"/>
+          <text x="286" y="1348" text-anchor="middle" font-size="11" fill="#16a085">Yes</text>
+          <path d="M150,1375 L150,1425" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="155" y="1388" width="20" height="14" fill="white"/>
+          <text x="165" y="1399" text-anchor="middle" font-size="11" fill="#444">No</text>
+          <path d="M420,1375 L420,1450 L270,1450" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M150,1475 L150,1520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <!-- nodes -->
+          <rect x="30" y="20" width="240" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="150" y="45" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold">เริ่ม</text>
+          <rect x="30" y="115" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="150" y="135" text-anchor="middle" font-size="12">รับ Batch No จาก</text>
+          <text x="150" y="152" text-anchor="middle" font-size="12">Sequence PM_ADV</text>
+          <polygon points="150,210 270,245 150,280 30,245" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="150" y="249" text-anchor="middle" dominant-baseline="central" font-size="12">มี Text File?</text>
+          <rect x="320" y="230" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="420" y="250" text-anchor="middle" font-size="11">อ่าน projectId จากไฟล์</text>
+          <text x="420" y="266" text-anchor="middle" font-size="11">ทีละบรรทัด</text>
+          <polygon points="30,330 270,330 255,380 15,380" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="150" y="350" text-anchor="middle" font-size="11">Query CL_PROJECT</text>
+          <text x="150" y="366" text-anchor="middle" font-size="11">(Proj_Code='I%', BP=loginBP)</text>
+          <rect x="30" y="425" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="150" y="455" text-anchor="middle" dominant-baseline="central" font-size="13">วนรอบ per projectId</text>
+          <polygon points="30,520 270,520 255,570 15,570" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="150" y="540" text-anchor="middle" font-size="11">Query CT_CONTRACT</text>
+          <text x="150" y="556" text-anchor="middle" font-size="11">(active + advance — BR-05)</text>
+          <polygon points="30,615 270,615 255,665 15,665" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="150" y="635" text-anchor="middle" font-size="11">BAPI_ZAR_I_011</text>
+          <text x="150" y="651" text-anchor="middle" font-size="11">Get Open Items per customer</text>
+          <polygon points="150,710 270,745 150,780 30,745" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="150" y="738" text-anchor="middle" font-size="11">amount&gt;0 AND advance&gt;0</text>
+          <text x="150" y="752" text-anchor="middle" font-size="11">AND ทั้งคู่ &lt; 50,000? (BR-08)</text>
+          <rect x="320" y="730" width="200" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="420" y="750" text-anchor="middle" font-size="11">Log error (04/05)</text>
+          <text x="420" y="766" text-anchor="middle" font-size="11">→ ข้ามรายการถัดไป</text>
+          <rect x="30" y="830" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="150" y="850" text-anchor="middle" font-size="11">Match items vs ใบเสร็จเก่า</text>
+          <text x="150" y="866" text-anchor="middle" font-size="11">(rcbill_d_temp — BR-07)</text>
+          <rect x="30" y="925" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="150" y="945" text-anchor="middle" font-size="11">ตรวจ/เพิ่มเลขที่ใบเสร็จ</text>
+          <text x="150" y="961" text-anchor="middle" font-size="11">(pmCheckBillNo — BR-09)</text>
+          <polygon points="30,1020 270,1020 255,1070 15,1070" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="150" y="1040" text-anchor="middle" font-size="11">Insert PM_BILL</text>
+          <text x="150" y="1056" text-anchor="middle" font-size="11">+ PM_BILL_ITEM + PM_BILL_DOC</text>
+          <polygon points="30,1115 270,1115 255,1165 15,1165" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="150" y="1135" text-anchor="middle" font-size="11">BAPI_ZAR_I_005</text>
+          <text x="150" y="1151" text-anchor="middle" font-size="11">Post Payment Document</text>
+          <rect x="30" y="1210" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="150" y="1230" text-anchor="middle" font-size="11">Log '00' + Update PM_BILL.FIDOC</text>
+          <text x="150" y="1246" text-anchor="middle" font-size="11">+ Update CT_CONTRACT (BR-10)</text>
+          <polygon points="150,1305 270,1340 150,1375 30,1340" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="150" y="1344" text-anchor="middle" dominant-baseline="central" font-size="12">custStatusCode='D05'?</text>
+          <polygon points="320,1325 520,1325 505,1375 305,1375" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="412" y="1345" text-anchor="middle" font-size="11">BAPI_ZAR_I_024</text>
+          <text x="412" y="1361" text-anchor="middle" font-size="11">+ BAPI_ZAR_I_003</text>
+          <rect x="30" y="1425" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="150" y="1445" text-anchor="middle" font-size="11">Query PM_BILL_ADV_LOG</text>
+          <text x="150" y="1461" text-anchor="middle" font-size="11">+ แสดง Summary Table (BR-11)</text>
+          <rect x="30" y="1520" width="240" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="150" y="1545" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold">จบ</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="560" height="820" viewBox="0 0 560 820"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M150,70 L150,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M280,155 L320,160" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="284" y="148" width="20" height="14" fill="white"/>
+          <text x="294" y="159" text-anchor="middle" font-size="11" fill="#c0392b">No</text>
+          <path d="M150,195 L150,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="155" y="208" width="22" height="14" fill="white"/>
+          <text x="166" y="219" text-anchor="middle" font-size="11" fill="#16a085">Yes</text>
+          <path d="M280,280 L320,285" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="284" y="273" width="20" height="14" fill="white"/>
+          <text x="294" y="284" text-anchor="middle" font-size="11" fill="#c0392b">No</text>
+          <path d="M150,320 L150,365" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="155" y="333" width="22" height="14" fill="white"/>
+          <text x="166" y="344" text-anchor="middle" font-size="11" fill="#16a085">Yes</text>
+          <path d="M280,405 L320,410" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="284" y="398" width="20" height="14" fill="white"/>
+          <text x="294" y="409" text-anchor="middle" font-size="11" fill="#c0392b">No</text>
+          <path d="M150,445 L150,490" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="155" y="458" width="22" height="14" fill="white"/>
+          <text x="166" y="469" text-anchor="middle" font-size="11" fill="#16a085">Yes</text>
+          <path d="M280,530 L320,535" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="284" y="523" width="20" height="14" fill="white"/>
+          <text x="294" y="534" text-anchor="middle" font-size="11" fill="#c0392b">No</text>
+          <path d="M150,570 L150,615" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="155" y="583" width="22" height="14" fill="white"/>
+          <text x="166" y="594" text-anchor="middle" font-size="11" fill="#16a085">Yes</text>
+          <path d="M280,655 L320,660" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="284" y="648" width="20" height="14" fill="white"/>
+          <text x="294" y="659" text-anchor="middle" font-size="11" fill="#c0392b">No</text>
+          <path d="M150,695 L150,740" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="155" y="708" width="22" height="14" fill="white"/>
+          <text x="166" y="719" text-anchor="middle" font-size="11" fill="#16a085">Yes</text>
+          <!-- nodes -->
+          <rect x="30" y="20" width="240" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="150" y="45" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold">กดปุ่ม ประมวลผล</text>
+          <polygon points="150,115 280,155 150,195 20,155" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="150" y="148" text-anchor="middle" font-size="11">VR-01: billNoBegin AND billNoEnd</text>
+          <text x="150" y="162" text-anchor="middle" font-size="11">AND keyDate ไม่ว่าง?</text>
+          <rect x="320" y="135" width="210" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="425" y="155" text-anchor="middle" font-size="10">'กรุณาข้อมูล เลขที่ใบเสร็จ</text>
+          <text x="425" y="169" text-anchor="middle" font-size="10">และ วันที่รับชำระ'</text>
+          <polygon points="150,240 280,280 150,320 20,280" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="150" y="273" text-anchor="middle" font-size="11">VR-02: prefix(billNoBegin)</text>
+          <text x="150" y="287" text-anchor="middle" font-size="11">== prefix(billNoEnd)?</text>
+          <rect x="320" y="260" width="210" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="425" y="282" text-anchor="middle" font-size="10">'เลขที่ใบเสร็จไม่ถูกต้อง</text>
+          <text x="425" y="296" text-anchor="middle" font-size="10">กรุณาตรวจสอบ'</text>
+          <polygon points="150,365 280,405 150,445 20,405" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="150" y="398" text-anchor="middle" font-size="11">VR-03: numeric(billNoBegin)</text>
+          <text x="150" y="412" text-anchor="middle" font-size="11">&lt;= numeric(billNoEnd)?</text>
+          <rect x="320" y="385" width="210" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="425" y="407" text-anchor="middle" font-size="10">'เลขที่ใบเสร็จไม่ถูกต้อง</text>
+          <text x="425" y="421" text-anchor="middle" font-size="10">กรุณาตรวจสอบ'</text>
+          <polygon points="150,490 280,530 150,570 20,530" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="150" y="523" text-anchor="middle" font-size="11">VR-04: (มีไฟล์)</text>
+          <text x="150" y="537" text-anchor="middle" font-size="11">fileSize &gt; 0?</text>
+          <rect x="320" y="510" width="210" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="425" y="531" text-anchor="middle" font-size="10">'ขนาด File = 0,</text>
+          <text x="425" y="545" text-anchor="middle" font-size="10">File Name : {fileName}'</text>
+          <polygon points="150,615 280,655 150,695 20,655" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="150" y="648" text-anchor="middle" font-size="11">VR-05: (รายงาน)</text>
+          <text x="150" y="662" text-anchor="middle" font-size="11">batchNo != '' AND != '0'?</text>
+          <rect x="320" y="635" width="210" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="425" y="660" text-anchor="middle" font-size="10">'ยังไม่ได้ประมวลผล'</text>
+          <rect x="30" y="740" width="240" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="150" y="765" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold">ส่งต่อประมวลผล (fwOk2)</text>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="900" height="820" viewBox="0 0 900 820"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSR" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+            </marker>
+          </defs>
+          <rect x="30" y="20" width="120" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="90" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">ผู้ใช้ (User)</text>
+          <rect x="220" y="20" width="150" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="295" y="38" text-anchor="middle" font-size="12" font-weight="bold">หน้าจอ</text>
+          <text x="295" y="55" text-anchor="middle" font-size="11">(PM2P060)</text>
+          <rect x="440" y="20" width="150" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="515" y="38" text-anchor="middle" font-size="12" font-weight="bold">PM2P060Action</text>
+          <text x="515" y="55" text-anchor="middle" font-size="11">/ PMQueryUtils</text>
+          <rect x="660" y="20" width="120" height="50" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="720" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">DB (Oracle)</text>
+          <rect x="840" y="20" width="50" height="50" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="865" y="38" text-anchor="middle" font-size="11" font-weight="bold">SAP</text>
+          <text x="865" y="53" text-anchor="middle" font-size="10">BAPI</text>
+          <line x1="90" y1="70" x2="90" y2="800" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="295" y1="70" x2="295" y2="800" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="515" y1="70" x2="515" y2="800" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="720" y1="70" x2="720" y2="800" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="865" y1="70" x2="865" y2="800" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <!-- msgs -->
+          <line x1="90" y1="120" x2="295" y2="120" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="145" y="106" width="100" height="16" fill="white"/>
+          <text x="195" y="117" text-anchor="middle" font-size="11">1. เปิดหน้าจอ</text>
+          <line x1="295" y1="160" x2="515" y2="160" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="315" y="146" width="185" height="16" fill="white"/>
+          <text x="405" y="157" text-anchor="middle" font-size="11">2. Prepare: auto-fill keyDate, billNo</text>
+          <line x1="515" y1="200" x2="295" y2="200" stroke="#888" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arrowSR)"/>
+          <rect x="310" y="186" width="185" height="16" fill="white"/>
+          <text x="400" y="197" text-anchor="middle" font-size="11" fill="#666">3. แสดงฟอร์ม (keyDate, billNo)</text>
+          <line x1="90" y1="250" x2="295" y2="250" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="95" y="236" width="195" height="16" fill="white"/>
+          <text x="193" y="247" text-anchor="middle" font-size="11">4. อัพโหลดไฟล์ + กด ประมวลผล</text>
+          <rect x="300" y="276" width="165" height="16" fill="#fff2cc"/>
+          <text x="383" y="287" text-anchor="middle" font-size="11">5. Validate VR-01~03 (JS)</text>
+          <line x1="295" y1="330" x2="515" y2="330" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="305" y="316" width="200" height="16" fill="white"/>
+          <text x="405" y="327" text-anchor="middle" font-size="11">6. POST fwOk (multipart form)</text>
+          <line x1="515" y1="370" x2="720" y2="370" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="560" y="356" width="135" height="16" fill="white"/>
+          <text x="628" y="367" text-anchor="middle" font-size="11">7. getSequenceNextVal</text>
+          <line x1="720" y1="400" x2="515" y2="400" stroke="#888" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arrowSR)"/>
+          <rect x="560" y="386" width="130" height="16" fill="white"/>
+          <text x="625" y="397" text-anchor="middle" font-size="11" fill="#666">8. return Batch No</text>
+          <line x1="515" y1="440" x2="720" y2="440" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="530" y="426" width="175" height="16" fill="white"/>
+          <text x="618" y="437" text-anchor="middle" font-size="11">9. Query CL_PROJECT / อ่านไฟล์</text>
+          <line x1="515" y1="490" x2="865" y2="490" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="545" y="476" width="295" height="16" fill="white"/>
+          <text x="693" y="487" text-anchor="middle" font-size="11">10. [per contract] BAPI_ZAR_I_011</text>
+          <line x1="865" y1="520" x2="515" y2="520" stroke="#888" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arrowSR)"/>
+          <rect x="590" y="506" width="245" height="16" fill="white"/>
+          <text x="713" y="517" text-anchor="middle" font-size="11" fill="#666">11. return open items list</text>
+          <line x1="515" y1="560" x2="720" y2="560" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="535" y="546" width="165" height="16" fill="white"/>
+          <text x="618" y="557" text-anchor="middle" font-size="11">12. Insert PM_BILL + items</text>
+          <line x1="515" y1="600" x2="865" y2="600" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="565" y="586" width="275" height="16" fill="white"/>
+          <text x="703" y="597" text-anchor="middle" font-size="11">13. BAPI_ZAR_I_005 (Post Payment)</text>
+          <line x1="865" y1="630" x2="515" y2="630" stroke="#888" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arrowSR)"/>
+          <rect x="610" y="616" width="220" height="16" fill="white"/>
+          <text x="720" y="627" text-anchor="middle" font-size="11" fill="#666">14. return fiDoc / fiYear</text>
+          <line x1="515" y1="670" x2="720" y2="670" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="520" y="656" width="195" height="16" fill="white"/>
+          <text x="618" y="667" text-anchor="middle" font-size="11">15. Update PM_BILL + Log '00'</text>
+          <line x1="515" y1="710" x2="720" y2="710" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="535" y="696" width="170" height="16" fill="white"/>
+          <text x="620" y="707" text-anchor="middle" font-size="11">16. querySummaryPmBillAdvLog</text>
+          <line x1="720" y1="750" x2="295" y2="750" stroke="#888" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arrowSR)"/>
+          <rect x="390" y="736" width="295" height="16" fill="white"/>
+          <text x="538" y="747" text-anchor="middle" font-size="11" fill="#666">17. แสดง Summary Table (Status/Count)</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected Result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>เปิดหน้าจอ: auto-fill keyDate และ billNo</td>
+          <td>Login ด้วย User ที่มี BP Code</td>
+          <td>1. เปิดเมนู PM2P060</td>
+          <td>keyDate ถูก auto-fill ตามกฎ BR-01; billNoBegin/End ถูก auto-fill เป็น TRN+bpCode+000001/999999</td>
+          <td>Positive</td>
+          <td>BR-01, BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ประมวลผลโดยไม่มี Text File</td>
+          <td>มีสัญญาที่ active + มีล่วงหน้า; มีใบเสร็จที่เบิกแล้ว</td>
+          <td>1. ไม่อัพโหลดไฟล์ 2. กด ประมวลผล</td>
+          <td>ระบบ query CL_PROJECT ทุกโครงการของ BP; ประมวลผลและแสดง Summary Table</td>
+          <td>Positive</td>
+          <td>BR-04, BR-05, BR-11</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ประมวลผลโดย Text File</td>
+          <td>มี Text File ที่มี projectId ถูกต้อง 2 บรรทัด</td>
+          <td>1. อัพโหลด Text File 2. กด ประมวลผล</td>
+          <td>ระบบประมวลผลเฉพาะ projectId ในไฟล์; แสดง Summary</td>
+          <td>Positive</td>
+          <td>BR-03, BR-11</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>เปิดรายงานหลังประมวลผล</td>
+          <td>กด ประมวลผล สำเร็จแล้ว; batchNo ไม่ว่าง</td>
+          <td>1. กด รายงาน</td>
+          <td>เปิด PM2P06XReportAction.do?batchNo={batchNo}</td>
+          <td>Positive</td>
+          <td>BR-11, VR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>VR-01: กด ประมวลผล ขณะ keyDate ว่าง</td>
+          <td>ล้างค่า keyDate ออก</td>
+          <td>1. ล้าง keyDate 2. กด ประมวลผล</td>
+          <td>alert: <code>กรุณาข้อมูล เลขที่ใบเสร็จ และ วันที่รับชำระ</code></td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>VR-02: prefix เลขที่ใบเสร็จไม่ตรงกัน</td>
+          <td>ปลดล็อค readonly ของ billNoBegin/End</td>
+          <td>1. set billNoBegin='TRN001001' billNoEnd='TRX001001' 2. onblur</td>
+          <td>alert: <code>เลขที่ใบเสร็จไม่ถูกต้องกรุณาตรวจสอบ</code></td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>VR-03: เลขที่ใบเสร็จ Begin &gt; End</td>
+          <td>ปลดล็อค readonly</td>
+          <td>1. set billNoBegin='TRN999999' billNoEnd='TRN000001' 2. onblur</td>
+          <td>alert: <code>เลขที่ใบเสร็จไม่ถูกต้องกรุณาตรวจสอบ</code></td>
+          <td>Negative</td>
+          <td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>VR-04: อัพโหลดไฟล์ขนาด 0 bytes</td>
+          <td>เตรียมไฟล์ว่าง (0 bytes)</td>
+          <td>1. อัพโหลดไฟล์ว่าง 2. กด ประมวลผล</td>
+          <td>server alertMessage: <code>ขนาด File = 0, File Name : {fileName}</code></td>
+          <td>Negative</td>
+          <td>VR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>VR-05: กด รายงาน ก่อนประมวลผล</td>
+          <td>เปิดหน้าจอใหม่ (batchNo = '')</td>
+          <td>1. กด รายงาน ทันที</td>
+          <td>alert: <code>ยังไม่ได้ประมวลผล</code></td>
+          <td>Negative</td>
+          <td>VR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>BR-08: สัญญาที่มีเงินเกิน 50,000</td>
+          <td>มีสัญญาที่ amount &gt;= 50,000</td>
+          <td>1. กด ประมวลผล</td>
+          <td>สัญญานั้นถูก log status "05", ข้อความ "เงินมากกว่า 50,000 บาท"; Summary แสดง status 05</td>
+          <td>Negative</td>
+          <td>BR-08, BR-11</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>BR-10: ประมวลผลสำเร็จ custStatusCode='D05'</td>
+          <td>มีสัญญาที่ custStatusCode='D05'</td>
+          <td>1. กด ประมวลผล</td>
+          <td>ระบบเรียก BAPI_ZAR_I_024 และ BAPI_ZAR_I_003 สำหรับสัญญานั้น</td>
+          <td>Positive</td>
+          <td>BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>BR-11: Summary Table แสดงผลถูกต้อง</td>
+          <td>ประมวลผลสำเร็จ 3 รายการ, error 1 รายการ</td>
+          <td>1. กด ประมวลผล</td>
+          <td>Summary Table แสดง: status 00 count=3, status 04/05 count=1</td>
+          <td>Positive</td>
+          <td>BR-11</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>ตาราง RCBILL_D_TEMP, PM_BILL_TRANSFERED, PM_BILL_ACCOUNT, CL_OLD_NEW_ACCOUNT</strong> —
+          ถูกใช้ใน SQL ของ PM2P060Action แต่ไม่พบใน existing_schema.sql ทั้งหมด เป็นตารางระบบเก่าหรือ temp table
+          ต้องยืนยันว่ายังมีอยู่และโครงสร้างตรงกันในฐานข้อมูล Production</li>
+          <li><strong>การ Lock ฟิลด์ billNoBegin/billNoEnd</strong> — ใน JSP ทั้งสองฟิลด์เป็น <code>readonly="true"</code>
+          ค่าถูกกำหนดเป็น TRN+bpCode+000001/999999 เสมอ ต้องยืนยันว่า range นี้เพียงพอต่อการใช้งานจริง
+          หรือต้องการให้ผู้ใช้กำหนด range เองบ้าง</li>
+          <li><strong>Batch Processing vs Manual</strong> — PM2P060 extends PM2P040Action และมี logic เดียวกัน
+          ต่างกันที่ PM2P060 วนผ่านทุก project ของ BP Code หรือตาม Text File
+          ต้องยืนยันว่า Production ยังใช้ทั้ง PM2P040 และ PM2P060 หรือ migrate มาใช้ PM2P060 อย่างเดียว</li>
+          <li><strong>popupwait.html</strong> — ระบบเดิม showModelessDialog (Internet Explorer only) ซึ่งไม่รองรับใน browser สมัยใหม่
+          ระบบใหม่ควรใช้ loading overlay แทน</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0 — Document Info</td><td>PM2P060.jsp, PM2P060frm.jsp</td><td>programID, page title</td></tr>
+        <tr><td>1 — Purpose</td><td>PM2P060frm.jsp (title), PM2P060Action.java</td><td>หัวตาราง "ประมวลผลรับชำระ กรณีมีรับล่วงหน้า แบบ Batch"</td></tr>
+        <tr><td>2 — Actors</td><td>PM2P060Action.java (NhaOrg.getBpCode)</td><td>—</td></tr>
+        <tr><td>3 — Pre-conditions</td><td>PM2P060Action.java, PMQueryUtils.java</td><td>—</td></tr>
+        <tr><td>4 — Field Spec</td><td>PM2P060frm.jsp</td><td>field names, maxlength, readonly</td></tr>
+        <tr><td>5 BR-01,02</td><td>PreparePM2P060Action.java</td><td>resetForm(), getPM2P06XDate()</td></tr>
+        <tr><td>5 BR-03,04</td><td>PM2P060Action.fwOk2()</td><td>file reading loop, SQL_QUERY_FROM_CL_PROJECT</td></tr>
+        <tr><td>5 BR-05</td><td>PMQueryUtils.getPM2P040PreparedStatement()</td><td>—</td></tr>
+        <tr><td>5 BR-06,07</td><td>PM2P060Action.postPopulateBean(), process()</td><td>BAPI_ZAR_I_011, matching algorithm</td></tr>
+        <tr><td>5 BR-08,09,10,11,12</td><td>PM2P060Action.process() line 386–1026</td><td>amount check, billNo loop, post-save actions, log</td></tr>
+        <tr><td>6 — Validation</td><td>PM2P060frm.jsp (checkCommitForm, checkBillNo, onReport)</td><td>JS validation verbatim</td></tr>
+        <tr><td>A — SQL Appendix</td><td>PMQueryUtils.java</td><td>verbatim SQL strings</td></tr>
+        <tr><td>A.x — SAP</td><td>PM2P04XAction.java, CallBapiZar.java</td><td>BAPI function names</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดจาก <code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code> และ <code>PM2P060Action.java</code> แบบ verbatim เพื่อให้ทีมพัฒนาสามารถ map ไปยัง MyBatis mapper ได้</p>
+
+      <h3>A.1 querySummaryPmBillAdvLog — SELECT (สรุปสถานะ Batch)</h3>
+      <pre>Select Status, Count(*) As Status_Count
+From Pm_Bill_Adv_Log
+Where Batch_No = ?
+Group By Status</pre>
+      <p class="note">? 1 → batchNo (Long)</p>
+
+      <h3>A.2 insertPmBillAdvLog — INSERT (บันทึก Log ผลการประมวลผล)</h3>
+      <pre>-- กรณีมี batchNo:
+Insert Into Pm_Bill_Adv_Log
+    (Process_Date, Customer_Code, Bill_No, Fidoc, Status, Log_Message, User_Id, Last_Date, Batch_No)
+Values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+
+-- กรณีไม่มี batchNo:
+Insert Into Pm_Bill_Adv_Log
+    (Process_Date, Customer_Code, Bill_No, Fidoc, Status, Log_Message, User_Id, Last_Date)
+Values (?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note">? 1 → processDate (yyyyMMdd), ? 2 → customerCode, ? 3 → billNo, ? 4 → fidoc, ? 5 → status (00/03/04/05), ? 6 → logMessage, ? 7 → userId, ? 8 → CURRENT_TIMESTAMP, ? 9 → batchNo (Long, ถ้ามี)</p>
+
+      <h3>A.3 SQL_QUERY_FROM_CL_PROJECT — SELECT (โครงการตาม BP Code)</h3>
+      <pre>Select Proj_Id
+From Cl_Project
+Where Substr(Proj_Code, 1, 1) = 'I'
+  And Bp_Code = ?
+Order By Bp_Code, Proj_Code</pre>
+      <p class="note">? 1 → bpCodeLogin (String) | ที่มา: PM2P060Action.SQL_QUERY_FROM_CL_PROJECT</p>
+
+      <h3>A.4 getPM2P040PreparedStatement — SELECT (สัญญาที่มีล่วงหน้า)</h3>
+      <pre>select distinct b.proj_type, A.CUST_CODE, A.PERSONAL_ID1 PERSONAL_ID
+    ,trim(nvl((select e.title_abbr from cl_title e where e.title_code = a.title_id1),'')
+          || trim(A.CUST_FIRST_NAME1) || '  ' || trim(A.CUST_LAST_NAME1)) NAME
+    ,nvl(A.C_NUMBER,'') || decode(nvl(A.C_MOO,''),'','',' ม.'||A.C_MOO)
+         || decode(nvl(A.C_SOI,''),'','',' ซ.'||A.C_SOI)
+         || decode(nvl(A.C_STREET,''),'','',' ถ.'||A.C_STREET)
+         || decode(nvl(A.C_DISTRICT,''),'','',decode(A.C_PROVINCE,'10',' แขวง',' ต.')||A.C_DISTRICT)
+         || decode(nvl(A.C_AMPHUR,''),'','',decode(A.C_PROVINCE,'10',' เขต',' อ.')||A.C_AMPHUR)
+         || decode(nvl(C.LOC_NAME,''),'','',' จ.'||C.LOC_NAME) || ' ' || A.C_POSTCODE ADDR
+    ,A.PROJ_ID, B.PROJ_CODE, B.PROJ_NAME, D.MODEL_CODE, A.HOUSE_NO_STD, A.CONTRACT_TYPE_CODE
+    ,A.CUST_STATUS_CODE, A.CONTRACT_ID, A.BP_CODE, a.MATERIAL_NUMBER
+from CT_CONTRACT A, CL_PROJECT B, CL_LOCATION C, CL_MODEL D
+where A.PROJ_ID = B.PROJ_ID
+  and A.CT_STATUS_CODE in ('A01', 'A03', 'A05')
+  and not exists (select 'Y' from ct_contract ct where 1=1 and A.cust_code=ct.cust_code
+                  and ct.ct_status_code='A01' and substr(ct.contract_no,7,2)='05'
+                  and ct.contract_type_code='10')
+  and A.PROJ_ID = D.PROJ_ID(+)
+  and A.MODEL_ID = D.MODEL_ID(+)
+  and A.C_PROVINCE = C.PROV_CODE(+)
+  and decode(A.C_PROVINCE,null,'1',C.AMP_CODE) = decode(A.C_PROVINCE,null,'1','00')
+  and substr(A.CONTRACT_CODE,1,1) in ('1','4')
+  and A.BP_CODE = ?                          -- ถ้า bpCode ไม่ว่าง
+  and A.CUST_CODE in (
+      select distinct M.CUSTOMER_CODE
+      from PM_BILL M, PM_BILL_ACTION N, PM_BILL_TRANSFERED O
+      where M.BILL_NO = N.BILL_NO
+        and N.ACTION = 'D0042'
+        and M.BILL_NO = O.TRANSFERED_BILL_NO
+        and O.CLS_AMT_FLAG = 'N'
+        and M.BILL_NO not in (
+            select distinct P.TRANSFERED_BILL_NO
+            from PM_BILL_TRANSFERED P, PM_BILL_ACTION Q
+            where P.TRANSFERED_BILL_NO = Q.BILL_NO
+              and Q.ACTION = 'D0042'
+              and P.CLS_AMT_FLAG = 'Y'
+        )
+  )
+  and B.PROJ_ID = ?                          -- ถ้า projId ไม่ว่าง
+order by A.CUST_CODE</pre>
+      <p class="note">? 1 → bpCode (String, ถ้าไม่ว่าง), ? 2 → projId (String, ถ้าไม่ว่าง) | ที่มา: PMQueryUtils.getPM2P040PreparedStatement()</p>
+
+      <h3>A.5 pm2P040QryRcbillNo — SELECT (หาใบเสร็จระบบเก่า)</h3>
+      <pre>select distinct z.bill_no STR
+from (
+    select distinct a.bill_no bill_no
+    from rcbill_d_temp a, cl_old_new_account b
+    where a.bill_no in (select x.transfered_bill_no from pm_bill_transfered x where x.bill_no = ?)
+      and substr(a.account_cd, 2, 3) = b.old_acc_code
+    union
+    select x.bill_no bill_no
+    from pm_bill_account x
+    where x.bill_no in (select x.transfered_bill_no from pm_bill_transfered x where x.bill_no = ?)
+) z</pre>
+      <p class="note">? 1, ? 2 → billNo (String) | ที่มา: PMQueryUtils.pm2P040QryRcbillNo()</p>
+
+      <h3>A.6 pm2P040QryDetailRcbillNo — SELECT (รายละเอียดใบเสร็จเก่า)</h3>
+      <pre>select k.mapping_id, z.start_term, z.end_term, z.acc_code, z.amount, Z.Account_Cd
+from (
+    select distinct decode(b.new_acc_code,'','','000'||b.new_acc_code) acc_code
+        ,to_char(nvl(a.start_term,0)) start_term
+        ,to_char(nvl(a.end_term,0)) end_term
+        ,a.amount amount
+        ,A.Account_Cd
+    from rcbill_d_temp a, cl_old_new_account b
+    where a.bill_no in (select x.transfered_bill_no from pm_bill_transfered x where x.bill_no = ?)
+      and (a.start_term &lt;&gt; 0 or a.end_term &lt;&gt; 0)    -- ถ้า projType != '01'
+      and substr(a.account_cd, 2, 3) = b.old_acc_code
+      and a.amount > 0
+      and decode(b.type_code,null,1,b.type_code) = decode(b.type_code,null,1,?)  -- ถ้า contractTypeCode ไม่ว่าง
+    union
+    select c.acc_code acc_code
+        ,to_char(nvl(c.s_term,0)) start_term
+        ,to_char(nvl(c.e_term,0)) end_term
+        ,c.amount amount
+        ,null
+    from pm_bill_account c
+    where c.bill_no in (select x.transfered_bill_no from pm_bill_transfered x where x.bill_no = ?)
+) z, pm_mapping k
+where z.acc_code = k.acc_code
+  and k.dr_cr = 'S'</pre>
+      <p class="note">? 1, ? 3 → billNo (String), ? 2 → contractTypeCode (String, ถ้าไม่ว่าง) | ที่มา: PMQueryUtils.pm2P040QryDetailRcbillNo()</p>
+
+      <h3>A.x SAP Integration</h3>
+      <table>
+        <tr><th>BAPI / RFC</th><th>Trigger</th><th>Input Parameters</th><th>Output / Return</th><th>Java Method</th></tr>
+        <tr>
+          <td><strong>BAPI_ZAR_I_011</strong></td>
+          <td>ต่อแต่ละ CT_CONTRACT ในการประมวลผล</td>
+          <td>COMPANYCODE=BUKRS, KEYDATE=keyDate (yyyyMMdd), NOTEDITEMS='X', CUSTOMER=custCode</td>
+          <td>LineitemsTableBean — รายการ Open Items ของลูกค้า (clrDocNo, spGlInd, dNetAmount, mwart, mwskz)</td>
+          <td><code>CallBapiZar.getDataBapiZarI011(BapiZarI011Bean)</code> — ใน PM2P060Action.postPopulateBean()</td>
+        </tr>
+        <tr>
+          <td><strong>BAPI_ZAR_I_005</strong></td>
+          <td>บันทึกใบเสร็จสำเร็จ (Insert PM_BILL)</td>
+          <td>BapiZarI005HeaderBean (pm_bill_post), List&lt;BapiZarI005ActionBean&gt;, List&lt;BapiZarI005DocBean&gt;</td>
+          <td>BapiZarI005BapiBean → OFidoc (เลขเอกสาร SAP), OYear</td>
+          <td><code>PM2P04XAction.callBapiZarI005()</code></td>
+        </tr>
+        <tr>
+          <td><strong>BAPI_ZAR_I_024</strong></td>
+          <td>custStatusCode='D05' (หยุดรับรู้รายได้)</td>
+          <td>IN_BELNR, IN_BUKRS, IN_BUDAT, IN_BLDAT, IN_BDCMODE, IN_GJAHR</td>
+          <td>BapiZarI024BapiExportBean → OFidoc, OCompany</td>
+          <td><code>PM2P04XAction.callBapiZarI024()</code></td>
+        </tr>
+        <tr>
+          <td><strong>BAPI_ZAR_I_003</strong></td>
+          <td>หลัง BAPI_ZAR_I_024 (update สถานะลูกหนี้ใน SAP)</td>
+          <td>ข้อมูลลูกค้าจาก BapiZarI003Bean</td>
+          <td>BapiZarI003BapiBean</td>
+          <td><code>PM2P04XAction.callBapiZarI003()</code></td>
+        </tr>
+      </table>
+
+      <div class="doc-footer">
+        PM2P060 — ประมวลผลรับชำระ กรณีมีรับล่วงหน้า แบบ Batch · SA Document · Version 1.0 · 24/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

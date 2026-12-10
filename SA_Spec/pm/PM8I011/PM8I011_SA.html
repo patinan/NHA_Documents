@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM8I011 - บันทึกข้อมูลนำส่งธนาคาร (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>บันทึกข้อมูลนำส่งธนาคาร</h1>
+      <p class="refid">Ref ID: PM8I011 &nbsp;|&nbsp; Module: PM</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>PM8I011</td></tr>
+        <tr><td>ชื่อจอ</td><td>บันทึกข้อมูลนำส่งธนาคาร</td></tr>
+        <tr><td>Module</td><td>PM</td></tr>
+        <tr><td>Program ID</td><td>PM8I011 / PM8I011_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>25/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>25/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/pm/PM8I011frm.jsp</code></li>
+        <li><code>nhaWEB/WebContent/nha/pm/PM8I011_1frm.jsp</code></li>
+        <li><code>nhaWEB/src/nha/pm/action/PM8I011Action.java</code></li>
+        <li><code>nhaWEB/src/nha/pm/action/PM8I011_1Action.java</code></li>
+        <li><code>nhaWEB/src/nha/pm/action/PreparePM8I011Action.java</code></li>
+        <li><code>nhaWEB/src/nha/pm/action/PreparePM8I011_1Action.java</code></li>
+        <li><code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils1.java</code></li>
+        <li><code>nhaWEB/WebContent/WEB-INF/struts-config-pm.xml</code></li>
+        <li><code>nha-backend/db/existing_schema.sql</code></li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ PM8I011 ใช้สำหรับ <strong>บันทึกและตรวจสอบข้อมูลการนำส่งเงินเข้าธนาคาร</strong> โดยเจ้าหน้าที่การเงินของหน่วยงาน (บ.ป.) จะค้นหารายการรับชำระเงิน (PM_BILL, PM_BILL_PAY) ประเภทหักบัญชีธนาคาร (pay_type='BK') ของประจำเดือนที่กำหนด แล้วเลือกรายการเพื่อนำส่งธนาคาร พร้อมส่งข้อมูลทางบัญชีผ่าน SAP BAPI (BAPI_ZAR_I_005) และบันทึกผลลงตาราง PM_DAILY_PAYIN และ PM_PAYIN</p>
+      <p>จอนี้อยู่ในกลุ่ม "บันทึกข้อมูลนำส่งธนาคาร" ของ Module PM (Payment) และเป็น flow ต่อเนื่องหลังจากการรับชำระเงินรายวัน</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่การเงิน</td><td>เพิ่มรายการนำส่ง (add), ดูรายการที่บันทึกแล้ว (view)</td><td>programID = PM8I011</td></tr>
+        <tr><td>ผู้ดูแลระบบ</td><td>เข้าถึงได้ทุก action</td><td>-</td></tr>
+      </table>
+      <p class="note">บ.ป. Code (bpCode) มาจาก session FWStandard; ไม่มีการลบรายการจากหน้าจอนี้</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และมีสิทธิ์ใช้งาน PM8I011</li>
+        <li>ต้องมีข้อมูล PM_BILL / PM_BILL_PAY ประเภท BK (หักบัญชีธนาคาร) ในเดือนที่ต้องการนำส่ง</li>
+        <li>ต้องมีข้อมูล CL_BANK, PM_MAPPING_BANK, CL_ACCOUNT ครบถ้วนสำหรับธนาคารที่จะนำส่ง</li>
+        <li>ระบบ SAP ต้องพร้อมใช้งาน (เพราะต้อง call BAPI_ZAR_I_005 ก่อน insert)</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 PM8I011 — ฟอร์มค้นหา (Search Form)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add/Edit</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>ประจำเดือน :</td><td>promptp_Month</td><td>—</td><td>select</td>
+          <td>—</td><td>—</td><td>—</td><td><span class="required">Yes</span></td>
+          <td>dropdown: 01–12</td><td>—</td><td>ค้นหา</td><td>01=มกราคม ... 12=ธันวาคม</td>
+          <td>ค่าเป็น "01"-"12"; ใช้ร่วมกับ promptp_Year เป็น yyyyMM</td>
+        </tr>
+        <tr>
+          <td>ปี(พ.ศ.) :</td><td>promptp_Year</td><td>—</td><td>text</td>
+          <td>4</td><td>—</td><td>—</td><td><span class="required">Yes</span></td>
+          <td>manual</td><td>—</td><td>ค้นหา</td><td>พ.ศ. → แปลง -543 เป็น ค.ศ. ใน Java</td>
+          <td>numeric only (onkeypress)</td>
+        </tr>
+        <tr>
+          <td>ธนาคาร :</td><td>bankName / bankCode (hidden)</td><td>CL_BANK.BANK_CODE / BANK_NAME</td><td>LOV</td>
+          <td>15 (display)</td><td>—</td><td>—</td><td><span class="required">Yes</span></td>
+          <td>LOV: bankCodeLov (BANK_CODE)</td><td>—</td><td>ค้นหา</td><td>—</td>
+          <td>clear bankBrCode เมื่อเปลี่ยน</td>
+        </tr>
+        <tr>
+          <td>สาขา :</td><td>bankBrName / bankBrCode (hidden)</td><td>CL_BANK.BANK_BR_CODE / BANK_BR_NAME</td><td>LOV</td>
+          <td>15 (display)</td><td>—</td><td>—</td><td><span class="required">Yes</span></td>
+          <td>LOV: bankBrCodeLov (กรอง BANK_CODE)</td><td>—</td><td>ค้นหา</td><td>—</td>
+          <td>ต้องกรอกธนาคารก่อน (VR-LOV-01)</td>
+        </tr>
+        <tr>
+          <td>เลขที่บัญชี :</td><td>bankAccount / bankAccountName (hidden) / mappingId (hidden)</td>
+          <td>PM_MAPPING_BANK.ACC_CODE</td><td>LOV</td>
+          <td>15 (display)</td><td>—</td><td>—</td><td>ไม่บังคับ</td>
+          <td>LOV: bankAccountLov (กรอง BANK_CODE, BANK_BR_CODE)</td><td>—</td><td>ค้นหา</td><td>—</td>
+          <td>ต้องกรอก ธนาคาร+สาขา ก่อน</td>
+        </tr>
+        <tr>
+          <td>โครงการ :</td><td>projCode / projName / projId (hidden)</td>
+          <td>CL_PROJECT.PROJ_CODE / PROJ_NAME</td><td>LOV</td>
+          <td>5 (display)</td><td>—</td><td>—</td><td>ไม่บังคับ</td>
+          <td>LOV: projIdLov (กรอง BANK_CODE, BANK_BR_CODE)</td><td>—</td><td>ค้นหา</td><td>—</td>
+          <td>ต้องกรอก ธนาคาร+สาขา ก่อน</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 PM8I011 — คอลัมน์ตาราง (struts-config)</h3>
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field (bean)</th><th>Visible</th><th>หมายเหตุ</th></tr>
+        <tr><td>หน่วยงาน</td><td>bpCode</td><td>false</td><td>hidden</td></tr>
+        <tr><td>วันที่นำส่ง</td><td>pinDate</td><td>true</td><td>yyyyMMdd → dd/MM/yyyy (getDateThaiFormatddMMyyyy)</td></tr>
+        <tr><td>ครั้งที่</td><td>pinId</td><td>true</td><td>pin_id จาก PM_DAILY_PAYIN</td></tr>
+        <tr><td>เวลา</td><td>pinTime</td><td>true</td><td>HHMM → HH:MM (getTimeFormatFromString)</td></tr>
+        <tr><td>รหัสธนาคาร</td><td>bankCode</td><td>false</td><td>hidden</td></tr>
+        <tr><td>ธนาคาร</td><td>bankName</td><td>true</td><td>จาก CL_BANK JOIN</td></tr>
+        <tr><td>รหัสสาขา</td><td>bankBrCode</td><td>false</td><td>hidden</td></tr>
+        <tr><td>สาขา</td><td>bankBrName</td><td>true</td><td>จาก CL_BANK JOIN</td></tr>
+        <tr><td>เลขที่บัญชี</td><td>bankAcct</td><td>true</td><td>จาก PM_MAPPING_BANK</td></tr>
+        <tr><td>mappingId</td><td>mappingId</td><td>false</td><td>hidden</td></tr>
+        <tr><td>ชื่อบัญชี</td><td>accLongName</td><td>true</td><td>จาก CL_ACCOUNT.ACC_LONG_NAME</td></tr>
+        <tr><td>จำนวนเงิน</td><td>payAmount</td><td>true</td><td>#,###,##0.00 (SUM)</td></tr>
+        <tr><td>รหัส user</td><td>userId</td><td>true</td><td>pin_user</td></tr>
+        <tr><td>fidoc</td><td>fidoc</td><td>true</td><td>SAP FI doc number</td></tr>
+        <tr><td>สถานะ</td><td>status</td><td>false</td><td>hardcoded "1" → "นำส่งแล้ว" (BR-02)</td></tr>
+      </table>
+
+      <h3>4.3 PM8I011_1 — ฟอร์มรายละเอียด (ข้อมูลธนาคารที่นำส่งเงิน)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน :</td><td>bpName / bpCode (hidden)</td><td>—</td><td>readonly</td>
+          <td>35</td><td>—</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>—</td><td>จาก session</td>
+        </tr>
+        <tr>
+          <td>วันที่นำส่ง :</td><td>payDate</td><td>PM_DAILY_PAYIN.PIN_DATE</td><td>DatePicker</td>
+          <td>—</td><td>yyyyMMdd</td><td>OK</td><td>Add: Yes</td><td>Add: editable / Update: readonly</td>
+          <td>dd/MM/yyyy (พ.ศ.)</td><td>default = วันที่ปัจจุบัน (getNowTimestampForLastDate)</td>
+        </tr>
+        <tr>
+          <td>ครั้งที่ :</td><td>payId</td><td>PM_DAILY_PAYIN.PIN_ID</td><td>text readonly</td>
+          <td>8</td><td>NUMBER</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>—</td>
+          <td>auto: max(pin_id)+1 จาก PM_DAILY_PAYIN</td>
+        </tr>
+        <tr>
+          <td>เวลา :</td><td>payTime</td><td>PM_DAILY_PAYIN.PIN_TIME</td><td>text readonly</td>
+          <td>5</td><td>VARCHAR2</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>HH:MM</td>
+          <td>default = เวลาปัจจุบัน (getCurrentTimeFormatHHmm)</td>
+        </tr>
+        <tr>
+          <td>ธนาคาร :</td><td>bankName / bankCode (hidden)</td><td>CL_BANK.BANK_CODE</td><td>readonly (LOV disabled)</td>
+          <td>30</td><td>—</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>—</td><td>รับค่าจาก PM8I011</td>
+        </tr>
+        <tr>
+          <td>สาขา :</td><td>bankBrName / bankBrCode (hidden)</td><td>CL_BANK.BANK_BR_CODE</td><td>readonly</td>
+          <td>30/10</td><td>—</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>—</td><td>รับค่าจาก PM8I011</td>
+        </tr>
+        <tr>
+          <td>โครงการ :</td><td>projCode / projName</td><td>CL_PROJECT.PROJ_CODE</td><td>readonly</td>
+          <td>7/20</td><td>—</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>—</td><td>รับค่าจาก PM8I011</td>
+        </tr>
+        <tr>
+          <td>เลขที่บัญชี :</td><td>bankAccount</td><td>PM_MAPPING_BANK.ACC_CODE</td><td>readonly</td>
+          <td>10</td><td>—</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>ชื่อบัญชี :</td><td>bankAccountName / mappingId (hidden)</td><td>CL_ACCOUNT.ACC_LONG_NAME</td><td>readonly</td>
+          <td>60</td><td>—</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>จำนวนเงินนำส่งธนาคาร — ครั้งที่ (1–4)</td><td>payId1–payId4</td><td>PM_DAILY_PAYIN.PIN_ID</td><td>text readonly</td>
+          <td>8</td><td>NUMBER</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>—</td><td>auto increment จาก payId</td>
+        </tr>
+        <tr>
+          <td>จำนวนเงินนำส่งธนาคาร — วันที่เอกสาร (1–4)</td><td>payDate1–payDate4</td><td>PM_DAILY_PAYIN.DOC_DATE</td><td>DatePicker</td>
+          <td>—</td><td>yyyyMMdd</td><td>OK</td><td>Add: Yes</td><td>Add: editable / Update: readonly</td>
+          <td>dd/MM/yyyy</td><td>default = วันที่ปัจจุบัน</td>
+        </tr>
+        <tr>
+          <td>จำนวนเงินนำส่งธนาคาร — userID (1–4)</td><td>userID1–userID4</td><td>PM_DAILY_PAYIN.PIN_USER</td><td>text</td>
+          <td>55</td><td>—</td><td>—</td><td>Add: Yes (ถ้ากรอก payAmount)</td><td>Add: editable / Update: readonly</td>
+          <td>—</td><td>VR-05/VR-06</td>
+        </tr>
+        <tr>
+          <td>จำนวนนำส่งธนาคาร (บาท) (1–4)</td><td>payAmount1–payAmount4</td><td>PM_DAILY_PAYIN.AMOUNT</td><td>text (numeric)</td>
+          <td>14</td><td>NUMBER</td><td>—</td><td>Add: Yes (ถ้ากรอก userID)</td><td>Add: editable / Update: readonly</td>
+          <td>#,###,##0.00</td><td>VR-05/VR-06</td>
+        </tr>
+        <tr>
+          <td>รวมจำนวนส่งธนาคาร</td><td>payAmountTotal</td><td>—</td><td>text readonly</td>
+          <td>14</td><td>—</td><td>—</td><td>—</td><td>readonly ทั้ง 2 mode</td><td>#,###,##0.00</td>
+          <td>= sum(payAmount1–4) คำนวณโดย sumPayAmount()</td>
+        </tr>
+        <tr>
+          <td>รวมเงินส่งทั้งหมด</td><td>grandTotal</td><td>—</td><td>text readonly</td>
+          <td>20</td><td>—</td><td>—</td><td>—</td><td>readonly</td><td>#,###,##0.00</td>
+          <td>= payAmountTotal (ถ้า ttclearingAmount == payAmountTotal) VR-07</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.4 PM8I011_1 — ตารางเลือกรายการเพื่อนำส่งธนาคาร (struts-config)</h3>
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>หมายเหตุ</th></tr>
+        <tr><td>เงินสดปัจจุบัน บาท (ttamountOfCash)</td><td>ttamountOfCash</td><td>readonly, คำนวณหลัง check</td></tr>
+        <tr><td>ยอดคงเหลือ เงินสด บาท (ttclearingAmount)</td><td>ttclearingAmount</td><td>readonly, คำนวณหลัง check</td></tr>
+        <tr><td>checkbox — แสดงเฉพาะรายการที่ยังไม่ได้นำส่งธนาคาร</td><td>chkDisplay</td><td>toggle fwCheck/fwUncheck</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>ประเภทการชำระ (pay_type='4')</strong><br>
+      queryPM8I011Table ดึงเฉพาะ <code>pm_daily_payin.pay_type IN ('4')</code> (หักบัญชีธนาคาร) เท่านั้น รายการประเภทอื่น (เงินสด='1', เช็ค='2') ไม่แสดงในหน้านี้</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>Status code-logic (ไม่มี status column ตรง)</strong><br>
+      ระบบไม่มีคอลัมน์ status ใน PM_DAILY_PAYIN สำหรับหน้านี้โดยตรง ใน queryPM8I011Table มีการ hardcode <code>1 status</code> ในส่วน SELECT ดังนั้นทุก row ที่แสดงในตารางหลักจะแสดง "นำส่งแล้ว" เสมอ ส่วนใน queryPM8I011_1Table (ตารางรายการเพื่อนำส่ง) ใช้ <code>'0' status</code> → "ยังไม่นำส่ง" สำหรับ add mode<br>
+      <em>Source: PMQueryUtils1.queryPM8I011Table, queryPM8I011_1Table</em></p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>Auto-generate PIN_ID (ครั้งที่)</strong><br>
+      เมื่อเปิด PM8I011_1 ใน add mode ระบบ query <code>SELECT MAX(pin_id)+1 FROM PM_DAILY_PAYIN WHERE bp_code=?</code> (method: <code>getMaxPinIdPmDailyPayIn</code>) เป็น payId default สำหรับการบันทึกใหม่ payId2=payId+1, payId3=payId+2, payId4=payId+3<br>
+      <em>Source: PM8I011Action.fwAdd, PMQueryUtils1.getMaxPinIdPmDailyPayIn</em></p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>สูงสุด 4 รายการนำส่งต่อครั้ง</strong><br>
+      หน้าจอ PM8I011_1 รองรับการกรอกจำนวนเงินนำส่งได้สูงสุด 4 rows (payId1-4, userID1-4, payAmount1-4) แต่ละ row เป็นอิสระต่อกัน กรอกเฉพาะที่มีค่า ถ้า payAmount[n] ไม่ว่างจะ call BAPI และ INSERT PM_DAILY_PAYIN สำหรับ row นั้น</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>Deep-dive: fwOkTable — flow บันทึกนำส่งธนาคาร</strong><br>
+      เมื่อกดปุ่ม OK ใน PM8I011_1 ระบบเรียก <code>PM8I011_1Action.fwOkTable</code> ซึ่งทำงานดังนี้:
+      <ol>
+        <li>วน loop 4 slots (payAmount1–4): ถ้า payAmount[n] ไม่ว่าง → เรียก <code>dailyPayin()</code></li>
+        <li><strong>dailyPayin():</strong>
+          <ol type="a">
+            <li>สร้าง PmDailyPayinBean พร้อม referenceNo = <code>"BC" + bankCode + bankBrCode + payDate(6 chars)</code></li>
+            <li>Call <code>BAPI_ZAR_I_005</code> (callBapiZarI005) — ส่ง header (Blart="RI", Bldat, Budat, Xblnr, Brnch=bpCode) และ action DR/CR</li>
+            <li>ถ้า BAPI สำเร็จ (OFidoc ไม่ null): set fidoc+fiyear ลง bean → <code>pmlocal.insertPmDailyPayin()</code></li>
+            <li>ถ้า BAPI ล้มเหลว: alertMessage + return success="false"</li>
+          </ol>
+        </li>
+        <li>ถ้ามีอย่างน้อย 1 slot สำเร็จ: วน loop rows ที่ user เลือกใน PM8I011_1Table → <code>pmlocal.insertPmPayIn(PM8I010InsertBean)</code> ทีละ row (bpCode hardcoded "1000")</li>
+        <li>commit() ถ้าทุก insert สำเร็จ; rollback() + reverse SAP (fiList) ถ้าล้มเหลว</li>
+      </ol>
+      <em>Source: PM8I011_1Action.fwOkTable, PM8I011_1Action.dailyPayin</em></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>bpCode hardcoded "1000" ใน insertPmPayIn</strong><br>
+      ใน fwOkTable เมื่อสร้าง PM8I010InsertBean มีการ set <code>insertBean.setBpCode("1000")</code> แทนที่จะใช้ bpCode จาก session นี่เป็นพฤติกรรมจากระบบเดิมที่ต้องยืนยัน<br>
+      <em>Source: PM8I011_1Action.fwOkTable (line hardcoded "1000")</em></p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>checkbox filter แสดงรายการยังไม่ส่ง</strong><br>
+      ใน PM8I011_1 มี checkbox "แสดงเฉพาะรายการที่ยังไม่ได้นำส่งธนาคาร" เมื่อ check → <code>fwCheck</code> กรอง list เฉพาะ status="ยังไม่นำส่ง" พร้อม sum ttamountOfCash และ ttclearingAmount; uncheck → <code>fwUncheck</code> แสดงทั้งหมดจาก session<br>
+      <em>Source: PM8I011_1Action.fwCheck, fwUncheck</em></p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>sumPayAmount — คำนวณรวมจำนวนนำส่ง</strong><br>
+      ปุ่ม "รวมจำนวนส่งธนาคาร" เรียก JS <code>sumPayAmount()</code> รวม payAmount1+2+3+4 แสดงใน payAmountTotal; ก่อน sum ตรวจสอบคู่ payAmount/userID (VR-05/06)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>sumTotal — ตรวจสอบยอดรวม</strong><br>
+      ปุ่ม "รวมเงินส่งทั้งหมด" เรียก JS <code>sumTotal()</code>: ถ้า ttclearingAmount == payAmountTotal → set grandTotal = payAmountTotal; ถ้าไม่เท่ากัน → alert "จำนวนเงินนำส่ง และเงินส่งรวมแล้วไม่เท่ากับจำนวนยอดนำส่ง  กรุณาตรวจสอบจำนวนเงินที่จะนำส่ง" (VR-07)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>UI control — add mode vs update mode</strong><br>
+      PM8I011_1 แยก mode ด้วย session attribute "PM8I011mode":
+      <ul>
+        <li><strong>add mode:</strong> วันที่นำส่ง (payDate) แก้ไขได้; ธนาคาร/สาขา/บัญชี readonly; payId1-4, userID1-4, payAmount1-4, payDate1-4 editable; LOV ธนาคารมีปุ่ม (แต่ disabled ใน add mode ของ _1 เช่นกัน)</li>
+        <li><strong>update mode:</strong> ทุก field readonly; แสดงข้อมูลจาก PM8I011Bean (click row) — บันทึก row เดิม 1 รายการใน table</li>
+      </ul>
+      <em>Source: PM8I011_1frm.jsp (mode.equals("update") condition)</em></p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>ประจำเดือน</td>
+          <td>ต้องไม่ว่าง</td>
+          <td><code>กรุณาระบุข้อมูลในช่อง "เดือน"</code> (validateFormField ใช้ field label)</td>
+          <td>กดปุ่มค้นหา / กดเพิ่มข้อมูล</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>ปี(พ.ศ.)</td>
+          <td>ต้องไม่ว่าง</td>
+          <td><code>กรุณาระบุข้อมูลในช่อง "ปี"</code></td>
+          <td>กดปุ่มค้นหา / กดเพิ่มข้อมูล</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>ธนาคาร (bankCode)</td>
+          <td>ต้องไม่ว่าง</td>
+          <td><code>กรุณาระบุข้อมูลในช่อง "ธนาคาร"</code></td>
+          <td>กดปุ่มค้นหา / กดเพิ่มข้อมูล</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>สาขา (bankBrCode)</td>
+          <td>ต้องไม่ว่าง</td>
+          <td><code>กรุณาระบุข้อมูลในช่อง "สาขา"</code></td>
+          <td>กดปุ่มค้นหา / กดเพิ่มข้อมูล</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td>
+          <td>payAmount[n] / userID[n]</td>
+          <td>กรอก payAmount แต่ไม่กรอก userID</td>
+          <td><code>กรุณากรอก userID1</code> (1/2/3/4)</td>
+          <td>sumPayAmount()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-06</span></td>
+          <td>payAmount[n] / userID[n]</td>
+          <td>กรอก userID แต่ไม่กรอก payAmount</td>
+          <td><code>กรุณากรอก จำนวนเงินในช่องที่ 1</code> (1/2/3/4)</td>
+          <td>sumPayAmount()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-07</span></td>
+          <td>ttclearingAmount / payAmountTotal</td>
+          <td>ttclearingAmount ≠ payAmountTotal</td>
+          <td><code>จำนวนเงินนำส่ง และเงินส่งรวมแล้วไม่เท่ากับจำนวนยอดนำส่ง  กรุณาตรวจสอบจำนวนเงินที่จะนำส่ง</code></td>
+          <td>sumTotal()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-LOV-01</span></td>
+          <td>สาขา LOV (PM8I011 search)</td>
+          <td>เปิด LOV สาขาโดยยังไม่ได้เลือกธนาคาร</td>
+          <td><code>กรุณาใส่ข้อมูลธนาคารก่อน</code></td>
+          <td>checkCallLovBankBrName()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-LOV-02</span></td>
+          <td>เลขที่บัญชี LOV (PM8I011 search)</td>
+          <td>เปิด LOV บัญชีโดยยังไม่ได้เลือกธนาคารหรือสาขา</td>
+          <td><code>กรุณาใส่ข้อมูลธนาคาร และข้อมูลสาขาก่อน</code></td>
+          <td>checkCallLovBankAccount()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-LOV-03</span></td>
+          <td>โครงการ LOV (PM8I011 search)</td>
+          <td>เปิด LOV โครงการโดยยังไม่ได้เลือกธนาคารหรือสาขา</td>
+          <td><code>กรุณาใส่ข้อมูลธนาคาร และข้อมูลสาขาก่อน</code></td>
+          <td>callLovProjId()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-LOV-04</span></td>
+          <td>ธนาคาร LOV (PM8I011_1)</td>
+          <td>เปิด LOV ธนาคารใน _1 โดยยังไม่ได้ set bpCode</td>
+          <td><code>กรุณาใส่ข้อมูลหน่วยงานก่อน</code></td>
+          <td>PM8I011_1.checkCallLovBankName()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-LOV-05</span></td>
+          <td>เลขที่บัญชี LOV (PM8I011_1)</td>
+          <td>เปิด LOV บัญชีใน _1 โดยยังไม่มี bpCode หรือ ธนาคาร หรือ สาขา</td>
+          <td><code>กรุณาใส่ข้อมูลหน่วยงาน  ข้อมูลธนาคาร และข้อมูลสาขาก่อน</code></td>
+          <td>PM8I011_1.checkCallLovBankAccount()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-08</span></td>
+          <td>ตาราง PM8I011_1</td>
+          <td>กดปุ่มเพิ่มแต่ข้อมูลค้นหายังไม่ครบ</td>
+          <td><code>กรุณาใสกรอก่ข้อมูลให้ครบ</code></td>
+          <td>tablePM8I011TableSubmit(mode='addRow')</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>Flow หลักของ PM8I011 แบ่งเป็น 2 ส่วน:</p>
+      <ol>
+        <li><strong>Search (PM8I011)</strong>: ผู้ใช้กรอกเงื่อนไข (เดือน, ปี, ธนาคาร, สาขา) → ผ่าน VR-01–04 → <code>queryPM8I011Table</code> ดึงรายการนำส่งจาก PM_DAILY_PAYIN (pay_type='4') → แสดงตาราง</li>
+        <li><strong>Add (PM8I011_1)</strong>: กดปุ่ม "เพิ่มข้อมูล" → เปิด PM8I011_1 add mode → ระบบ auto-query รายการใบเสร็จ (queryPM8I011_1Table) → ผู้ใช้เลือกรายการ + กรอก payAmount/userID → sumPayAmount() → sumTotal() → กด OK → loop call BAPI_ZAR_I_005 + INSERT PM_DAILY_PAYIN + INSERT PM_PAYIN → commit</li>
+        <li><strong>View (click row)</strong>: click row ใน PM8I011 → เปิด PM8I011_1 update mode (แสดง readonly ไม่สามารถแก้ไข)</li>
+      </ol>
+      <p>ดูรายละเอียดใน Diagrams ด้านล่าง</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="520" height="920" viewBox="0 0 520 920"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+          <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="160" y="115" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="138" text-anchor="middle" font-size="12">กรอกเงื่อนไขค้นหา</text>
+          <text x="260" y="155" text-anchor="middle" font-size="12">(เดือน, ปี, ธนาคาร, สาขา)</text>
+          <path d="M260,175 L260,225" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <polygon points="260,225 370,260 260,295 150,260" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="260" text-anchor="middle" dominant-baseline="central" font-size="12">Validate (VR-01~VR-04)</text>
+          <path d="M370,260 L390,260" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="379" y="255" text-anchor="middle" font-size="11" fill="#b85450">ไม่ผ่าน</text>
+          <rect x="390" y="245" width="120" height="40" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="450" y="265" text-anchor="middle" dominant-baseline="central" font-size="11">alert: ข้อมูลไม่ครบ</text>
+          <path d="M260,295 L260,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="268" y="322" font-size="11" fill="#6c8ebf">ผ่าน</text>
+          <polygon points="155,345 365,345 375,375 145,375" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="260" y="353" text-anchor="middle" font-size="11">queryPM8I011Table</text>
+          <text x="260" y="368" text-anchor="middle" font-size="11">(PM_DAILY_PAYIN pay_type=4)</text>
+          <path d="M260,375 L260,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="160" y="455" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="480" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงรายการตาราง PM8I011</text>
+          <path d="M260,505 L260,550" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <polygon points="260,550 370,585 260,620 150,585" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="585" text-anchor="middle" dominant-baseline="central" font-size="12">เลือก: เพิ่ม หรือ click row</text>
+          <path d="M150,585 L120,585 L120,670" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="133" y="578" font-size="11" fill="#6c8ebf">เพิ่ม</text>
+          <rect x="20" y="670" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="120" y="692" text-anchor="middle" font-size="11">เปิด PM8I011_1 (add mode)</text>
+          <text x="120" y="710" text-anchor="middle" font-size="11">ดึง queryPM8I011_1Table</text>
+          <path d="M370,585 L400,585 L400,670" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="382" y="578" font-size="11" fill="#6c8ebf">click row</text>
+          <rect x="300" y="670" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="400" y="692" text-anchor="middle" font-size="11">เปิด PM8I011_1 (update)</text>
+          <text x="400" y="710" text-anchor="middle" font-size="11">แสดงข้อมูล readonly</text>
+          <path d="M120,730 L120,790" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="20" y="790" width="200" height="70" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="120" y="810" text-anchor="middle" font-size="11">เลือกรายการ, กรอกจำนวนนำส่ง</text>
+          <text x="120" y="826" text-anchor="middle" font-size="11">Call BAPI_ZAR_I_005</text>
+          <text x="120" y="842" text-anchor="middle" font-size="11">INSERT PM_DAILY_PAYIN + PM_PAYIN</text>
+          <path d="M120,860 L120,905 L160,905" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M400,730 L400,905 L360,905" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="160" y="880" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="260" y="905" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="560" height="860" viewBox="0 0 560 860"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="180" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="280" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">Validate</text>
+          <path d="M280,70 L280,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <polygon points="280,120 390,155 280,190 170,155" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="155" text-anchor="middle" dominant-baseline="central" font-size="12">VR-01: ประจำเดือน?</text>
+          <path d="M390,155 L430,155" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="430" y="138" width="120" height="35" rx="5" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="156" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุ เดือน</text>
+          <text x="400" y="148" font-size="10" fill="#b85450">ว่าง</text>
+          <path d="M280,190 L280,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="288" y="217" font-size="11" fill="#16a085">ไม่ว่าง</text>
+          <polygon points="280,240 390,275 280,310 170,275" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="275" text-anchor="middle" dominant-baseline="central" font-size="12">VR-02: ปี(พ.ศ.)?</text>
+          <path d="M390,275 L430,275" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="430" y="258" width="120" height="35" rx="5" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="276" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุ ปี</text>
+          <text x="400" y="268" font-size="10" fill="#b85450">ว่าง</text>
+          <path d="M280,310 L280,360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="288" y="337" font-size="11" fill="#16a085">ไม่ว่าง</text>
+          <polygon points="280,360 390,395 280,430 170,395" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="395" text-anchor="middle" dominant-baseline="central" font-size="12">VR-03: ธนาคาร?</text>
+          <path d="M390,395 L430,395" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="430" y="378" width="120" height="35" rx="5" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="396" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุ ธนาคาร</text>
+          <text x="400" y="388" font-size="10" fill="#b85450">ว่าง</text>
+          <path d="M280,430 L280,480" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="288" y="457" font-size="11" fill="#16a085">ไม่ว่าง</text>
+          <polygon points="280,480 390,515 280,550 170,515" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="515" text-anchor="middle" dominant-baseline="central" font-size="12">VR-04: สาขา?</text>
+          <path d="M390,515 L430,515" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="430" y="498" width="120" height="35" rx="5" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="516" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุ สาขา</text>
+          <text x="400" y="508" font-size="10" fill="#b85450">ว่าง</text>
+          <path d="M280,550 L280,600" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="288" y="577" font-size="11" fill="#16a085">ไม่ว่าง</text>
+          <polygon points="280,600 390,635 280,670 170,635" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="628" text-anchor="middle" font-size="11">VR-05/06: payAmount</text>
+          <text x="280" y="645" text-anchor="middle" font-size="11">และ userID คู่กัน?</text>
+          <path d="M390,635 L430,635" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="430" y="612" width="120" height="48" rx="5" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="628" text-anchor="middle" font-size="10">กรุณากรอก userIDn</text>
+          <text x="490" y="645" text-anchor="middle" font-size="10">/ กรุณากรอกจำนวนเงินn</text>
+          <text x="400" y="625" font-size="10" fill="#b85450">ไม่ครบคู่</text>
+          <path d="M280,670 L280,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="288" y="697" font-size="11" fill="#16a085">ครบคู่</text>
+          <polygon points="280,720 390,755 280,790 170,755" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="748" text-anchor="middle" font-size="11">VR-07: ttclearing ==</text>
+          <text x="280" y="763" text-anchor="middle" font-size="11">payAmountTotal?</text>
+          <path d="M390,755 L430,755" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="430" y="730" width="120" height="50" rx="5" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="748" text-anchor="middle" font-size="10">จำนวนเงินนำส่งรวม</text>
+          <text x="490" y="763" text-anchor="middle" font-size="10">ไม่เท่ากับยอดนำส่ง</text>
+          <text x="400" y="742" font-size="10" fill="#b85450">ไม่เท่ากัน</text>
+          <path d="M280,790 L280,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="288" y="807" font-size="11" fill="#16a085">เท่ากัน</text>
+          <rect x="180" y="820" width="200" height="30" rx="15" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="280" y="835" text-anchor="middle" dominant-baseline="central" font-size="12">ผ่านการตรวจสอบ → บันทึก</text>
+        </svg>
+      </div>
+
+      <h3>8.3 User ↔ System Sequence</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="820" height="700" viewBox="0 0 820 700"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSd" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#999"/>
+            </marker>
+          </defs>
+          <rect x="30" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="100" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+          <rect x="230" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="300" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ (Frontend)</text>
+          <rect x="430" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="500" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">Backend/DB</text>
+          <rect x="630" y="20" width="140" height="50" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="700" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">SAP (BAPI)</text>
+          <line x1="100" y1="70" x2="100" y2="680" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="300" y1="70" x2="300" y2="680" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="500" y1="70" x2="500" y2="680" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="700" y1="70" x2="700" y2="680" stroke="#999" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <path d="M100,120 L290,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="130" y="108" width="130" height="18" fill="#fff" opacity="0.85"/>
+          <text x="195" y="119" text-anchor="middle" font-size="11">1. กรอกเงื่อนไขค้นหา</text>
+          <rect x="230" y="140" width="140" height="24" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1" rx="3"/>
+          <text x="300" y="153" text-anchor="middle" dominant-baseline="central" font-size="11">2. validate (VR-01~04)</text>
+          <path d="M300,180 L490,180" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="330" y="168" width="130" height="18" fill="#fff" opacity="0.85"/>
+          <text x="395" y="179" text-anchor="middle" font-size="11">3. queryPM8I011Table</text>
+          <path d="M490,210 L310,210" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSd)"/>
+          <rect x="330" y="198" width="130" height="18" fill="#fff" opacity="0.85"/>
+          <text x="395" y="209" text-anchor="middle" font-size="11">4. return list รายการ</text>
+          <path d="M300,240 L110,240" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSd)"/>
+          <rect x="140" y="228" width="130" height="18" fill="#fff" opacity="0.85"/>
+          <text x="205" y="239" text-anchor="middle" font-size="11">5. แสดงตาราง</text>
+          <path d="M100,280 L290,280" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="120" y="268" width="150" height="18" fill="#fff" opacity="0.85"/>
+          <text x="195" y="279" text-anchor="middle" font-size="11">6. กด "เพิ่มข้อมูล"</text>
+          <path d="M300,310 L490,310" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="320" y="298" width="150" height="18" fill="#fff" opacity="0.85"/>
+          <text x="395" y="309" text-anchor="middle" font-size="11">7. queryPM8I011_1Table</text>
+          <path d="M490,340 L310,340" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSd)"/>
+          <rect x="320" y="328" width="150" height="18" fill="#fff" opacity="0.85"/>
+          <text x="395" y="339" text-anchor="middle" font-size="11">8. return รายการใบเสร็จ</text>
+          <path d="M100,380 L290,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="110" y="368" width="165" height="18" fill="#fff" opacity="0.85"/>
+          <text x="192" y="379" text-anchor="middle" font-size="11">9. เลือกรายการ+กรอก payAmount</text>
+          <rect x="230" y="400" width="140" height="24" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1" rx="3"/>
+          <text x="300" y="413" text-anchor="middle" dominant-baseline="central" font-size="11">10. sumPayAmount, sumTotal</text>
+          <path d="M100,440 L290,440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="130" y="428" width="140" height="18" fill="#fff" opacity="0.85"/>
+          <text x="200" y="439" text-anchor="middle" font-size="11">11. กด OK → fwOk</text>
+          <path d="M300,470 L490,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <path d="M490,470 L690,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="340" y="458" width="150" height="18" fill="#fff" opacity="0.85"/>
+          <text x="490" y="459" text-anchor="middle" font-size="11">12. BAPI_ZAR_I_005 (per payAmount)</text>
+          <path d="M700,500 L510,500" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSd)"/>
+          <rect x="540" y="488" width="130" height="18" fill="#fff" opacity="0.85"/>
+          <text x="605" y="499" text-anchor="middle" font-size="11">13. return fidoc, fiyear</text>
+          <path d="M300,530 L490,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="310" y="518" width="170" height="18" fill="#fff" opacity="0.85"/>
+          <text x="395" y="529" text-anchor="middle" font-size="11">14. insertPmDailyPayin (EJB)</text>
+          <path d="M300,560 L490,560" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="310" y="548" width="170" height="18" fill="#fff" opacity="0.85"/>
+          <text x="395" y="559" text-anchor="middle" font-size="11">15. insertPmPayIn (EJB) + commit</text>
+          <path d="M300,590 L490,590" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="310" y="578" width="160" height="18" fill="#fff" opacity="0.85"/>
+          <text x="390" y="589" text-anchor="middle" font-size="11">16. queryPM8I011Table (reload)</text>
+          <path d="M490,620 L310,620" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSd)"/>
+          <path d="M300,620 L110,650" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSd)"/>
+          <rect x="130" y="636" width="150" height="18" fill="#fff" opacity="0.85"/>
+          <text x="205" y="647" text-anchor="middle" font-size="11">17. แสดงหน้า PM8I011 (reload)</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th>
+          <th>Expected result</th><th>ชนิด</th><th>Covers</th>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ค้นหารายการนำส่งธนาคารสำเร็จ</td>
+          <td>มีข้อมูล PM_DAILY_PAYIN pay_type='4' ของเดือนที่ค้นหา</td>
+          <td>1. เลือกเดือน, กรอกปี<br>2. เลือกธนาคาร, สาขา<br>3. กด "ค้นหา"</td>
+          <td>แสดงรายการในตาราง พร้อมคอลัมน์ วันที่นำส่ง, ครั้งที่, ธนาคาร, จำนวนเงิน</td>
+          <td>Positive</td>
+          <td>BR-01, BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ค้นหาโดยไม่ระบุเดือน</td>
+          <td>—</td>
+          <td>1. ไม่เลือกเดือน<br>2. กด "ค้นหา"</td>
+          <td>alert ข้อความ VR-01</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ค้นหาโดยไม่ระบุปี</td>
+          <td>—</td>
+          <td>1. เลือกเดือนแต่ไม่กรอกปี<br>2. กด "ค้นหา"</td>
+          <td>alert ข้อความ VR-02</td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>ค้นหาโดยไม่ระบุธนาคาร</td>
+          <td>—</td>
+          <td>1. กรอกเดือน, ปีครบ แต่ไม่เลือกธนาคาร<br>2. กด "ค้นหา"</td>
+          <td>alert ข้อความ VR-03</td>
+          <td>Negative</td>
+          <td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>กดปุ่มเพิ่มข้อมูล และบันทึกนำส่งธนาคารสำเร็จ</td>
+          <td>มีข้อมูล PM_BILL status='1' pay_type='BK' ของเดือน; SAP พร้อมใช้งาน</td>
+          <td>1. ค้นหารายการ<br>2. กด "เพิ่มข้อมูล"<br>3. check รายการใน PM8I011_1Table<br>4. กด "รายการที่เลือกรวม"<br>5. กรอก userID1, payAmount1<br>6. กด "รวมจำนวนส่งธนาคาร"<br>7. กด "รวมเงินส่งทั้งหมด"<br>8. กด OK</td>
+          <td>BAPI สำเร็จ → INSERT PM_DAILY_PAYIN + PM_PAYIN; กลับหน้า PM8I011 ที่ reload</td>
+          <td>Positive</td>
+          <td>BR-03, BR-04, BR-05, BR-08, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>กรอก payAmount แต่ไม่กรอก userID</td>
+          <td>อยู่ใน PM8I011_1 add mode</td>
+          <td>1. กรอก payAmount1 แต่ไม่กรอก userID1<br>2. กด "รวมจำนวนส่งธนาคาร"</td>
+          <td>alert "กรุณากรอก userID1"</td>
+          <td>Negative</td>
+          <td>VR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>กรอก userID แต่ไม่กรอก payAmount</td>
+          <td>อยู่ใน PM8I011_1 add mode</td>
+          <td>1. กรอก userID1 แต่ไม่กรอก payAmount1<br>2. กด "รวมจำนวนส่งธนาคาร"</td>
+          <td>alert "กรุณากรอก จำนวนเงินในช่องที่ 1"</td>
+          <td>Negative</td>
+          <td>VR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>sumTotal ล้มเหลวเพราะยอดไม่ตรง</td>
+          <td>อยู่ใน PM8I011_1 add mode; ttclearingAmount ≠ payAmountTotal</td>
+          <td>1. กด "รวมเงินส่งทั้งหมด" โดยที่ payAmountTotal ≠ ttclearingAmount</td>
+          <td>alert "จำนวนเงินนำส่ง และเงินส่งรวมแล้วไม่เท่ากับจำนวนยอดนำส่ง  กรุณาตรวจสอบจำนวนเงินที่จะนำส่ง"</td>
+          <td>Negative</td>
+          <td>VR-07, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>click row → เปิด PM8I011_1 update mode</td>
+          <td>มีรายการในตาราง PM8I011</td>
+          <td>1. ค้นหาและแสดงรายการ<br>2. click row ใดก็ได้</td>
+          <td>เปิด PM8I011_1 mode=update; ทุก field readonly; แสดงข้อมูล row ที่เลือก</td>
+          <td>Positive</td>
+          <td>BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>เปิด LOV สาขาก่อนเลือกธนาคาร</td>
+          <td>—</td>
+          <td>1. ไม่เลือกธนาคาร<br>2. คลิกปุ่ม LOV สาขา</td>
+          <td>alert "กรุณาใส่ข้อมูลธนาคารก่อน"</td>
+          <td>Negative</td>
+          <td>VR-LOV-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>BAPI_ZAR_I_005 ล้มเหลว</td>
+          <td>SAP ไม่พร้อมหรือ reject transaction</td>
+          <td>1. กรอกข้อมูลครบ<br>2. กด OK ใน PM8I011_1<br>3. BAPI ล้มเหลว</td>
+          <td>alert "จำนวนนำส่งธนาคาร: userID x จำนวนเงิน y ไม่สามารถนำส่งธนาคาร"; ไม่ insert DB; rollback</td>
+          <td>Negative</td>
+          <td>BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>checkbox filter "แสดงเฉพาะรายการยังไม่ส่ง"</td>
+          <td>มีรายการทั้ง status "ยังไม่นำส่ง" และ "นำส่งแล้ว" ใน PM8I011_1Table</td>
+          <td>1. เปิด PM8I011_1 add mode<br>2. check checkbox แสดงเฉพาะยังไม่ส่ง</td>
+          <td>ตาราง PM8I011_1Table แสดงเฉพาะ row ที่ status="ยังไม่นำส่ง"; ttamountOfCash และ ttclearingAmount คำนวณอัตโนมัติ</td>
+          <td>Positive</td>
+          <td>BR-07</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>bpCode hardcoded "1000" ใน insertPmPayIn (BR-06)</strong>: ใน <code>PM8I011_1Action.fwOkTable</code> มีการ set <code>insertBean.setBpCode("1000")</code> แทนที่จะใช้ bpCode จาก session ต้องยืนยันว่าเป็น behavior ที่ถูกต้องหรือ bug จากระบบเดิม</li>
+          <li><strong>ตาราง PM_DAILY_PAYIN และ PM_PAYIN ไม่อยู่ใน existing_schema.sql</strong>: ทั้งสองตารางถูกใช้ใน QueryUtils แต่ไม่ปรากฏใน schema file ที่มี ต้องยืนยัน schema ที่ถูกต้อง</li>
+          <li><strong>queryPM8I011_1Table มี 2 overloads</strong>: overload แรก (5 params, ไม่มี accCode) ใช้ bill.status='1' เท่านั้น; overload ที่สอง (6 params, มี accCode) ใช้ bill.status in ('1','31','32') ต้องยืนยันว่า flow ปัจจุบันใช้ overload ไหน (จาก fwAdd ใช้ 6 params)</li>
+          <li><strong>BapiZarI016Bean import ใน PM8I011_1Action</strong>: มีการ import <code>bapiBean.zar.BapiZarI016Bean</code> แต่จากโค้ดที่ตรวจสอบไม่พบการเรียกใช้จริง อาจเป็น unused import หรือ feature ที่ถูก comment out</li>
+          <li><strong>ปุ่ม OK ใน PM8I011_1</strong>: ในหน้าจอ PM8I011_1 add mode มีปุ่มอะไรบ้างที่แสดง (OK, ยกเลิก) ต้องยืนยันจาก JSP ส่วนที่ถูก truncate</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>PM8I011frm.jsp, PM8I011_1frm.jsp, struts-config-pm.xml</td><td>ชื่อจอจาก heading JSP</td></tr>
+        <tr><td>2 Actors</td><td>struts-config-pm.xml (programID)</td><td>—</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PM8I011Action.java, PM8I011_1Action.java</td><td>—</td></tr>
+        <tr><td>4.1 Search Fields</td><td>PM8I011frm.jsp, struts-config-pm.xml (form-bean PM8I011Form)</td><td>—</td></tr>
+        <tr><td>4.2 Table Columns</td><td>struts-config-pm.xml (column[n].label/field)</td><td>—</td></tr>
+        <tr><td>4.3 Detail Fields</td><td>PM8I011_1frm.jsp, struts-config-pm.xml (PM8I011_1Form)</td><td>—</td></tr>
+        <tr><td>5 BR-01</td><td>PMQueryUtils1.java: queryPM8I011Table (pay_type='4')</td><td>—</td></tr>
+        <tr><td>5 BR-02</td><td>PMQueryUtils1.java: queryPM8I011Table (1 status), queryPM8I011_1Table ('0' status)</td><td>—</td></tr>
+        <tr><td>5 BR-03</td><td>PM8I011Action.fwAdd, PMQueryUtils1.getMaxPinIdPmDailyPayIn</td><td>—</td></tr>
+        <tr><td>5 BR-04</td><td>PM8I011_1frm.jsp (payId1-4, userID1-4, payAmount1-4)</td><td>—</td></tr>
+        <tr><td>5 BR-05</td><td>PM8I011_1Action.fwOkTable, PM8I011_1Action.dailyPayin</td><td>—</td></tr>
+        <tr><td>5 BR-06</td><td>PM8I011_1Action.fwOkTable (setBpCode("1000"))</td><td>—</td></tr>
+        <tr><td>5 BR-07</td><td>PM8I011_1Action.fwCheck, fwUncheck</td><td>—</td></tr>
+        <tr><td>5 BR-08,09</td><td>PM8I011_1frm.jsp: sumPayAmount(), sumTotal()</td><td>—</td></tr>
+        <tr><td>5 BR-10</td><td>PM8I011_1frm.jsp (mode.equals("update") condition)</td><td>—</td></tr>
+        <tr><td>6 VR-01~08</td><td>PM8I011frm.jsp: validateForm(), PM8I011_1frm.jsp: sumPayAmount(), sumTotal()</td><td>—</td></tr>
+        <tr><td>A SQL</td><td>PMQueryUtils1.java: queryPM8I011Table, queryPM8I011_1Table, getMaxPinIdPmDailyPayIn, getMaxPinIdPmPayIn</td><td>—</td></tr>
+        <tr><td>A SAP</td><td>PM8I011_1Action.java: dailyPayin(), callBapiZarI005()</td><td>—</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ถอดมาจาก <code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils1.java</code> — ใช้เป็น reference ในการสร้าง MyBatis mapper ในระบบใหม่</p>
+
+      <h3>A.1 queryPM8I011Table — SELECT (ค้นหารายการนำส่งธนาคารประจำเดือน)</h3>
+      <pre>
+SELECT DISTINCT
+    pin.bp_code,
+    pin.pin_date,
+    pin.pin_id,
+    pin.bank_acct,
+    pin.pin_time,
+    pin.bank_code,
+    pin.bank_br_code,
+    pin.mapping_id,
+    SUM(pin.amount) amount,
+    bank.bank_name,
+    bank.bank_br_name,
+    acc.acc_long_name,
+    pin.pin_user,
+    pin.pin_user user_id,
+    pin.fidoc,
+    pin.fiyear,
+    pin.doc_date,
+    pin.pin_user cashier_id,
+    pin.pin_time bill_time_display,
+    SUM(pin.amount) pay_amount,
+    1 status
+FROM pm_daily_payin pin,
+     cl_bank bank,
+     pm_mapping_bank map,
+     cl_account acc
+WHERE pin.bank_code = bank.bank_code(+)
+  AND pin.bank_br_code = bank.bank_br_code(+)
+  AND map.DR_CR = 'H'
+  AND acc.acc_code = map.acc_code
+  AND pin.pay_type IN ('4')
+  AND pin.bank_acct = map.acc_code(+)
+  AND pin.bp_code = ?              -- 1: bpCode
+  AND SUBSTR(pin.pin_date, 1, 6) = ?  -- 2: yyyyMM (pinDate)
+  AND pin.bank_code = ?            -- 3: bankCode
+  AND pin.bank_br_code = ?         -- 4: bankBrCode
+GROUP BY
+    pin.bp_code, pin.pin_date, pin.pin_id, pin.pin_time,
+    pin.bank_code, pin.bank_br_code, pin.mapping_id, pin.bank_acct,
+    bank.bank_name, bank.bank_br_name, acc.acc_long_name, pin.fidoc,
+    pin.pin_user, pin.pin_user, pin.fiyear, pin.doc_date
+ORDER BY pin_id, 5
+      </pre>
+      <p class="note">? 1: bpCode | ? 2: pinDate (yyyyMM format, ปี ค.ศ.) | ? 3: bankCode | ? 4: bankBrCode<br>
+      ตาราง PM_DAILY_PAYIN ไม่อยู่ใน existing_schema.sql (trusted from query)</p>
+
+      <h3>A.2 queryPM8I011_1Table (6 params — มี accCode) — SELECT (รายการใบเสร็จสำหรับเลือกนำส่ง)</h3>
+      <pre>
+SELECT
+    (SELECT MAX(x.pin_id) FROM pm_daily_payin x WHERE x.bp_code = bill.bp_code) + 1 pin_id,
+    bill.bp_code,
+    'FE-BANK' cashier_id,
+    MAX(bill.bill_date) bill_date,
+    TO_CHAR(SYSDATE, 'hh24mi') bill_time,
+    '4' pay_type,
+    bill.bill_type,
+    SUM(bill.total_amount) AMOUNT_OF_CASH,
+    SUM(bill.total_amount) PAY_AMOUNT,
+    SUM(bill.total_amount) CLEARING_AMOUNT,
+    pay.acc_code,
+    '0' status
+FROM PM_BILL bill,
+     PM_BILL_PAY pay
+WHERE bill.bill_type = '3'
+  AND bill.status IN ('1', '31', '32')
+  AND bill.bill_no = pay.bill_no
+  AND bill.replace_bill_no IS NULL
+  AND pay.pay_type = 'BK'
+  AND bill.bp_code = ?                              -- 1: bpCode
+  AND SUBSTR(bill.bill_date, 1, 6) = ?              -- 2: pinDate (yyyyMM)
+  AND DECODE(pay.bank_code, NULL, 'T', pay.bank_code) = DECODE(?, NULL, 'T', ?)  -- 3,4: bankCode
+  AND DECODE(pay.bank_br_code, NULL, 'T', pay.bank_br_code) = DECODE(?, NULL, 'T', ?)  -- 5,6: bankBrCode
+  -- ถ้า projId ไม่ว่าง: AND bill.proj_id = ?     -- 7 (optional): projId
+  -- ถ้า accCode ไม่ว่าง: AND pay.acc_code = ?     -- 8 (optional): accCode
+GROUP BY
+    bill.bp_code, bill.bill_type, pay.acc_code
+      </pre>
+      <p class="note">? 1: bpCode | ? 2: pinDate (yyyyMM) | ? 3,4: bankCode (DECODE pattern) | ? 5,6: bankBrCode (DECODE pattern) | ? 7 (optional): projId | ? 8 (optional): accCode<br>
+      ตาราง PM_BILL, PM_BILL_PAY ไม่อยู่ใน existing_schema.sql (trusted from query)</p>
+
+      <h3>A.3 getMaxPinIdPmDailyPayIn — SELECT (หา PIN_ID สูงสุด)</h3>
+      <pre>
+SELECT MAX(pin_id) + 1 AS id
+FROM pm_daily_payin
+      </pre>
+      <p class="note">ไม่มี bind parameter. คืนค่า Integer (ใช้เป็น default payId ใน add mode)</p>
+
+      <h3>A.4 getMaxPinIdPmPayIn — SELECT (หา PIN_ID สูงสุดใน PM_PAYIN)</h3>
+      <pre>
+SELECT MAX(pin_id) + 1 AS id
+FROM pm_payin
+      </pre>
+      <p class="note">ไม่มี bind parameter. ใช้ใน fwOkTable เพื่อ generate payId ก่อน insertPmPayIn<br>
+      ตาราง PM_PAYIN ไม่อยู่ใน existing_schema.sql (trusted from query)</p>
+
+      <h3>A.5 SAP Integration</h3>
+      <p>เมื่อผู้ใช้กด OK ใน PM8I011_1 ระบบเรียก SAP BAPI ก่อน INSERT ทุกครั้ง:</p>
+      <table>
+        <tr><th>BAPI / RFC</th><th>เรียกเมื่อ</th><th>Input หลัก</th><th>Output ที่ใช้</th><th>Java Method</th></tr>
+        <tr>
+          <td><strong>BAPI_ZAR_I_005</strong></td>
+          <td>กด OK ใน PM8I011_1; เรียกทุก payAmount[n] ที่ไม่ว่าง (สูงสุด 4 ครั้ง)</td>
+          <td>
+            Header: Blart="RI", Bldat=payDate, Budat=currentDate, Xblnr="BC"+bankCode+bankBrCode+payDate(6), Brnch=bpCode<br>
+            Action DR: Shkzg="S", Account=bankAccount, Dmbtr=payAmount, Kostl=bpCode<br>
+            Action CR: Shkzg="H", Account="0001111001", Dmbtr=payAmount
+          </td>
+          <td>OFidoc (FI document number), OYear (fiscal year)</td>
+          <td><code>PM8I011_1Action.dailyPayin() → callBapiZarI005()</code></td>
+        </tr>
+      </table>
+      <p class="note">ถ้า BAPI ล้มเหลว (OFidoc = null): alertMessage และไม่ INSERT PM_DAILY_PAYIN สำหรับ slot นั้น<br>
+      ถ้า INSERT PM_DAILY_PAYIN / PM_PAYIN ล้มเหลว: tran.rollback() + ส่ง reverse SAP ผ่าน fiList<br>
+      Source: <code>PM8I011_1Action.java</code></p>
+
+      <div class="doc-footer">
+        PM8I011 — บันทึกข้อมูลนำส่งธนาคาร · SA Document · Version 1.0 · 25/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

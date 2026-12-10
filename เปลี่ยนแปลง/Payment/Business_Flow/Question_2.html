@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FE-PM.05 ข้อเสนอปรับปรุงการนำส่งเงินกรณีหักบัญชีธนาคาร และตาราง PM_CSP_WS</title>
+<style>
+  :root {
+    --ink: #1f2933; --muted: #52606d; --line: #d9e2ec; --bg: #f5f7fa;
+    --primary: #1565c0; --primary-soft: #e3f2fd;
+    --warn: #b45309; --warn-soft: #fff7e6;
+    --ok: #047857; --ok-soft: #e6f6ef;
+    --risk: #b91c1c; --risk-soft: #fdecec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: "Sarabun", "TH Sarabun New", "Leelawadee UI", "Tahoma", sans-serif;
+         font-size: 16px; line-height: 1.7; }
+  .page { max-width: 1100px; margin: 24px auto; background: #fff; padding: 32px 44px 48px;
+          border: 1px solid var(--line); border-radius: 8px; }
+  header { border-bottom: 3px solid var(--primary); padding-bottom: 14px; margin-bottom: 20px; }
+  header h1 { margin: 0 0 6px; font-size: 24px; color: var(--primary); }
+  header .meta { color: var(--muted); font-size: 14px; }
+  h2 { font-size: 20px; color: var(--primary); margin: 32px 0 10px; padding-bottom: 4px;
+       border-bottom: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 13.5px; background: #eef2f7;
+         padding: 1px 5px; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; vertical-align: top; text-align: left; }
+  th { background: var(--primary-soft); text-align: center; }
+  tr.known td { background: var(--ok-soft); }
+  .box { border-left: 5px solid; padding: 10px 16px; margin: 14px 0; border-radius: 4px; }
+  .box.summary { border-color: var(--primary); background: var(--primary-soft); }
+  .box.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .box.risk { border-color: var(--risk); background: var(--risk-soft); }
+  .box.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .tag { display: inline-block; font-size: 12.5px; padding: 0 8px; border-radius: 10px; margin-left: 4px;
+         vertical-align: middle; }
+  .tag.unconfirmed { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+  .tag.recommend { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+  ol, ul { margin: 6px 0 10px; padding-left: 26px; }
+  li { margin: 3px 0; }
+  nav.toc { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 18px;
+            font-size: 15px; }
+  nav.toc a { color: var(--primary); text-decoration: none; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 12px 0; }
+  .flow .step { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;
+                font-size: 14px; background: #fff; }
+  .flow .step b { display: block; color: var(--primary); }
+  .flow .step.known { border-color: var(--ok); background: var(--ok-soft); }
+  .flow .step.manual { border-color: var(--warn); background: var(--warn-soft); }
+  .flow .arrow { align-self: center; color: var(--muted); font-size: 20px; }
+  .legend { font-size: 13.5px; color: var(--muted); }
+  footer { margin-top: 36px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line);
+           padding-top: 10px; }
+  @media print { body { background: #fff; } .page { border: none; margin: 0; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>FE-PM.05 การรับชำระหักบัญชีธนาคาร: ข้อเสนอปรับปรุงการนำส่งเงิน และความเกี่ยวข้องกับตาราง PM_CSP_WS</h1>
+  <div class="meta">
+    อ้างอิง: <code>NHA-Front End_Business Flow_Payment_02122026.drawio</code> Sheet FE-PM.05, FE-PM.05.1 รช BK, FE-PM.05.2 นำส่ง BK<br>
+    หน้าจอ: [PM2I030] รับชำระผ่านธนาคาร, [PM8I011] นำเงินส่งธนาคาร (หักบัญชีธนาคาร), [PM2I090], [PM2P090]<br>
+    จัดทำโดย SA · วันที่ 08/12/2026 · สถานะ: ข้อเสนอ รอ BA และลูกค้ายืนยัน
+  </div>
+</header>
+
+<div class="box summary">
+  <p><b>ข้อสังเกตของลูกค้าถูกต้อง</b> เมื่อเจ้าหน้าที่นำเข้าผลการหักบัญชีลงตาราง <code>BNK_TRANS</code> และ <code>BNK_TRANS_SAP</code> แล้ว ระบบมีข้อมูลครบทุกค่าที่ต้องใช้ออกใบเสร็จและนำเงินส่งธนาคาร ได้แก่ ลูกหนี้ที่ถูกหัก จำนวนเงิน วันที่หัก บัญชีของการเคหะที่รับเงิน และรายการหนี้ที่ตัด แต่ Flow ปัจจุบันยังให้เจ้าหน้าที่เลือกและกรอกข้อมูลชุดเดิมซ้ำอีกสองครั้งในหน้าจอ PM2I030_5/PM2I030_6 และ PM8I011_1 ระบบจึงสร้างใบนำส่งจากข้อมูลผลหักได้โดยตรง</p>
+  <p><b>ตาราง <code>PM_CSP_WS</code> อยู่ในช่องทางรับชำระอีกช่องทางหนึ่ง</b> คือ Web Service ของ KTB DirectLink ร่วมกับ Counter Service โค้ดของ PM2I030 และ PM8I011 ไม่อ่านและไม่เขียนตารางนี้ แต่ตารางนี้ใช้แนวคิดที่ช่องทางหักบัญชีธนาคารยังไม่มี คือบันทึกเงินที่รับแล้วแต่ยังไม่ออกใบเสร็จ และหักยอดนั้นออกจากหนี้ค้างที่แจ้งลูกหนี้ทันที เพื่อกันการชำระซ้ำ</p>
+</div>
+
+<nav class="toc">
+  <b>สารบัญ</b>
+  <ol>
+    <li><a href="#s1">เปรียบเทียบระบบเดิม ระบบใหม่ และข้อเสนอ</a></li>
+    <li><a href="#s2">Flow ปัจจุบัน และจุดที่ระบบรู้ข้อมูลแล้ว</a></li>
+    <li><a href="#s3">ปัญหาของหน้าจอ PM8I011 ปัจจุบัน</a></li>
+    <li><a href="#s4">ข้อเสนอปรับปรุง</a></li>
+    <li><a href="#s5">ตาราง PM_CSP_WS ทำงานอย่างไร</a></li>
+    <li><a href="#s6">ความเกี่ยวข้องระหว่าง PM_CSP_WS กับช่องทางหักบัญชีธนาคาร</a></li>
+    <li><a href="#s7">ขอบเขต ผลกระทบ และเรื่องที่ต้องตัดสินใจ</a></li>
+    <li><a href="#s8">หลักฐานอ้างอิงในโค้ด</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. เปรียบเทียบระบบเดิม ระบบใหม่ และข้อเสนอ</h2>
+<p>ระบบใหม่ที่ย้ายแล้วทำงานตามระบบเดิมเกือบทั้งหมด ต่างกันเฉพาะรหัสบัญชีเงินล่วงหน้าตามใบงาน NHADEV-146 และรายละเอียดเล็กน้อยของ Log File และข้อความแจ้งผล ส่วนขั้นตอนที่เจ้าหน้าที่ต้องเลือกและกรอกข้อมูลซ้ำยังเหมือนระบบเดิมทุกขั้น ข้อเสนอในข้อ 4 และข้อ 6 จึงเป็นจุดที่เปลี่ยนวิธีทำงานจริง</p>
+<p class="legend">ระบบเดิม = nhaWEB (JSP / Struts) และ nha-ss (KTB DirectLink บน WebLogic) · ระบบใหม่ = nha-frontend (Angular) และ nha-backend (Spring Boot) branch dev ณ 08/12/2026 · ข้อเสนอ = ข้อ 4 และข้อ 6 ของเอกสารนี้ ยังไม่ได้รับอนุมัติ</p>
+<table>
+  <tr><th style="width:4%">ลำดับ</th><th style="width:16%">เรื่อง</th><th style="width:24%">ระบบเดิม</th><th style="width:28%">ระบบใหม่ (ย้ายแล้ว)</th><th>ข้อเสนอ</th></tr>
+  <tr><td>1</td><td>นำเข้าไฟล์ส่งหักและผลหัก (PM2I030_1)</td>
+      <td>บันทึก <code>BNK_TRANS</code> และ <code>BNK_TRANS_SAP</code> ดึงหนี้ค้างด้วย <code>BAPI_ZAR_I_011</code></td>
+      <td>เหมือนระบบเดิม</td>
+      <td>เหมือนระบบเดิม</td></tr>
+  <tr><td>2</td><td>รหัสบัญชีเงินล่วงหน้าเมื่อยอดหักมากกว่าหนี้</td>
+      <td>สัญญาเช่าซื้อ คบส. ใช้ <code>0002291107</code> สัญญาอื่นใช้ <code>0002291102</code></td>
+      <td>ใช้ <code>0002291102</code> ทุกประเภทสัญญา ตาม NHADEV-146 ข้อ 1 ส่วน B03 / B04 ยังใช้ <code>0009133005</code> ตามระบบเดิม</td>
+      <td>เหมือนระบบใหม่</td></tr>
+  <tr><td>3</td><td>รูปแบบเลขที่ใบเสร็จประเภท B</td>
+      <td>12 หลัก</td>
+      <td>NHADEV-146 ข้อ 2 กำหนด 13 หลัก แต่ <code>findSuitableBillNo</code> ใน <code>pm2i030_6-mapper.xml</code> ยังกรอง <code>length(bill_no) = 12</code> จึงยังออกเลข 12 หลัก <span class="tag unconfirmed">ยังไม่ได้ทำ</span> Tracking บันทึกให้ทำพร้อม <code>PmBillNo13</code> ของ PM2I020</td>
+      <td>13 หลัก ตามใบงาน</td></tr>
+  <tr><td>4</td><td>ออกใบเสร็จ (PM2I030_5 / PM2I030_6)</td>
+      <td>เจ้าหน้าที่เลือกลูกหนี้และระบุช่วงเลขที่ใบเสร็จ ระบบตรวจสวิทซ์รับชำระก่อนเรียก <code>BAPI_ZAR_I_005</code></td>
+      <td>เหมือนระบบเดิม รวมการตรวจสวิทซ์รับชำระ (แก้ตามระบบเดิมในรายการ R-3 ของ gap doc)</td>
+      <td>ข้อเสนอ B: ระบบออกใบเสร็จทันทีหลังนำเข้าผลหัก (ต้องตัดสินใจเรื่องเลขใบเสร็จก่อน)</td></tr>
+  <tr><td>5</td><td>Log File ของ PM2I030_1</td>
+      <td>ไฟล์ .xls จาก template เปิดใน popup และเขียน log ระบบ .log</td>
+      <td>ไฟล์ .xlsx ดาวน์โหลดลงเครื่อง (รายการ C-2 ผู้ใช้ให้คงไว้ 13/11/2026)</td>
+      <td>ไม่เปลี่ยน</td></tr>
+  <tr><td>6</td><td>นำเงินส่งธนาคาร (PM8I011_1)</td>
+      <td>เจ้าหน้าที่เลือกธนาคาร สาขา บัญชี ติ๊กรายการ และพิมพ์วันที่ เวลา จำนวนเงิน</td>
+      <td>เหมือนระบบเดิม</td>
+      <td>ข้อเสนอ A: ระบบสร้าง <code>PM_DAILY_PAYIN</code> / <code>PM_PAYIN</code> จากยอดรวม <code>BNK_TRANS.EXT_AMOUNT</code> ที่ <code>TRANS_STATUS = 'S'</code> โดยอัตโนมัติ</td></tr>
+  <tr><td>7</td><td>แหล่งยอดเงินที่นำส่ง</td>
+      <td>รวมจาก <code>PM_BILL</code> / <code>PM_BILL_PAY</code> ทั้งเดือน และยอดที่เจ้าหน้าที่พิมพ์</td>
+      <td>เหมือนระบบเดิม</td>
+      <td>ยอดหักจริงจาก <code>BNK_TRANS</code></td></tr>
+  <tr><td>8</td><td>กันการนำส่งซ้ำ</td>
+      <td>ไม่กัน ทุกแถวสถานะ <code>'0'</code> "ยังไม่นำส่ง"</td>
+      <td>เหมือนระบบเดิม (รายการ C-3 รอ BA)</td>
+      <td>ข้อเสนอ C: บันทึก <code>PIN_ID</code> กลับลงผลหัก หรือตรวจใบเสร็จที่นำส่งแล้ว</td></tr>
+  <tr><td>9</td><td>กันผู้ใช้สองคนนำส่งพร้อมกัน</td>
+      <td>โค้ดล็อก <code>PROGRAM_RUNNING</code> ถูก comment ไว้ จึงไม่ล็อก</td>
+      <td>เหมือนระบบเดิม (รายการ C-4 รอ BA)</td>
+      <td>ไม่อยู่ในข้อเสนอนี้ หากเลือกข้อเสนอ A ระบบนำส่งในรายการเดียวกับการออกใบเสร็จ ปัญหานี้จึงลดลง</td></tr>
+  <tr><td>10</td><td>ข้อความหลังบันทึกใบนำส่งสำเร็จ</td>
+      <td>กลับหน้าค้นหาโดยไม่แสดงข้อความ</td>
+      <td>แสดงข้อความสำเร็จแล้วกลับหน้าค้นหา (รายการ C-2 ของ PM8I011 คงไว้)</td>
+      <td>ไม่เปลี่ยน</td></tr>
+  <tr><td>11</td><td>กลับรายการเมื่อบันทึกนำส่งล้มเหลว</td>
+      <td>เรียก <code>BAPI_ZAR_I_016</code> ด้วย <code>IN_TEST = "X"</code></td>
+      <td>เหมือนระบบเดิม รอทีม SAP ยืนยันค่า <code>IN_TEST</code> (รายการ C-5)</td>
+      <td>ไม่เปลี่ยน</td></tr>
+  <tr><td>12</td><td>การเชื่อมต่อ KTB DirectLink</td>
+      <td>แอป nha-ss บน WebLogic ใช้ JTA UserTransaction</td>
+      <td>ย้ายเข้า nha-backend (<code>/api/DirectLink/**</code>) ใช้ Spring <code>@Transactional</code> รูปแบบ request / response และการเขียน <code>PM_TRANSWS</code> / <code>PM_CSP_WS</code> เหมือนระบบเดิม</td>
+      <td>ไม่เปลี่ยนโครงสร้าง</td></tr>
+  <tr><td>13</td><td>ยอดค้างที่ตอบ KTB</td>
+      <td>หักเฉพาะยอด <code>PM_CSP_WS</code> ที่ยังไม่มีใบเสร็จ</td>
+      <td>เหมือนระบบเดิม</td>
+      <td>ทางเลือกที่ 1 ในข้อ 6.1: หักยอด <code>BNK_TRANS</code> ที่ยังไม่มีใบเสร็จด้วย เพื่อกันลูกหนี้ชำระซ้ำ</td></tr>
+  <tr><td>14</td><td>เติมเลขใบเสร็จใน <code>PM_CSP_WS</code> (PM2I090)</td>
+      <td>คัดลอก <code>BILL_NO</code>, <code>SAP_FLAG</code>, <code>COUNTER_PAYDATE</code> จาก <code>PM_CSP_DETAIL</code> / <code>PM_CSP_RS_DETAIL</code></td>
+      <td>เหมือนระบบเดิม</td>
+      <td>ไม่เปลี่ยน</td></tr>
+  <tr><td>15</td><td>ผังหน้าจอ PM2I030 และ PM8I011</td>
+      <td>JSP ตามระบบเดิม</td>
+      <td>ใช้ธีม NHA ความต่างเรื่องผังหน้าจอ (PM2I030 L-1 ถึง L-6, PM8I011 L-1 ถึง L-9) ผู้ใช้ให้คงไว้เมื่อ 13/11/2026 และ 19/11/2026</td>
+      <td>หากเลือกข้อเสนอ A ต้องตัดส่วนเลือกรายการใน PM8I011_1 ซึ่งต้องให้ผู้ใช้ยืนยันก่อน</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Flow ปัจจุบัน และจุดที่ระบบรู้ข้อมูลแล้ว</h2>
+<p>ตั้งแต่ขั้นที่ 2 เป็นต้นไป ระบบมีข้อมูลผลการหักบัญชีครบแล้ว ส่วนขั้นที่ 3 และ 4 ยังให้เจ้าหน้าที่เลือกและกรอกข้อมูลเองทั้งหมด</p>
+
+<div class="flow">
+  <div class="step"><b>1. นำเข้าไฟล์ส่งหัก</b>PM2I030_1<br>BNK_TRANS, BNK_TRANS_SAP</div>
+  <div class="arrow">➜</div>
+  <div class="step known"><b>2. นำเข้าผลหัก</b>PM2I030_1<br>ระบบรู้ยอดหักจริงครบ</div>
+  <div class="arrow">➜</div>
+  <div class="step manual"><b>3. ออกใบเสร็จ</b>PM2I030_5 / PM2I030_6<br>เจ้าหน้าที่เลือกลูกหนี้และระบุช่วงเลขใบเสร็จ</div>
+  <div class="arrow">➜</div>
+  <div class="step manual"><b>4. นำเงินส่งธนาคาร</b>PM8I011_1<br>เจ้าหน้าที่เลือกบัญชี ติ๊ก และพิมพ์ยอดเงิน</div>
+</div>
+<p class="legend">สีเขียว = ระบบรู้ข้อมูลครบแล้ว · สีส้ม = ขั้นที่เจ้าหน้าที่ต้องกรอกหรือเลือกข้อมูลซ้ำ</p>
+
+<table>
+  <tr><th style="width:5%">ขั้น</th><th style="width:16%">หน้าจอ</th><th>สิ่งที่ระบบบันทึก</th><th style="width:22%">เจ้าหน้าที่ต้องทำ</th></tr>
+  <tr><td>1</td><td>PM2I030_1 ปุ่ม "ประมวลผลนำเข้าข้อมูลนำส่งหักบัญชีธนาคาร"</td>
+      <td>ระบบบันทึกรายการส่งหักลง <code>BNK_TRANS</code> (<code>INT_AMOUNT</code>) และเรียก <code>BAPI_ZAR_I_011</code> เพื่อบันทึกหนี้ค้างจาก Open Item ของ SAP ลง <code>BNK_TRANS_SAP</code></td>
+      <td>เลือกธนาคาร สาขา โครงการ และไฟล์นำเข้า</td></tr>
+  <tr class="known"><td>2</td><td>PM2I030_1 ปุ่ม "ประมวลผลข้อมูลผลการหักบัญชีจากธนาคาร"</td>
+      <td>ระบบบันทึกผลหักจากไฟล์ txt ลง <code>BNK_TRANS.EXT_AMOUNT</code>, <code>EXT_DATE</code>, <code>EXT_TERM</code> และตัดหนี้ตามลำดับ <code>SORT_INFO</code> ลง <code>BNK_TRANS_SAP.EXT_AMOUNT</code> ณ จุดนี้ระบบรู้ <code>CUST_CODE</code>, ยอดที่หักได้, วันที่หัก, <code>BANK_CODE</code> / <code>BANK_BR_CODE</code> / <code>ACC_CODE</code> ของบัญชีการเคหะ และรายการหนี้ที่ตัด</td>
+      <td>เลือกไฟล์ผลหัก</td></tr>
+  <tr><td>3</td><td>PM2I030 ปุ่ม "นำข้อมูลส่ง SAP" เปิด PM2I030_5 แล้ว PM2I030_6</td>
+      <td>ระบบออกใบเสร็จ <code>PM_BILL</code> ประเภท 3 ที่ <code>PM_BILL_PAY.PAY_TYPE = 'BK'</code> เรียก <code>BAPI_ZAR_I_005</code> บันทึกบัญชีรับชำระ แล้วปรับ <code>BNK_TRANS.TRANS_STATUS</code> เป็น S หรือ F พร้อม <code>BILL_NO</code></td>
+      <td>เลือกรายการลูกหนี้ ระบุช่วงเลขที่ใบเสร็จ และกด "ตกลง"</td></tr>
+  <tr><td>4</td><td>PM8I011_1 (เปิดจากปุ่ม "นำเงินส่งธนาคาร")</td>
+      <td>ระบบเรียก <code>BAPI_ZAR_I_005</code> บันทึกบัญชีนำส่ง (เอกสาร RI) บันทึก <code>PM_DAILY_PAYIN</code> พร้อม <code>FIDOC</code> และ <code>PM_PAYIN</code> หากล้มเหลว ระบบเรียก <code>BAPI_ZAR_I_016</code> กลับรายการ</td>
+      <td>เลือกธนาคาร สาขา เลขที่บัญชีซ้ำ ติ๊กรายการ และพิมพ์วันที่ เวลา จำนวนเงินนำส่ง</td></tr>
+</table>
+
+<p>เนื่องจากเงินจากการหักบัญชี ธนาคารโอนเข้าบัญชีของการเคหะเอง เจ้าหน้าที่จึงไม่มีเงินสดที่ต้องนำไปส่งธนาคารจริง ขั้นที่ 4 เป็นเพียงการบันทึกบัญชีนำส่งในระบบและ SAP และทุกค่าที่เจ้าหน้าที่กรอกในขั้นนี้มีอยู่ใน <code>BNK_TRANS</code> แล้ว</p>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. ปัญหาของหน้าจอ PM8I011 ปัจจุบัน</h2>
+<p>หน้าจอ PM8I011_1 ไม่ได้ใช้ผลการหักบัญชีเลย จึงเสี่ยงต่อการนำส่งซ้ำและยอดนำส่งไม่ตรงกับเงินที่เข้าบัญชีจริง</p>
+<ul>
+  <li>ตารางเลือกรายการ (<code>getDetailRecords</code>) รวมยอดจาก <code>PM_BILL</code> และ <code>PM_BILL_PAY</code> ที่ <code>BILL_TYPE = '3'</code> และ <code>PAY_TYPE = 'BK'</code> ของทั้งเดือนที่เลือก โดยไม่เชื่อมกับ <code>BNK_TRANS</code></li>
+  <li>ทุกแถวมีสถานะ <code>'0'</code> เสมอ เพราะระบบเดิมไม่ตรวจว่าใบเสร็จชุดนั้นนำส่งไปแล้วหรือยัง เจ้าหน้าที่จึงบันทึกใบนำส่งของยอดเดิมซ้ำได้</li>
+  <li>จำนวนเงินนำส่งมาจากที่เจ้าหน้าที่พิมพ์ ระบบตรวจเพียงว่ายอดที่พิมพ์เท่ากับยอดที่ติ๊กเลือก ไม่ได้เทียบกับยอดหักจริงใน <code>BNK_TRANS.EXT_AMOUNT</code></li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. ข้อเสนอปรับปรุง</h2>
+<p>SA แนะนำให้เริ่มจากข้อเสนอ A ร่วมกับ C เพราะลดงานซ้ำได้มากที่สุดและไม่เปลี่ยนวิธีออกใบเสร็จ ส่วนข้อเสนอ B ต้องตัดสินใจเรื่องเลขใบเสร็จและกรณีพิเศษก่อน</p>
+
+<h3>A. สร้างใบนำส่งอัตโนมัติหลังออกใบเสร็จสำเร็จ <span class="tag recommend">แนะนำ</span></h3>
+<ol>
+  <li>เจ้าหน้าที่ออกใบเสร็จใน PM2I030_6 ตามเดิม</li>
+  <li>เมื่อ <code>BAPI_ZAR_I_005</code> ของใบเสร็จสำเร็จครบทั้งชุด ระบบรวมยอด <code>SUM(BNK_TRANS.EXT_AMOUNT)</code> ของรายการที่ <code>TRANS_STATUS = 'S'</code> แยกตาม <code>BANK_CODE</code>, <code>ACC_CODE</code> และ <code>EXT_DATE</code></li>
+  <li>ระบบบันทึก <code>PM_DAILY_PAYIN</code> และ <code>PM_PAYIN</code> จากยอดรวมในขั้นที่ 2 แล้วเรียก <code>BAPI_ZAR_I_005</code> บันทึกบัญชีนำส่ง</li>
+  <li>หาก SAP ล้มเหลว ระบบเรียก <code>BAPI_ZAR_I_016</code> กลับรายการตามเดิม และแสดงรายการที่ต้องนำส่งใหม่ใน PM8I011</li>
+</ol>
+<p>เจ้าหน้าที่จึงไม่ต้องเลือกบัญชี ติ๊กรายการ และพิมพ์ยอดเงินใน PM8I011_1 อีก หน้าจอ PM8I011 เหลือหน้าที่ค้นหาใบนำส่งและนำส่งรายการที่ล้มเหลวซ้ำ</p>
+
+<h3>B. ออกใบเสร็จอัตโนมัติหลังนำเข้าผลหัก</h3>
+<p>ระบบออกใบเสร็จทันทีหลังขั้นที่ 2 แทนให้เจ้าหน้าที่เลือกใน PM2I030_5 และ PM2I030_6 ข้อเสนอนี้ต้องตัดสินใจก่อนสามเรื่อง</p>
+<ul>
+  <li>การจองเลขใบเสร็จใน <code>PM_BILL_RESERVED</code> ซึ่งปัจจุบันเจ้าหน้าที่เป็นผู้ระบุช่วงเลขใน PM2I030_6</li>
+  <li>สัญญา คบส. ที่ยอดหักมากกว่าหนี้ ซึ่งระบบบันทึกเงินล่วงหน้าเข้ารหัสบัญชี 2291102</li>
+  <li>การเคลียร์เงินมัดจำ D0212 ด้วย <code>BAPI_ZAR_I_034</code> ซึ่งยังไม่ได้ทดสอบบันทึกจริงบน SAP QAS</li>
+</ul>
+
+<h3>C. เชื่อมใบนำส่งกลับไปยังผลหัก</h3>
+<p>ระบบบันทึกเลขที่ใบนำส่ง (<code>PIN_ID</code>) กลับลงรายการใน <code>BNK_TRANS</code> หรือตรวจใบเสร็จที่นำส่งแล้วก่อนแสดงในตาราง PM8I011_1 เพื่อไม่ให้ยอดเดิมถูกนำส่งซ้ำ ข้อนี้ต้องเพิ่มคอลัมน์หรือเพิ่มเงื่อนไขใน query และจำเป็นแม้ไม่เลือกข้อเสนอ A</p>
+
+<div class="box warn">
+  <p><b>ต้องสอบถามฝ่ายการเงินและลูกค้าก่อนออกแบบ</b></p>
+  <ol>
+    <li>วันที่ของใบนำส่งควรเป็น <code>BNK_TRANS.EXT_DATE</code> หรือวันที่เงินเข้าตาม Statement ของธนาคาร</li>
+    <li>ธนาคารหักค่าธรรมเนียมก่อนโอนเข้าบัญชีการเคหะหรือไม่ ถ้าหัก ยอดนำส่งจะไม่เท่ากับยอดรวมของใบเสร็จ</li>
+    <li>รายการที่ <code>TRANS_STATUS = 'F'</code> ต้องนำส่งแยกหรือรอแก้ไขแล้วนำส่งรวม</li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. ตาราง PM_CSP_WS ทำงานอย่างไร</h2>
+<p><code>PM_CSP_WS</code> เก็บการชำระเงินแบบ real-time ที่ KTB เรียกผ่าน Web Service ของระบบ (endpoint <code>/api/DirectLink/**</code> ตรวจสิทธิ์ด้วย <code>PM_CSP_WSCONFIG</code>) แถวในตารางนี้คือเงินที่ลูกหนี้ชำระแล้ว แต่ระบบยังไม่ได้ออกใบเสร็จ</p>
+
+<h3>5.1 วงจรของข้อมูล</h3>
+<ol>
+  <li>ลูกหนี้ชำระผ่านช่องทางของ KTB แล้ว KTB เรียก <code>payment</code> ระบบบันทึกแถวลง <code>PM_CSP_WS</code> โดย <code>STATUS = 'A'</code> และ <code>BILL_NO</code> ว่าง ประเภทการชำระ (<code>PAY_TYPE</code>) มาจาก <code>PM_CSP_METHOD</code></li>
+  <li>หาก KTB เรียก <code>reversal</code> ระบบปรับแถวที่มี <code>REFERENCE_NO</code> ตรงกันเป็น <code>STATUS = 'C'</code></li>
+  <li>เมื่อ KTB เรียก <code>inquiry</code>, <code>approval</code> หรือ <code>payment</code> ของลูกหนี้รายเดิม ระบบหักยอด <code>SUM(AMOUNT)</code> ของแถวที่ <code>BILL_NO IS NULL AND STATUS = 'A'</code> ออกจากหนี้ค้างก่อนตอบกลับ ลูกหนี้จึงไม่เห็นหนี้ที่ชำระไปแล้วซ้ำ</li>
+  <li>เจ้าหน้าที่นำเข้าไฟล์ Counter Service ในหน้าจอ PM2P090 ระบบบันทึก <code>PM_CSP_MASTER</code>, <code>PM_CSP_DETAIL</code> และกลุ่มใบเสร็จใน <code>PM_BILL_BATCH</code></li>
+  <li>เจ้าหน้าที่ส่งกลุ่มใบเสร็จเข้า SAP ในหน้าจอ PM2I090 แล้วระบบเติม <code>BILL_NO</code>, <code>SAP_FLAG</code> และ <code>COUNTER_PAYDATE</code> ใน <code>PM_CSP_WS</code> จาก <code>PM_CSP_DETAIL</code> (เมื่อ <code>TYPE = 1</code> ชำระเงินงวด) หรือจาก <code>PM_CSP_RS_DETAIL</code> (เมื่อ <code>TYPE = 2</code> ชำระเงินจอง) แถวนั้นจึงไม่ถูกนับเป็นยอดค้างรับในขั้นที่ 3 อีก</li>
+</ol>
+
+<h3>5.2 คอลัมน์หลัก</h3>
+<table>
+  <tr><th style="width:22%">คอลัมน์</th><th>ความหมาย</th></tr>
+  <tr><td><code>PAY_TYPE</code>, <code>PAY_DATE</code>, <code>BANK_CODE</code>, <code>SEQ_NO</code>, <code>CUST_CODE</code></td><td>คีย์ของรายการ ใช้จับคู่กับ <code>PM_CSP_DETAIL</code> ตอนเติมเลขใบเสร็จ</td></tr>
+  <tr><td><code>AMOUNT</code></td><td>จำนวนเงินที่ลูกหนี้ชำระ</td></tr>
+  <tr><td><code>REFERENCE_NO</code></td><td>เลขที่อ้างอิงของจุดรับชำระ ใช้ค้นแถวตอน reversal</td></tr>
+  <tr><td><code>BILL_NO</code></td><td>เลขที่ใบเสร็จ ว่างจนกว่า PM2I090 จะเติมให้</td></tr>
+  <tr><td><code>SAP_FLAG</code></td><td>Flag ว่าส่งข้อมูลรับชำระขึ้น SAP แล้ว</td></tr>
+  <tr><td><code>STATUS</code></td><td>A = ใช้งาน, C = ยกเลิกจาก reversal</td></tr>
+  <tr><td><code>TYPE</code></td><td>1 = ชำระเงินงวด, 2 = ชำระเงินจอง</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. ความเกี่ยวข้องระหว่าง PM_CSP_WS กับช่องทางหักบัญชีธนาคาร</h2>
+<p>ทั้งสองช่องทางมีช่วงเวลาเดียวกัน คือระบบรู้แล้วว่าได้รับเงิน แต่ยังไม่ได้ออกใบเสร็จ ช่องทาง KTB ใช้ <code>PM_CSP_WS</code> หักยอดในช่วงนี้ออกจากหนี้ค้างทันที ส่วนช่องทางหักบัญชีธนาคารยังไม่มีกลไกนี้</p>
+
+<div class="box risk">
+  <p><b>ช่องว่างที่อาจทำให้ลูกหนี้ชำระซ้ำ</b> <span class="tag unconfirmed">ยังไม่ยืนยัน</span></p>
+  <p>เมื่อธนาคารหักเงินลูกหนี้แล้ว (<code>BNK_TRANS.EXT_AMOUNT &gt; 0</code> และ <code>BILL_NO</code> ว่าง) แต่เจ้าหน้าที่ยังไม่ได้ออกใบเสร็จใน PM2I030_6 หนี้งวดนั้นยังเปิดอยู่ใน SAP หากลูกหนี้สอบถามยอดผ่าน KTB ระบบจะตอบหนี้เต็มจำนวน เพราะยอดค้างมาจาก <code>BAPI_ZAR_I_011</code> และ <code>IN_PAYMENT_TRANS</code> ส่วนยอดที่หักออก (<code>getPmCspForService</code>) นับเฉพาะ <code>PM_CSP_WS</code> ไม่นับ <code>BNK_TRANS</code> ลูกหนี้จึงชำระงวดเดียวกันซ้ำได้</p>
+  <p>ข้อสรุปนี้มาจากการอ่านโค้ด ต้องยืนยันด้วยการทดสอบกับลูกหนี้ที่มีผลหักแต่ยังไม่ออกใบเสร็จ และสอบถามฝ่ายการเงินว่าเคยพบกรณีชำระซ้ำหรือไม่</p>
+</div>
+
+<h3>6.1 ทางเลือกในการปิดช่องว่าง</h3>
+<table>
+  <tr><th style="width:26%">ทางเลือก</th><th>วิธีการ</th><th style="width:30%">ข้อพิจารณา</th></tr>
+  <tr><td>1. ให้ KTB inquiry นับ BNK_TRANS ด้วย <span class="tag recommend">แนะนำ</span></td>
+      <td>เพิ่มยอด <code>SUM(BNK_TRANS.EXT_AMOUNT)</code> ของลูกหนี้ที่ <code>BILL_NO IS NULL</code> เข้าในยอดที่หักออกจากหนี้ค้าง ข้างยอดของ <code>PM_CSP_WS</code></td>
+      <td>แก้ query เดียวใน <code>ktb-directlink-mapper.xml</code> ไม่ต้องเปลี่ยนโครงสร้างข้อมูล</td></tr>
+  <tr><td>2. บันทึกผลหัก BK ลง PM_CSP_WS</td>
+      <td>ขั้นนำเข้าผลหักบันทึกแถวลง <code>PM_CSP_WS</code> ด้วย <code>PAY_TYPE</code> ใหม่ใน <code>PM_CSP_METHOD</code></td>
+      <td>คำสั่ง <code>updatePmCspWs</code> ของ PM2I090 เติม <code>BILL_NO</code> จาก <code>PM_CSP_DETAIL</code> เท่านั้น จึงต้องให้ PM2I030_6 เติมเลขใบเสร็จเอง และข้อมูลจะซ้ำกับ <code>BNK_TRANS</code></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. ขอบเขต ผลกระทบ และเรื่องที่ต้องตัดสินใจ</h2>
+<ul>
+  <li>PM2I030 และ PM8I011 มีสถานะ "เสร็จ" ใน Tracking และใบงาน NHADEV-146 กำหนดให้ PM2I030 "คงเดิม" การปรับ Flow นี้จึงเป็นความต้องการใหม่ที่ BA ต้องเปิดใบงาน Jira แยก</li>
+  <li>หน้าจอ PM8I011 ผ่านการทดสอบและถ่ายภาพหน้าจอแล้ว การตัดขั้นตอนหรือย้ายส่วนบนหน้าจอต้องให้ผู้ใช้ยืนยันก่อน</li>
+  <li>เอกสาร SAP ที่ได้รับผลกระทบ ได้แก่ เอกสารรับชำระของ <code>BAPI_ZAR_I_005</code>, เอกสารนำส่ง RI ของ <code>BAPI_ZAR_I_005</code> และการกลับรายการด้วย <code>BAPI_ZAR_I_016</code></li>
+  <li>ทางเลือกที่ 1 ในข้อ 6.1 เปลี่ยนยอดที่ตอบ KTB จึงต้องแจ้งผู้ดูแลการเชื่อมต่อ KTB DirectLink</li>
+</ul>
+
+<table>
+  <tr><th style="width:5%">ลำดับ</th><th>เรื่องที่ต้องตัดสินใจ</th><th style="width:22%">ผู้ตัดสินใจ</th></tr>
+  <tr><td>D-1</td><td>ลูกค้าหมายความว่า <code>PM_CSP_WS</code> ถูกใช้ใน Flow หักบัญชีธนาคารจริง หรือยกมาเป็นตัวอย่างแนวคิด (โค้ดไม่พบการใช้ในช่องทางนี้)</td><td>ลูกค้า ผ่าน BA</td></tr>
+  <tr><td>D-2</td><td>เลือกข้อเสนอ A, B, C หรือผสมกัน</td><td>ลูกค้า (ฝ่ายการเงิน) และ BA</td></tr>
+  <tr><td>D-3</td><td>วันที่ใบนำส่ง ค่าธรรมเนียมธนาคาร และการจัดการรายการ F (ดูกรอบในข้อ 4)</td><td>ฝ่ายการเงิน</td></tr>
+  <tr><td>D-4</td><td>ปิดช่องว่างการชำระซ้ำในข้อ 6 หรือไม่ และใช้ทางเลือกใด</td><td>ลูกค้า และ BA หลัง SA ยืนยันด้วยการทดสอบ</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. หลักฐานอ้างอิงในโค้ด</h2>
+<table>
+  <tr><th style="width:38%">ไฟล์ (nha-backend)</th><th>สิ่งที่ยืนยัน</th></tr>
+  <tr><td><code>pm/pm2i030_1/mapper/oracle/pm2i030_1-mapper.xml</code></td><td>ขั้นนำเข้าผลหักปรับ <code>BNK_TRANS.EXT_AMOUNT</code> และ <code>BNK_TRANS_SAP.EXT_AMOUNT</code></td></tr>
+  <tr><td><code>pm/pm2i030_6/mapper/oracle/pm2i030_6-mapper.xml</code> (<code>updateBnkTransStatus</code>, <code>updateBnkTransSapStatus</code>, <code>findSuitableBillNo</code>)</td><td>หลังส่ง SAP ระบบปรับ <code>TRANS_STATUS</code> และ <code>BILL_NO</code> ของ <code>BNK_TRANS</code> และ <code>BNK_TRANS_SAP</code> ส่วนการหาเลขใบเสร็จยังกรอง 12 หลัก</td></tr>
+  <tr><td><code>pm/pm2i030_1/PM2I030_1ServiceImpl.java</code></td><td>เงินล่วงหน้าใช้ <code>0002291102</code> ทุกประเภทสัญญา (NHADEV-146 ข้อ 1) ระบบเดิมอยู่ที่ <code>PM2I030_1Action.java:1439</code></td></tr>
+  <tr><td><code>Spec/pm/PM2I030_migration_gap.html</code>, <code>Spec/pm/PM8I011_migration_gap.html</code> (nha-frontend)</td><td>รายการความต่าง R-3, C-2 ถึง C-5 และ L-1 ถึง L-9 ที่อ้างในข้อ 1</td></tr>
+  <tr><td><code>pm/pm8i011/mapper/oracle/pm8i011-mapper.xml</code> (<code>getDetailRecords</code>)</td><td>รวมยอดจาก <code>PM_BILL</code> / <code>PM_BILL_PAY</code> ตามเดือน ไม่เชื่อม <code>BNK_TRANS</code> และสถานะ <code>'0'</code> ทุกแถว</td></tr>
+  <tr><td><code>integration/ktb/directlink/service/KtbDirectLinkServiceImpl.java</code></td><td>payment บันทึก <code>PM_CSP_WS</code>, reversal ปรับเป็น C, inquiry / approval / payment หักยอดด้วย <code>sumPmCsp</code></td></tr>
+  <tr><td><code>integration/ktb/directlink/mapper/oracle/ktb-directlink-mapper.xml</code> (<code>getPmCspForService</code>)</td><td>ยอดที่หักออกนับเฉพาะ <code>PM_CSP_WS</code> ที่ <code>BILL_NO IS NULL AND STATUS = 'A'</code></td></tr>
+  <tr><td><code>pm/pm2i090/mapper/oracle/pm2i090-mapper.xml</code> (<code>updatePmCspWs</code>, <code>updatePmCspWsReserve</code>)</td><td>PM2I090 เติม <code>BILL_NO</code>, <code>SAP_FLAG</code>, <code>COUNTER_PAYDATE</code> จาก <code>PM_CSP_DETAIL</code> / <code>PM_CSP_RS_DETAIL</code> (ระบบเดิม <code>PMQueryUtils2.SQL_UPDATE_PM_CSP_WS</code>)</td></tr>
+  <tr><td><code>pm/pm2p090/mapper/oracle/pm2p090-mapper.xml</code></td><td>PM2P090 อ่านไฟล์และบันทึก <code>PM_CSP_MASTER</code> / <code>PM_CSP_DETAIL</code></td></tr>
+  <tr><td>ค้นคำ <code>PM_CSP_WS</code> ทั้ง nha-backend และระบบเดิม</td><td>พบเฉพาะ KTB DirectLink และ PM2I090 (ระบบเดิม <code>PM2I090Action</code>, <code>PMQueryUtils2</code>) ไม่พบใน PM2I030 และ PM8I011</td></tr>
+</table>
+
+<footer>
+  เอกสารนี้อ้างอิงโค้ด nha-backend branch dev และ schema <code>db/existing_schema.sql</code> ณ วันที่ 08/12/2026 · ข้อความที่ติด "ยังไม่ยืนยัน" ต้องทดสอบหรือสอบถามก่อนใช้ตัดสินใจ
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM3I011 - ประมวลผลปิดอายัดยึดคืน (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลปิดอายัดยึดคืน</h1>
+      <p class="refid">Ref ID: DM3I011 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM3I011</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลปิดอายัดยึดคืน</td></tr>
+        <tr><td>Module</td><td>DM</td></tr>
+        <tr><td>Program ID</td><td>DM3I010 (Popup ของจอ DM3I010; Action class = DM3I011Action / PrepareDM3I011Action)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>21/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>21/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/dm/DM3I011.jsp</code></li>
+        <li><code>nhaWEB/WebContent/nha/dm/DM3I011frm.jsp</code></li>
+        <li><code>nhaWEB/src/nha/dm/action/DM3I011Action.java</code></li>
+        <li><code>nhaWEB/src/nha/dm/action/PrepareDM3I011Action.java</code></li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessCloseSequester.java</code> (logic การประมวลผลหลัก)</li>
+        <li><code>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</code> (checkDmNoticeDM1I010, checkDmNoticeC08)</li>
+        <li><code>nhaWEB/WebContent/WEB-INF/struts-config-dm.xml</code> (form-bean / action mapping DM3I011Form)</li>
+        <li>DB schema: <code>nha-backend/db/existing_schema.sql</code></li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>DM3I011</code> ("ประมวลผลปิดอายัดยึดคืน") เป็นหน้าจอ <strong>Popup</strong> ที่เปิดมาจากจอหลัก
+      <code>DM3I010</code> เพื่อ <strong>ประมวลผลปิดสถานะอายัด/ยึดคืน</strong> ของสัญญาที่อยู่ในขั้นตอนบริหารหนี้ค้าง
+      ระดับ <code>C08</code> (อายัด) ให้เปลี่ยนไปเป็นสถานะ <code>C09</code> และปิดสัญญา (<code>CT_STATUS_CODE = A04</code>)
+      โดยผู้ใช้ระบุเงื่อนไข หน่วยงาน / โครงการ / ช่วงเลขที่บ้าน / วันที่ประมวลผล แล้วกดปุ่ม
+      "ประมวลผลปิดอายัดยึดคืน" ระบบจะ:</p>
+      <ul>
+        <li>ยกเลิกสัญญาประเภทจะซื้อจะขาย/อายัด (เรียก <code>ProcessCancelAidandBuying</code>)</li>
+        <li>ยกเลิกการตั้ง Due ที่เกินงวด (เรียก <code>ProcessCancelDueUtils.cancelDuePayment</code>)</li>
+        <li>ค้นหาสัญญาที่เข้าเงื่อนไข แล้ววน loop เรียก SAP (BAPI ZAR_I_011/016/003/005, YMM_I_002, GoodsMovement) เพื่อปิดเอกสารทางบัญชี/คืนสต๊อก</li>
+        <li>บันทึก/แก้ไขสถานะลงตาราง <code>DM_NOTICE_STATUS</code>, <code>CT_CONTRACT</code>, <code>CT_CANCEL_DOC</code>, <code>CL_STOCK_ITEM</code>, <code>DM_ATTACH_LOG</code> และอัปเดต NPL (<code>CloseNpl.updateNpNplMas</code>)</li>
+      </ul>
+      <p>เมื่อสำเร็จระบบจะแจ้ง <code>ประมวลผลเรียบร้อยแล้ว</code> และเมื่อปิด Popup จะ trigger ให้จอหลัก DM3I010 query/refresh ใหม่ตาม option (<code>cancelModal</code>).</p>
+      <p class="note">หมายเหตุ: จอนี้อยู่ใน flow ของ Module DM (บริหารหนี้ค้าง/Debt Management) เป็นขั้นตอน "ปิดอายัดยึดคืน" ต่อจากการอายัด (C08).</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>เจ้าหน้าที่บริหารหนี้ค้าง (Module DM) ของ นคช. ที่มีสิทธิ์เข้าถึง Program ID <code>DM3I010</code>.
+      จอเปิดด้วย <code>FWStandard</code> โดยกำหนด <code>pageProgram = 2</code> และ <code>pageType = "u"</code>
+      (update) ตามที่กำหนดใน <code>DM3I011.jsp</code>.</p>
+      <table>
+        <tr><th>Actor / Role</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่บริหารหนี้ค้าง (DM)</td><td>ประมวลผล (process) / ยกเลิก (cancel)</td><td>จอเป็น Popup เพื่อสั่งประมวลผลแบบ batch ตามเงื่อนไข ไม่มีสิทธิ์ add/edit/delete แบบ CRUD</td></tr>
+      </table>
+      <p class="note">ระบบเดิมควบคุมสิทธิ์ผ่าน framework มาตรฐาน (<code>FWStandard</code> + programID) ไม่พบการตรวจ role แบบ field-level ภายในไฟล์ที่อ้างอิง — ดูข้อ 10.</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และเปิดจอหลัก <code>DM3I010</code> ก่อน แล้วจึงเปิด Popup <code>DM3I011</code> (struts path <code>/nha/dm/prepareDM3I011</code>).</li>
+        <li>ต้องมีข้อมูลหลักของ หน่วยงาน (<code>CL_BUSINESS_PLACE</code>) และ โครงการ (<code>CL_PROJECT</code>) เพื่อเลือกผ่าน LOV.</li>
+        <li>ต้องมีสัญญาใน <code>CT_CONTRACT</code> ที่อยู่ในสถานะ <code>DM_STATUS_CODE = C08</code> และ <code>CT_STATUS_CODE = A03</code> ตรงตามเงื่อนไข (ดู BR-04) จึงจะมีข้อมูลให้ประมวลผล มิฉะนั้นจะแจ้ง "ไม่สามารถทำการประมวลผลเนื่องจากไม่มีข้อมูล".</li>
+        <li>ระบบต้องเชื่อมต่อ SAP ได้ (<code>ProxyProcessSapBean.connectSap()</code>) — ถ้าเชื่อมต่อไม่ได้จะ throw exception และไม่สามารถประมวลผล (ดู BR-05).</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+      <p>จอนี้เป็น Popup สั่งประมวลผล มีเฉพาะ <strong>ฟอร์มเงื่อนไข (criteria)</strong> ไม่มีตารางผลลัพธ์.</p>
+      <h3>4.1 ฟอร์มเงื่อนไข (Criteria Form)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน :</td><td><code>bpCode</code></td><td><code>CL_BUSINESS_PLACE.BP_CODE</code></td><td>text + LOV (lov1)</td><td>6</td><td>5</td><td><span class="mismatch">mismatch</span></td><td><span class="required">Yes</span></td><td>LOV (lov_bpCode → BP_CODE)</td><td>ว่าง</td><td>editable</td><td>-</td><td>form maxlength=6 แต่ DB BP_CODE = VARCHAR2(5) (ดูข้อ 10). onchange จะ clear ค่าโครงการ/บ้าน (clearValLov1)</td>
+        </tr>
+        <tr>
+          <td>(ชื่อหน่วยงาน)</td><td><code>bpName</code></td><td>-</td><td>text (readonly)</td><td>-</td><td>-</td><td>OK</td><td>No</td><td>เติมจาก LOV หน่วยงาน</td><td>ว่าง</td><td>readonly</td><td>-</td><td>display เฉยๆ; <code>Input-readOnly</code>, <code>tabindex="-1"</code></td>
+        </tr>
+        <tr>
+          <td>โครงการ :</td><td><code>projCode</code></td><td><code>CL_PROJECT.PROJ_CODE</code></td><td>text + LOV (lov2)</td><td>6</td><td>20</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV (lov_projCode → PROJ_CODE, filter ด้วย BP_CODE)</td><td>ว่าง</td><td>editable</td><td>-</td><td>onchange เรียก checkBpCode(); ต้องเลือกหน่วยงานก่อน. ค่าที่ใช้ในการประมวลผลจริงคือ <code>projId</code> (hidden)</td>
+        </tr>
+        <tr>
+          <td>(ชื่อโครงการ)</td><td><code>projName</code></td><td><code>CL_PROJECT.PROJ_NAME</code></td><td>text (readonly)</td><td>-</td><td>-</td><td>OK</td><td>No</td><td>เติมจาก LOV โครงการ</td><td>ว่าง</td><td>readonly</td><td>-</td><td>display เฉยๆ</td>
+        </tr>
+        <tr>
+          <td>(projId)</td><td><code>projId</code></td><td><code>CL_PROJECT.PROJ_ID</code></td><td>hidden</td><td>-</td><td>20</td><td>OK</td><td>No</td><td>เติมจาก LOV โครงการ</td><td>ว่าง</td><td>hidden</td><td>-</td><td>เป็นค่า key จริงที่ส่งเข้า <code>fwProcess</code> (projId) ใช้ filter CT_CONTRACT.PROJ_ID</td>
+        </tr>
+        <tr>
+          <td>ตั้งแต่เลขที่บ้าน :</td><td><code>fromHouseNo</code></td><td><code>CT_CONTRACT.HOUSE_NO_STD</code></td><td>text + LOV (houseNoStdLov1)</td><td>8</td><td>12</td><td>OK</td><td>No</td><td>LOV (lov_fromHouseNo → HOUSE_NO_STD, filter CTC.PROJ_ID)</td><td>ว่าง</td><td>editable</td><td>-</td><td>ส่งเป็น <code>fHNo</code> เข้า process ใช้ filter <code>HOUSE_NO_STD = ?</code>. ต้องเลือกโครงการก่อน (checkCallLovHouseNoStd1)</td>
+        </tr>
+        <tr>
+          <td>ถึงเลขที่บ้าน :</td><td><code>toHouseNo</code></td><td><code>CT_CONTRACT.HOUSE_NO_STD</code></td><td>text + LOV (houseNoStdLov2)</td><td>8</td><td>12</td><td>OK</td><td>No</td><td>LOV (lov_toHouseNo → HOUSE_NO_STD, filter CTC.PROJ_ID)</td><td>ว่าง</td><td>editable</td><td>-</td><td>มีบนหน้าจอแต่ <strong>ไม่ถูกใช้ในการประมวลผล</strong> (fwProcess อ่านเฉพาะ fromHouseNo). ดูข้อ 10</td>
+        </tr>
+        <tr>
+          <td>วันที่ประมวลผล :</td><td><code>processDate</code></td><td>(ใช้เป็น STATUS_DATE / PROCESS_DATE)</td><td>date (webui:date)</td><td>-</td><td>CHAR(8)</td><td>OK</td><td><span class="required">Yes</span></td><td>manual (DatePicker)</td><td>วันที่ปัจจุบัน (NhaUtil.now())</td><td>editable</td><td>พ.ศ. (จอ) → yyyyMMdd (DB)</td><td>แปลงด้วย <code>NhaUtil.setDatePickerToDateString</code>; ใช้เทียบ <code>T1.STATUS_DATE &lt;= ?</code> และเป็น STATUS_DATE/PROCESS_DATE ที่บันทึก</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">Field hidden อื่น ๆ: <code>button1</code>, <code>programID</code> (ค่าคงที่ = "DM3I010").</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>วันที่ประมวลผล default = วันปัจจุบัน.</strong> ตอนเปิด Popup (<code>PrepareDM3I011Action</code> → <code>DM3I011Action.clearForm</code>) ระบบ clear ทุก field และตั้ง <code>processDate</code> เป็นวันปัจจุบัน (<code>NhaUtil.now()</code>).</li>
+
+        <li><span class="tag tag-br">BR-02</span> <strong>ยกเลิกสัญญาประเภทจะซื้อจะขาย/อายัด ก่อน.</strong> เมื่อกด process ระบบเรียก <code>cancelAidandBuying()</code> ซึ่งเรียก <code>ProcessCancelAidandBuying.checkCustCodeBuying(con, bpCode, projId, "", fromHouseNoStd, ...)</code>; ถ้าพบ จะเรียก <code>ProcessCancelAidandBuying.processBuying(...)</code> เพื่อยกเลิกสัญญากลุ่มนี้ และคืนค่า <code>checkCtTypeCode = true</code>. ถ้า <code>checkCtTypeCode = true</code> (มีการยกเลิกสัญญาจะซื้อจะขายแล้ว) ระบบ <strong>จะไม่ทำ process ปิดอายัดต่อ</strong> (เงื่อนไข <code>if(!checkCtTypeCode)</code>). อ้างอิง <code>ProcessCloseSequester.allProcess()</code> + <code>cancelAidandBuying()</code>.</li>
+
+        <li><span class="tag tag-br">BR-03</span> <strong>ยกเลิกการตั้ง Due ที่เกินงวด (ไม่เกิน 1 งวด).</strong> ก่อนวน process ระบบวนแต่ละสัญญา ถ้า <code>processDate(yyyyMM) &lt; LAST_DUE_DATE(yyyyMM)</code> จะเรียก <code>cancelDuePayment()</code> → <code>ProcessCancelDueUtils.cancelDuePayment(...)</code> เพื่อยกเลิก Due ที่เกินมา; ถ้ายกเลิกไม่ผ่าน (ยกเว้นกรณีข้อความ "ไม่พบข้อมูล ที่จะใช้ในการยกเลิก Due กรุณาตรวจสอบ" ซึ่งถือว่าผ่าน) จะ break ออกจาก loop. อ้างอิง <code>allProcess()</code> ส่วน "ยกเลิก due ที่เกินมา" + <code>cancelDuePayment()</code>.</li>
+
+        <li><span class="tag tag-br">BR-04</span> <strong>เงื่อนไขการค้นหาสัญญาที่จะปิดอายัดยึดคืน.</strong> ระบบ SELECT จาก <code>CT_CONTRACT</code> join subquery ของ <code>DM_NOTICE_STATUS</code>/<code>CT_CONTRACT</code>/<code>CL_BUSINESS_PLACE</code>/<code>DM_CONFIG</code>/<code>CL_PROJECT</code> โดยเงื่อนไขหลักคือ
+          <code>A.CT_STATUS_CODE = 'A03'</code> AND <code>A.DM_STATUS_CODE = 'C08'</code>,
+          <code>CONTRACT_TYPE_CODE IN ('20','30','40','50','60','70','80','90')</code> (และ not in '27','56','61','74','91'),
+          <code>SUBSTR(CONTRACT_CODE,2,2) = DM_CONFIG.PROJ_TYPE</code>,
+          และ <code>STATUS_DATE</code> = งวดล่าสุด (MAX PROCESS_MMYYYY). เงื่อนไข bp_code / proj_id / house_no_std / status_date เป็น dynamic (เพิ่ม WHERE เมื่อมีค่า). ถ้าไม่พบ list จะ rollback และ throw "ไม่พบข้อมูลสัญญา เพื่อใช้ในการประมวลผล"; ที่ระดับ Action จะแจ้ง "ไม่สามารถทำการประมวลผลเนื่องจากไม่มีข้อมูล". อ้างอิง <code>allProcess()</code> query <code>query1</code> (ดู Appendix A.1).</li>
+
+        <li><span class="tag tag-br">BR-05</span> <strong>การประมวลผลต้องเชื่อม SAP ก่อนเสมอ.</strong> เริ่มต้น <code>allProcess()</code> จะ <code>getXAConnection()</code>, ตั้ง <code>setAutoCommit(false)</code>, แล้ว <code>ProxyProcessSapBean.connectSap()</code>; ถ้าเชื่อม SAP ไม่ได้จะ throw exception ทันที. ปิดท้ายจะ <code>disConnectSap()</code> ใน finally. (รายละเอียด BAPI ดู Appendix A.x SAP Integration)</li>
+
+        <li><span class="tag tag-br">BR-06</span> <strong>Deep-dive: การประมวลผลต่อสัญญา (loop).</strong> สำหรับแต่ละ bean ในผลค้นหา (เรียงตาม cust_code):
+          <ol>
+            <li>ถ้า contract_type ∈ ('20','30','40','50','60','70','80','90') → <code>InsertDmNoticeStatus</code> ลง <code>DM_NOTICE_STATUS</code> (DM_STATUS_CODE = C09, STATUS_DATE = processDate).</li>
+            <li>ถ้าลูกค้าใหม่ (cust_code เปลี่ยน) → เตรียม <code>BapiZarI011Bean</code> (companycode=1000, customer=custCode, keydate=docDate), เรียกปิดสัญญา NAR (<code>ProcessCloseContractNARUtils.processCloseContractNAR</code>), นับจำนวนสัญญาของลูกค้า (<code>countContract</code>) และ query SAP <code>CallBapiZar.getDataBapiZarI011</code>.</li>
+            <li>เลือก process ตามประเภทสัญญา: เช่าซื้อ (20/21 รอบแรก หรือ 40) → <code>processInstalment</code>; เช่า/เช่าเหมา/เช่าจัดประโยชน์ (50/60/70) → <code>processTotakeAll</code>.</li>
+            <li>ถ้ามีสัญญาค่าธรรมเนียมให้สิทธิ์เช่า (53/71) → <code>rentRegister</code> (ตรวจด้วย <code>queryRegister</code>).</li>
+            <li>เมื่อเป็นสัญญาสุดท้ายของลูกค้าและ LC ไม่เป็นศูนย์ผิดเงื่อนไข → ปรับสถานะลูกค้า SAP (<code>callBapiZarI003</code>), คืนสต๊อก (50/60/70 → <code>returnStock</code> + GoodsMovement), insert <code>DM_ATTACH_LOG</code>, แล้วถ้า type = "Complete": <code>updateCtContract</code> (CT_STATUS=A04, DM_STATUS=C09, END_DATE), <code>updateClStockItem</code> (STOCK_STATUS='0'), <code>CloseNpl.updateNpNplMas</code>, แล้ว <code>commit()</code>.</li>
+          </ol>
+          ถ้าเกิด error ระดับสัญญา → <code>rollback()</code> และเก็บข้อความ error ลง list (เขียนไฟล์ด้วย <code>FileMessagesUtils.writeLines</code> ที่ปลายทาง). อ้างอิง <code>allProcess()</code> loop หลัก.</li>
+
+        <li><span class="tag tag-br">BR-07</span> <strong>กรณีโครงการจะซื้อจะขาย (docDate ไม่ว่าง).</strong> ถ้ามี <code>docDate</code> (กรณีนี้จอ DM3I011 ส่ง pstDate/docDate = null จึงปกติไม่เข้า) ระบบจะ query <code>CT_CONTRACT</code> ที่ <code>CT_STATUS_CODE in ('A01','A03','A05')</code> + contract_type ใน list, แล้ว: ถ้ายังไม่มีใน <code>DM_NOTICE</code> งวดนั้น (<code>checkDmNoticeDM1I010</code>) → insert DM_NOTICE; ถ้ายังไม่มี C08 (<code>checkDmNoticeC08</code>) → insert DM_NOTICE_STATUS (C08); แล้ว update <code>CT_CONTRACT</code> ตั้ง CUST_STATUS_CODE='D12'. (เป็น path สำรองที่ไม่ active สำหรับจอนี้ เพราะ <code>pstDate=null</code> — ดูข้อ 10.) อ้างอิง <code>allProcess()</code> + <code>DMQueryUtils.checkDmNoticeDM1I010/checkDmNoticeC08</code>.</li>
+
+        <li><span class="tag tag-br">BR-08</span> <strong>คืนสต๊อกตามประเภท.</strong> ใน <code>returnStock</code>: เช่าเหมา (60) ต้องค้นหาบ้านทุกหลังจาก <code>CT_LP_LEASE_ITEM</code> (<code>queryCtlpLeaseItem</code>) แล้วทำ GoodsMovement (movement '343'); ประเภทอื่นตรวจสถานะบ้านผ่าน BAPI YMM_I_002 (<code>checkStatusBapiYmmI0002</code> — ถ้าสถานะ "100"=ว่างจะ return true) ถ้าบ้านไม่ว่างจึงทำ GoodsMovement. STOCK_STATUS แปลความหมาย: 0=ว่าง,1=จอง/เช่า,2=ตัดสต็อก,3=ซ่อม/ปรับปรุง (จาก UR/QI/BL ของ SAP). อ้างอิง <code>returnStock()</code> + <code>checkStatusBapiYmmI0002()</code>.</li>
+
+        <li><span class="tag tag-br">BR-09</span> <strong>Status code-logic (ไม่มีคอลัมน์ status เดี่ยว).</strong> ระบบไม่มีคอลัมน์ "สถานะรวม" แต่อ่านสถานะจากค่า code/วันที่ในหลายตาราง:
+          <ul>
+            <li><code>CT_CONTRACT.CT_STATUS_CODE</code>: A01/A03/A05 = สัญญายัง active; เงื่อนไขปิดอายัดเลือก <code>A03</code>; หลังประมวลผลตั้งเป็น <code>A04</code> (ปิดสัญญา).</li>
+            <li><code>CT_CONTRACT.DM_STATUS_CODE</code>: <code>C08</code> = อายัด (เงื่อนไขที่ค้นมาทำ); หลังประมวลผลตั้งเป็น <code>C09</code> (ปิดอายัดยึดคืน).</li>
+            <li><code>CT_CONTRACT.CUST_STATUS_CODE</code>: ใน path docDate ตั้ง <code>D12</code>.</li>
+            <li><code>DM_NOTICE_STATUS.DM_STATUS_CODE</code> + <code>STATUS_DATE</code>: บันทึกขั้นตอนบริหารหนี้ค้างเป็นแถวต่อ-งวด (insert C09 พร้อม STATUS_DATE = วันที่ประมวลผล).</li>
+            <li><code>CT_CONTRACT.END_DATE</code>: ตั้ง = processDate เมื่อปิดสัญญา.</li>
+            <li><code>CL_STOCK_ITEM.STOCK_STATUS</code>: ตั้ง <code>'0'</code> (ว่าง) เมื่อคืนสต๊อก.</li>
+          </ul>
+          (รายการนี้ทดแทน state diagram ตามกติกาเอกสาร) อ้างอิง <code>allProcess()</code> + constants <code>STATUS_CODE_A04 / STATUS_CODE_C09</code>.</li>
+
+        <li><span class="tag tag-br">BR-10</span> <strong>UI control logic.</strong> ฟอร์มควบคุมแบบ LOV chain: เลือกหน่วยงานก่อน → จึงเลือกโครงการได้ (<code>checkBpCode</code> ถ้า bpCode/bpName ว่าง alert "กรุณาระบุหน่วยงาน"), เลือกโครงการก่อน → จึงเลือกเลขที่บ้านได้ (<code>checkCallLovHouseNoStd1/2</code> ถ้า projCode/projName ว่าง alert "กรุณาใส่ข้อมูลโครงการก่อน"). การ onchange ของ bpCode/projCode จะ clear ค่าที่ขึ้นต่อกัน (<code>clearValLov1/clearValLov2</code>). ฟิลด์ชื่อ (bpName/projName) เป็น readonly. เมื่อปิด Popup <code>cancelModal</code> จะให้จอ opener <code>submitForm('query')</code> หรือ <code>submitForm('refresh')</code> ตาม autoSearch/autoRefresh ของ FWStandard. อ้างอิง <code>DM3I011frm.jsp</code> JavaScript.</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td><code>bpCode</code> (หน่วยงาน)</td><td>required — ห้ามว่าง</td><td>(จาก <code>validateFormField(objField.bpCode, "หน่วยงาน", "required")</code> → ข้อความรวมแสดงผ่าน <code>alertMsg()</code> โดยใช้ label <code>หน่วยงาน</code>)</td><td>Client-side ตอนกดปุ่ม "ประมวลผลปิดอายัดยึดคืน" (validateForm)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td><code>projCode</code> (โครงการ)</td><td>required — ห้ามว่าง</td><td>(จาก <code>validateFormField(objField.projCode, "โครงการ", "required")</code>)</td><td>Client-side ตอนกดปุ่ม (validateForm)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td><code>processDate</code> (วันที่ประมวลผล)</td><td>required — ห้ามว่าง</td><td>(จาก <code>validateFormField(objField.webuiprocessDate, "วันที่ประมวลผล", "required")</code>)</td><td>Client-side ตอนกดปุ่ม (validateForm)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td><code>projCode</code> dependency</td><td>ต้องเลือกหน่วยงานก่อนจึงเลือกโครงการได้ — bpCode หรือ bpName ว่าง</td><td><code>กรุณาระบุหน่วยงาน</code></td><td>Client-side onchange projCode / กดปุ่มเลือกโครงการ (checkBpCode)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td><code>fromHouseNo</code> / <code>toHouseNo</code> dependency</td><td>ต้องใส่ข้อมูลโครงการก่อนจึงเลือกเลขที่บ้านได้ — projCode หรือ projName ว่าง</td><td><code>กรุณาใส่ข้อมูลโครงการก่อน</code></td><td>Client-side onchange / กดปุ่มเลือกเลขที่บ้าน (checkCallLovHouseNoStd1/2)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>ผลการประมวลผล (server)</td><td>ไม่พบสัญญาที่เข้าเงื่อนไข (result ว่าง)</td><td><code>ไม่สามารถทำการประมวลผลเนื่องจากไม่มีข้อมูล</code> (Action) / ภายในมี throw <code>ไม่พบข้อมูลสัญญา เพื่อใช้ในการประมวลผล</code></td><td>Server-side หลังกด process (fwProcess / allProcess)</td></tr>
+      </table>
+      </div>
+      <p class="note">ข้อความ VR-01..03 ใช้ระบบ <code>validateFormField/alertMsg</code> (validate.js) ซึ่งประกอบข้อความจาก label ที่ส่งเข้าไป — ไฟล์ JSP ระบุเฉพาะ label ("หน่วยงาน"/"โครงการ"/"วันที่ประมวลผล") ตัว template ข้อความเต็มอยู่ใน <code>validate.js</code> (ดูข้อ 10).</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้เปิด Popup → กรอกเงื่อนไข (หน่วยงาน/โครงการ/ช่วงเลขที่บ้าน/วันที่ประมวลผล) → กดปุ่ม "ประมวลผลปิดอายัดยึดคืน".
+      ระบบ validate client-side (VR-01..03) ถ้าไม่ครบจะ alert และหยุด. ถ้าครบ ส่ง <code>submitForm('process')</code> ไปที่
+      <code>DM3I011Action.fwProcess</code> ซึ่งเรียก <code>ProcessCloseSequester.allProcess(...)</code>:
+      (1) เชื่อม SAP, (2) ยกเลิกสัญญาจะซื้อจะขาย/อายัด, (3) ยกเลิก Due เกินงวด, (4) ค้นหาสัญญา C08/A03,
+      (5) ถ้าไม่พบ → แจ้ง "ไม่สามารถทำการประมวลผลเนื่องจากไม่มีข้อมูล", (6) ถ้าพบ → วน loop เรียก BAPI SAP +
+      insert/update ตาราง (commit ต่อสัญญา, rollback ถ้า error) → แจ้ง "ประมวลผลเรียบร้อยแล้ว".
+      เมื่อปิด Popup จะให้จอ opener (DM3I010) query/refresh ตาม option.
+      ดูแผนภาพในข้อ 8 (รูปที่ 8.1 Flow, 8.2 Validation, 8.3 Sequence).</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="520" height="980" viewBox="0 0 520 980"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;520&quot; pageHeight=&quot;980&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n_start&quot; value=&quot;เปิด Popup ประมวลผลปิดอายัดยึดคืน&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_in&quot; value=&quot;ระบุหน่วยงาน/โครงการ/ช่วงเลขที่บ้าน/วันที่ประมวลผล&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;115&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_v&quot; value=&quot;ครบ? (VR-01..03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;210&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_err1&quot; value=&quot;alertMsg แจ้ง field ที่ว่าง&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;380&quot; y=&quot;220&quot; width=&quot;130&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_cancel&quot; value=&quot;ยกเลิกสัญญา/ซื้อ + ยกเลิก Due เกินงวด (BR-02,03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;325&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_q&quot; value=&quot;ค้นหาสัญญาที่ DM_STATUS=C08 / CT_STATUS=A03 (BR-04)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_empty&quot; value=&quot;ไม่มีข้อมูล?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;515&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_err2&quot; value=&quot;แจ้ง ไม่สามารถทำการประมวลผลเนื่องจากไม่มีข้อมูล&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;375&quot; y=&quot;520&quot; width=&quot;140&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_loop&quot; value=&quot;วน loop ต่อสัญญา: call BAPI SAP + insert/update ตาราง (BR-05..09)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;630&quot; width=&quot;220&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_commit&quot; value=&quot;commit ต่อสัญญา / rollback ถ้า error&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;730&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_ok&quot; value=&quot;แจ้ง ประมวลผลเรียบร้อยแล้ว&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;825&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_end&quot; value=&quot;จบ / ปิด Popup&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;910&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_start&quot; target=&quot;n_in&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_in&quot; target=&quot;n_v&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ไม่ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v&quot; target=&quot;n_err1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v&quot; target=&quot;n_cancel&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_cancel&quot; target=&quot;n_q&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_q&quot; target=&quot;n_empty&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_empty&quot; target=&quot;n_err2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_empty&quot; target=&quot;n_loop&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_loop&quot; target=&quot;n_commit&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_commit&quot; target=&quot;n_ok&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_ok&quot; target=&quot;n_end&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_err2&quot; target=&quot;n_end&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <!-- edges -->
+  <path d="M230,70 L230,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,165 L230,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M340,245 L445,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,280 L230,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,375 L230,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,475 L230,515" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M340,550 L445,550" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,585 L230,630" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,685 L230,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,780 L230,825" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,875 L230,910" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M445,580 L445,935 L340,935" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <!-- edge labels -->
+  <g font-size="11" fill="#444">
+    <rect x="375" y="232" width="40" height="14" fill="#fff"/><text x="395" y="243" text-anchor="middle">ไม่ครบ</text>
+    <rect x="236" y="296" width="26" height="14" fill="#fff"/><text x="249" y="307" text-anchor="middle">ครบ</text>
+    <rect x="380" y="537" width="20" height="14" fill="#fff"/><text x="390" y="548" text-anchor="middle">ใช่</text>
+    <rect x="236" y="596" width="34" height="14" fill="#fff"/><text x="253" y="607" text-anchor="middle">ไม่ใช่</text>
+  </g>
+  <!-- nodes -->
+  <rect x="120" y="20" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">เปิด Popup ประมวลผลปิดอายัดยึดคืน</text>
+  <rect x="120" y="115" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="133" text-anchor="middle" dominant-baseline="central" font-size="11">ระบุหน่วยงาน/โครงการ/ช่วงเลขที่บ้าน/</text>
+  <text x="230" y="148" text-anchor="middle" dominant-baseline="central" font-size="11">วันที่ประมวลผล</text>
+  <polygon points="230,210 340,245 230,280 120,245" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="245" text-anchor="middle" dominant-baseline="central" font-size="11">ครบ? (VR-01..03)</text>
+  <rect x="380" y="220" width="130" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="445" y="245" text-anchor="middle" dominant-baseline="central" font-size="11">alertMsg แจ้ง field ว่าง</text>
+  <rect x="120" y="325" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="343" text-anchor="middle" dominant-baseline="central" font-size="11">ยกเลิกสัญญา/ซื้อ + ยกเลิก Due เกินงวด</text>
+  <text x="230" y="358" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-02, BR-03)</text>
+  <polygon points="120,420 340,420 320,475 100,475" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="225" y="440" text-anchor="middle" dominant-baseline="central" font-size="11">ค้นหาสัญญา DM_STATUS=C08 /</text>
+  <text x="225" y="455" text-anchor="middle" dominant-baseline="central" font-size="11">CT_STATUS=A03 (BR-04)</text>
+  <polygon points="230,515 340,550 230,585 120,550" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="550" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่มีข้อมูล?</text>
+  <rect x="375" y="520" width="140" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="445" y="543" text-anchor="middle" dominant-baseline="central" font-size="10.5">แจ้ง ไม่สามารถทำการ</text>
+  <text x="445" y="557" text-anchor="middle" dominant-baseline="central" font-size="10.5">ประมวลผลเนื่องจาก</text>
+  <text x="445" y="571" text-anchor="middle" dominant-baseline="central" font-size="10.5">ไม่มีข้อมูล</text>
+  <rect x="120" y="630" width="220" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="648" text-anchor="middle" dominant-baseline="central" font-size="10.5">วน loop ต่อสัญญา: call BAPI SAP +</text>
+  <text x="230" y="663" text-anchor="middle" dominant-baseline="central" font-size="10.5">insert/update ตาราง</text>
+  <text x="230" y="677" text-anchor="middle" dominant-baseline="central" font-size="10.5">(BR-05..BR-09)</text>
+  <rect x="120" y="730" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="755" text-anchor="middle" dominant-baseline="central" font-size="11">commit ต่อสัญญา / rollback ถ้า error</text>
+  <rect x="120" y="825" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="850" text-anchor="middle" dominant-baseline="central" font-size="11">แจ้ง ประมวลผลเรียบร้อยแล้ว</text>
+  <rect x="120" y="910" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="935" text-anchor="middle" dominant-baseline="central" font-size="12">จบ / ปิด Popup</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="720" viewBox="0 0 560 720"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Validation&quot; id=&quot;d2&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;560&quot; pageHeight=&quot;720&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v_start&quot; value=&quot;กดปุ่ม ประมวลผลปิดอายัดยึดคืน&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;หน่วยงาน ว่าง? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;115&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;โครงการ ว่าง? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;235&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;วันที่ประมวลผล ว่าง? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;355&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_err&quot; value=&quot;alertMsg แสดงข้อความ field ที่ว่าง แล้วหยุด&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;390&quot; y=&quot;235&quot; width=&quot;150&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_data&quot; value=&quot;พบสัญญาเข้าเงื่อนไข? (BR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;475&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_nodata&quot; value=&quot;แจ้ง ไม่สามารถทำการประมวลผลเนื่องจากไม่มีข้อมูล&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;390&quot; y=&quot;475&quot; width=&quot;150&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_pass&quot; value=&quot;ดำเนินการประมวลผล (commit) แจ้ง ประมวลผลเรียบร้อยแล้ว&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;620&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve0&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v_start&quot; target=&quot;v1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve1&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve2&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve3&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v_data&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;veErr1&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v_err&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;veErr2&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v_err&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;veErr3&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v_err&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;veNo&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v_data&quot; target=&quot;v_nodata&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;veYes&quot; value=&quot;พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v_data&quot; target=&quot;v_pass&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <!-- edges -->
+  <path d="M230,70 L230,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M230,185 L230,235" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M230,305 L230,355" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M230,425 L230,475" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M340,150 L465,150 L465,235" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M340,270 L390,270" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M340,390 L465,390 L465,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M340,510 L390,510" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M230,545 L230,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <!-- edge labels -->
+  <g font-size="11" fill="#444">
+    <rect x="236" y="203" width="36" height="14" fill="#fff"/><text x="254" y="214" text-anchor="middle">ไม่ว่าง</text>
+    <rect x="236" y="323" width="36" height="14" fill="#fff"/><text x="254" y="334" text-anchor="middle">ไม่ว่าง</text>
+    <rect x="236" y="443" width="36" height="14" fill="#fff"/><text x="254" y="454" text-anchor="middle">ไม่ว่าง</text>
+    <rect x="410" y="143" width="24" height="14" fill="#fff"/><text x="422" y="154" text-anchor="middle">ว่าง</text>
+    <rect x="346" y="262" width="24" height="14" fill="#fff"/><text x="358" y="273" text-anchor="middle">ว่าง</text>
+    <rect x="410" y="383" width="24" height="14" fill="#fff"/><text x="422" y="394" text-anchor="middle">ว่าง</text>
+    <rect x="346" y="502" width="30" height="14" fill="#fff"/><text x="361" y="513" text-anchor="middle">ไม่พบ</text>
+    <rect x="236" y="563" width="20" height="14" fill="#fff"/><text x="246" y="574" text-anchor="middle">พบ</text>
+  </g>
+  <!-- nodes -->
+  <rect x="120" y="20" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="45" text-anchor="middle" dominant-baseline="central" font-size="11">กดปุ่ม ประมวลผลปิดอายัดยึดคืน</text>
+  <polygon points="230,115 340,150 230,185 120,150" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="150" text-anchor="middle" dominant-baseline="central" font-size="11">หน่วยงาน ว่าง? (VR-01)</text>
+  <polygon points="230,235 340,270 230,305 120,270" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="270" text-anchor="middle" dominant-baseline="central" font-size="11">โครงการ ว่าง? (VR-02)</text>
+  <polygon points="230,355 340,390 230,425 120,390" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="390" text-anchor="middle" dominant-baseline="central" font-size="11">วันที่ประมวลผล ว่าง? (VR-03)</text>
+  <rect x="390" y="235" width="150" height="70" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="465" y="263" text-anchor="middle" dominant-baseline="central" font-size="10.5">alertMsg แสดงข้อความ</text>
+  <text x="465" y="277" text-anchor="middle" dominant-baseline="central" font-size="10.5">field ที่ว่าง</text>
+  <text x="465" y="291" text-anchor="middle" dominant-baseline="central" font-size="10.5">แล้วหยุด</text>
+  <polygon points="230,475 340,510 230,545 120,510" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="510" text-anchor="middle" dominant-baseline="central" font-size="11">พบสัญญาเข้าเงื่อนไข? (BR-04)</text>
+  <rect x="390" y="475" width="150" height="70" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="465" y="498" text-anchor="middle" dominant-baseline="central" font-size="10">แจ้ง ไม่สามารถทำการ</text>
+  <text x="465" y="512" text-anchor="middle" dominant-baseline="central" font-size="10">ประมวลผลเนื่องจาก</text>
+  <text x="465" y="526" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่มีข้อมูล</text>
+  <rect x="120" y="620" width="220" height="60" rx="30" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="643" text-anchor="middle" dominant-baseline="central" font-size="10.5">ดำเนินการประมวลผล (commit)</text>
+  <text x="230" y="658" text-anchor="middle" dominant-baseline="central" font-size="10.5">แจ้ง ประมวลผลเรียบร้อยแล้ว</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System &lt;-&gt; SAP)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="980" height="620" viewBox="0 0 980 620"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Sequence&quot; id=&quot;d3&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;980&quot; pageHeight=&quot;620&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l1&quot; value=&quot;ผู้ใช้ (User)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;150&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l2&quot; value=&quot;หน้าจอ DM3I011 (Frontend)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;240&quot; y=&quot;20&quot; width=&quot;150&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l3&quot; value=&quot;DM3I011Action / ProcessCloseSequester&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;20&quot; width=&quot;150&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l4&quot; value=&quot;Database (Oracle)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;640&quot; y=&quot;20&quot; width=&quot;150&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l5&quot; value=&quot;SAP (BAPI ZAR/YMM)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;840&quot; y=&quot;20&quot; width=&quot;120&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;1. ระบุเงื่อนไข + กดประมวลผล&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;2. submitForm(process)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;3. SELECT สัญญา C08/A03&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m4&quot; value=&quot;4. BAPI ZAR_I_011 (ดึงยอดหนี้)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m5&quot; value=&quot;5. BAPI ZAR_I_016/003/005 + YMM_I_002&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m6&quot; value=&quot;6. INSERT/UPDATE ตาราง + commit&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m7&quot; value=&quot;7. ผลลัพธ์ประมวลผล&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m8&quot; value=&quot;8. alert ประมวลผลเรียบร้อยแล้ว&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <!-- lifelines -->
+  <line x1="115" y1="60" x2="115" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="315" y1="60" x2="315" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="515" y1="60" x2="515" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="715" y1="60" x2="715" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="900" y1="60" x2="900" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <!-- lane headers -->
+  <rect x="40" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="115" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="240" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="315" y="40" text-anchor="middle" dominant-baseline="central" font-size="11.5">หน้าจอ DM3I011 (Frontend)</text>
+  <rect x="440" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="515" y="34" text-anchor="middle" dominant-baseline="central" font-size="10.5">DM3I011Action /</text>
+  <text x="515" y="47" text-anchor="middle" dominant-baseline="central" font-size="10.5">ProcessCloseSequester</text>
+  <rect x="640" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="715" y="40" text-anchor="middle" dominant-baseline="central" font-size="11.5">Database (Oracle)</text>
+  <rect x="840" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="900" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">SAP (BAPI ZAR/YMM)</text>
+  <!-- messages -->
+  <g font-size="11.5" fill="#1f2d3d">
+    <path d="M115,110 L315,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="120" y="103">1. ระบุเงื่อนไข + กดประมวลผล</text>
+    <path d="M315,170 L515,170" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="320" y="163">2. submitForm('process')</text>
+    <path d="M515,230 L715,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="520" y="223">3. SELECT สัญญา C08/A03 (BR-04)</text>
+    <path d="M515,290 L900,290" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="520" y="283">4. BAPI ZAR_I_011 (ดึงยอดหนี้)</text>
+    <path d="M515,350 L900,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="520" y="343">5. BAPI ZAR_I_016/003/005 + YMM_I_002</text>
+    <path d="M515,410 L715,410" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="520" y="403">6. INSERT/UPDATE ตาราง + commit</text>
+    <path d="M515,470 L315,470" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="330" y="463">7. ผลลัพธ์ประมวลผล</text>
+    <path d="M315,530 L115,530" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="130" y="523">8. alert ประมวลผลเรียบร้อยแล้ว</text>
+  </g>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ประมวลผลปิดอายัดยึดคืนสำเร็จ (มีสัญญาเข้าเงื่อนไข)</td>
+          <td>มีสัญญา CT_STATUS=A03, DM_STATUS=C08 ในหน่วยงาน/โครงการ/ช่วงบ้านที่เลือก; เชื่อม SAP ได้</td>
+          <td>1) เปิด Popup DM3I011  2) เลือกหน่วยงาน, โครงการ, ตั้งแต่เลขที่บ้าน  3) ตั้งวันที่ประมวลผล  4) กด "ประมวลผลปิดอายัดยึดคืน"</td>
+          <td>แจ้ง <code>ประมวลผลเรียบร้อยแล้ว</code>; DM_NOTICE_STATUS เพิ่มแถว C09, CT_CONTRACT ถูก update CT_STATUS=A04/DM_STATUS=C09/END_DATE, CL_STOCK_ITEM STOCK_STATUS='0'</td>
+          <td>Positive</td><td>BR-04, BR-05, BR-06, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ไม่กรอกหน่วยงาน</td>
+          <td>เปิด Popup</td>
+          <td>1) เว้นหน่วยงาน  2) เลือกโครงการ, วันที่  3) กดประมวลผล</td>
+          <td>alert แจ้ง field "หน่วยงาน" ว่าง และไม่ส่ง process</td>
+          <td>Negative</td><td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ไม่กรอกโครงการ</td>
+          <td>เปิด Popup, เลือกหน่วยงานแล้ว</td>
+          <td>1) เลือกหน่วยงาน  2) เว้นโครงการ  3) ตั้งวันที่  4) กดประมวลผล</td>
+          <td>alert แจ้ง field "โครงการ" ว่าง และไม่ส่ง process</td>
+          <td>Negative</td><td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>ไม่กรอกวันที่ประมวลผล (ล้างค่า default)</td>
+          <td>เปิด Popup</td>
+          <td>1) เลือกหน่วยงาน, โครงการ  2) ล้างวันที่ประมวลผล  3) กดประมวลผล</td>
+          <td>alert แจ้ง field "วันที่ประมวลผล" ว่าง และไม่ส่ง process</td>
+          <td>Negative</td><td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>เลือกโครงการก่อนเลือกหน่วยงาน</td>
+          <td>เปิด Popup, หน่วยงานยังว่าง</td>
+          <td>1) ไม่เลือกหน่วยงาน  2) กดปุ่มเลือกโครงการ (หรือ onchange projCode)</td>
+          <td>alert <code>กรุณาระบุหน่วยงาน</code> และไม่เปิด LOV โครงการ</td>
+          <td>Negative</td><td>VR-04, BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>เลือกเลขที่บ้านก่อนเลือกโครงการ</td>
+          <td>เปิด Popup, โครงการยังว่าง</td>
+          <td>1) เลือกหน่วยงาน  2) ไม่เลือกโครงการ  3) กดปุ่มเลือกตั้งแต่/ถึงเลขที่บ้าน</td>
+          <td>alert <code>กรุณาใส่ข้อมูลโครงการก่อน</code> และไม่เปิด LOV เลขที่บ้าน</td>
+          <td>Negative</td><td>VR-05, BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ประมวลผลแต่ไม่มีสัญญาเข้าเงื่อนไข</td>
+          <td>ไม่มีสัญญา C08/A03 ในเงื่อนไขที่เลือก</td>
+          <td>1) กรอกเงื่อนไขครบ (หน่วยงาน/โครงการ/วันที่)  2) กดประมวลผล</td>
+          <td>แจ้ง <code>ไม่สามารถทำการประมวลผลเนื่องจากไม่มีข้อมูล</code>; ไม่มีการ insert/update</td>
+          <td>Negative</td><td>VR-06, BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>มีสัญญาประเภทจะซื้อจะขาย/อายัด → ยกเลิกก่อนแล้วหยุด</td>
+          <td>หน่วยงาน/โครงการ/บ้าน มีสัญญา type ที่เข้า checkCustCodeBuying</td>
+          <td>1) เลือกเงื่อนไข  2) กดประมวลผล</td>
+          <td>ระบบเรียก processBuying ยกเลิกสัญญากลุ่มนี้ และ <strong>ไม่ทำ</strong> process ปิดอายัดต่อ (checkCtTypeCode=true)</td>
+          <td>Positive</td><td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>ยกเลิก Due เกินงวด</td>
+          <td>มีสัญญาเข้าเงื่อนไข และ LAST_DUE_DATE(yyyyMM) &gt; วันที่ประมวลผล(yyyyMM)</td>
+          <td>1) เลือกเงื่อนไข  2) กดประมวลผล</td>
+          <td>ระบบเรียก cancelDuePayment ยกเลิก Due ที่เกินก่อน แล้วประมวลผลปิดอายัดต่อ</td>
+          <td>Positive</td><td>BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>คืนสต๊อกสำหรับสัญญาเช่า/เช่าเหมา/เช่าจัดประโยชน์ (50/60/70)</td>
+          <td>มีสัญญา type 50/60/70 ที่เป็นสัญญาสุดท้ายของลูกค้า</td>
+          <td>1) เลือกเงื่อนไข  2) กดประมวลผล</td>
+          <td>ระบบเรียก returnStock + GoodsMovement (SAP), อัปเดต CL_STOCK_ITEM.STOCK_STATUS='0'</td>
+          <td>Positive</td><td>BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>SAP เชื่อมต่อไม่ได้</td>
+          <td>SAP offline / connectSap ล้มเหลว</td>
+          <td>1) กรอกเงื่อนไขครบ  2) กดประมวลผล</td>
+          <td>ระบบ throw exception (log error) ไม่ทำการประมวลผล (เขียน log "ไม่สามารถ ติดต่อกับ SAP ได้")</td>
+          <td>Negative</td><td>BR-05</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>maxlength ของ "หน่วยงาน" (bpCode) เกินขนาด DB:</strong> ฟอร์มกำหนด <code>maxlength="6"</code> แต่ DB <code>CL_BUSINESS_PLACE.BP_CODE = VARCHAR2(5)</code>. ตอน migrate ควรจำกัด maxlength = 5 (ยืนยันกับ user ว่ารหัสหน่วยงานยาว 5 หรือ 6 หลัก).</li>
+          <li><strong>ฟิลด์ "ถึงเลขที่บ้าน" (toHouseNo) ไม่ถูกใช้ในการประมวลผล:</strong> JSP มีฟิลด์นี้และ LOV แต่ <code>fwProcess</code>/<code>allProcess</code> ใช้เฉพาะ <code>fromHouseNo</code> (<code>HOUSE_NO_STD = ?</code> เท่ากับค่าเดียว ไม่ใช่ช่วง). ต้องยืนยันกับ user ว่าต้องการประมวลผลเป็น "ช่วงเลขที่บ้าน" จริง หรือเฉพาะเลขที่บ้านเดียว (ตามโค้ดเดิม).</li>
+          <li><strong>Program ID ไม่ตรงกับ Ref ID:</strong> จอ DM3I011 ใช้ <code>programID = "DM3I010"</code> (เป็น Popup ของ DM3I010). ใน comment โค้ดบางที่สะกด "ประมวลผลปิดอาหยัดคืน" (typo) — ใช้ชื่อจอที่ถูกต้องคือ "ประมวลผลปิดอายัดยึดคืน".</li>
+          <li><strong>Path docDate (BR-07) ไม่ active สำหรับจอนี้:</strong> <code>DM3I011Action.fwProcess</code> ส่ง <code>pstDate/docDate = null</code> ("ใน program นี้ไม่ใช้ ใช้ที่ DM3I020") จึงไม่เข้า branch จะซื้อจะขาย. ยืนยันว่า logic ส่วนนี้ใช้กับ DM3I020 เท่านั้น.</li>
+          <li><strong>ข้อความ validate VR-01..03 ประกอบจาก label:</strong> ตัว template ข้อความเต็มอยู่ใน <code>includes/validate.js</code> (<code>validateFormField/alertMsg</code>) ไม่ได้อยู่ใน JSP — ต้องเปิด validate.js เพื่อยืนยันข้อความ error เต็มที่จะแสดง.</li>
+          <li><strong>การเชื่อมต่อ SAP เป็นกระบวนการนอกฐานข้อมูล (external):</strong> การประมวลผลพึ่งพา BAPI หลายตัว (ZAR_I_011/016/003/005/009, YMM_I_002, GoodsMovement). การ migrate ต้องเตรียม service เชื่อม SAP เทียบเท่า และต้องยืนยัน input/output ของแต่ละ BAPI กับทีม SAP (ดู Appendix A.x).</li>
+          <li><strong>การประมวลผลเป็น batch หนัก + transaction ต่อสัญญา:</strong> logic วน loop ต่อสัญญา commit/rollback แยกราย custCode และเขียน error log ลงไฟล์ (<code>FileMessagesUtils.writeLines</code>) — ต้องยืนยันที่เก็บไฟล์ log และพฤติกรรมเมื่อบางสัญญา error (ที่เหลือยัง commit).</li>
+          <li><strong>ตาราง/คอลัมน์ที่อ้างใน query แต่ตรวจสอบ schema:</strong> ตารางหลักทั้งหมด (DM_NOTICE, DM_NOTICE_STATUS, CT_CONTRACT, CT_CANCEL_DOC, CL_BUSINESS_PLACE, CL_PROJECT, DM_CONFIG, IN_PAYMENT_TRANS, PM_MAPPING, CT_LP_LEASE_ITEM, CL_MODEL, DM_ATTACH_LOG, CL_STOCK_ITEM) พบใน existing_schema.sql ครบ. คอลัมน์ <code>DM_CONFIG.PROJ_TYPE</code>, <code>CT_CONTRACT.CONTRACT_CODE</code>, <code>IN_PAYMENT_TRANS.PAY_FLAG/ACCOUNT_CODE</code> มาจาก query ระบบเดิม (ถือว่าเป็นจริงตาม query เป็นหลัก).</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0, 1 Purpose</td><td><code>DM3I011.jsp</code>, <code>DM3I011frm.jsp</code>, <code>DM3I011Action.java</code></td><td>title "ประมวลผลปิดอายัดยึดคืน", programID, action mapping</td></tr>
+        <tr><td>2 Actors</td><td><code>DM3I011.jsp</code> (FWStandard pageType="u"), struts-config</td><td>ควบคุมสิทธิ์ผ่าน framework + programID</td></tr>
+        <tr><td>3 Pre-conditions</td><td><code>DM3I011Action.fwProcess</code>, <code>ProcessCloseSequester.allProcess</code></td><td>เงื่อนไขเริ่มต้น + เชื่อม SAP</td></tr>
+        <tr><td>4 Field Specification</td><td><code>DM3I011frm.jsp</code>, struts-config (form-bean DM3I011Form), <code>existing_schema.sql</code></td><td>field/maxlength + DB cross-check</td></tr>
+        <tr><td>5 Business Rules</td><td><code>ProcessCloseSequester.java</code> (allProcess, cancelAidandBuying, cancelDuePayment, returnStock, checkStatusBapiYmmI0002, updateCtContract, ...), <code>DMQueryUtils.java</code> (checkDmNoticeDM1I010, checkDmNoticeC08), <code>DM3I011Action.java</code> (clearForm)</td><td>logic/calc/status code-logic/UI control</td></tr>
+        <tr><td>6 Validation Rules</td><td><code>DM3I011frm.jsp</code> (validateForm, checkBpCode, checkCallLovHouseNoStd1/2), <code>DM3I011Action.fwProcess</code></td><td>client + server validate</td></tr>
+        <tr><td>7, 8 Flow & Diagrams</td><td>struts-config + <code>DM3I011Action.java</code> + <code>ProcessCloseSequester.allProcess</code></td><td>สังเคราะห์เป็นแผนภาพ</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Sec 5 + 6</td><td>-</td></tr>
+        <tr><td>Appendix SQL</td><td><code>ProcessCloseSequester.java</code> (allProcess prepared statements), <code>DMQueryUtils.java</code></td><td>SQL verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ด้านล่างถอดมา verbatim จาก <code>nhaWEB/src/nha/process/utils/ProcessCloseSequester.java</code> (method <code>allProcess</code>, ~บรรทัด 145–347) และ <code>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</code> (~บรรทัด 6408–6473). จัดรูปแบบเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อตาราง/คอลัมน์/เงื่อนไข/ตัว <code>?</code>.</p>
+
+      <h3>A.1 queryContractToClose — SELECT (ค้นหาสัญญาที่จะปิดอายัดยึดคืน)</h3>
+      <pre>SELECT A.CONTRACT_ID ,B.PROCESS_MMYYYY,A.LAST_DUE_DATE,A.CUST_CODE,A.CONTRACT_TYPE_CODE,B.BA_CODE, A.MATERIAL_NUMBER,A.BP_CODE,B.PROJ_CODE
+FROM  CT_CONTRACT  A,
+  ( SELECT T1.CONTRACT_ID , T1.PROCESS_MMYYYY, T2.CUST_CODE, T2.CONTRACT_TYPE_CODE, T3.BA_CODE, T2.MATERIAL_NUMBER, T2.BP_CODE, P.PROJ_CODE
+    FROM DM_NOTICE_STATUS T1, CT_CONTRACT T2, CL_BUSINESS_PLACE T3, DM_CONFIG T4, CL_PROJECT P
+    WHERE T1.CONTRACT_ID = T2.CONTRACT_ID
+    AND T2.BP_CODE = T3.BP_CODE
+    AND T2.PROJ_ID = P.PROJ_ID
+    AND T2.CONTRACT_TYPE_CODE IN ('20','30','40','50','60','70','80','90')
+    AND T1.DM_STATUS_CODE = T2.DM_STATUS_CODE
+    AND SUBSTR(T2.CONTRACT_CODE,2,2) = T4.PROJ_TYPE
+    AND T2.BP_CODE = ?            -- ถ้า bpCode มีค่า
+    AND T2.PROJ_ID = ?            -- ถ้า projId มีค่า
+    AND T2.HOUSE_NO_STD = ?       -- ถ้า fHNo (fromHouseNo) มีค่า
+    AND T1.STATUS_DATE &lt;= ?       -- ถ้า processDate มีค่า
+    AND T1.PROCESS_MMYYYY = (SELECT MAX(T3.PROCESS_MMYYYY) FROM DM_NOTICE_STATUS T3
+        WHERE T1.PROCESS_MMYYYY = T3.PROCESS_MMYYYY AND T1.CONTRACT_ID = T3.CONTRACT_ID AND T1.DM_STATUS_CODE = T3.DM_STATUS_CODE)
+  ) B
+WHERE A.CUST_CODE = B.CUST_CODE
+AND A.CT_STATUS_CODE = 'A03'
+AND A.DM_STATUS_CODE = 'C08'
+AND A.CONTRACT_TYPE_CODE not in ('27', '56', '61', '74', '91')</pre>
+      <p class="note">Bind (dynamic ตามค่าที่กรอก): <code>? 1</code> → bpCode, <code>? 2</code> → projId, <code>? 3</code> → fHNo (fromHouseNo), <code>? 4</code> → processDate (yyyyMMdd). เงื่อนไข WHERE ที่มี comment <code>-- ถ้า ...</code> จะถูกเพิ่มเฉพาะเมื่อ field นั้นมีค่า.</p>
+
+      <h3>A.2 InsertDmNoticeStatus — INSERT (บันทึกสถานะบริหารหนี้ค้าง C09)</h3>
+      <pre>Insert into DM_NOTICE_STATUS(CONTRACT_ID,PROCESS_MMYYYY,DM_STATUS_CODE,STATUS_DATE,USER_ID,LAST_DATE)
+values(?,?,?,?,?,?)</pre>
+      <p class="note">Bind: <code>? 1</code> → CONTRACT_ID, <code>? 2</code> → PROCESS_MMYYYY, <code>? 3</code> → DM_STATUS_CODE (=C09), <code>? 4</code> → STATUS_DATE (processDate), <code>? 5</code> → USER_ID, <code>? 6</code> → LAST_DATE.</p>
+
+      <h3>A.3 insertCtCancelDoc — INSERT (บันทึกเอกสารยกเลิก/ปิดสัญญา)</h3>
+      <pre>Insert into CT_CANCEL_DOC(CONTRACT_ID,DUE_DATE,PROGRAM_ID,SEQ_NO,DUE_NO,DOC_DATE,FI_DOC,FI_YEAR,DOC_TYPE,USER_ID,LAST_DATE)
+values(?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">Bind: <code>? 1</code> CONTRACT_ID, <code>? 2</code> DUE_DATE, <code>? 3</code> PROGRAM_ID, <code>? 4</code> SEQ_NO, <code>? 5</code> DUE_NO, <code>? 6</code> DOC_DATE, <code>? 7</code> FI_DOC, <code>? 8</code> FI_YEAR, <code>? 9</code> DOC_TYPE, <code>? 10</code> USER_ID, <code>? 11</code> LAST_DATE.</p>
+
+      <h3>A.4 updateCtContract — UPDATE (ปิดสัญญา CT_STATUS=A04 / DM_STATUS=C09)</h3>
+      <pre>update CT_CONTRACT
+SET CT_STATUS_CODE = ?, DM_STATUS_CODE = ?, END_DATE = ?, UPDATE_PROGRAM_ID = ?, LAST_DATE = ?
+where cust_code = ?
+and ct_status_code &lt;&gt; 'A04'</pre>
+      <p class="note">Bind: <code>? 1</code> CT_STATUS_CODE (=A04), <code>? 2</code> DM_STATUS_CODE (=C09), <code>? 3</code> END_DATE (processDate), <code>? 4</code> UPDATE_PROGRAM_ID, <code>? 5</code> LAST_DATE, <code>? 6</code> cust_code.</p>
+
+      <h3>A.5 maxSeqNoCtCancelDoc — SELECT MAX (หา SEQ_NO ล่าสุด)</h3>
+      <pre>Select max(seq_no) from ct_cancel_doc where contract_id = ? and due_date = ? and program_id = ?</pre>
+      <p class="note">Bind: <code>? 1</code> contract_id, <code>? 2</code> due_date, <code>? 3</code> program_id.</p>
+
+      <h3>A.6 selectPmMapping — SELECT (อ่าน mapping บัญชี)</h3>
+      <pre>Select sort_flag, sort_id, mapping_id, dr_cr from PM_MAPPING where ACC_CODE = ?</pre>
+      <p class="note">Bind: <code>? 1</code> ACC_CODE.</p>
+
+      <h3>A.7 selectInPayment — SELECT (อ่านรายการชำระค้าง E0422)</h3>
+      <pre>Select A.*, B.SORT_FLAG, B.SORT_ID, B.ACC_CODE
+from IN_PAYMENT_TRANS A, PM_MAPPING B
+where A.ACCOUNT_CODE = B.MAPPING_ID
+and A.PAY_FLAG = 'N'
+and A.DUE_DATE &lt;= ?
+and A.CUST_CODE = ?
+and a.account_code = 'E0422'</pre>
+      <p class="note">Bind: <code>? 1</code> DUE_DATE, <code>? 2</code> CUST_CODE.</p>
+
+      <h3>A.8 updateInPayment — UPDATE (ปรับสถานะการชำระ)</h3>
+      <pre>update IN_PAYMENT_TRANS
+SET PAY_AMOUNT = ?, PAY_FLAG = ?, USER_ID = ?, LAST_DATE = ?
+where CONTRACT_ID = ? and ACCOUNT_CODE = ? and SEQ_NO = ?</pre>
+      <p class="note">Bind: <code>? 1</code> PAY_AMOUNT, <code>? 2</code> PAY_FLAG, <code>? 3</code> USER_ID, <code>? 4</code> LAST_DATE, <code>? 5</code> CONTRACT_ID, <code>? 6</code> ACCOUNT_CODE, <code>? 7</code> SEQ_NO.</p>
+
+      <h3>A.9 selectCtlpLease — SELECT (หาบ้าน/model ของสัญญา)</h3>
+      <pre>select A.HOUSE_ID , C.PROJ_CODE, D.MODEL_CODE
+from CT_LP_LEASE_ITEM A, CT_CONTRACT B, CL_PROJECT C, CL_MODEL D
+where B.CONTRACT_ID = A.CONTRACT_ID and B.PROJ_ID = C.PROJ_ID and A.MODEL_ID = D.MODEL_ID and B.CONTRACT_ID = ?</pre>
+      <p class="note">Bind: <code>? 1</code> CONTRACT_ID.</p>
+
+      <h3>A.10 insertDmAttachLog — INSERT (log การประมวลผล)</h3>
+      <pre>Insert into DM_ATTACH_LOG(PROCESS_DATE, CONTRACT_ID, SEQ_NO, PROCESS_MMYYYY, ATTACH_STATUS, ATTACH_MESSAGE, USER_ID, LAST_DATE)
+values(?,?,?,?,?,?,?,?)</pre>
+      <p class="note">Bind: <code>? 1</code> PROCESS_DATE, <code>? 2</code> CONTRACT_ID, <code>? 3</code> SEQ_NO, <code>? 4</code> PROCESS_MMYYYY, <code>? 5</code> ATTACH_STATUS, <code>? 6</code> ATTACH_MESSAGE, <code>? 7</code> USER_ID, <code>? 8</code> LAST_DATE.</p>
+
+      <h3>A.11 maxSeqNoDmAttachLog — SELECT MAX (SEQ_NO ล่าสุดของ log)</h3>
+      <pre>select max(SEQ_NO) from DM_ATTACH_LOG where PROCESS_DATE = ? and CONTRACT_ID = ?</pre>
+      <p class="note">Bind: <code>? 1</code> PROCESS_DATE, <code>? 2</code> CONTRACT_ID.</p>
+
+      <h3>A.12 updateClStockItem — UPDATE (คืนสต๊อกบ้านเป็นว่าง)</h3>
+      <pre>update CL_STOCK_ITEM set STOCK_STATUS = '0' where CL_MATERIAL_NO = ?</pre>
+      <p class="note">Bind: <code>? 1</code> CL_MATERIAL_NO (MATERIAL_NUMBER ของสัญญา).</p>
+
+      <h3>A.13 queryRegister — SELECT COUNT (ตรวจสัญญาค่าธรรมเนียม 53/71)</h3>
+      <pre>select count(*) from ct_contract where contract_type_code in ('53','71') and cust_code = ?</pre>
+      <p class="note">Bind: <code>? 1</code> cust_code. count &gt; 0 → มีสัญญาค่าธรรมเนียมให้สิทธิ์เช่า.</p>
+
+      <h3>A.14 queryCountContract — SELECT COUNT (นับจำนวนสัญญา active ของลูกค้า)</h3>
+      <pre>select count(*) count from ct_contract
+where cust_code = ?
+and ct_status_code in('A01','A03','A05')
+and contract_type_code not in('27', '56', '61', '74', '91')</pre>
+      <p class="note">Bind: <code>? 1</code> cust_code.</p>
+
+      <h3>A.15 queryCtContract (path docDate) — SELECT (สัญญาจะซื้อจะขาย)</h3>
+      <pre>SELECT T2.CONTRACT_ID , T2.CUST_CODE, T2.CONTRACT_TYPE_CODE, T3.BA_CODE, T2.MATERIAL_NUMBER, T2.BP_CODE,
+       T2.CT_STATUS_CODE, T2.CUST_STATUS_CODE, T2.DM_STATUS_CODE
+FROM CT_CONTRACT T2, CL_BUSINESS_PLACE T3
+WHERE CT_STATUS_CODE in ('A01','A03','A05') AND T2.BP_CODE = T3.BP_CODE
+AND T2.BP_CODE = ? AND T2.PROJ_ID = ?
+AND T2.HOUSE_NO_STD = ?
+AND T2.CONTRACT_TYPE_CODE IN ('20','30','40','50','60','70','80','90','91')
+ORDER BY T2.BP_CODE, T2.CONTRACT_ID, T2.CUST_CODE, T3.BA_CODE</pre>
+      <p class="note">Bind: <code>? 1</code> bpCode, <code>? 2</code> projId, <code>? 3</code> fHNo. (ใช้เฉพาะ path docDate ที่ไม่ active สำหรับจอนี้ — ดูข้อ 10.)</p>
+
+      <h3>A.16 insertDmNotice (path docDate) — INSERT</h3>
+      <pre>insert into DM_NOTICE(CONTRACT_ID,PROCESS_MMYYYY,PROCESS_DATE) values(?,?,?)</pre>
+      <p class="note">Bind: <code>? 1</code> CONTRACT_ID, <code>? 2</code> PROCESS_MMYYYY (processDate 6 หลักแรก), <code>? 3</code> PROCESS_DATE. ทำเมื่อ <code>checkDmNoticeDM1I010 = false</code> (ดู A.18).</p>
+
+      <h3>A.17 insertDmNoticeStatus (path docDate, C08) — INSERT</h3>
+      <pre>insert into DM_NOTICE_STATUS(CONTRACT_ID,PROCESS_MMYYYY,DM_STATUS_CODE,STATUS_DATE) values(?,?,?,?)</pre>
+      <p class="note">Bind: <code>? 1</code> CONTRACT_ID, <code>? 2</code> PROCESS_MMYYYY, <code>? 3</code> DM_STATUS_CODE (=C08), <code>? 4</code> STATUS_DATE. ทำเมื่อ <code>checkDmNoticeC08 = false</code> (ดู A.19).</p>
+
+      <h3>A.18 updateCtContract (path docDate, CUST_STATUS=D12) — UPDATE</h3>
+      <pre>update CT_CONTRACT SET CT_STATUS_CODE = ?, DM_STATUS_CODE = ? , CUST_STATUS_CODE = 'D12'
+where CUST_CODE = ? and ct_status_code in ('A01','A03','A05')</pre>
+      <p class="note">Bind: <code>? 1</code> CT_STATUS_CODE, <code>? 2</code> DM_STATUS_CODE, <code>? 3</code> CUST_CODE.</p>
+
+      <h3>A.19 checkDmNoticeDM1I010 — SELECT (ตรวจมี DM_NOTICE งวดนั้นหรือยัง)</h3>
+      <pre>select contract_id from dm_notice
+where contract_id = ?
+and process_mmyyyy = ?</pre>
+      <p class="note">Bind: <code>? 1</code> contract_id, <code>? 2</code> process_mmyyyy. มีแถว → return true (มีแล้ว). ที่มา: <code>DMQueryUtils.checkDmNoticeDM1I010</code>.</p>
+
+      <h3>A.20 checkDmNoticeC08 — SELECT (ตรวจมีสถานะ C08 งวดนั้นหรือยัง)</h3>
+      <pre>select contract_id from dm_notice_status
+where contract_id = ?
+and process_mmyyyy = ?
+and dm_status_code = 'C08'</pre>
+      <p class="note">Bind: <code>? 1</code> contract_id, <code>? 2</code> process_mmyyyy. มีแถว → return true (เป็น C08 แล้ว). ที่มา: <code>DMQueryUtils.checkDmNoticeC08</code>.</p>
+
+      <h3>A.21 SAP Integration (BAPI / RFC)</h3>
+      <p class="note">การประมวลผลของจอนี้เรียก SAP ผ่าน <code>ProxyProcessSapBean</code> + <code>CallBapiZar</code> / <code>BapiYmmUtil</code> / <code>CallBapiGoodSmvt</code> ใน <code>ProcessCloseSequester.java</code>. รายการ BAPI ที่ใช้:</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>BAPI / RFC</th><th>Trigger (เมื่อใด)</th><th>Input หลัก</th><th>Output / ผลที่ใช้</th><th>Java method ที่เรียก</th></tr>
+        <tr><td><code>BAPI ZAR_I_011</code></td><td>เริ่มประมวลผลแต่ละลูกค้า (cust_code ใหม่) เพื่อดึงยอดหนี้ค้าง (open items)</td><td>BapiZarI011Bean: companycode=1000 (IN_BUKRS), customer=custCode, keydate=docDate</td><td>List รายการ AR (dataSap) ใช้ตัดสินใจ process ตามประเภทสัญญา</td><td><code>CallBapiZar.getDataBapiZarI011(bapiBean, pb)</code></td></tr>
+        <tr><td><code>BAPI ZAR_I_005</code></td><td>ใน processInstalment / processTotakeAll / compoundAdebt เพื่อตั้ง/โพสต์เอกสารทางบัญชี (FI doc)</td><td>BapiZarI005BapiBean (line items, amount, acc code)</td><td>FI_DOC / FI_YEAR ที่ได้ ใช้บันทึก CT_CANCEL_DOC</td><td><code>callBapiZarI005(...)</code> / <code>CallBapiZar.getDataBapiZarI005</code></td></tr>
+        <tr><td><code>BAPI ZAR_I_003</code></td><td>เมื่อเป็นสัญญาสุดท้ายของลูกค้า เพื่อปรับปรุงสถานะลูกค้าใน SAP</td><td>customer code (iCustCode)</td><td>ปรับสถานะลูกค้าฝั่ง SAP</td><td><code>callBapiZarI003(iCustCode, pb)</code></td></tr>
+        <tr><td><code>BAPI ZAR_I_016</code></td><td>เมื่อเกิด error (keepAnError) หรือยกเลิก Due (finalBapiStep) เพื่อยกเลิก/reverse เอกสารทางบัญชี</td><td>BapiZarI016Bean: InBelnr (FI doc), InBukrs=1000, InGjahr (year), InVoidr='01'</td><td>ยกเลิกเอกสาร FI ฝั่ง SAP</td><td><code>CallBapiZar.getDataBapiZarI016(bapiZar, pb)</code></td></tr>
+        <tr><td><code>BAPI ZAR_I_009</code></td><td>ใน genBeanForZAR009 (เตรียมข้อมูลบัญชี)</td><td>BapiZarI009Bean (accCode, amount)</td><td>ใช้ภายในการคำนวณ/โพสต์บัญชี</td><td><code>CallBapiZar.getDataBapiZarI009(...)</code></td></tr>
+        <tr><td><code>BAPI YMM_I_002</code></td><td>ตรวจสอบสถานะบ้าน/สต๊อก (checkStatusBapiYmmI0002) ก่อนคืนสต๊อก</td><td>matNum (MATERIAL_NUMBER)</td><td>UR/QI/BL/deleteFlag → คำนวณ STOCK_STATUS ("100"=ว่าง)</td><td><code>BapiYmmUtil.callBapiYmmI002(matNum)</code></td></tr>
+        <tr><td><code>BAPI Goods Movement (GoodsmvtCreate)</code></td><td>คืนสต๊อกบ้าน (returnStock) — movement type '343'/'344'/'982'</td><td>BapiGoodsmvtCreateBean: material, plant/sloc codes, movement type, amount</td><td>เคลื่อนไหวสต๊อกฝั่ง SAP MM</td><td><code>saveBapiGoodsmvtCreate(...)</code> / <code>CallBapiGoodSmvt.getDataBapiGoodsmvtCreate</code></td></tr>
+      </table>
+      </div>
+      <p class="note">ที่มา: <code>nhaWEB/src/nha/process/utils/ProcessCloseSequester.java</code>. ต้องยืนยัน structure input/output ของแต่ละ BAPI กับทีม SAP ก่อน migrate (ดูข้อ 10 ข้อ 6).</p>
+
+      <div class="doc-footer">
+        DM3I011 — ประมวลผลปิดอายัดยึดคืน · SA Document · Version 1.0 · 21/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

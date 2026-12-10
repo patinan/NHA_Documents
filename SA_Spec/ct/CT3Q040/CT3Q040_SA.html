@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CT3Q040 - ตรวจสอบยอดชำระของลูกค้า (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ตรวจสอบยอดชำระของลูกค้า</h1>
+      <p class="refid">Ref ID: CT3Q040 &nbsp;|&nbsp; Module: CT</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>CT3Q040</td></tr>
+        <tr><td>ชื่อจอ</td><td>ตรวจสอบยอดชำระของลูกค้า</td></tr>
+        <tr><td>Module</td><td>CT</td></tr>
+        <tr><td>Program ID</td><td>CT3Q040 (+ CT3Q040_1 รายละเอียดสัญญา, CT3Q040_2 รายละเอียดใบเสร็จ, CT3Q040_3 รายละเอียดลูกหนี้ NAR/NPL)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>10/07/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>10/07/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/ct/CT3Q040frm.jsp, CT3Q040_1frm.jsp, CT3Q040_2frm.jsp, CT3Q040_3frm.jsp</li>
+        <li>nhaWEB/src/nha/ct/action/CT3Q040Action.java, CT3Q040_1Action.java, CT3Q040_2Action.java, CT3Q040_3Action.java, PrepareCT3Q040*Action.java (ทั้ง 4 ตัว)</li>
+        <li>nhaWEB/src/nha/ct/action/query/utils/CTQueryUtils1.java (CT3Q040queryCtContract บรรทัด 3746, queryPmBillAndPmBillItem, querySumDuePrice/querySumDuePriceDouble, CT3Q040QryInPaymentTransForTable, queryCT3Q040_3CustDetail/ContractDetail/AR/NPL)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-ct-a02.xml (form beans 67-177, action mappings 7696-7722)</li>
+        <li>../nha-backend/src/main/resources/db/migration/fw_menu_item_tables.sql (บรรทัด 356, เมนู 4073)</li>
+        <li>../nha-backend/db/existing_schema.sql (CT_CONTRACT, CL_PROJECT, CL_TITLE, CT_CONTRACT_CODE, CT_CONTRACT_STATUS, CT_CHANGE_STATUS, CUST_STATUS, SR_STATUS, DM_STATUS, CL_SUB_MODEL, CL_MODEL, CT_HISTORY_DUE, CT_TERM_OF_PAYMENT, PM_BILL, PM_BILL_ITEM, PM_BILL_POST, IN_PAYMENT_TRANS, PM_MAPPING, CT_HP_CONTRACT, NP_NPL_MAS, NP_NPL_DET, CL_LOCATION, CT_CONTRACT_TYPE, CT_CONTRACT_TYPE1 — ทั้งหมดยืนยันพบใน schema; V_NP_AGING เป็น view ไม่ปรากฏใน schema แต่เชื่อถือได้จาก query จริง)</li>
+      </ul></div>
+      <div class="warn-box"><strong>หมายเหตุ:</strong> จอนี้เป็น<strong>จอสอบถามแบบอ่านอย่างเดียวทั้งหมด</strong> (ยืนยันครบทุก Action class) ไม่มี INSERT/UPDATE/DELETE ใดๆ เป็น chain ค้นหา→ดูรายละเอียดสัญญา→ดูรายละเอียดใบเสร็จ/ลูกหนี้ NAR</div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ <strong>CT3Q040</strong> ใช้ตรวจสอบยอดชำระของลูกค้า ค้นหาสัญญาแล้วดูรายละเอียดยอดตั้งหนี้/เงินต้นคงเหลือ/ประวัติการชำระ/ส่วนลด (CT3Q040_1)
+      พร้อมดูรายละเอียดใบเสร็จ (CT3Q040_2) และสำหรับลูกหนี้ที่เป็น NAR/NPL จะแสดงหน้าสรุปข้อมูลลูกหนี้แยกต่างหาก (CT3Q040_3)
+      ดึงข้อมูลหนี้ค้างชำระจริงจาก SAP (BAPI_ZAR_I_011) มาประกอบผลลัพธ์</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <p>เจ้าหน้าที่ฝ่ายบัญชี/ติดตามหนี้ที่ต้องการตรวจสอบยอดชำระของลูกค้า Program ID: <code>CT3Q040</code> (+ CT3Q040_1/CT3Q040_2/CT3Q040_3)</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องระบุโครงการ หรือ รหัสโครงการเก่า หรือ รหัสลูกค้า อย่างใดอย่างหนึ่งก่อนค้นหา</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 CT3Q040 (หน้าค้นหา)</h3>
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>Type</th><th>MaxLen</th><th>Required</th></tr>
+        <tr><td>รหัสโครงการ</td><td>projCode/projName</td><td>text/lov</td><td>10/20</td><td>เงื่อนไข — บังคับเว้นแต่ระบุ oldProjCode</td></tr>
+        <tr><td>รหัสโครงการเก่า</td><td>oldProjCode</td><td>text</td><td>7</td><td>เงื่อนไข</td></tr>
+        <tr><td>บ้านเลขที่ตามผัง / บ้านเลขที่จริง</td><td>houseNoStd/houseNoAct</td><td>text/lov</td><td>10</td><td>No</td></tr>
+        <tr><td>เลขที่บัตรประชาชน</td><td>personalId1</td><td>text</td><td>17</td><td>No</td></tr>
+        <tr><td>รหัสลูกค้า / ชื่อลูกค้า</td><td>custCode/custName1Display</td><td>text/lov</td><td>17/10</td><td>เงื่อนไข</td></tr>
+        <tr><td>รหัสประเภทสัญญา</td><td>contractTypeCode1/contractType1</td><td>text/lov</td><td>10/20</td><td>No</td></tr>
+        <tr><td>สถานะสัญญา</td><td>ctStatusName</td><td>text/lov</td><td>10</td><td>No</td></tr>
+        <tr><td>(checkbox) สถานะบริหารหนี้ NAR</td><td>nplFlag</td><td>checkbox</td><td>-</td><td>No</td></tr>
+        <tr><td>วันที่ตรวจสอบ (KeyDate) *</td><td>keyDate</td><td>date</td><td>-</td><td class="required">Yes — default วันนี้</td></tr>
+      </table>
+      <p class="note">ตารางผลค้นหา (CT3Q040_Table): ลำดับที่(seqD), บ้านเลขที่ตามผัง(houseNoStd), บ้านเลขที่จริง(houseNoAct), ชื่อลูกค้า1(custName1Display), ชื่อลูกค้า2(custName2Display), สัญญา(contractCodeName), สถานะลูกหนี้NAR(nplFlagName), สถานะสัญญา(ctStatusName) — pageSize 15</p>
+
+      <h3>4.2 CT3Q040_1 (รายละเอียดสัญญา — ทั้งหมด readonly)</h3>
+      <p>โครงการ, แบบบ้าน, ทำเล, รหัสโครงการเก่า, บ้านเลขที่เก่า, บ้านเลขที่ตามผัง/จริง, รหัสลูกค้า, เลขบัตรประชาชน 1/2, ชื่อ-นามสกุล 1/2,
+      สัญญา, สถานะสัญญา, ราคาขาย, <strong>เงินต้นคงเหลือ</strong> (BR-02), สถานะบริหารหนี้, จำนวนงวด, <strong>หนี้ค้างชำระ/ค่าปรับ/ส่วนลด</strong> (BR-03,05),
+      สถานะสัญญา(sr), งวดที่ Due ล่าสุด, งวดค้างชำระ/จำนวนรายการ, สถานะลูกหนี้, อัตราผ่อนชำระล่าสุด (BR-04), วันที่ตรวจสอบ (KeyDate), สถานะเปลี่ยนแปลงสัญญา</p>
+      <p class="note">3 ตารางย่อย: "รายการตั้งหนี้(ทุกประเภทสัญญา)" (CT3Q040_1Table), "รายการประวัติการชำระเงินของลูกค้า" (CT3Q040_2Table — คลิกแถวเปิด CT3Q040_2), "รายการส่วนลด" (CT3Q040_3Table)</p>
+
+      <h3>4.3 CT3Q040_2 (รายละเอียดใบเสร็จ — readonly)</h3>
+      <p>เลขที่ใบเสร็จ(billNo), วันที่รับชำระ(bldate), วันที่บันทึกรายการ(billDate), จำนวนเงิน(amount), เอกสารทางบัญชี(fidoc), ปีที่เอกสาร(fiyear), สถานะของใบเสร็จ(status), หมายเหตุ(decodeSumAmount) — พร้อมปุ่มพิมพ์ (report PM2R070_1.rpt)</p>
+
+      <h3>4.4 CT3Q040_3 (รายละเอียดลูกหนี้ NAR/NPL — readonly)</h3>
+      <p>ข้อมูลลูกค้า+ที่อยู่+สถานะ NAR/NPL, ยอดรวม (sumDueAr/sumDueNpl/sumDueAll/sumRemain/sumPaid ฯลฯ) พร้อม 3 ตาราง: รายละเอียดสัญญาที่เป็น NAR ทั้งหมด (คลิกแถวกลับไป CT3Q040_1), รายการหนี้ค้างในระบบ AR, รายการหนี้ค้างในลูกหนี้ NAR</p>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>Redirect อัตโนมัติเมื่อเป็นลูกหนี้ NAR/NPL</strong> — <code>PrepareCT3Q040_1Action</code>: ถ้า <code>contractNoNpl</code> parameter ว่าง และ <code>nplFlag='Y'</code> (ไม่สนตัวพิมพ์เล็ก-ใหญ่) → redirect ไปยัง CT3Q040_3 (รายละเอียด NAR) แทนหน้ารายละเอียดสัญญาปกติ (ยกเว้นกรณี program-cycle ขนาด 4 และหน้าก่อนหน้าคือ CT3Q040_2 — ป้องกัน redirect วนซ้ำหลังกลับจากรายละเอียดใบเสร็จ)</p>
+
+      <p><span class="tag tag-br">BR-02 (deep-dive)</span> <strong>คำนวณเงินต้นคงเหลือ</strong> — ถ้า <code>lastDueNo==999</code> (สัญญาปิด/ชำระครบ) → เงินต้นคงเหลือ=0; มิฉะนั้น: ถ้า <code>accDuePrinciple==0</code> ดึงจาก <code>queryPrintInterest(contractId)</code>; ถ้า <code>lastDueDate &lt; วันนี้</code> ใช้ค่า accDuePrinciple ตรงๆ; ถ้าวันนี้ &gt; วันที่ 15 ของเดือน คำนวณใหม่จาก <code>CT_HISTORY_DUE</code> งวดก่อนหน้า (<code>qryAddDuePrincipleFromCtHistoryDue</code>) — สุดท้าย <code>เงินต้นคงเหลือ = principle - accDuePrincipleCal</code></p>
+
+      <p><span class="tag tag-br">BR-03 (deep-dive)</span> <strong>ประมวลผลรายการจาก SAP (BAPI_ZAR_I_011)</strong> — ส่ง <code>contractNo</code> เฉพาะสัญญาที่สถานะ A02/A04/A06 (มิฉะนั้นดึงทุกสัญญาของลูกค้า) แต่ละรายการที่ได้: จำแนกตาม SpGlInd/DocType (คล้าย CT3Q050) แล้วแยกเข้าตาราง "รายการตั้งหนี้" หรือ "รายการส่วนลด" — เงื่อนไขส่วนลด: <code>docType='DC' AND hkont='0001135001' AND refKey1='999' AND refKey2='22'</code>; อธิบายพิเศษตาม refKey1: '555'→"เงินสดบางส่วน", '888'→"เงินล่วงหน้า", '999'→"เงินสดครบ"; นับ/รวมยอดเฉพาะรายการที่ <code>mwart != 'DS' AND mwskz != 'A'</code> และมี txt20; error message เฉพาะ: ถ้า SAP call ล้มเหลว → "ไม่มีข้อมูลการรับชำระ เนื่องจากสถานะถูกยกเลิก"</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>อัตราผ่อนชำระล่าสุด (sumDuePrice)</strong> — ถ้า contractNo ตำแหน่ง 7-8 = '05' ใช้ <code>querySumDuePriceDouble</code> (DOC_TYPE='DZ' ถ้าประเภทสัญญา '01'/'05' มิฉะนั้น 'DN'); มิฉะนั้นใช้ <code>querySumDuePrice</code> ปกติ (DOC_TYPE='DN' คงที่)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>ค่าปรับ (In-payment/fine)</strong> — <code>CT3Q040QryInPaymentTransForTable</code>: ส่ง contractId เฉพาะสัญญาสถานะ A02/A04/A06 มิฉะนั้นค้นหาทั้งลูกค้า แสดง "ค่าปรับ" เฉพาะเมื่อมีงวดค้างชำระอย่างน้อย 1 งวด (lineTerm.size()&gt;0) และยอดรวม &gt; 0 มิฉะนั้นบังคับแสดง "0.00"</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>Redirect กลับจากหน้า NAR</strong> — <code>CT3Q040_3Action.executeTable()</code>: คลิกแถวสัญญาใน "รายละเอียดสัญญาที่เป็น NAR" จะ forward ไปยัง <code>prepareCT3Q040_1.do?row=N&amp;contract_no_npl=&lt;contractNo&gt;</code> — bypass BR-01 (เนื่องจาก contractNoNpl ถูกกำหนดแล้ว) แสดงรายละเอียดสัญญาปกติของสัญญานั้นแทน</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>คำนวณค่าปรับแบบ date-sensitive สำหรับลูกหนี้ NAR (queryCT3Q040_3NPL)</strong> — ถ้า payDate &lt; วันนี้: เช็ควันที่คำนวณค่าปรับล่าสุด (qryMaxTransDateByCustCode) ถ้าเกิดขึ้นหลัง payDate จะคำนวณค่าปรับตามสัดส่วนใหม่ (สูตรอิง FINE_FOR_RATE + months_between) มิฉะนั้นใช้ AMOUNT-PAY_AMOUNT ตรงๆ; ถ้า payDate &gt;= วันนี้ ใช้ AMOUNT-PAY_AMOUNT เสมอ — ตามคอมเมนต์ในโค้ดต้นฉบับ (issue #392): "ถ้าลูกหนี้ NAR ชำระย้อนหลัง ต้องไม่แสดงหนี้ที่ครบกำหนดหลังวันที่ชำระที่ระบุ"</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ขอบเขตข้อมูลหนี้ค้างระบบ AR (queryCT3Q040_3AR)</strong> — UNION ของ NP_NPL_DET (pay_flag='N', sys_flag='S', action_code ขึ้นต้น A/D/E, clear_item ว่าง, due_date≤วันนี้) กับ IN_PAYMENT_TRANS (pay_flag='N', dr_cr='H', due_date≤วันนี้, fidoc ไม่ว่าง)</p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>projCode</td><td>ต้องระบุก่อนเปิด LOV แบบบ้าน/บ้านเลขที่</td><td>"กรุณาระบุข้อมูลโครงการก่อน"</td><td>checkCTModel2Lov()/checkCThouseNoLov()/checkCThouseNoActLov()</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>custCode/projCode/oldProjCode</td><td>ต้องระบุอย่างน้อยหนึ่ง</td><td>"กรุณาระบุรหัสโครงการ" / "กรุณาระบุรหัสโครงการเก่า"</td><td>checkSubmitFormQuery()</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>projCode</td><td>ต้องระบุก่อนเปิด LOV ชื่อลูกค้า</td><td>"กรุณาระบุโครงการ"</td><td>checkcustNameCodeTestlov()</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้ระบุเงื่อนไขค้นหา (โครงการหรือรหัสลูกค้าอย่างน้อยหนึ่ง) + วันที่ตรวจสอบ กดค้นหา คลิกแถวเปิดรายละเอียดสัญญา
+      ถ้าเป็นลูกหนี้ NAR/NPL จะ redirect ไปหน้าสรุป NAR แทน (BR-01) หน้ารายละเอียดสัญญาคำนวณเงินต้นคงเหลือ (BR-02) เรียก SAP ดึงรายการค้างชำระ
+      จำแนกเป็นรายการตั้งหนี้/ส่วนลด (BR-03) ผู้ใช้อาจคลิกดูรายละเอียดใบเสร็จต่อ หรือจากหน้า NAR คลิกกลับเข้าดูสัญญาเฉพาะได้ (BR-06)</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1300" height="1150" viewBox="0 0 1300 1150"
+     style="background:#ffffff;font-family:&apos;Sarabun&apos;,&apos;Segoe UI&apos;,Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT3Q040 Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1300&quot; pageHeight=&quot;1150&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;start&quot; value=&quot;เริ่มต้น&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;30&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;search&quot; value=&quot;ระบุเงื่อนไข → ค้นหา
+CT3Q040queryCtContract&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;130&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;click&quot; value=&quot;คลิกแถวสัญญา&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;230&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;nplcheck&quot; value=&quot;เป็นลูกหนี้ NAR/NPL?
+(BR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;330&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;gonar&quot; value=&quot;Redirect ไปหน้า CT3Q040_3 (รายละเอียด NAR)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;660.0&quot; y=&quot;430&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;detail&quot; value=&quot;คำนวณเงินต้นคงเหลือ (BR-02)
+เรียก BAPI_ZAR_I_011 (BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;530&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;classify&quot; value=&quot;จำแนกรายการตั้งหนี้/ส่วนลด (BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;630&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;show&quot; value=&quot;แสดงหน้ารายละเอียดสัญญา (CT3Q040_1)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;730&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;receipt&quot; value=&quot;(ทางเลือก) คลิกแถวประวัติชำระ → ดูรายละเอียดใบเสร็จ (CT3Q040_2)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;830&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;narback&quot; value=&quot;(จากหน้า NAR) คลิกแถวสัญญา → กลับเข้าดูรายละเอียดสัญญา (BR-06)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;930&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;end&quot; value=&quot;จบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;1030&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;start&quot; target=&quot;search&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;search&quot; target=&quot;click&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;click&quot; target=&quot;nplcheck&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e3&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;nplcheck&quot; target=&quot;gonar&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e4&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;nplcheck&quot; target=&quot;detail&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;detail&quot; target=&quot;classify&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;classify&quot; target=&quot;show&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;show&quot; target=&quot;receipt&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;gonar&quot; target=&quot;narback&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;narback&quot; target=&quot;detail&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;receipt&quot; target=&quot;end&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M470.0,90 L470.0,110.0 L470.0,110.0 L470.0,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M470.0,190 L470.0,210.0 L470.0,210.0 L470.0,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M470.0,290 L470.0,310.0 L470.0,310.0 L470.0,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M580.0,360.0 L620.0,360.0 L620.0,460.0 L660.0,460.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="605.2" y="401.0" width="29.6" height="16" fill="#ffffff" opacity="0.9"/><text x="620.0" y="413.0" text-anchor="middle" font-size="11" fill="#333">ใช่</text>
+<path d="M470.0,390 L470.0,460.0 L470.0,460.0 L470.0,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="444.4" y="451.0" width="51.2" height="16" fill="#ffffff" opacity="0.9"/><text x="470.0" y="463.0" text-anchor="middle" font-size="11" fill="#333">ไม่ใช่</text>
+<path d="M470.0,590 L470.0,610.0 L470.0,610.0 L470.0,630" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M470.0,690 L470.0,710.0 L470.0,710.0 L470.0,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M470.0,790 L470.0,810.0 L470.0,810.0 L470.0,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M770.0,490 L580.0,490 L580.0,960.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M360.0,960.0 L470.0,960.0 L470.0,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M470.0,890 L470.0,960.0 L470.0,960.0 L470.0,1030" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+  <rect x="360.0" y="30" width="220" height="60" rx="30.0" ry="30.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="470.0" y="60.0" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่มต้น</text>
+<rect x="360.0" y="130" width="220" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="470.0" y="152.0" text-anchor="middle" dominant-baseline="central" font-size="13">ระบุเงื่อนไข →</text>
+<text x="470.0" y="168.0" text-anchor="middle" dominant-baseline="central" font-size="13">ค้นหา
+CT3Q040queryCtContract</text>
+<polygon points="378.0,230 580.0,230 562.0,290 360.0,290" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="470.0" y="260.0" text-anchor="middle" dominant-baseline="central" font-size="13">คลิกแถวสัญญา</text>
+<polygon points="470.0,330 580.0,360.0 470.0,390 360.0,360.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="470.0" y="352.0" text-anchor="middle" dominant-baseline="central" font-size="12">เป็นลูกหนี้</text>
+<text x="470.0" y="368.0" text-anchor="middle" dominant-baseline="central" font-size="12">NAR/NPL?
+(BR-01)</text>
+<rect x="660.0" y="430" width="220" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="770.0" y="444.0" text-anchor="middle" dominant-baseline="central" font-size="13">Redirect ไปหน้า</text>
+<text x="770.0" y="460.0" text-anchor="middle" dominant-baseline="central" font-size="13">CT3Q040_3 (รายละเอียด</text>
+<text x="770.0" y="476.0" text-anchor="middle" dominant-baseline="central" font-size="13">NAR)</text>
+<rect x="360.0" y="530" width="220" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="470.0" y="544.0" text-anchor="middle" dominant-baseline="central" font-size="13">คำนวณเงินต้นคงเหลือ</text>
+<text x="470.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-size="13">(BR-02)
+เรียก</text>
+<text x="470.0" y="576.0" text-anchor="middle" dominant-baseline="central" font-size="13">BAPI_ZAR_I_011 (BR-03)</text>
+<rect x="360.0" y="630" width="220" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="470.0" y="652.0" text-anchor="middle" dominant-baseline="central" font-size="13">จำแนกรายการตั้งหนี้/ส่วนลด</text>
+<text x="470.0" y="668.0" text-anchor="middle" dominant-baseline="central" font-size="13">(BR-03)</text>
+<rect x="360.0" y="730" width="220" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="470.0" y="752.0" text-anchor="middle" dominant-baseline="central" font-size="13">แสดงหน้ารายละเอียดสัญญา</text>
+<text x="470.0" y="768.0" text-anchor="middle" dominant-baseline="central" font-size="13">(CT3Q040_1)</text>
+<polygon points="378.0,830 580.0,830 562.0,890 360.0,890" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="470.0" y="844.0" text-anchor="middle" dominant-baseline="central" font-size="13">(ทางเลือก)</text>
+<text x="470.0" y="860.0" text-anchor="middle" dominant-baseline="central" font-size="13">คลิกแถวประวัติชำระ →</text>
+<text x="470.0" y="876.0" text-anchor="middle" dominant-baseline="central" font-size="13">ดูรายละเอียดใบเสร็จ</text>
+<polygon points="378.0,930 580.0,930 562.0,990 360.0,990" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="470.0" y="944.0" text-anchor="middle" dominant-baseline="central" font-size="13">(จากหน้า NAR)</text>
+<text x="470.0" y="960.0" text-anchor="middle" dominant-baseline="central" font-size="13">คลิกแถวสัญญา →</text>
+<text x="470.0" y="976.0" text-anchor="middle" dominant-baseline="central" font-size="13">กลับเข้าดูรายละเอียดสัญญา</text>
+<rect x="360.0" y="1030" width="220" height="60" rx="30.0" ry="30.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="470.0" y="1060.0" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+</svg>
+      </div>
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="730" viewBox="0 0 1200 730"
+     style="background:#ffffff;font-family:&apos;Sarabun&apos;,&apos;Segoe UI&apos;,Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT3Q040 Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1200&quot; pageHeight=&quot;730&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;start&quot; value=&quot;เริ่มต้น (กดค้นหา)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;30&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;vr2&quot; value=&quot;โครงการ/รหัสโครงการเก่า/
+รหัสลูกค้า ระบุอย่างน้อยหนึ่ง? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;130&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e1&quot; value=&quot;ปฏิเสธ: กรุณาระบุรหัสโครงการ /
+กรุณาระบุรหัสโครงการเก่า&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;660.0&quot; y=&quot;230&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;vr1&quot; value=&quot;เปิด LOV แบบบ้าน/บ้านเลขที่:
+โครงการระบุแล้ว? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;330&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e2&quot; value=&quot;ปฏิเสธ: กรุณาระบุข้อมูลโครงการก่อน&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;660.0&quot; y=&quot;430&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;ok&quot; value=&quot;ผ่านทุกเงื่อนไข -&amp;gt; ค้นหา&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360.0&quot; y=&quot;530&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;end&quot; value=&quot;จบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;660.0&quot; y=&quot;630&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;start&quot; target=&quot;vr2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e1&quot; value=&quot;ไม่ระบุเลย&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;vr2&quot; target=&quot;e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e2&quot; value=&quot;ระบุแล้ว&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;vr2&quot; target=&quot;vr1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e3&quot; value=&quot;ไม่ระบุ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;vr1&quot; target=&quot;e2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e4&quot; value=&quot;ระบุแล้ว&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;vr1&quot; target=&quot;ok&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ok&quot; target=&quot;end&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M470.0,90 L470.0,110.0 L470.0,110.0 L470.0,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M580.0,160.0 L620.0,160.0 L620.0,260.0 L660.0,260.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="580.0" y="201.0" width="80.0" height="16" fill="#ffffff" opacity="0.9"/><text x="620.0" y="213.0" text-anchor="middle" font-size="11" fill="#333">ไม่ระบุเลย</text>
+<path d="M470.0,190 L470.0,260.0 L470.0,260.0 L470.0,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="437.2" y="251.0" width="65.6" height="16" fill="#ffffff" opacity="0.9"/><text x="470.0" y="263.0" text-anchor="middle" font-size="11" fill="#333">ระบุแล้ว</text>
+<path d="M580.0,360.0 L620.0,360.0 L620.0,460.0 L660.0,460.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="590.8" y="401.0" width="58.4" height="16" fill="#ffffff" opacity="0.9"/><text x="620.0" y="413.0" text-anchor="middle" font-size="11" fill="#333">ไม่ระบุ</text>
+<path d="M470.0,390 L470.0,460.0 L470.0,460.0 L470.0,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="437.2" y="451.0" width="65.6" height="16" fill="#ffffff" opacity="0.9"/><text x="470.0" y="463.0" text-anchor="middle" font-size="11" fill="#333">ระบุแล้ว</text>
+<path d="M470.0,590 L470.0,610.0 L770.0,610.0 L770.0,630" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+  <rect x="360.0" y="30" width="220" height="60" rx="30.0" ry="30.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="470.0" y="60.0" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่มต้น (กดค้นหา)</text>
+<polygon points="470.0,130 580.0,160.0 470.0,190 360.0,160.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="470.0" y="144.0" text-anchor="middle" dominant-baseline="central" font-size="12">โครงการ/รหัสโครงการเก่า/
+รหัสลูกค้า</text>
+<text x="470.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-size="12">ระบุอย่างน้อยหนึ่ง?</text>
+<text x="470.0" y="176.0" text-anchor="middle" dominant-baseline="central" font-size="12">(VR-02)</text>
+<rect x="660.0" y="230" width="220" height="60" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="770.0" y="244.0" text-anchor="middle" dominant-baseline="central" font-size="13">ปฏิเสธ:</text>
+<text x="770.0" y="260.0" text-anchor="middle" dominant-baseline="central" font-size="13">กรุณาระบุรหัสโครงการ</text>
+<text x="770.0" y="276.0" text-anchor="middle" dominant-baseline="central" font-size="13">/
+กรุณาระบุรหัสโครงการเก่า</text>
+<polygon points="470.0,330 580.0,360.0 470.0,390 360.0,360.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="470.0" y="344.0" text-anchor="middle" dominant-baseline="central" font-size="12">เปิด LOV</text>
+<text x="470.0" y="360.0" text-anchor="middle" dominant-baseline="central" font-size="12">แบบบ้าน/บ้านเลขที่:
+โครงการระบุแล้ว?</text>
+<text x="470.0" y="376.0" text-anchor="middle" dominant-baseline="central" font-size="12">(VR-01)</text>
+<rect x="660.0" y="430" width="220" height="60" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="770.0" y="452.0" text-anchor="middle" dominant-baseline="central" font-size="13">ปฏิเสธ:</text>
+<text x="770.0" y="468.0" text-anchor="middle" dominant-baseline="central" font-size="13">กรุณาระบุข้อมูลโครงการก่อน</text>
+<rect x="360.0" y="530" width="220" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="470.0" y="552.0" text-anchor="middle" dominant-baseline="central" font-size="13">ผ่านทุกเงื่อนไข -></text>
+<text x="470.0" y="568.0" text-anchor="middle" dominant-baseline="central" font-size="13">ค้นหา</text>
+<rect x="660.0" y="630" width="220" height="60" rx="30.0" ry="30.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="770.0" y="660.0" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+</svg>
+      </div>
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1040" height="466" viewBox="0 0 1040 466"
+     style="background:#ffffff;font-family:&apos;Sarabun&apos;,&apos;Segoe UI&apos;,Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT3Q040 Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1040&quot; pageHeight=&quot;466&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;lane0&quot; value=&quot;ผู้ใช้&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;10&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lane1&quot; value=&quot;CT3Q040
+(ค้นหา)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;220&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lane2&quot; value=&quot;CT3Q040_1
+(รายละเอียด)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lane3&quot; value=&quot;SAP&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;640&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lane4&quot; value=&quot;DB&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;850&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m0&quot; value=&quot;1. ระบุเงื่อนไข → ค้นหา&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane0&quot; target=&quot;lane1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;2. CT3Q040queryCtContract&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane1&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;3. คลิกแถวสัญญา&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane0&quot; target=&quot;lane2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;4. คำนวณเงินต้นคงเหลือ&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane2&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m4&quot; value=&quot;5. BAPI_ZAR_I_011 (รายการค้างชำระ)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane2&quot; target=&quot;lane3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m5&quot; value=&quot;6. queryPmBillAndPmBillItem (ประวัติชำระ)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane2&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m6&quot; value=&quot;7. แสดงผลรายละเอียด&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane2&quot; target=&quot;lane0&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m7&quot; value=&quot;8. (ทางเลือก) คลิกแถวประวัติชำระ → ดูใบเสร็จ&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane0&quot; target=&quot;lane2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+    <marker id="arrowSOpen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6" fill="none" stroke="#444"/>
+    </marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="90" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้</text><line x1="90" y1="70" x2="90" y2="446" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="220" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="300" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">CT3Q040
+(ค้นหา)</text><line x1="300" y1="70" x2="300" y2="446" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="430" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="510" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">CT3Q040_1
+(รายละเอียด)</text><line x1="510" y1="70" x2="510" y2="446" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="640" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="720" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">SAP</text><line x1="720" y1="70" x2="720" y2="446" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="850" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="930" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">DB</text><line x1="930" y1="70" x2="930" y2="446" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="90" y1="70" x2="300" y2="70" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="117.39999999999999" y="55" width="155.20000000000002" height="15" fill="#ffffff" opacity="0.9"/><text x="195.0" y="63" text-anchor="middle" font-size="11" fill="#333">1. ระบุเงื่อนไข → ค้นหา</text><line x1="300" y1="112" x2="930" y2="112" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="531.0" y="97" width="168.0" height="15" fill="#ffffff" opacity="0.9"/><text x="615.0" y="105" text-anchor="middle" font-size="11" fill="#333">2. CT3Q040queryCtContract</text><line x1="90" y1="154" x2="510" y2="154" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="248.0" y="139" width="104.0" height="15" fill="#ffffff" opacity="0.9"/><text x="300.0" y="147" text-anchor="middle" font-size="11" fill="#333">3. คลิกแถวสัญญา</text><line x1="510" y1="196" x2="930" y2="196" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="645.6" y="181" width="148.8" height="15" fill="#ffffff" opacity="0.9"/><text x="720.0" y="189" text-anchor="middle" font-size="11" fill="#333">4. คำนวณเงินต้นคงเหลือ</text><line x1="510" y1="238" x2="720" y2="238" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="502.2" y="223" width="225.60000000000002" height="15" fill="#ffffff" opacity="0.9"/><text x="615.0" y="231" text-anchor="middle" font-size="11" fill="#333">5. BAPI_ZAR_I_011 (รายการค้างชำระ)</text><line x1="510" y1="280" x2="930" y2="280" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="584.8" y="265" width="270.40000000000003" height="15" fill="#ffffff" opacity="0.9"/><text x="720.0" y="273" text-anchor="middle" font-size="11" fill="#333">6. queryPmBillAndPmBillItem (ประวัติชำระ)</text><line x1="510" y1="322" x2="90" y2="322" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="235.2" y="307" width="129.60000000000002" height="15" fill="#ffffff" opacity="0.9"/><text x="300.0" y="315" text-anchor="middle" font-size="11" fill="#333">7. แสดงผลรายละเอียด</text><line x1="90" y1="364" x2="510" y2="364" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="155.2" y="349" width="289.6" height="15" fill="#ffffff" opacity="0.9"/><text x="300.0" y="357" text-anchor="middle" font-size="11" fill="#333">8. (ทางเลือก) คลิกแถวประวัติชำระ → ดูใบเสร็จ</text>
+</svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาและดูรายละเอียดสัญญาปกติสำเร็จ</td><td>ลูกค้าไม่ใช่ NAR</td><td>ระบุเงื่อนไข → ค้นหา → คลิกแถว</td><td>แสดงหน้ารายละเอียดสัญญา (CT3Q040_1)</td><td>Positive</td><td>BR-01,02,03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>Redirect ไปหน้า NAR เมื่อลูกหนี้เป็น NAR</td><td>nplFlag='Y'</td><td>คลิกแถว</td><td>ระบบ redirect ไปหน้า CT3Q040_3 แทน</td><td>Positive</td><td>BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>ปฏิเสธเมื่อไม่ระบุเงื่อนไขค้นหาใดเลย</td><td>-</td><td>กดค้นหาโดยไม่ระบุ projCode/oldProjCode/custCode</td><td>error "กรุณาระบุรหัสโครงการ"/"กรุณาระบุรหัสโครงการเก่า"</td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>คลิกแถวสัญญาจากหน้า NAR กลับเข้าดูรายละเอียดสัญญาเฉพาะ</td><td>อยู่ในหน้า CT3Q040_3</td><td>คลิกแถวสัญญา</td><td>เปิดหน้ารายละเอียดสัญญาปกติ ไม่ redirect กลับ NAR ซ้ำ</td><td>Positive</td><td>BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>ดูรายละเอียดใบเสร็จจากประวัติการชำระ</td><td>สัญญามีประวัติการชำระ</td><td>คลิกแถวในตาราง "รายการประวัติการชำระเงิน"</td><td>เปิดหน้ารายละเอียดใบเสร็จ (CT3Q040_2)</td><td>Positive</td><td>-</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>ไม่พบข้อมูลการรับชำระเนื่องจากสถานะยกเลิก</td><td>SAP call ล้มเหลวสำหรับสัญญาที่ยกเลิก</td><td>เปิดรายละเอียดสัญญา</td><td>error "ไม่มีข้อมูลการรับชำระ เนื่องจากสถานะถูกยกเลิก" กลับหน้าค้นหา</td><td>Negative</td><td>BR-03</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>ข้อความ validation "กรุณาระบุวันที่รับมอบ" ใน CT3Q040_1frm.jsp เป็น dead code</strong> — ไม่มีปุ่ม ok/add ใดเรียกใช้จริงในหน้าจอ readonly นี้ (เป็น copy-paste leftover จากเทมเพลตอื่น) ไม่ต้อง migrate</li>
+          <li><strong>logic การนับ/กรองรายการ SAP (BR-03) ซับซ้อนและมีเงื่อนไขหลายชั้น (SpGlInd, DocType, refKey1/2)</strong> — ควรตรวจสอบ business rule กับทีมธุรกิจอย่างละเอียดก่อน implement เนื่องจากกระทบยอดแสดงผลโดยตรง</li>
+          <li><strong>session-based "NARProgramCycle" breadcrumb</strong> เป็นกลไก navigation เฉพาะของระบบเดิม (Struts session state) — ในระบบใหม่ (SPA/router-based) ควรออกแบบ navigation state ใหม่แทนการพึ่งพา session breadcrumb แบบนี้</li>
+          <li><strong>SQL บางจุด (querySumDuePrice, queryCT3Q040_3ContractDetail) ใช้ string-concatenation ไม่ใช่ bind parameter</strong> — ควรปรับเป็น parameterized query ตอน migrate</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>4. Field Specification</td><td>CT3Q040frm.jsp, CT3Q040_1frm.jsp, CT3Q040_2frm.jsp, CT3Q040_3frm.jsp</td><td>ฟิลด์ค้นหา+รายละเอียด 3 ระดับ</td></tr>
+        <tr><td>5. Business Rules</td><td>CT3Q040Action.java, PrepareCT3Q040_1Action.java, CT3Q040_3Action.java</td><td>Logic ค้นหา/คำนวณ/redirect</td></tr>
+        <tr><td>5. Business Rules (query)</td><td>CTQueryUtils1.java (CT3Q040queryCtContract, queryPmBillAndPmBillItem, querySumDuePrice/Double, CT3Q040QryInPaymentTransForTable, queryCT3Q040_3*)</td><td>SQL ค้นหา/คำนวณ</td></tr>
+        <tr><td>0. struts config</td><td>struts-config-ct-a02.xml (form beans 67-177, action mappings 7696-7722)</td><td>Program ID mapping</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries</h2>
+      <p class="note">SQL ถอดแบบ verbatim จาก <code>CTQueryUtils1.java</code></p>
+
+      <h3>A.1 CT3Q040queryCtContract — SELECT (ค้นหาสัญญาหลัก)</h3>
+      <pre>Select Distinct A.NPL_FLAG, A.CONTRACT_TYPE_CODE, A.PROJ_ID, PROJ_CODE, PROJ_NAME, A.CONTRACT_ID, CONTRACT_NO,
+       HOUSE_NO_STD, HOUSE_NO_ACT, TITLE_ID1, C.TITLE_ABBR TITLE_ABBR1, F.TITLE_ABBR TITLE_ABBR2, CUST_FIRST_NAME1, CUST_LAST_NAME1,
+       TITLE_ID2, CUST_FIRST_NAME2, CUST_LAST_NAME2, A.USER_ID, A.LAST_DATE, A.CONTRACT_CODE, CONTRACT_CODE_NAME,
+       A.CT_STATUS_CODE, CT_STATUS_NAME, A.MODEL_ID, MODEL_CODE, MODEL_NAME, A.SUB_MODEL_ID, SUB_MODEL_CODE, SUB_MODEL_NAME,
+       A.CUST_CODE, A.DM_STATUS_CODE, DM_STATUS_NAME, A.SR_STATUS_CODE, SR_STATUS_NAME, A.CUST_STATUS_CODE, CUST_STATUS_NAME,
+       A.CT_CHANGE_CODE, CHANGE_STATUS, A.SALE_PRICE, TOTAL_TERM, LAST_DUE_NO, PERSONAL_ID1, PERSONAL_ID2, A.PRINCIPLE,
+       CASE WHEN SUBSTR(A.CONTRACT_NO,7,2)='06' AND (TO_NUMBER(TO_CHAR(SYSDATE,'YYYYMMDD')) &lt; TO_NUMBER(A.LAST_DUE_DATE))
+            THEN J.ACC_DUE_PRINCIPLE ELSE A.ACC_DUE_PRINCIPLE END ACC_DUE_PRINCIPLE, A.OLD_PROJ_CODE, A.OLD_HOUSE_NO_STD,
+       NVL(A.LAST_DUE_DATE,A.END_DATE) LAST_DUE_DATE
+From CT_CONTRACT A, CL_PROJECT B, CL_TITLE C, CT_CONTRACT_CODE D, CT_CONTRACT_STATUS E, CL_TITLE F, CT_CHANGE_STATUS G,
+     CUST_STATUS H, SR_STATUS I, DM_STATUS J, CL_SUB_MODEL K, CL_MODEL L,
+     (Select CONTRACT_ID, CONTRACT_TYPE_CODE, MAX(ACC_DUE_PRINCIPLE) ACC_DUE_PRINCIPLE
+      From CT_HISTORY_DUE X Where CONTRACT_TYPE_CODE='20' Group By CONTRACT_ID, CONTRACT_TYPE_CODE) J
+Where A.PROJ_ID = B.PROJ_ID(+) And A.TITLE_ID1 = C.TITLE_CODE(+) And A.TITLE_ID2 = F.TITLE_CODE(+)
+  And A.CONTRACT_CODE = D.CONTRACT_CODE(+) And A.CT_STATUS_CODE = E.CT_STATUS_CODE(+) And A.CT_CHANGE_CODE = G.CT_CHANGE_CODE(+)
+  And A.CUST_STATUS_CODE = H.CUST_STATUS_CODE(+) And A.SR_STATUS_CODE = I.SR_STATUS_CODE(+) And A.DM_STATUS_CODE = J.DM_STATUS_CODE(+)
+  And A.MODEL_ID = L.MODEL_ID(+) And A.PROJ_ID = L.PROJ_ID(+) And A.SUB_MODEL_ID = K.SUB_MODEL_ID(+) And A.PROJ_ID = K.PROJ_ID(+)
+  And A.CONTRACT_ID = J.CONTRACT_ID(+)
+  -- เงื่อนไขทางเลือก
+  [And A.PROJ_ID=?] [And HOUSE_NO_STD=?] [And PERSONAL_ID1=?] [And A.CT_STATUS_CODE=?] [And A.NPL_FLAG=?]
+  [And A.CUST_CODE Like ?] [And A.HOUSE_NO_ACT=?] [And A.OLD_PROJ_CODE=?] [And SUBSTR(A.CONTRACT_CODE,2,2)=?]
+Order By A.HOUSE_NO_STD, A.CONTRACT_TYPE_CODE</pre>
+      <p class="note">Bind ตามลำดับ (เฉพาะที่ระบุ): projId, houseNoStd, personalId1, ctStatusCode, "Y"(nplFlag), custCode, houseNoAct, oldProjCode, contractTypeCode1 — CTQueryUtils1.java บรรทัด 3746</p>
+
+      <h3>A.2 querySumDuePrice / querySumDuePriceDouble — SELECT (อัตราผ่อนชำระล่าสุด)</h3>
+      <pre>-- querySumDuePrice (ปกติ)
+Select SUM(P.DUE_PRICE) SUMDUEPRICE From CT_TERM_OF_PAYMENT P, CT_CONTRACT CC
+Where P.CONTRACT_ID = CC.CONTRACT_ID And P.CONTRACT_ID = '&lt;contractId&gt;' And P.DOC_TYPE = 'DN'
+  And P.FLAG_ACC = 'Y' And P.MAIN_SEQ_NO = 0
+  And (P.TERM_FROM &lt;= CC.LAST_DUE_NO And P.TERM_TO &gt;= CC.LAST_DUE_NO)
+
+-- querySumDuePriceDouble (contractNo ตำแหน่ง 7-8 = '05')
+Select NVL(SUM(P.DUE_PRICE),0) SUMDUEPRICE
+From CT_CONTRACT CC Left Outer Join CT_TERM_OF_PAYMENT P On P.CONTRACT_ID = CC.CONTRACT_ID
+Where CC.CONTRACT_ID = '&lt;contractId&gt;' And P.FLAG_ACC = 'Y'
+  And (P.TERM_FROM &lt;= CC.LAST_DUE_NO And P.TERM_TO &gt;= CC.LAST_DUE_NO)
+  And P.DOC_TYPE = CASE WHEN SUBSTR(CC.CONTRACT_NO,7,2) IN ('01','05') THEN 'DZ' ELSE 'DN' END</pre>
+      <p class="note">String-concatenated contractId ไม่ใช่ bind parameter — CTQueryUtils1.java บรรทัด 4460, 18236</p>
+
+      <h3>A.3 queryCT3Q040_3AR — SELECT (หนี้ค้างระบบ AR, UNION)</h3>
+      <pre>Select ... From NP_NPL_DET A, PM_MAPPING B
+Where A.PAY_FLAG='N' And A.SYS_FLAG='S' And SUBSTR(A.ACTION_CODE,1,1) In ('A','D','E')
+  And A.CLEAR_ITEM Is Null And A.DUE_DATE &lt;= SYSDATE
+Union
+Select ... From IN_PAYMENT_TRANS A, PM_MAPPING B
+Where A.DR_CR='H' And A.PAY_FLAG='N' And A.DUE_DATE &lt;= SYSDATE And A.FIDOC Is Not Null</pre>
+      <p class="note">CTQueryUtils1.java บรรทัด 10724 — comment ต้นฉบับ "แก้เพิ่มโดย เติร์ก และ พี่น้องเอ๋"</p>
+
+      <h3>A.4 SAP Integration</h3>
+      <p><strong>BAPI_ZAR_I_011</strong> — สอบถามรายการค้างชำระ (open items) ของลูกค้า ส่ง contractNo เฉพาะสัญญาสถานะ A02/A04/A06 (BR-03) ผลลัพธ์จำแนกและแสดงในตาราง "รายการตั้งหนี้"/"รายการส่วนลด" ไม่มี BAPI write/commit ใดๆ ในจอนี้ (pure read)</p>
+
+      <div class="doc-footer">
+        CT3Q040 — ตรวจสอบยอดชำระของลูกค้า · SA Document · Version 1.0 · 10/07/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessTurnAround - ประมวลผล Turnaround Rent Forgone (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลข้อมูล Turnaround Rent Forgone (Auto Process Turn Around)</h1>
+      <p class="refid">Ref ID: AutoProcessTurnAround &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessTurnAround</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>ประมวลผลข้อมูล Turnaround Rent Forgone (Auto Process Turn Around) (Batch Job — Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto) — ข้อมูลปลายทางอยู่ใน module DM</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessTurnAround</code> / Engine: <code>ProcessTurnAroundUtils.allProcess()</code></td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>11/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>11/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessTurnAround.java</code> — orchestrator (<code>main()</code>)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessTurnAroundUtils.java</code> — engine (<code>allProcess()</code>) + SQL constants</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> — <code>getJDBCConnection()</code></li>
+        <li><code>nhaWEB/src/nha/process/bean/ProcessBeginEndMaterialNumberBean.java</code> — bean ช่วงงานของแต่ละ Process</li>
+        <li><code>nhaEJB/ejbModule/nha/dm/bean/DM6P010Bean.java</code> — bean ข้อมูลต่อ 1 record</li>
+        <li><code>nhaEJB/ejbModule/bapiUtil/goodSmvt/CallBapiGoodSmvt.java</code> — <code>getDataBapiGoodsmvtGetitems()</code></li>
+        <li><code>nhaEJB/ejbModule/nha/proxy/ProxyProcessSapBean.java</code> — <code>processConnectSap()</code> / <code>disConnectSap()</code> / <code>processDisConnectSap()</code></li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code> — การแปลงวันที่ <code>yyyyMMdd</code></li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code> — อ่าน/เขียนไฟล์ควบคุม (TIS620)</li>
+        <li><code>nhaWEB/src/nha/util/query/AbstractNhaQueryUtils.java</code> — <code>closeResources()</code></li>
+        <li><code>nhaWEB/src/resources/AutoProcess.properties</code> , <code>nhaEJB/ejbModule/resources/connectSap.properties</code></li>
+        <li><code>nhaWEB/src/nha/cl/action/query/utils/CLQueryUtils.java</code> — ผู้ใช้ข้อมูลปลายทาง (ชื่อเรียก <code>TURNAROUND RENT FORGONE</code>)</li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> — ตรวจสอบชนิด/ขนาดคอลัมน์</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>Batch <code>AutoProcessTurnAround</code> ทำหน้าที่ <strong>เก็บประวัติการเคลื่อนไหวสต็อกบ้าน (goods movement) ของแต่ละหลัง จาก SAP มาเก็บลงฐานข้อมูล NHA</strong>
+      เพื่อใช้คำนวณช่วงเวลาที่บ้านว่าง/ถูกกันสิทธิ์ ซึ่งในระบบเดิมเรียกว่า <strong>TURNAROUND RENT FORGONE</strong>
+      (ชื่อนี้ปรากฏเป็นหัวข้อกำกับตารางในระบบเดิม — ดู <code>CLQueryUtils.processUpdateModelHouse()</code> ข้อ 2.20–2.23 ที่ระบุ
+      <code>//2.20. TURNAROUND RENT FORGONE</code> กำกับตาราง <code>DM_TR_RFG</code>, <code>DM_TR_RFG1</code>, <code>DM_TR_RFG2</code>, <code>DM_TR_RFG3</code>)</p>
+
+      <p>ขั้นตอนโดยสรุป: โปรแกรมจะดึงรายการ <code>material_number</code> (รหัสบ้านฝั่ง SAP module MM) ของสัญญาที่ยังมีผลอยู่จาก
+      <code>CT_CONTRACT</code> แล้วเรียก SAP ผ่าน <code>BAPI_GOODSMVT_GETITEMS</code> เพื่อขอรายการเคลื่อนไหวของบ้านหลังนั้นในช่วงวันที่กำหนด
+      จากนั้นจำแนกรายการด้วย <code>DM_STOCK_MOVEMENT.stock_type</code> แล้วบันทึกลงตาราง
+      <code>DM_TR_RFG1</code> (บ้านกลับเข้าสต็อกว่าง), <code>DM_TR_RFG2</code> (บ้านถูกกันสิทธิ์/ขายออก)
+      พร้อมปิดรอบเดิมของอีกฝั่งด้วยการเติม <code>ret_date</code> และบันทึกรายการดิบทุกกรณีลง <code>DM_TR_RFG_TMP</code></p>
+
+      <p><strong>รันเมื่อไร:</strong> เป็น batch ที่เรียกจากตัวจัดตารางเวลาภายนอก (ไม่มีหน้าจอเรียก) โดยส่ง <code>args[0]</code> เป็นลำดับของ Process
+      และอ่านโควตางานต่อวันจากไฟล์ <code>quantity_turnAround.txt</code> ทำให้สามารถแยกรันหลาย Process พร้อมกัน และกระจายงานทั้งเดือนออกเป็นรายวันได้</p>
+
+      <p><strong>ผลลัพธ์ปลายทาง:</strong> ข้อมูลใน <code>DM_TR_RFG1</code> / <code>DM_TR_RFG2</code> / <code>DM_TR_RFG_TMP</code>
+      (และการปรับ <code>ret_date</code> ของ <code>DM_TR_RFG3</code>) รวมทั้งค่า <code>current</code> ในไฟล์ควบคุมที่ถูกเลื่อนไปวันถัดไป</p>
+
+      <div class="warn-box"><strong>หมายเหตุสำคัญเรื่องคอมเมนต์ในโค้ดต้นฉบับ:</strong>
+      คอมเมนต์ภายใน <code>AutoProcessTurnAround.java</code> และ javadoc ของ <code>ProcessTurnAroundUtils.allProcess()</code>
+      พูดถึง "การตั้ง Due" / "ปิดสัญญา" / "ค้นหาสัญญาที่มีการออกหนังสือปิดอายัด" ซึ่ง <u>ไม่ตรงกับสิ่งที่โค้ดทำจริง</u>
+      — เป็นคอมเมนต์ที่คัดลอกมาจาก <code>AutoProcessDue</code> และ <code>ProcessCloseSequester</code> ตอนสร้างคลาส
+      เอกสารฉบับนี้อธิบายตามคำสั่งที่โค้ดทำงานจริงเท่านั้น</div>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>เป็นโปรแกรมที่ทำงานแบบ batch ไม่มีผู้ใช้งานหน้าจอเข้ามาเกี่ยวข้อง เริ่มจาก <code>public static void main(String[] args)</code>
+      และสิ้นสุดเมื่อพิมพ์ข้อความ <code>############# จบการประมวลผล เวลา [...] ###################</code></p>
+      <table>
+        <tr><th style="width:230px">Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>ตัวจัดตารางเวลา (Scheduler)</td><td>สั่งรัน <code>java nha.process.auto.AutoProcessTurnAround &lt;processIndex&gt;</code> โดยส่งลำดับ Process เป็น <code>args[0]</code> — ตารางเวลาจริงอยู่นอกซอร์สโค้ดที่ตรวจสอบได้ (ดู Remarks ข้อ 7)</td></tr>
+        <tr><td>ฐานข้อมูล Oracle (NHAFE)</td><td>ต้นทางข้อมูลสัญญา (<code>CT_CONTRACT</code>, <code>CL_PROJECT</code>, <code>CL_MODEL</code>), ตารางแปลงรหัสการเคลื่อนไหว (<code>DM_STOCK_MOVEMENT</code>) และปลายทางที่บันทึกผล (<code>DM_TR_RFG1</code>, <code>DM_TR_RFG2</code>, <code>DM_TR_RFG3</code>, <code>DM_TR_RFG_TMP</code>) เชื่อมต่อแบบ <code>DriverManager</code> ตรง ไม่ผ่าน JNDI DataSource</td></tr>
+        <tr><td>SAP (ผ่าน JCO)</td><td>ต้นทางรายการเคลื่อนไหวสต็อก เรียกด้วย <code>BAPI_GOODSMVT_GETITEMS</code> เชื่อมต่อครั้งเดียวต่อการรัน 1 Process แล้วใช้ซ้ำทุก record</td></tr>
+        <tr><td>ระบบไฟล์ (File System)</td><td>เก็บไฟล์ควบคุม <code>quantity_turnAround.txt</code> ที่ <code>D:/autoprocess/auto_in/turnAround</code> ทั้งอ่านและเขียนกลับ (encoding <code>TIS620</code>)</td></tr>
+        <tr><td>Log (log4j + System.out)</td><td>บันทึกข้อความความคืบหน้าและข้อผิดพลาด — batch นี้ <u>ไม่ได้</u> เขียนตาราง <code>CL_AUTO_PROCESS_LOG</code> จึงไม่ปรากฏในรายงานสรุป Job</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีไฟล์ <code>resources/AutoProcess.properties</code> ที่มี key <code>turn_around_file_path</code>, <code>turn_around_file_name</code> และ key การเชื่อมต่อฐานข้อมูล (<code>jdbc_driver_class</code>, <code>jdbc_url</code>, <code>jdbc_username</code>, <code>jdbc_password</code>)</li>
+        <li>ต้องมีไฟล์ควบคุม <code>quantity_turnAround.txt</code> อยู่ที่ path ที่ระบุ และต้องมีบรรทัด <code>quantity=</code>, <code>current=</code>, <code>process=</code> ครบทั้ง 3 บรรทัด — โปรแกรมไม่ตรวจสอบว่าขาดบรรทัดใด หากขาดบรรทัดใดตัวแปรนั้นจะคงค่าเริ่มต้นเป็น 0 ซึ่งทำให้ <code>close</code> เป็น 0 (VR-03) หรือเข้าเงื่อนไข <code>processIndex &gt; totalProcess</code> (VR-02)</li>
+        <li>ต้องมีไฟล์ <code>resources/connectSap.properties</code> ที่มี key <code>client</code>, <code>user</code>, <code>password</code>, <code>language</code>, <code>systemNum</code>, <code>ipSever</code></li>
+        <li>ต้องส่ง <code>args[0]</code> (ลำดับของ Process) เป็นตัวเลข มิฉะนั้นโปรแกรมจะจบด้วย exception ทันที (VR-14)</li>
+        <li>ต้องมีข้อมูลใน <code>CT_CONTRACT</code> ที่ผ่านเงื่อนไข BR-01 อย่างน้อย 1 รายการ มิฉะนั้นจะจบด้วยข้อความ VR-01</li>
+        <li>ตาราง <code>DM_STOCK_MOVEMENT</code> ต้องมีข้อมูลรหัสการเคลื่อนไหว มิฉะนั้นจะไม่มีรายการใดถูกบันทึกลง <code>DM_TR_RFG1</code>/<code>DM_TR_RFG2</code></li>
+        <li>SAP ต้องพร้อมใช้งาน (JCO library + network ถึง <code>ipSever</code>) — หาก<strong>เชื่อมต่อครั้งแรกไม่สำเร็จ</strong> batch จะหยุดที่ <code>processConnectSap()</code> และ log <code>เกิดข้อผิดพลาด : </code> โดยไม่เลื่อน <code>current</code> ; แต่หากเชื่อมต่อสำเร็จแล้ว<strong>การเรียก BAPI รายบ้านล้มเหลว</strong> ระบบจะข้าม record นั้นเงียบ ๆ (VR-05)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+
+      <h3>4.1 Command-line Arguments</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:90px">Argument</th><th>ความหมาย</th><th style="width:150px">ค่า / ช่วง</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td><code>args[0]</code></td>
+          <td>ลำดับของ Process ปัจจุบันที่จะทำงาน (<code>processIndex</code>) — ใช้เลือกช่วง <code>material_number</code> ที่ Process นี้รับผิดชอบ และใช้เลือก IP ของ SAP</td>
+          <td>จำนวนเต็ม 1 ถึง <code>process</code> (ค่าจากไฟล์ควบคุม)</td>
+          <td><span class="mismatch">ไม่มีการตรวจสอบ</span>ว่าส่ง argument มาหรือไม่ และไม่ตรวจว่าเป็นตัวเลขหรือไม่ — <code>Integer.parseInt(args[0].trim())</code> ถูกเรียกโดยตรง (VR-14)</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">ในซอร์สมีบรรทัดทดสอบที่ comment ไว้ (<code>// args[0] = "5";</code>, <code>// args[0] = "20070907";</code>) ยืนยันว่าเดิมเคยทดสอบด้วยการกำหนดค่าใน code โดยตรง ปัจจุบันใช้ค่าจาก command line เท่านั้น</p>
+
+      <h3>4.2 ค่าที่อ่านจากไฟล์ควบคุม (quantity_turnAround.txt)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:120px">Key ในไฟล์</th><th style="width:150px">ตัวแปรในโปรแกรม</th><th>ความหมาย</th><th>หมายเหตุ</th></tr>
+        <tr><td><code>quantity</code></td><td><code>quantity</code></td><td>จำนวนวันที่จะประมวลผลทั้งหมด (กระจายงานทั้งชุดออกเป็นกี่วัน)</td><td>พิมพ์เป็น <code>จำนวนวันที่จะประมวลผล ทั้งหมด [...]</code></td></tr>
+        <tr><td><code>current</code></td><td><code>current</code></td><td>วันที่ประมวลผลปัจจุบัน (นับ 1 ถึง <code>quantity</code>)</td><td>พิมพ์เป็น <code>วันที่ประมวลผล ปัจจุบัน [...]</code> และถูกเขียนกลับลงไฟล์ทุกครั้งที่ประมวลผลสำเร็จ (BR-14)</td></tr>
+        <tr><td><code>process</code></td><td><code>totalProcess</code></td><td>จำนวน Process ทั้งหมดที่รันพร้อมกัน</td><td>ถ้า <code>count &lt; totalProcess</code> จะถูกบังคับเป็น 1 (BR-04)</td></tr>
+      </table>
+      </div>
+      <p class="note">รูปแบบการอ่าน: โปรแกรมวนทุกบรรทัด แล้วใช้ <code>line.startsWith("quantity")</code> / <code>startsWith("current")</code> / <code>startsWith("process")</code>
+      จากนั้นตัดข้อความหลังเครื่องหมาย <code>=</code> มาแปลงเป็นตัวเลข (<code>line.substring(line.indexOf("=")+1).trim()</code>) — ตัวไฟล์จริงในระบบ production ไม่ได้อยู่ในซอร์สโค้ด</p>
+
+      <h3>4.3 ค่าที่คำนวณระหว่างรัน (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:130px">ค่า</th><th>ที่มา / สูตร</th><th style="width:110px">รูปแบบ</th><th>ตัวอย่าง</th></tr>
+        <tr><td><code>docDate</code></td><td><code>NhaDateTimeUtil.getGeneralEnglishFormat(NhaDateTimeUtil.getNowTimestampForLastDate())</code> — แม้ชื่อเมธอดจะสื่อถึง "last date" แต่คืนค่าเป็น <code>new Timestamp(System.currentTimeMillis())</code> คือ <strong>วันที่ปัจจุบัน</strong></td><td><code>yyyyMMdd</code> (ค.ศ.)</td><td>รันวันที่ 11 ก.ย. 2026 ได้ <code>20260911</code></td></tr>
+        <tr><td><code>toDate</code></td><td><code>toDate = docDate</code> (กำหนดตรง ๆ)</td><td><code>yyyyMMdd</code></td><td><code>20260911</code></td></tr>
+        <tr><td><code>beginDate</code></td><td>สร้างจากการตัดสตริง <code>docDate</code>: <code>year1 = docDate.substring(0,4)</code>, <code>month = docDate.substring(4,6)</code>, <code>date = docDate.substring(6,8)</code> ถ้า <code>month = "01"</code> ให้ <code>year1 = year1 - 1</code> และ <code>month = "12"</code> มิฉะนั้น <code>month = month - 1</code> (เติม 0 ข้างหน้าให้ครบ 2 หลัก) แล้วประกอบเป็น <code>year1 + month + date</code></td><td><code>yyyyMMdd</code></td><td><code>20260911</code> ได้ <code>20260811</code> ; <code>20260101</code> ได้ <code>20251201</code></td></tr>
+        <tr><td><code>count</code></td><td>จำนวน <code>material_number</code> ที่ไม่ซ้ำกัน ซึ่งผ่านเงื่อนไข BR-01 (จาก SQL A.1)</td><td>จำนวนเต็ม</td><td>ข้อมูลปัจจุบัน = 73,216</td></tr>
+        <tr><td><code>close</code></td><td><code>close = count / (quantity - current + 1)</code> คำนวณเมื่อ <code>current &lt;= quantity</code> เท่านั้น (หารแบบจำนวนเต็ม ปัดเศษทิ้ง)</td><td>จำนวนเต็ม</td><td><code>count=73216, quantity=20, current=1</code> ได้ <code>close=3660</code></td></tr>
+        <tr><td><code>sub</code></td><td><code>sub = close / totalProcess</code> — จำนวนสัญญาที่แต่ละ Process (ยกเว้นตัวสุดท้าย) รับผิดชอบ</td><td>จำนวนเต็ม</td><td><code>close=3660, totalProcess=5</code> ได้ <code>sub=732</code></td></tr>
+        <tr><td><code>remain</code></td><td><code>remain = close - (sub * totalProcess)</code> — เศษที่เหลือ ยกให้ Process สุดท้าย</td><td>จำนวนเต็ม</td><td>Process สุดท้ายได้ <code>sub + remain</code></td></tr>
+        <tr><td><code>ipIndex</code></td><td><code>new BigDecimal(processIndex).multiply(new BigDecimal(ipServers.length)).divide(new BigDecimal(totalProcess), 0, 0)</code> — scale 0, rounding mode 0 = <code>ROUND_UP</code></td><td>จำนวนเต็ม</td><td>ใช้เลือก <code>ipServers[ipIndex - 1]</code> (BR-05)</td></tr>
+      </table>
+      </div>
+
+      <h3>4.4 Config File Keys</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:210px">ไฟล์</th><th style="width:160px">Key</th><th style="width:230px">ค่า (verbatim)</th><th>การใช้งาน</th></tr>
+        <tr><td rowspan="6"><code>resources/AutoProcess.properties</code></td><td><code>turn_around_file_path</code></td><td><code>D:/autoprocess/auto_in/turnAround</code></td><td>โฟลเดอร์ของไฟล์ควบคุม</td></tr>
+        <tr><td><code>turn_around_file_name</code></td><td><code>quantity_turnAround.txt</code></td><td>ชื่อไฟล์ควบคุม</td></tr>
+        <tr><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td>ใช้ใน <code>ProcessUtils.getJDBCConnection()</code></td></tr>
+        <tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td><td>ปลายทางฐานข้อมูล (ค่าในซอร์สเป็นเครื่องทดสอบ)</td></tr>
+        <tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ผู้ใช้ฐานข้อมูล</td></tr>
+        <tr><td><code>jdbc_password</code></td><td>(มีค่าในไฟล์)</td><td>รหัสผ่านฐานข้อมูล</td></tr>
+        <tr><td rowspan="6"><code>resources/connectSap.properties</code></td><td><code>client</code></td><td><code>400</code></td><td>SAP client</td></tr>
+        <tr><td><code>user</code></td><td><code>java</code></td><td>SAP user</td></tr>
+        <tr><td><code>password</code></td><td>(มีค่าในไฟล์)</td><td>SAP password</td></tr>
+        <tr><td><code>language</code></td><td><code>TH</code></td><td>ภาษาที่ใช้เชื่อมต่อ SAP</td></tr>
+        <tr><td><code>systemNum</code></td><td><code>00</code></td><td>SAP system number</td></tr>
+        <tr><td><code>ipSever</code></td><td><code>192.168.146.29</code></td><td>รายการ IP ของ SAP คั่นด้วย <code>,</code> ใช้กระจายโหลดเอง (ค่าที่ไม่ถูก comment ปัจจุบันมี 1 IP) — ชื่อ key สะกดว่า <code>ipSever</code> ตามต้นฉบับ</td></tr>
+      </table>
+      </div>
+      <p class="note">ไฟล์ควบคุมถูกอ่าน/เขียนด้วย <code>FileMessagesUtils</code> ซึ่งใช้ encoding <code>TIS620</code> และการเขียนเป็นแบบ <code>FileOutputStream</code> ธรรมดา คือ <strong>เขียนทับทั้งไฟล์</strong> ไม่ใช่เขียนต่อท้าย</p>
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>ขอบเขตสัญญาที่นำมาประมวลผล</strong> — ทั้ง SQL นับจำนวน (A.1), SQL ดึงรายการ (A.2) และ SQL ของ engine (A.3)
+      ใช้เงื่อนไขเดียวกันคือ <code>a.contract_type_code in ('50','20')</code> และ <code>ct_status_code in ('A01','A03','A05')</code>
+      โดย join กับ <code>CL_PROJECT</code> และ <code>CL_MODEL</code> ด้วย <code>proj_id</code> และ <code>model_id</code></p>
+      <table>
+        <tr><th style="width:150px">รหัส</th><th style="width:260px">ความหมาย (จากตารางอ้างอิง)</th><th>หมายเหตุ</th></tr>
+        <tr><td><code>contract_type_code = '20'</code></td><td>เช่าซื้อ</td><td>จาก <code>CT_CONTRACT_TYPE</code></td></tr>
+        <tr><td><code>contract_type_code = '50'</code></td><td>ลูกหนี้ค่าเช่าค้างชำระ</td><td>จาก <code>CT_CONTRACT_TYPE</code></td></tr>
+        <tr><td><code>ct_status_code = 'A01'</code></td><td>ปกติ</td><td rowspan="3">จาก <code>CT_CONTRACT_STATUS</code> — สถานะที่ไม่ถูกนำมาประมวลผลคือ <code>A02</code> ยกเลิก, <code>A04</code> ปิดสัญญา, <code>A06</code> สัญญาไม่สมบูรณ์</td></tr>
+        <tr><td><code>ct_status_code = 'A03'</code></td><td>ติดตามหนี้</td></tr>
+        <tr><td><code>ct_status_code = 'A05'</code></td><td>ไม่ต่อสัญญาเช่า</td></tr>
+      </table>
+      <p class="note">การ join <code>CL_PROJECT</code> / <code>CL_MODEL</code> ใน SQL นับจำนวนและ SQL ดึงรายการ ทำหน้าที่เป็น "ตัวกรอง" อย่างเดียว
+      เพราะไม่มีการอ้างคอลัมน์ของสองตารางนี้ใน <code>select</code> หรือ <code>where</code> ส่วนอื่น (ต่างจาก SQL ของ engine ที่ดึง <code>proj_code</code>, <code>proj_name</code>, <code>model_code</code>, <code>model_name</code> มาใช้จริง)
+      ตรวจกับข้อมูลปัจจุบันแล้ว การ join นี้ไม่ได้ตัดข้อมูลออกเลย (มี/ไม่มี join ได้ <code>count</code> = 73,216 เท่ากัน)</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>ช่วงวันที่ที่ใช้ถาม SAP</strong> — โปรแกรมกำหนดช่วงเป็น <code>beginDate</code> ถึง <code>toDate</code> โดย
+      <code>toDate</code> คือวันที่ปัจจุบัน และ <code>beginDate</code> คือ "วันเดียวกันของเดือนก่อนหน้า" ซึ่งสร้างจากการตัด/ต่อสตริงตรง ๆ ไม่ผ่านปฏิทิน
+      (<code>AutoProcessTurnAround.AutoProcessTurnAround()</code>) ดังนี้</p>
+      <pre>String month = (docDate.substring(4, 6));
+String year1 = docDate.substring(0, 4);
+String date = (docDate.substring(6,8));
+if(month.equals("01")){
+    year1 = String.valueOf(Integer.parseInt(year1) - 1);
+    month = "12";
+} else{
+    month = String.valueOf(Integer.parseInt(month) - 1);
+}
+if(month.length() &lt; 2){
+    month = "0" + month;
+}
+String beginDate  = year1+month+date;</pre>
+      <p class="note">ผลคือช่วงที่ส่งเข้า SAP กว้างประมาณ 1 เดือนย้อนหลังเสมอ ทุกครั้งที่รัน (ไม่ใช่เฉพาะรายการใหม่ของวันนั้น)
+      เนื่องจากเป็นการต่อสตริง วันที่ที่ได้อาจเป็นวันที่ไม่มีจริงในปฏิทิน เช่น <code>docDate = 20260331</code> จะได้ <code>beginDate = 20260231</code> — ดู Remarks ข้อ 4</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>โควตางานต่อวัน</strong> — งานทั้งชุด (<code>count</code> รายการ) ถูกกระจายออกเป็น <code>quantity</code> วัน
+      โดยวันที่ <code>current</code> จะรับผิดชอบจำนวน</p>
+      <pre>int close = 0;
+if(current &lt;= quantity){
+    close = (count / (quantity - current + 1));
+}</pre>
+      <p class="note">สูตรนี้ทำให้ตัวหารลดลงทุกวัน จำนวนงานต่อวันจึงเพิ่มขึ้นเรื่อย ๆ และวันสุดท้าย (<code>current = quantity</code>) จะได้ <code>close = count</code> คือทั้งหมด
+      ถ้า <code>current &gt; quantity</code> ค่า <code>close</code> จะเป็น 0 และไม่มีรายการใดถูกประมวลผล (VR-03)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>การแบ่งงานระหว่าง Process</strong> — <code>sub = close / totalProcess</code> คือจำนวนรายการต่อ 1 Process
+      และ <code>remain = close - (sub * totalProcess)</code> คือเศษที่ยกให้ Process สุดท้าย (Process ที่ <code>totalProcess</code> ได้ <code>sub + remain</code>)
+      ก่อนคำนวณ โปรแกรมจะบังคับ <code>totalProcess = 1</code> เมื่อ <code>count &lt; totalProcess</code>
+      จากนั้นวน <code>material_number</code> ที่เรียงแล้ว เพื่อสร้าง <code>ProcessBeginEndMaterialNumberBean</code> (เก็บ <code>beginMaterialNumber</code>/<code>endMaterialNumber</code>) หนึ่งตัวต่อ 1 Process
+      แล้วหยิบตัวที่ <code>processIndex - 1</code> มาใช้เป็นช่วงงานของตนเอง</p>
+      <p class="note">โปรแกรมเลือกเฉพาะ <code>close</code> รายการแรกของผลลัพธ์ที่ <code>order by a.material_number</code> (<code>while(closeCount &lt; close &amp;&amp; rs.next())</code>)
+      ไม่ได้ข้ามรายการที่เคยประมวลผลไปแล้วในวันก่อนหน้า และไม่มีคอลัมน์ใดในฐานข้อมูลถูกเปลี่ยนสถานะเพื่อกันการหยิบซ้ำ — ดู Remarks ข้อ 1</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>การเลือกเครื่อง SAP ต่อ Process (load balance แบบกำหนดเอง)</strong> — อ่าน <code>ipSever</code> แล้ว <code>split(",")</code> เพื่อดูว่ามี SAP กี่เครื่อง จากนั้น</p>
+      <pre>BigDecimal divisor = new BigDecimal(length);                      // จำนวน IP
+BigDecimal ipIndex = new BigDecimal(processIndex).multiply(divisor);
+ipIndex = ipIndex.divide(new BigDecimal(totalProcess), 0, 0);     // scale 0, ROUND_UP
+int index = ipIndex.intValue();
+
+if(processIndex == totalProcess){
+    ip = ipServers[--length];      // Process สุดท้าย ใช้ IP ตัวสุดท้ายเสมอ
+} else{
+    ip = ipServers[--index];       // Process อื่น ใช้ IP ที่ index - 1
+}</pre>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>การหยุดรอ Process อื่น — ปัจจุบันไม่ทำงาน</strong> — โค้ดพิมพ์ข้อความ
+      <code>เริ่มต้นหยุดรอให้ Process อื่นๆ ทำการค้นหาข้อมูลจากฐานข้อมูลก่อน เวลา [...]</code> และ
+      <code>จบการหยุดรอ Process อื่นๆ ในการค้นหาข้อมูลให้ทำงานต่อไป เวลา [...]</code> แต่คำสั่งที่หยุดรอจริงคือ
+      <code>// Thread.sleep(90000);</code> ซึ่งถูก comment ไว้ จึงไม่มีการรอเกิดขึ้น ทั้งสองข้อความจะพิมพ์ติดกันทันที</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>การถาม SAP หนึ่งครั้งต่อหนึ่ง material_number</strong> — engine สร้าง <code>BapiGoodsmvtGetitemsBean</code> ต่อ record ดังนี้
+      <code>pstngDateRaLow = beginDate</code>, <code>pstngDateRaHigh = toDate</code>, <code>materrialRaLow = bean.getMaterialNumber()</code>
+      แล้วเรียก <code>CallBapiGoodSmvt.getDataBapiGoodsmvtGetitems(bapiBean, pb)</code> ซึ่งส่งเข้า SAP เป็น range table
+      <code>PstngDateRa</code> (<code>Sign = "I"</code>, <code>Option = "BT"</code>) และ <code>MaterialRa</code>
+      โดยใช้ connection ที่เปิดไว้แล้ว (พารามิเตอร์ <code>connection = true</code> จึงไม่เปิด/ปิด connection ใหม่ต่อ record)</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>การกันการทำงานซ้ำด้วยตัวแปรติดตาม (running comparison)</strong> — engine ใช้ตัวแปร 2 ตัวที่ประกาศไว้นอกลูป</p>
+      <ul>
+        <li><code>material2</code> — เก็บ <code>material_number</code> ของ record ก่อนหน้า ถ้า record ปัจจุบันมีค่าเท่ากัน จะข้ามทั้ง record (ไม่เรียก SAP ซ้ำ)
+        กรณีนี้เกิดจริงเพราะสัญญาหลายฉบับอ้าง <code>material_number</code> เดียวกันได้ — ข้อมูลปัจจุบันมี 74,902 แถวแต่มี <code>material_number</code> ไม่ซ้ำ 73,216 ค่า (ซ้ำ 1,686 กลุ่ม)</li>
+        <li><code>moveType</code> — เก็บ <code>MoveType</code> ของรายการก่อนหน้า ถ้ารายการถัดมามีค่าเท่ากัน จะข้ามรายการนั้น ทำให้เก็บเฉพาะ "รายการแรกของแต่ละชนิดการเคลื่อนไหวที่ต่อเนื่องกัน"</li>
+      </ul>
+      <p class="note">การเปรียบเทียบเป็นแบบ "เทียบกับรายการก่อนหน้าเท่านั้น" ไม่ใช่การตรวจกับข้อมูลที่มีอยู่แล้วในฐานข้อมูล
+      และตัวแปรทั้งสองไม่ถูก reset เมื่อเปลี่ยน <code>material_number</code> — ดู Remarks ข้อ 3</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>การจำแนกชนิดการเคลื่อนไหวด้วย stock_type (การกำหนดปลายทาง)</strong> — ต่อ 1 รายการเคลื่อนไหว
+      engine จะอ่าน <code>stock_type</code> จาก <code>DM_STOCK_MOVEMENT</code> โดยใช้ <code>MoveType</code> ที่ได้จาก SAP เป็น key แล้วแยกทางดังนี้</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:110px">stock_type</th><th>การทำงาน</th><th>รหัสการเคลื่อนไหวที่มีอยู่จริงในตาราง</th></tr>
+        <tr><td><code>'1'</code></td><td><code>insert DM_TR_RFG1</code> แล้ว <code>update DM_TR_RFG2</code> และ <code>update DM_TR_RFG3</code> ให้ <code>ret_date = posting_date</code> เฉพาะแถวที่ <code>ret_date IS NULL</code></td>
+            <td><code>343</code> TP — Transfer Posting stock type from Block to Unr ผ่าน F/E, <code>981</code> GR — การคืนสต็อกบ้านจากการปิดอายัดและแลกเปลี่ยนอาคาร ผ่าน F/E, <code>992</code> RE GR — การซื้อคืนสต็อกบ้าน - Reversal ผ่าน F/E</td></tr>
+        <tr><td><code>'2'</code></td><td><code>insert DM_TR_RFG2</code> แล้ว <code>update DM_TR_RFG1</code> ให้ <code>ret_date = posting_date</code> เฉพาะแถวที่ <code>ret_date IS NULL</code></td>
+            <td><code>344</code> RE TP — Transfer Posting stock type from Unr to Block ผ่าน F/E</td></tr>
+        <tr><td>ค่าอื่น (เช่น <code>'9'</code>) หรือหาไม่พบ</td><td>ไม่บันทึก <code>DM_TR_RFG1</code>/<code>DM_TR_RFG2</code> และไม่ปรับ <code>ret_date</code> ใด ๆ (VR-08)</td>
+            <td>ปัจจุบันมี 69 รหัสจากทั้งหมด 73 รหัสที่เป็น <code>stock_type = '9'</code></td></tr>
+      </table>
+      </div>
+      <p class="note">ความหมายเชิงธุรกิจที่อ่านได้จากคำอธิบายรหัส: <code>stock_type = '1'</code> คือเหตุการณ์ที่บ้าน "กลับเข้ามาเป็นสต็อกว่าง" (Block → Unrestricted / คืนสต็อก)
+      ส่วน <code>stock_type = '2'</code> คือเหตุการณ์ที่บ้าน "ถูกกันสิทธิ์ออกจากสต็อกว่าง" (Unrestricted → Block)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>DM_TR_RFG_TMP บันทึกทุกกรณี</strong> — คำสั่ง <code>insertDmTrRfgTmp(pstInsertDmTrRfgTmp, bean)</code>
+      ถูกเรียกนอก <code>if/else</code> ของ <code>stock_type</code> จึงบันทึกรายการเคลื่อนไหวทุกรายการที่ผ่าน BR-08 ลงตารางพักเสมอ
+      แม้ <code>stock_type</code> จะไม่ใช่ <code>'1'</code> หรือ <code>'2'</code> ก็ตาม (คอมเมนต์ในโค้ด: <code>// บันทึกข้อมูลของ table DM_TRG_TMP</code>)
+      คอลัมน์ <code>sub_model_id</code> ถูกกำหนดเป็น <code>null</code> ตายตัวทุกครั้ง (<code>pst.setString(7, null)</code>)</p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>สถานะของข้อมูลอ่านจากค่าในคอลัมน์ ไม่มีคอลัมน์สถานะแยกต่างหาก</strong> —
+      ระบบไม่มีคอลัมน์ประเภท <code>status</code> ในตาราง <code>DM_TR_RFG*</code> แต่ใช้ค่าของคอลัมน์วันที่แทน</p>
+      <table>
+        <tr><th style="width:220px">คอลัมน์</th><th>ค่า</th><th>ความหมาย</th></tr>
+        <tr><td><code>DM_TR_RFG1.ret_date</code><br><code>DM_TR_RFG2.ret_date</code><br><code>DM_TR_RFG3.ret_date</code></td><td><code>NULL</code></td><td>รอบนั้นยัง "เปิดอยู่" คือบ้านยังอยู่ในสถานะนั้น ยังไม่มีเหตุการณ์ฝั่งตรงข้ามมาปิด</td></tr>
+        <tr><td>เดียวกัน</td><td>มีค่า (<code>yyyyMMdd</code>)</td><td>รอบนั้น "ปิดแล้ว" ณ วันที่ระบุ ซึ่งคือ <code>posting_date</code> ของเหตุการณ์ฝั่งตรงข้ามที่มาปิด</td></tr>
+        <tr><td><code>DM_TR_RFG1.sale_date</code></td><td>= <code>contract_date</code> ของสัญญา</td><td>วันเริ่มต้นของรอบใน RFG1 ใช้วันที่ทำสัญญา</td></tr>
+        <tr><td><code>DM_TR_RFG2.sale_date</code></td><td>= <code>posting_date</code> ของรายการ</td><td>วันเริ่มต้นของรอบใน RFG2 ใช้วันที่ลงบัญชีของ SAP</td></tr>
+      </table>
+      <p class="note">การอัปเดตใช้เงื่อนไข <code>WHERE material_number = ? AND ret_date IS NULL</code> คือปิด <u>ทุกแถวที่ยังเปิดอยู่</u> ของบ้านหลังนั้นพร้อมกัน ไม่ใช่ปิดเฉพาะแถวล่าสุด</p>
+
+      <p><span class="tag tag-br">BR-12</span> <strong>ความแตกต่างของ sale_date ระหว่าง RFG1 และ RFG2 (ตั้งใจเขียนต่างกันในโค้ด)</strong> —
+      แม้ SQL ของทั้งสองตารางจะมีรายชื่อคอลัมน์เหมือนกันทุกประการ แต่การผูกค่าต่างกัน</p>
+      <pre>insertDmTrRfg1 :  pst.setString(9,  bean.getContractDate());   // sale_date = วันที่ทำสัญญา
+                  pst.setString(11, bean.getPostingDate());
+
+insertDmTrRfg2 :  pst.setString(9,  bean.getPostingDate());   // sale_date = วันที่ลงบัญชี
+                  pst.setString(11, bean.getPostingDate());</pre>
+
+      <p><span class="tag tag-br">BR-13</span> <strong>ขอบเขต Transaction</strong> — <code>AutoProcessTurnAround</code> เรียก <code>con.setAutoCommit(false)</code> หนึ่งครั้งตอนเปิด connection
+      และ<u>ไม่มีคำสั่ง <code>con.commit()</code> ปรากฏในทั้ง orchestrator และ engine</u> การ commit จึงเกิดขึ้นตอนที่ <code>closeResources(con)</code>
+      ใน <code>finally</code> ของ <code>ProcessTurnAroundUtils.allProcess()</code> ปิด connection (พฤติกรรม commit-on-close ของ Oracle JDBC driver)
+      ขอบเขตจึงเป็น <strong>ทั้งการรันเป็นหนึ่ง transaction</strong> ไม่ใช่ commit ทีละ record
+      ส่วนคำสั่ง <code>con.rollback()</code> มีเฉพาะที่ orchestrator (3 จุด) — ใน engine ถูก comment ไว้ (<code>//con.rollback();</code>) — ดู Remarks ข้อ 2 และ 9</p>
+
+      <p><span class="tag tag-br">BR-14</span> <strong>การเลื่อนตัวนับวันในไฟล์ควบคุม</strong> — จะทำก็ต่อเมื่อมีช่วงงานให้ประมวลผล (คือผ่าน VR-03 แล้ว) เท่านั้น</p>
+      <pre>if(current == quantity){
+    current = 1;        // ครบรอบ เริ่มนับใหม่สำหรับเดือนถัดไป
+} else{
+    current++;
+}
+
+for(int i = 0; i &lt; lines.size(); i++){
+    line = (String)lines.get(i);
+    if(line.startsWith("current")){
+        line = "current=" + current;
+        lines.remove(i);
+        lines.add(line);      // ลบบรรทัดเดิม แล้วเพิ่มไว้ท้ายไฟล์
+        break;
+    }
+}
+FileMessagesUtils.writeFile(quantityFilePath, quantityFileName, lines);</pre>
+      <p class="note">เนื่องจากใช้ <code>lines.remove(i)</code> ตามด้วย <code>lines.add(line)</code> บรรทัด <code>current=</code> จะถูกย้ายไปอยู่ท้ายไฟล์ทุกครั้งที่เขียนกลับ
+      ลำดับบรรทัดในไฟล์จึงเปลี่ยนไป แต่ไม่กระทบการอ่านครั้งถัดไปเพราะการอ่านใช้ <code>startsWith</code> ไม่ได้อิงลำดับบรรทัด</p>
+
+      <p><span class="tag tag-br">BR-15</span> <strong>DM_TR_RFG3 มีเฉพาะการปิดรอบ ไม่มีการเพิ่มข้อมูล</strong> —
+      คำสั่ง <code>SQL_UPDATE_DM_TR_RFG3</code> ถูกเรียกจริงทุกครั้งที่ <code>stock_type = '1'</code> (BR-09)
+      แต่คำสั่ง <code>SQL_INSERT_INTO_DM_TR_RFG3</code> ถึงแม้จะถูก <code>prepareStatement</code> ไว้ กลับไม่เคยถูก <code>execute()</code>
+      เพราะบล็อกที่เรียกใช้ถูก comment ทั้งหมด (ดู A.8) ตารางนี้จึงมีแต่การถูกปิด <code>ret_date</code> ไม่มีการเพิ่มแถวจาก batch นี้</p>
+
+      <p><span class="tag tag-br">BR-16</span> <strong>อัลกอริทึมหลักต่อ 1 record (deep dive)</strong> — ลำดับการทำงานใน <code>ProcessTurnAroundUtils.allProcess()</code> ต่อสัญญา 1 แถว</p>
+      <ol>
+        <li>แปลงแถวจาก <code>ResultSet</code> เป็น <code>DM6P010Bean</code> ด้วย <code>setReturnResult(rs, bean)</code> โดยรับค่า
+        <code>proj_id</code>, <code>proj_code</code>, <code>proj_name</code>, <code>model_id</code>, <code>model_code</code>, <code>model_name</code>,
+        <code>house_no_std</code>, <code>material_number</code>, <code>contract_type_code</code>, <code>contract_date</code>, <code>sale_price</code></li>
+        <li>สร้าง <code>BapiGoodsmvtGetitemsBean</code> ด้วยช่วงวันที่ <code>beginDate</code>–<code>toDate</code> และ <code>material_number</code> ของแถวนี้</li>
+        <li>ถ้า <code>material_number</code> เท่ากับของแถวก่อนหน้า (<code>material2</code>) ให้ข้ามทั้งแถว (VR-04)</li>
+        <li>เรียก <code>CallBapiGoodSmvt.getDataBapiGoodsmvtGetitems()</code> — ถ้า throw exception ให้ <code>continue</code> ไปแถวถัดไปทันที (VR-05)</li>
+        <li>ถ้าผลลัพธ์ไม่ว่าง วนทีละรายการ <code>BapiGoodsmvtGetitemsExportBean</code> ตามลำดับที่ SAP คืนมา</li>
+        <li>ถ้า <code>MoveType</code> ของรายการเท่ากับ <code>moveType</code> ของรายการก่อนหน้า ให้ข้ามรายการนั้น (VR-07)</li>
+        <li>เติมค่าลง bean: <code>posting_date</code> (แปลงเป็น <code>yyyyMMdd</code>), <code>plant</code>, <code>stgeMov</code> (= <code>MoveType</code>), <code>stgeLoc</code>, <code>stgeRea</code> (= <code>MoveReas</code>)</li>
+        <li>อ่าน <code>stock_type</code> จาก <code>DM_STOCK_MOVEMENT</code> ด้วย <code>move_type_code = stgeMov</code></li>
+        <li>แยกทางตาม <code>stock_type</code> ตาม BR-09 (insert RFG1 + ปิด RFG2/RFG3 หรือ insert RFG2 + ปิด RFG1 หรือไม่ทำอะไร)</li>
+        <li>บันทึก <code>DM_TR_RFG_TMP</code> เสมอ (BR-10)</li>
+        <li>ปรับ <code>moveType</code> เป็นค่าของรายการปัจจุบัน (ทำนอกเงื่อนไขข้อ 6 จึงปรับทุกรายการ)</li>
+        <li>เมื่อจบทุกรายการของบ้านหลังนี้ ปรับ <code>material2</code> เป็น <code>material_number</code> ของแถวนี้</li>
+      </ol>
+
+      <p><span class="tag tag-br">BR-17</span> <strong>การตัดการเชื่อมต่อ SAP ทำสองชั้น ด้วยเมธอดคนละตัว</strong> —
+      <code>ProcessTurnAroundUtils.allProcess()</code> เรียก <code>pb.disConnectSap()</code> ใน <code>finally</code> ของตนเอง (ใช้ <code>JCO.releaseClient(client)</code>)
+      ส่วน orchestrator เรียก <code>pb.processDisConnectSap()</code> ใน <code>finally</code> ของ <code>AutoProcessTurnAround()</code> (ใช้ <code>client.disconnect()</code>)
+      ทั้งสองเมธอดจับ exception ภายในตัวเองแล้ว log ไว้ จึงไม่ทำให้ batch ล้ม</p>
+      <p class="note">ข้อความ log ที่ engine ใช้คือ <code>Error in DisConnect SAP of ProcessCloseSequester : </code> ซึ่งเป็นชื่อคลาสอื่น (คัดลอกข้อความมา) — ไม่กระทบการทำงาน แต่ทำให้ไล่ log ได้ยาก</p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:70px">ID</th><th style="width:270px">เงื่อนไข</th><th style="width:330px">ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td>
+            <td>SQL นับจำนวนได้ <code>count == 0</code> (ไม่มีสัญญาที่เข้าเงื่อนไข BR-01)</td>
+            <td><code>ค้นไม่พบสัญญา ที่จะทำการประมวลผล</code></td>
+            <td><strong>หยุดทั้ง batch</strong> — <code>throw new Exception(...)</code> ใน inner try ทำให้ <code>con.rollback()</code> แล้ว log <code>เกิดข้อผิดพลาด : </code> และโยนต่อ</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td>
+            <td><code>processIndex &gt; totalProcess</code> (สั่งรัน Process ลำดับที่เกินจำนวนที่กำหนดในไฟล์ควบคุม)</td>
+            <td><code>------- Process ที่จะทำงาน เกินกว่าจำนวน Process ทั้งหมดที่กำหนด ------</code><br><code>------------------------- จบการทำงาน --------------------------</code></td>
+            <td><strong>จบ batch แบบปกติ</strong> — <code>return;</code> ไม่ throw, ไม่ประมวลผลรายการใด และ<u>ไม่เลื่อนค่า <code>current</code></u> ในไฟล์ควบคุม</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td>
+            <td><code>dataForProcessList</code> ว่าง — เกิดเมื่อ <code>close == 0</code> คือ <code>current &gt; quantity</code> หรือ <code>count &lt; (quantity - current + 1)</code></td>
+            <td>(ไม่มีข้อความแจ้ง)</td>
+            <td><strong>ข้ามการประมวลผลทั้งหมด</strong> — ข้ามทั้งการเชื่อมต่อ SAP และการเลื่อน <code>current</code> ไปที่ <code>finally</code> โดยตรง</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td>
+            <td><code>bean.getMaterialNumber().equals(material2)</code> — บ้านหลังเดียวกับแถวก่อนหน้า (สัญญาหลายฉบับต่อ 1 บ้าน)</td>
+            <td>(ไม่มีข้อความแจ้ง)</td>
+            <td><strong>ข้าม record</strong> — ไม่เรียก SAP และไม่บันทึกอะไรเลยสำหรับแถวนั้น</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td>
+            <td>การเรียก <code>CallBapiGoodSmvt.getDataBapiGoodsmvtGetitems()</code> โยน exception (SAP ไม่พร้อม, <code>RETURN</code> type <code>E</code>/<code>A</code>, network ขาด ฯลฯ)</td>
+            <td>(ไม่มีข้อความแจ้ง — <code>catch(Exception ex1){ continue; }</code> ไม่ log อะไรเลย)</td>
+            <td><strong>ข้าม record</strong> — <code>continue</code> ไปสัญญาถัดไป ไม่มีร่องรอยในไฟล์ log ของ batch<br><em>หมายเหตุ:</em> ชั้นใน <code>CallBapiGoodSmvt</code> มี log <code>Error while execute getDataBapiGoodsmvtGetitems</code> และข้อความจาก SAP ขึ้นต้นด้วย <code>เกิดข้อผิดพลาดจาก SAP  </code></td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td>
+            <td><code>bapiGetitems.isEmpty()</code> — SAP ไม่มีรายการเคลื่อนไหวของบ้านหลังนี้ในช่วงวันที่กำหนด</td>
+            <td>(ไม่มีข้อความแจ้ง)</td>
+            <td><strong>ข้าม record</strong> — ไม่บันทึกอะไร แต่ <code>material2</code> ถูกปรับเป็นบ้านหลังนี้แล้ว</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td>
+            <td><code>bapiBeanAfter.getMoveType().equals(moveType)</code> — ชนิดการเคลื่อนไหวซ้ำกับรายการก่อนหน้า</td>
+            <td>(ไม่มีข้อความแจ้ง)</td>
+            <td><strong>ข้ามรายการ (item)</strong> — ไม่บันทึกทั้ง RFG1/RFG2 และ <code>DM_TR_RFG_TMP</code></td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td>
+            <td><code>stock_type</code> ที่อ่านได้ไม่ใช่ <code>'1'</code> และไม่ใช่ <code>'2'</code> (เช่น <code>'9'</code>) หรือ <code>StockType == null</code></td>
+            <td>(ไม่มีข้อความแจ้ง — มีเพียง <code>log.info("StockType  " + StockType)</code> ตอนอ่านค่าได้)</td>
+            <td><strong>ข้ามเฉพาะการบันทึก RFG</strong> — ไม่ insert RFG1/RFG2 ไม่ update <code>ret_date</code> แต่ยัง insert <code>DM_TR_RFG_TMP</code> ตามปกติ (BR-10)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td>
+            <td>คำสั่ง <code>insert DM_TR_RFG1</code> หรือ <code>insert DM_TR_RFG2</code> ล้มเหลว (เช่นข้อมูลยาวเกินคอลัมน์)</td>
+            <td><code>Error in insertDmTrRfg1 : </code><br><code>Error in insertDmTrRfg2 : </code></td>
+            <td><strong>ไม่หยุด batch</strong> — <code>catch</code> ภายในเมธอด log อย่างเดียว ไม่ rethrow ทำให้ประมวลผลรายการถัดไปต่อโดยข้อมูลขาดหาย ส่วนคำสั่ง <code>update ret_date</code> ที่ตามมายัง<u>ทำงานต่อ</u>ตามปกติ</td></tr>
+        <tr><td><span class="tag tag-vr">VR-10</span></td>
+            <td>คำสั่ง <code>insert DM_TR_RFG_TMP</code> ล้มเหลว</td>
+            <td><code>เกิดข้อผิดพลาด : </code></td>
+            <td><strong>หยุดทั้ง batch</strong> — <code>insertDmTrRfgTmp</code> โยน <code>SQLException</code> ต่อ ต่างจาก VR-09</td></tr>
+        <tr><td><span class="tag tag-vr">VR-11</span></td>
+            <td>ข้อผิดพลาดใด ๆ ที่ไม่ถูกจับภายใน <code>ProcessTurnAroundUtils.allProcess()</code></td>
+            <td>engine: <code>เกิดข้อผิดพลาด : </code><br>orchestrator wrapper: <code>Error In AutoProcessTurnAround : </code><br><code>main()</code>: <code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code></td>
+            <td><strong>หยุดทั้ง batch</strong> — ไฟล์ควบคุมไม่ถูกเลื่อน จึงรันซ้ำวันเดิมได้ (ดู Remarks ข้อ 9 เรื่องลำดับการปิด connection ที่ทำให้ log สองชั้นแรกอาจไม่ปรากฏ)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-12</span></td>
+            <td>อ่านไฟล์ <code>quantity_turnAround.txt</code> ไม่ได้ (ไม่มีไฟล์ / สิทธิ์ไม่พอ)</td>
+            <td><code>เกิดข้อผิดพลาด ในการอ่าน File กำหนดจำนวนวันในการประมวลผล : </code></td>
+            <td><strong>หยุดทั้ง batch</strong> — <code>throw ex;</code> ตั้งแต่ก่อนเปิด connection ฐานข้อมูล</td></tr>
+        <tr><td><span class="tag tag-vr">VR-13</span></td>
+            <td>เขียนไฟล์ <code>quantity_turnAround.txt</code> กลับไม่ได้</td>
+            <td><code>เกิดข้อผิดพลาดในการอ่าน File</code></td>
+            <td><strong>ไม่หยุด batch</strong> — log อย่างเดียว ข้อมูลที่ประมวลผลแล้วยังอยู่ แต่ <code>current</code> ไม่ถูกเลื่อน ทำให้รันรอบถัดไปทำงานซ้ำวันเดิม</td></tr>
+        <tr><td><span class="tag tag-vr">VR-14</span></td>
+            <td>ไม่ส่ง <code>args[0]</code> หรือส่งค่าที่ไม่ใช่ตัวเลข</td>
+            <td><code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code></td>
+            <td><strong>หยุดทั้ง batch</strong> — <code>ArrayIndexOutOfBoundsException</code> / <code>NumberFormatException</code> จาก <code>Integer.parseInt(args[0].trim())</code> ถูกจับที่ <code>main()</code> ชั้นนอกสุด ไม่มีการตรวจสอบ argument ล่วงหน้า</td></tr>
+        <tr><td><span class="tag tag-vr">VR-15</span></td>
+            <td><code>sub &lt;= 1</code> (เมื่อ <code>close &lt; totalProcess * 2</code>) พร้อมกับ <code>totalProcess &gt; 1</code> ทำให้ <code>dataForProcessList</code> มีเพียง 1 รายการ แต่สั่งรัน Process ลำดับที่ 2 ขึ้นไป<br>กรณี <code>sub = 1</code> ก็เข้าข่ายด้วย เพราะรอบแรกของลูปเข้าเงื่อนไข <code>if(loop == 1)</code> เสมอ ทำให้เงื่อนไข <code>else if(loop == sub &amp;&amp; process != totalProcess)</code> ไม่มีโอกาสทำงาน เหลือเพียง bean เดียวจากสาขา <code>total == close</code></td>
+            <td><code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code></td>
+            <td><strong>หยุด Process นั้น</strong> — <code>dataForProcessList.get(processIndex - 1)</code> โยน <code>IndexOutOfBoundsException</code><br>เงื่อนไขป้องกัน <code>if(count &lt; totalProcess) totalProcess = 1;</code> ตรวจกับ <code>count</code> (ทั้งชุด) ไม่ได้ตรวจกับ <code>close</code> (โควตาของวันนั้น) จึงไม่ครอบคลุมกรณีนี้</td></tr>
+      </table>
+      </div>
+      <p class="note">batch นี้ <strong>ไม่มีการเขียนไฟล์ error</strong> (ต่างจาก <code>AutoProcessDue</code>) ข้อความทั้งหมดออกทาง <code>System.out</code> และ <code>log4j</code> เท่านั้น
+      และ<u>ไม่มีการเขียนตาราง <code>CL_AUTO_PROCESS_LOG</code></u> จึงไม่สามารถตรวจย้อนหลังจากตารางนั้นได้ว่า batch เคยรันเมื่อใดหรือสำเร็จหรือไม่</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับ Batch (Orchestration)</h3>
+      <p>เริ่มจาก <code>main()</code> คำนวณ <code>docDate</code> (วันนี้) และ <code>beginDate</code> (วันเดียวกันเดือนก่อน) จากนั้นอ่านไฟล์ควบคุม
+      <code>quantity_turnAround.txt</code> เพื่อรับ <code>quantity</code> / <code>current</code> / <code>process</code>
+      แล้วเปิด connection ฐานข้อมูลแบบ <code>setAutoCommit(false)</code> และนับจำนวนบ้าน (<code>material_number</code> ที่ไม่ซ้ำ) ที่เข้าเงื่อนไข BR-01
+      หากไม่พบเลยจะจบด้วย VR-01 หากลำดับ Process ที่สั่งรันเกินจำนวนที่กำหนดจะจบด้วย VR-02
+      ถัดมาคำนวณโควตาของวัน (<code>close</code>) แบ่งงานเป็นช่วง <code>material_number</code> ต่อ Process แล้วเลือกช่วงของตนเอง
+      ถ้าไม่มีช่วงงานจะข้ามไปปิดการเชื่อมต่อทันที (VR-03)
+      เมื่อมีงาน จะเชื่อมต่อ SAP หนึ่งครั้ง แล้วส่งช่วง <code>begin</code>–<code>end</code> ให้ engine ทำงาน
+      เสร็จแล้วจึงเลื่อน <code>current</code> ในไฟล์ควบคุม และปิดการเชื่อมต่อ SAP/ฐานข้อมูล — ดูแผนภาพ 8.1</p>
+      <h3>7.2 ระดับ Record (Per-record)</h3>
+      <p>engine <code>ProcessTurnAroundUtils.allProcess()</code> ค้นสัญญาในช่วง <code>material_number</code> ที่ได้รับ แล้ววนทีละแถว
+      ข้ามแถวที่เป็นบ้านหลังเดิมกับแถวก่อนหน้า (VR-04) จากนั้นถาม SAP ด้วย <code>BAPI_GOODSMVT_GETITEMS</code> ในช่วง <code>beginDate</code>–<code>toDate</code>
+      หากเรียกไม่สำเร็จจะข้ามแถวนั้นเงียบ ๆ (VR-05) หากไม่มีรายการคืนมาก็ไม่ทำอะไร (VR-06)
+      เมื่อมีรายการ จะวนทีละรายการ ข้ามรายการที่ชนิดการเคลื่อนไหวซ้ำกับรายการก่อนหน้า (VR-07)
+      แล้วอ่าน <code>stock_type</code> จาก <code>DM_STOCK_MOVEMENT</code> เพื่อตัดสินใจว่าจะบันทึกลง <code>DM_TR_RFG1</code> หรือ <code>DM_TR_RFG2</code>
+      พร้อมปิด <code>ret_date</code> ของฝั่งตรงข้าม (BR-09) และไม่ว่าผลจะเป็นอย่างไรก็บันทึกรายการดิบลง <code>DM_TR_RFG_TMP</code> เสมอ (BR-10)
+      — ดูแผนภาพ 8.2 และลำดับการติดต่อระหว่างระบบใน 8.3</p>
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Batch Process Flow</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="770" height="1610" viewBox="0 0 770 1610" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessTurnAround Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;770&quot; pageHeight=&quot;1610&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม main(args)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;docDate = วันที่ปัจจุบัน (yyyyMMdd) beginDate = วันเดียวกันเดือนก่อน&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;อ่านไฟล์กำหนดจำนวนวัน quantity_turnAround.txt&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;นับสัญญา distinct material_number CT_CONTRACT + CL_PROJECT + CL_MODEL&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;พบสัญญา? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;ถ้า count &amp;lt; totalProcess -&amp;gt; totalProcess = 1&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;processIndex &amp;lt;= totalProcess? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;620&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;close = count/(quantity-current+1) sub = close/totalProcess ; remain&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;Query distinct material_number จาก CT_CONTRACT (เอา close รายการแรก)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;แบ่งช่วง begin/end material ตามลำดับ Process&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;920&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;มีช่วงข้อมูล? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1020&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;เชื่อมต่อ SAP processConnectSap()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;วนทุก material_number : allProcess -&amp;gt; DM_TR_RFG1/2/_TMP&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n14&quot; value=&quot;current+1 -&amp;gt; เขียนกลับ quantity_turnAround.txt&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n15&quot; value=&quot;ตัดการเชื่อมต่อ SAP / ปิด DB&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n16&quot; value=&quot;จบการประมวลผล&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;throw &amp;quot;ค้นไม่พบสัญญา ที่จะทำการประมวลผล&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;430&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;พิมพ์ &amp;quot;จบการทำงาน&amp;quot; แล้ว return (ไม่ปรับปรุง current)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;630&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ข้ามการประมวลผล ไม่ปรับปรุง current&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1030&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note1&quot; value=&quot;quantity_turnAround.txt&amp;#10;quantity = จำนวนวันที่จะประมวลผลทั้งหมด&amp;#10;current  = วันที่ประมวลผล ปัจจุบัน&amp;#10;process  = จำนวน Process ทั้งหมด&amp;#10;close = count / (quantity - current + 1)&amp;#10;sub = close / totalProcess&amp;#10;path: D:/autoprocess/auto_in/turnAround&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;verticalAlign=top;align=left;fillColor=#FFF8DC;strokeColor=#D6B656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;190&quot; width=&quot;320&quot; height=&quot;118&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note2&quot; value=&quot;เชื่อมต่อ SAP เพื่ออะไร?&amp;#10;ดึงรายการเคลื่อนไหวสต็อกบ้าน (goods movement)&amp;#10;BAPI: BAPI_GOODSMVT_GETITEMS&amp;#10;ผ่าน CallBapiGoodSmvt&amp;#10;   .getDataBapiGoodsmvtGetitems()&amp;#10;ช่วง PstngDateRa = beginDate..toDate (BT)&amp;#10;MaterialRa = material_number ของสัญญา&amp;#10;เปิด connection ครั้งเดียว ใช้ซ้ำทุก record&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;verticalAlign=top;align=left;fillColor=#FFF8DC;strokeColor=#D6B656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;1090&quot; width=&quot;320&quot; height=&quot;128&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;e2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;e3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n13&quot; target=&quot;n14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n15&quot; target=&quot;n16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;e3&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;d1&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;note1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;d2&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;note2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<path d="M170,70 L170,116" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,170 L170,216" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,270 L170,316" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,370 L170,416" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,490 L170,516" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,455 L396,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,570 L170,616" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,690 L170,716" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,655 L396,655" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,770 L170,816" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,870 L170,916" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,970 L170,1016" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,1090 L170,1116" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,1055 L396,1055" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,1170 L170,1216" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,1270 L170,1316" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,1370 L170,1416" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,1470 L170,1516" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M640,1055 L730,1055 L730,1445 L304,1445" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M300,245 L366,245" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M300,1145 L366,1150" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="179" y="494" width="20" height="15" fill="#ffffff" stroke="none"/>
+<text x="182" y="505" font-size="11" fill="#444">พบ</text>
+<rect x="327" y="436" width="41" height="15" fill="#ffffff" stroke="none"/>
+<text x="330" y="447" font-size="11" fill="#444">ไม่พบ</text>
+<rect x="179" y="694" width="27" height="15" fill="#ffffff" stroke="none"/>
+<text x="182" y="705" font-size="11" fill="#444">ใช่</text>
+<rect x="327" y="636" width="27" height="15" fill="#ffffff" stroke="none"/>
+<text x="330" y="647" font-size="11" fill="#444">ไม่</text>
+<rect x="179" y="1094" width="20" height="15" fill="#ffffff" stroke="none"/>
+<text x="182" y="1105" font-size="11" fill="#444">มี</text>
+<rect x="327" y="1036" width="41" height="15" fill="#ffffff" stroke="none"/>
+<text x="330" y="1047" font-size="11" fill="#444">ไม่มี</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">เริ่ม main(args)</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="145" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">docDate = วันที่ปัจจุบัน (yyyyMMdd)</tspan>
+<tspan x="170" dy="14">beginDate = วันเดียวกันเดือนก่อน</tspan>
+</text>
+<polygon points="60,220 300,220 280,270 40,270" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="245" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">อ่านไฟล์กำหนดจำนวนวัน</tspan>
+<tspan x="170" dy="14">quantity_turnAround.txt</tspan>
+</text>
+<polygon points="60,320 300,320 280,370 40,370" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="345" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">นับสัญญา distinct material_number</tspan>
+<tspan x="170" dy="14">CT_CONTRACT + CL_PROJECT + CL_MODEL</tspan>
+</text>
+<polygon points="170,420 280,455 170,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="455" text-anchor="middle" dominant-baseline="central" font-size="12">พบสัญญา? (VR-01)</text>
+<rect x="40" y="520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="545" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">ถ้า count &lt; totalProcess</tspan>
+<tspan x="170" dy="14">-&gt; totalProcess = 1</tspan>
+</text>
+<polygon points="170,620 280,655 170,690 60,655" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="655" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">processIndex &lt;=</tspan>
+<tspan x="170" dy="14">totalProcess? (VR-02)</tspan>
+</text>
+<rect x="40" y="720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="745" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">close = count/(quantity-current+1)</tspan>
+<tspan x="170" dy="14">sub = close/totalProcess ; remain</tspan>
+</text>
+<polygon points="60,820 300,820 280,870 40,870" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="845" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">Query distinct material_number</tspan>
+<tspan x="170" dy="14">จาก CT_CONTRACT (เอา close รายการแรก)</tspan>
+</text>
+<rect x="40" y="920" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="945" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">แบ่งช่วง begin/end material</tspan>
+<tspan x="170" dy="14">ตามลำดับ Process</tspan>
+</text>
+<polygon points="170,1020 280,1055 170,1090 60,1055" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="1055" text-anchor="middle" dominant-baseline="central" font-size="12">มีช่วงข้อมูล? (VR-03)</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1145" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">เชื่อมต่อ SAP</tspan>
+<tspan x="170" dy="14">processConnectSap()</tspan>
+</text>
+<rect x="40" y="1220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1245" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">วนทุก material_number :</tspan>
+<tspan x="170" dy="14">allProcess -&gt; DM_TR_RFG1/2/_TMP</tspan>
+</text>
+<polygon points="60,1320 300,1320 280,1370 40,1370" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1345" text-anchor="middle" font-size="11">
+<tspan x="170" dy="-3">current+1 -&gt; เขียนกลับ</tspan>
+<tspan x="170" dy="14">quantity_turnAround.txt</tspan>
+</text>
+<rect x="40" y="1420" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1445" text-anchor="middle" dominant-baseline="central" font-size="12">ตัดการเชื่อมต่อ SAP / ปิด DB</text>
+<rect x="40" y="1520" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1545" text-anchor="middle" dominant-baseline="central" font-size="12">จบการประมวลผล</text>
+<rect x="400" y="430" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="455" text-anchor="middle" font-size="11">
+<tspan x="520" dy="-3">throw &quot;ค้นไม่พบสัญญา</tspan>
+<tspan x="520" dy="14">ที่จะทำการประมวลผล&quot;</tspan>
+</text>
+<rect x="400" y="630" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="655" text-anchor="middle" font-size="11">
+<tspan x="520" dy="-3">พิมพ์ &quot;จบการทำงาน&quot; แล้ว return</tspan>
+<tspan x="520" dy="14">(ไม่ปรับปรุง current)</tspan>
+</text>
+<rect x="400" y="1030" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="1055" text-anchor="middle" font-size="11">
+<tspan x="520" dy="-3">ข้ามการประมวลผล</tspan>
+<tspan x="520" dy="14">ไม่ปรับปรุง current</tspan>
+</text>
+<polygon points="370,190 676,190 690,204 690,308 370,308" fill="#FFF8DC" stroke="#D6B656"/>
+<path d="M676,190 L676,204 L690,204" fill="none" stroke="#D6B656"/>
+<text x="378" y="206" font-size="10.5" font-weight="bold">quantity_turnAround.txt</text>
+<text x="378" y="220" font-size="10.5">quantity = จำนวนวันที่จะประมวลผลทั้งหมด</text>
+<text x="378" y="234" font-size="10.5">current  = วันที่ประมวลผล ปัจจุบัน</text>
+<text x="378" y="248" font-size="10.5">process  = จำนวน Process ทั้งหมด</text>
+<text x="378" y="262" font-size="10.5">close = count / (quantity - current + 1)</text>
+<text x="378" y="276" font-size="10.5">sub = close / totalProcess</text>
+<text x="378" y="290" font-size="10.5">path: D:/autoprocess/auto_in/turnAround</text>
+<polygon points="370,1090 676,1090 690,1104 690,1218 370,1218" fill="#FFF8DC" stroke="#D6B656"/>
+<path d="M676,1090 L676,1104 L690,1104" fill="none" stroke="#D6B656"/>
+<text x="378" y="1106" font-size="10.5" font-weight="bold">เชื่อมต่อ SAP เพื่ออะไร?</text>
+<text x="378" y="1120" font-size="10.5">ดึงรายการเคลื่อนไหวสต็อกบ้าน (goods movement)</text>
+<text x="378" y="1134" font-size="10.5">BAPI: BAPI_GOODSMVT_GETITEMS</text>
+<text x="378" y="1148" font-size="10.5">ผ่าน CallBapiGoodSmvt</text>
+<text x="378" y="1162" font-size="10.5">   .getDataBapiGoodsmvtGetitems()</text>
+<text x="378" y="1176" font-size="10.5">ช่วง PstngDateRa = beginDate..toDate (BT)</text>
+<text x="378" y="1190" font-size="10.5">MaterialRa = material_number ของสัญญา</text>
+<text x="378" y="1204" font-size="10.5">เปิด connection ครั้งเดียว ใช้ซ้ำทุก record</text>
+</svg>
+</div>
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="790" height="1310" viewBox="0 0 790 1310" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessTurnAround Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;790&quot; pageHeight=&quot;1310&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่ม: 1 record จาก ct_contract&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;70&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;material_number ต่างจากแถวก่อน? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;90&quot; y=&quot;120&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;เรียก SAP BAPI_GOODSMVT_GETITEMS ช่วง beginDate .. toDate&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;70&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;เรียก SAP สำเร็จ? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;90&quot; y=&quot;320&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;มีรายการเคลื่อนไหว? (VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;90&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;วนทีละรายการ movement item&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;70&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;moveType ต่างจาก รายการก่อน? (VR-07)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;90&quot; y=&quot;620&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;อ่าน stock_type จาก DM_STOCK_MOVEMENT&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;70&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;stock_type = &amp;#x27;1&amp;#x27; ? (BR-09)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;90&quot; y=&quot;820&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;stock_type = &amp;#x27;2&amp;#x27; ? (BR-09)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;90&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;stock_type อื่น (เช่น &amp;#x27;9&amp;#x27;) ไม่บันทึก RFG1/RFG2 (VR-08)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;70&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;insert DM_TR_RFG_TMP ทุกกรณี (BR-10)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;70&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;item / record ถัดไป&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;70&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s1&quot; value=&quot;ข้าม record นี้ ไม่เรียก SAP ซ้ำ&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;130&quot; width=&quot;270&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s2&quot; value=&quot;continue ไปสัญญาถัดไป (ไม่มีข้อความแจ้ง)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;330&quot; width=&quot;270&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s3&quot; value=&quot;ไม่ทำอะไร ไป record ถัดไป&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;430&quot; width=&quot;270&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s4&quot; value=&quot;ข้าม movement item นี้&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;630&quot; width=&quot;270&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p1&quot; value=&quot;insert DM_TR_RFG1 + update ret_date ของ RFG2 และ RFG3&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;830&quot; width=&quot;270&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p2&quot; value=&quot;insert DM_TR_RFG2 + update ret_date ของ RFG1&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;930&quot; width=&quot;270&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ต่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ซ้ำ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;s1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;Exception&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;s2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;s3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;ต่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;ซ้ำ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;s4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;p1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;p2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p1&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p2&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<path d="M200,70 L200,116" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,190 L200,216" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M310,155 L456,155" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,270 L200,316" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,390 L200,416" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M310,355 L456,355" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,490 L200,516" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M310,455 L456,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,570 L200,616" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,690 L200,716" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M310,655 L456,655" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,770 L200,816" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,890 L200,916" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M310,855 L456,855" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,990 L200,1016" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M310,955 L456,955" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,1070 L200,1116" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M200,1170 L200,1216" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M730,855 L750,855 L750,1135 L334,1135" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M660,980 L660,1152 L334,1152" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="209" y="194" width="34" height="15" fill="#ffffff" stroke="none"/>
+<text x="212" y="205" font-size="11" fill="#444">ต่าง</text>
+<rect x="367" y="136" width="27" height="15" fill="#ffffff" stroke="none"/>
+<text x="370" y="147" font-size="11" fill="#444">ซ้ำ</text>
+<rect x="209" y="394" width="48" height="15" fill="#ffffff" stroke="none"/>
+<text x="212" y="405" font-size="11" fill="#444">สำเร็จ</text>
+<rect x="347" y="336" width="69" height="15" fill="#ffffff" stroke="none"/>
+<text x="350" y="347" font-size="11" fill="#444">Exception</text>
+<rect x="209" y="494" width="20" height="15" fill="#ffffff" stroke="none"/>
+<text x="212" y="505" font-size="11" fill="#444">มี</text>
+<rect x="367" y="436" width="41" height="15" fill="#ffffff" stroke="none"/>
+<text x="370" y="447" font-size="11" fill="#444">ไม่มี</text>
+<rect x="209" y="694" width="34" height="15" fill="#ffffff" stroke="none"/>
+<text x="212" y="705" font-size="11" fill="#444">ต่าง</text>
+<rect x="367" y="636" width="27" height="15" fill="#ffffff" stroke="none"/>
+<text x="370" y="647" font-size="11" fill="#444">ซ้ำ</text>
+<rect x="209" y="894" width="48" height="15" fill="#ffffff" stroke="none"/>
+<text x="212" y="905" font-size="11" fill="#444">ไม่ใช่</text>
+<rect x="367" y="836" width="27" height="15" fill="#ffffff" stroke="none"/>
+<text x="370" y="847" font-size="11" fill="#444">ใช่</text>
+<rect x="209" y="994" width="48" height="15" fill="#ffffff" stroke="none"/>
+<text x="212" y="1005" font-size="11" fill="#444">ไม่ใช่</text>
+<rect x="367" y="936" width="27" height="15" fill="#ffffff" stroke="none"/>
+<text x="370" y="947" font-size="11" fill="#444">ใช่</text>
+<rect x="70" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="200" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">เริ่ม: 1 record จาก ct_contract</text>
+<polygon points="200,120 310,155 200,190 90,155" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="200" y="155" text-anchor="middle" font-size="11"><tspan x="200" dy="-3">material_number</tspan><tspan x="200" dy="14">ต่างจากแถวก่อน? (VR-04)</tspan></text>
+<rect x="70" y="220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="200" y="245" text-anchor="middle" font-size="11"><tspan x="200" dy="-3">เรียก SAP BAPI_GOODSMVT_GETITEMS</tspan><tspan x="200" dy="14">ช่วง beginDate .. toDate</tspan></text>
+<polygon points="200,320 310,355 200,390 90,355" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="200" y="355" text-anchor="middle" dominant-baseline="central" font-size="12">เรียก SAP สำเร็จ? (VR-05)</text>
+<polygon points="200,420 310,455 200,490 90,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="200" y="455" text-anchor="middle" dominant-baseline="central" font-size="12">มีรายการเคลื่อนไหว? (VR-06)</text>
+<rect x="70" y="520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="200" y="545" text-anchor="middle" dominant-baseline="central" font-size="12">วนทีละรายการ movement item</text>
+<polygon points="200,620 310,655 200,690 90,655" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="200" y="655" text-anchor="middle" font-size="11"><tspan x="200" dy="-3">moveType ต่างจาก</tspan><tspan x="200" dy="14">รายการก่อน? (VR-07)</tspan></text>
+<polygon points="90,720 330,720 310,770 70,770" fill="#fff2cc" stroke="#d6b656"/>
+<text x="200" y="745" text-anchor="middle" font-size="11"><tspan x="200" dy="-3">อ่าน stock_type</tspan><tspan x="200" dy="14">จาก DM_STOCK_MOVEMENT</tspan></text>
+<polygon points="200,820 310,855 200,890 90,855" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="200" y="855" text-anchor="middle" dominant-baseline="central" font-size="12">stock_type = &#x27;1&#x27; ? (BR-09)</text>
+<polygon points="200,920 310,955 200,990 90,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="200" y="955" text-anchor="middle" dominant-baseline="central" font-size="12">stock_type = &#x27;2&#x27; ? (BR-09)</text>
+<rect x="70" y="1020" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="200" y="1045" text-anchor="middle" font-size="11"><tspan x="200" dy="-3">stock_type อื่น (เช่น &#x27;9&#x27;)</tspan><tspan x="200" dy="14">ไม่บันทึก RFG1/RFG2 (VR-08)</tspan></text>
+<rect x="70" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="200" y="1145" text-anchor="middle" font-size="11"><tspan x="200" dy="-3">insert DM_TR_RFG_TMP</tspan><tspan x="200" dy="14">ทุกกรณี (BR-10)</tspan></text>
+<rect x="70" y="1220" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="200" y="1245" text-anchor="middle" dominant-baseline="central" font-size="12">item / record ถัดไป</text>
+<rect x="460" y="130" width="270" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="595" y="155" text-anchor="middle" font-size="11"><tspan x="595" dy="-3">ข้าม record นี้</tspan><tspan x="595" dy="14">ไม่เรียก SAP ซ้ำ</tspan></text>
+<rect x="460" y="330" width="270" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="595" y="355" text-anchor="middle" font-size="11"><tspan x="595" dy="-3">continue ไปสัญญาถัดไป</tspan><tspan x="595" dy="14">(ไม่มีข้อความแจ้ง)</tspan></text>
+<rect x="460" y="430" width="270" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="595" y="455" text-anchor="middle" font-size="11"><tspan x="595" dy="-3">ไม่ทำอะไร</tspan><tspan x="595" dy="14">ไป record ถัดไป</tspan></text>
+<rect x="460" y="630" width="270" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="595" y="655" text-anchor="middle" dominant-baseline="central" font-size="12">ข้าม movement item นี้</text>
+<rect x="460" y="830" width="270" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="595" y="855" text-anchor="middle" font-size="11"><tspan x="595" dy="-3">insert DM_TR_RFG1 + update</tspan><tspan x="595" dy="14">ret_date ของ RFG2 และ RFG3</tspan></text>
+<rect x="460" y="930" width="270" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="595" y="955" text-anchor="middle" font-size="11"><tspan x="595" dy="-3">insert DM_TR_RFG2 + update</tspan><tspan x="595" dy="14">ret_date ของ RFG1</tspan></text>
+</svg>
+</div>
+      <h3>8.3 Sequence (Batch &harr; Engine &harr; DB &harr; SAP &harr; File)</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1220" height="944" viewBox="0 0 1220 944" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessTurnAround Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1220&quot; pageHeight=&quot;944&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;a1&quot; value=&quot;Scheduler&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;21&quot; y=&quot;20&quot; width=&quot;178&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;a2&quot; value=&quot;AutoProcessTurnAround&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;221&quot; y=&quot;20&quot; width=&quot;178&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;a3&quot; value=&quot;quantity_turnAround.txt&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;421&quot; y=&quot;20&quot; width=&quot;178&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;a4&quot; value=&quot;ProcessTurnAroundUtils&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;621&quot; y=&quot;20&quot; width=&quot;178&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;a5&quot; value=&quot;Oracle DB (NHAFE)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;821&quot; y=&quot;20&quot; width=&quot;178&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;a6&quot; value=&quot;SAP (JCO)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1021&quot; y=&quot;20&quot; width=&quot;178&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;1. รัน main(args[0] = processIndex)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a1&quot; target=&quot;a2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;2. readLines(quantity_turnAround.txt)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a2&quot; target=&quot;a3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;3. quantity / current / process&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a3&quot; target=&quot;a2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m4&quot; value=&quot;4. getJDBCConnection() + setAutoCommit(false)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a2&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m5&quot; value=&quot;5. SELECT count(distinct material_number) จาก CT_CONTRACT&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a2&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m6&quot; value=&quot;6. count&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a5&quot; target=&quot;a2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m7&quot; value=&quot;7. SELECT distinct material_number (order by)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a2&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m8&quot; value=&quot;8. material_number ตามจำนวน close&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a5&quot; target=&quot;a2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m9&quot; value=&quot;9. processConnectSap(client/user/ip)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a2&quot; target=&quot;a6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m10&quot; value=&quot;10. allProcess(begin, end, beginDate, toDate, docDate)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a2&quot; target=&quot;a4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m11&quot; value=&quot;11. SELECT สัญญาในช่วง material_number&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m12&quot; value=&quot;12. proj/model/house_no_std/contract_date/sale_price&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a5&quot; target=&quot;a4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m13&quot; value=&quot;13. BAPI_GOODSMVT_GETITEMS (PstngDateRa BT, MaterialRa)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m14&quot; value=&quot;14. GOODSMVT_ITEMS: PstngDate, Plant, MoveType, StgeLoc&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a6&quot; target=&quot;a4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m15&quot; value=&quot;15. SELECT stock_type FROM DM_STOCK_MOVEMENT&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m16&quot; value=&quot;16. stock_type (&amp;#x27;1&amp;#x27; / &amp;#x27;2&amp;#x27; / &amp;#x27;9&amp;#x27;)&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a5&quot; target=&quot;a4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m17&quot; value=&quot;17. [stock_type=&amp;#x27;1&amp;#x27;] INSERT DM_TR_RFG1 + UPDATE ret_date RFG2, RFG3&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m18&quot; value=&quot;18. [stock_type=&amp;#x27;2&amp;#x27;] INSERT DM_TR_RFG2 + UPDATE ret_date RFG1&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m19&quot; value=&quot;19. INSERT DM_TR_RFG_TMP (ทุกกรณี)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m20&quot; value=&quot;20. disConnectSap()&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m21&quot; value=&quot;21. closeResources(con) - ไม่มี commit() ในโค้ด&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m22&quot; value=&quot;22. return&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a4&quot; target=&quot;a2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m23&quot; value=&quot;23. writeFile current+1&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a2&quot; target=&quot;a3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m24&quot; value=&quot;24. processDisConnectSap()&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;a2&quot; target=&quot;a6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<line x1="110" y1="64" x2="110" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="310" y1="64" x2="310" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="510" y1="64" x2="510" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="710" y1="64" x2="710" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="910" y1="64" x2="910" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="1110" y1="64" x2="1110" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<path d="M113,112 L306,112" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="113.75" y="95" width="192.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="210" y="106" text-anchor="middle" font-size="10" fill="#333">1. รัน main(args[0] = processIndex)</text>
+<path d="M313,146 L506,146" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="308.25" y="129" width="203.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="410" y="140" text-anchor="middle" font-size="10" fill="#333">2. readLines(quantity_turnAround.txt)</text>
+<path d="M507,180 L314,180" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="324.75" y="163" width="170.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="410" y="174" text-anchor="middle" font-size="10" fill="#333">3. quantity / current / process</text>
+<path d="M313,214 L906,214" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="486.25" y="197" width="247.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="610" y="208" text-anchor="middle" font-size="10" fill="#333">4. getJDBCConnection() + setAutoCommit(false)</text>
+<path d="M313,248 L906,248" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="453.25" y="231" width="313.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="610" y="242" text-anchor="middle" font-size="10" fill="#333">5. SELECT count(distinct material_number) จาก CT_CONTRACT</text>
+<path d="M907,282 L314,282" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="588" y="265" width="44" height="14" fill="#ffffff" stroke="none"/>
+<text x="610" y="276" text-anchor="middle" font-size="10" fill="#333">6. count</text>
+<path d="M313,316 L906,316" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="486.25" y="299" width="247.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="610" y="310" text-anchor="middle" font-size="10" fill="#333">7. SELECT distinct material_number (order by)</text>
+<path d="M907,350 L314,350" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="519.25" y="333" width="181.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="610" y="344" text-anchor="middle" font-size="10" fill="#333">8. material_number ตามจำนวน close</text>
+<path d="M313,384 L1106,384" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="611" y="367" width="198" height="14" fill="#ffffff" stroke="none"/>
+<text x="710" y="378" text-anchor="middle" font-size="10" fill="#333">9. processConnectSap(client/user/ip)</text>
+<path d="M313,418 L706,418" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="361.5" y="401" width="297" height="14" fill="#ffffff" stroke="none"/>
+<text x="510" y="412" text-anchor="middle" font-size="10" fill="#333">10. allProcess(begin, end, beginDate, toDate, docDate)</text>
+<path d="M713,452 L906,452" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="705.5" y="435" width="209" height="14" fill="#ffffff" stroke="none"/>
+<text x="810" y="446" text-anchor="middle" font-size="10" fill="#333">11. SELECT สัญญาในช่วง material_number</text>
+<path d="M907,486 L714,486" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="667" y="469" width="286" height="14" fill="#ffffff" stroke="none"/>
+<text x="810" y="480" text-anchor="middle" font-size="10" fill="#333">12. proj/model/house_no_std/contract_date/sale_price</text>
+<path d="M713,520 L1106,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="758.75" y="503" width="302.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="910" y="514" text-anchor="middle" font-size="10" fill="#333">13. BAPI_GOODSMVT_GETITEMS (PstngDateRa BT, MaterialRa)</text>
+<path d="M1107,554 L714,554" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="758.75" y="537" width="302.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="910" y="548" text-anchor="middle" font-size="10" fill="#333">14. GOODSMVT_ITEMS: PstngDate, Plant, MoveType, StgeLoc</text>
+<path d="M713,588 L906,588" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="689" y="571" width="242" height="14" fill="#ffffff" stroke="none"/>
+<text x="810" y="582" text-anchor="middle" font-size="10" fill="#333">15. SELECT stock_type FROM DM_STOCK_MOVEMENT</text>
+<path d="M907,622 L714,622" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="722" y="605" width="176" height="14" fill="#ffffff" stroke="none"/>
+<text x="810" y="616" text-anchor="middle" font-size="10" fill="#333">16. stock_type (&#x27;1&#x27; / &#x27;2&#x27; / &#x27;9&#x27;)</text>
+<path d="M713,656 L906,656" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="625.75" y="639" width="368.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="810" y="650" text-anchor="middle" font-size="10" fill="#333">17. [stock_type=&#x27;1&#x27;] INSERT DM_TR_RFG1 + UPDATE ret_date RFG2, RFG3</text>
+<path d="M713,690 L906,690" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="642.25" y="673" width="335.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="810" y="684" text-anchor="middle" font-size="10" fill="#333">18. [stock_type=&#x27;2&#x27;] INSERT DM_TR_RFG2 + UPDATE ret_date RFG1</text>
+<path d="M713,724 L906,724" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="716.5" y="707" width="187" height="14" fill="#ffffff" stroke="none"/>
+<text x="810" y="718" text-anchor="middle" font-size="10" fill="#333">19. INSERT DM_TR_RFG_TMP (ทุกกรณี)</text>
+<path d="M713,758 L1106,758" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="857.75" y="741" width="104.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="910" y="752" text-anchor="middle" font-size="10" fill="#333">20. disConnectSap()</text>
+<path d="M713,792 L906,792" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="680.75" y="775" width="258.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="810" y="786" text-anchor="middle" font-size="10" fill="#333">21. closeResources(con) - ไม่มี commit() ในโค้ด</text>
+<path d="M707,826 L314,826" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="482.5" y="809" width="55" height="14" fill="#ffffff" stroke="none"/>
+<text x="510" y="820" text-anchor="middle" font-size="10" fill="#333">22. return</text>
+<path d="M313,860 L506,860" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="346.75" y="843" width="126.5" height="14" fill="#ffffff" stroke="none"/>
+<text x="410" y="854" text-anchor="middle" font-size="10" fill="#333">23. writeFile current+1</text>
+<path d="M313,894 L1106,894" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="638.5" y="877" width="143" height="14" fill="#ffffff" stroke="none"/>
+<text x="710" y="888" text-anchor="middle" font-size="10" fill="#333">24. processDisConnectSap()</text>
+<rect x="21" y="20" width="178" height="44" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="110" y="42" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="bold">Scheduler</text>
+<rect x="221" y="20" width="178" height="44" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="310" y="42" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="bold">AutoProcessTurnAround</text>
+<rect x="421" y="20" width="178" height="44" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="510" y="42" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="bold">quantity_turnAround.txt</text>
+<rect x="621" y="20" width="178" height="44" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="710" y="42" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="bold">ProcessTurnAroundUtils</text>
+<rect x="821" y="20" width="178" height="44" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="910" y="42" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="bold">Oracle DB (NHAFE)</text>
+<rect x="1021" y="20" width="178" height="44" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1110" y="42" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="bold">SAP (JCO)</text>
+</svg>
+</div>
+      <p class="note">ไฟล์ <code>.svg</code> ทั้งสามในโฟลเดอร์เดียวกับเอกสารนี้เป็นไฟล์ draw.io ที่แก้ไขได้ (ฝัง XML ไว้ใน attribute <code>content</code>) เปิดแก้ไขได้ด้วย draw.io หรือ VS Code extension "Draw.io Integration"</p>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:70px">ID</th><th style="width:200px">คำอธิบาย</th><th style="width:230px">Pre-condition</th><th style="width:230px">Steps</th><th>Expected result</th><th style="width:80px">ชนิด</th><th style="width:110px">Covers</th></tr>
+
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+          <td>ประมวลผลบ้าน 1 หลังที่มีการเคลื่อนไหว stock_type = '1' ครบวงจร</td>
+          <td>มีสัญญา <code>contract_type_code='20'</code>, <code>ct_status_code='A01'</code> และ SAP มีรายการ <code>MoveType='343'</code> ในช่วง <code>beginDate</code>–<code>toDate</code> ; ไฟล์ควบคุมมี <code>quantity=1, current=1, process=1</code></td>
+          <td>รัน <code>AutoProcessTurnAround 1</code></td>
+          <td>เพิ่มแถวใน <code>DM_TR_RFG1</code> โดย <code>sale_date</code> = <code>contract_date</code> ของสัญญา, <code>posting_date</code> = วันที่จาก SAP, <code>ret_date</code> เป็น <code>NULL</code> ; แถวเดิมของบ้านหลังนี้ใน <code>DM_TR_RFG2</code> และ <code>DM_TR_RFG3</code> ที่ <code>ret_date IS NULL</code> ถูกเติม <code>ret_date</code> ; เพิ่มแถวใน <code>DM_TR_RFG_TMP</code> ; ไฟล์ควบคุม <code>current</code> เปลี่ยนเป็น 1 (เพราะ <code>current == quantity</code>)</td>
+          <td>Positive</td><td>BR-01, BR-09, BR-10, BR-11, BR-12, BR-14, BR-16</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+          <td>ประมวลผลการเคลื่อนไหว stock_type = '2'</td>
+          <td>SAP มีรายการ <code>MoveType='344'</code> ของบ้านหลังที่มีสัญญาเข้าเงื่อนไข BR-01</td>
+          <td>รัน <code>AutoProcessTurnAround 1</code></td>
+          <td>เพิ่มแถวใน <code>DM_TR_RFG2</code> โดย <code>sale_date</code> = <code>posting_date</code> (ไม่ใช่ <code>contract_date</code>) ; แถวเดิมใน <code>DM_TR_RFG1</code> ที่ <code>ret_date IS NULL</code> ถูกปิด ; <code>DM_TR_RFG3</code> ไม่ถูกแตะ</td>
+          <td>Positive</td><td>BR-09, BR-11, BR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+          <td>การเคลื่อนไหวที่ stock_type ไม่ใช่ '1' หรือ '2'</td>
+          <td>SAP คืนรายการที่ <code>MoveType</code> มี <code>stock_type='9'</code> (เช่นรหัส <code>101</code>)</td>
+          <td>รัน batch แล้วตรวจ 3 ตาราง</td>
+          <td>ไม่มีแถวใหม่ใน <code>DM_TR_RFG1</code>/<code>DM_TR_RFG2</code> และไม่มี <code>ret_date</code> ใดถูกเปลี่ยน แต่มีแถวใหม่ใน <code>DM_TR_RFG_TMP</code> พร้อม <code>move_type</code> ของรายการนั้น</td>
+          <td>Negative</td><td>VR-08, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+          <td>ไม่พบสัญญาที่เข้าเงื่อนไข</td>
+          <td>ไม่มีแถวใดใน <code>CT_CONTRACT</code> ที่ <code>contract_type_code in ('50','20')</code> และ <code>ct_status_code in ('A01','A03','A05')</code> (เช่นทดสอบบนฐานข้อมูลเปล่า)</td>
+          <td>รัน <code>AutoProcessTurnAround 1</code></td>
+          <td>batch หยุด ; log มีข้อความ <code>ค้นไม่พบสัญญา ที่จะทำการประมวลผล</code> ; ไม่มีข้อมูลถูกบันทึก ; <code>current</code> ในไฟล์ควบคุมไม่เปลี่ยน</td>
+          <td>Negative</td><td>VR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+          <td>สั่งรัน Process ลำดับที่เกินจำนวนที่กำหนด</td>
+          <td>ไฟล์ควบคุมมี <code>process=3</code> และมีสัญญาเข้าเงื่อนไขมากกว่า 3 รายการ</td>
+          <td>รัน <code>AutoProcessTurnAround 4</code></td>
+          <td>พิมพ์ <code>------- Process ที่จะทำงาน เกินกว่าจำนวน Process ทั้งหมดที่กำหนด ------</code> และ <code>------------------------- จบการทำงาน --------------------------</code> ; จบแบบปกติไม่มี exception ; ไม่มีการเรียก SAP ; <code>current</code> ไม่เปลี่ยน</td>
+          <td>Negative</td><td>VR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+          <td>วันที่ประมวลผลเกินจำนวนวันที่กำหนด</td>
+          <td>ไฟล์ควบคุมมี <code>quantity=20</code> แต่ <code>current=21</code></td>
+          <td>รัน <code>AutoProcessTurnAround 1</code></td>
+          <td><code>close = 0</code> ; ไม่มีการเชื่อมต่อ SAP ; ไม่มีแถวใหม่ในทุกตาราง ; <code>current</code> ยังคงเป็น 21 (ไม่ถูกเลื่อน ทำให้ค้างสถานะนี้ตลอดไปจนกว่าจะแก้ไฟล์)</td>
+          <td>Negative</td><td>VR-03, BR-03, BR-14</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+          <td>บ้านหลังเดียวกันมีหลายสัญญา</td>
+          <td>มีสัญญา 2 ฉบับที่ <code>material_number</code> เดียวกัน และทั้งคู่เข้าเงื่อนไข BR-01</td>
+          <td>รัน batch แล้วนับจำนวนครั้งที่เรียก SAP (ตรวจจาก log ของ <code>CallBapiGoodSmvt</code> หรือ <code>SAP_BAPI_LOG</code>)</td>
+          <td>SAP ถูกเรียกเพียง 1 ครั้งสำหรับบ้านหลังนั้น (แถวที่สองถูกข้ามด้วย <code>material2</code>) ; ข้อมูลที่บันทึกมาจากสัญญาฉบับแรกตามลำดับ <code>order by a.material_number</code></td>
+          <td>Positive</td><td>BR-08, VR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+          <td>เชื่อมต่อ SAP ครั้งแรกไม่สำเร็จ</td>
+          <td>ใส่ <code>ipSever</code> ที่ติดต่อไม่ได้ (หรือปิดการเข้าถึง SAP ทั้งหมด) แต่มีสัญญาเข้าเงื่อนไขและมีช่วงงานให้ประมวลผล</td>
+          <td>รัน <code>AutoProcessTurnAround 1</code> แล้วตรวจ log และตาราง</td>
+          <td>batch หยุดที่ <code>pb.processConnectSap()</code> ก่อนเรียก engine ; log <code>เกิดข้อผิดพลาด : </code> จาก catch ชั้นนอก (ขณะนั้น connection ยังเปิดอยู่ <code>con.rollback()</code> จึงทำงานได้ปกติ) ; ไม่มีแถวใหม่ในทุกตาราง ; <strong><code>current</code> ไม่ถูกเลื่อน</strong> จึงรันซ้ำวันเดิมได้</td>
+          <td>Negative</td><td>BR-05, BR-14, VR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08.1</span></td>
+          <td>เชื่อมต่อ SAP ได้ แต่การเรียก BAPI รายบ้านล้มเหลว</td>
+          <td>เชื่อมต่อ SAP สำเร็จ แต่ทำให้ <code>BAPI_GOODSMVT_GETITEMS</code> คืน <code>RETURN</code> type <code>E</code>/<code>A</code> หรือ SAP หลุดระหว่างรัน</td>
+          <td>รัน batch แล้วตรวจ log และตาราง</td>
+          <td>ทุก record ถูกข้ามโดย<u>ไม่มีข้อความใดจาก batch เอง</u> (มีเพียง log ของ <code>CallBapiGoodSmvt</code>: <code>Error while execute getDataBapiGoodsmvtGetitems</code> และข้อความ <code>เกิดข้อผิดพลาดจาก SAP  </code>) ; ไม่มีแถวใหม่ในทุกตาราง ; batch จบแบบปกติและ <strong><code>current</code> ถูกเลื่อน</strong> เหมือนประมวลผลสำเร็จ (จุดที่ต้องยืนยันกับผู้ใช้ — Remarks ข้อ 1)</td>
+          <td>Negative</td><td>VR-05, BR-14</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+          <td>บ้านไม่มีรายการเคลื่อนไหวในช่วงวันที่</td>
+          <td>สัญญาเข้าเงื่อนไข แต่ SAP ไม่มี goods movement ของบ้านหลังนั้นในช่วง <code>beginDate</code>–<code>toDate</code></td>
+          <td>รัน batch</td>
+          <td>ไม่มีแถวใหม่ในทุกตาราง สำหรับบ้านหลังนั้น ; batch ทำงานต่อกับบ้านหลังถัดไปตามปกติ</td>
+          <td>Negative</td><td>VR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+          <td>รายการเคลื่อนไหวชนิดเดียวกันติดกัน</td>
+          <td>SAP คืนรายการ 3 รายการเรียงกันเป็น <code>343</code>, <code>343</code>, <code>344</code></td>
+          <td>รัน batch แล้วนับแถวใน <code>DM_TR_RFG_TMP</code></td>
+          <td>บันทึกเพียง 2 แถว (<code>343</code> ครั้งเดียว และ <code>344</code>) — รายการ <code>343</code> ตัวที่สองถูกข้าม</td>
+          <td>Negative</td><td>VR-07, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+          <td>ช่วงวันที่ที่ส่งเข้า SAP ถูกต้อง</td>
+          <td>ตั้งวันที่เครื่องเป็น 11/09/2026</td>
+          <td>รัน batch โดยเปิด debug log ของ <code>CallBapiGoodSmvt</code> (หรือดู <code>SAP_BAPI_LOG</code>)</td>
+          <td>ค่าที่ส่งเข้า SAP คือ <code>PstngDateRaLow = 20260811</code>, <code>PstngDateRaHigh = 20260911</code>, <code>PstngDateRaOption = BT</code>, <code>PstngDateRaSign = I</code></td>
+          <td>Positive</td><td>BR-02, BR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+          <td>ข้ามปี: รันในเดือนมกราคม</td>
+          <td>ตั้งวันที่เครื่องเป็น 15/01/2027</td>
+          <td>รัน batch แล้วตรวจค่าที่ส่งเข้า SAP</td>
+          <td><code>beginDate = 20261215</code> (ลดปีลง 1 และเปลี่ยนเดือนเป็น 12) ; <code>toDate = 20270115</code></td>
+          <td>Positive</td><td>BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+          <td>วันที่ต้นช่วงไม่มีจริงในปฏิทิน</td>
+          <td>ตั้งวันที่เครื่องเป็น 31/03/2026 (เดือนก่อนหน้าคือกุมภาพันธ์ซึ่งมี 28 วัน)</td>
+          <td>รัน batch แล้วตรวจค่าที่ SAP ได้รับจริง</td>
+          <td>โปรแกรมสร้าง <code>beginDate = 20260231</code> แล้ว <code>SimpleDateFormat</code> แบบ lenient แปลงเป็น <strong>03/03/2026</strong> ช่วงที่ถามจึงเป็น 03/03–31/03 แทนที่จะเป็น 28/02–31/03 (รายการของ 28/02–02/03 หายไป) — ยืนยันพฤติกรรมที่ต้องการกับผู้ใช้</td>
+          <td>Negative</td><td>BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-14</span></td>
+          <td>โควตางานต่อวันเพิ่มขึ้นตามวันที่เหลือ</td>
+          <td>มีสัญญาเข้าเงื่อนไข 100 รายการ ; ไฟล์ควบคุม <code>quantity=10, process=1</code></td>
+          <td>รันวันละครั้ง ตั้งแต่ <code>current=1</code> ถึง <code>current=10</code> แล้วดูข้อความที่พิมพ์</td>
+          <td>วันที่ 1 ได้ <code>close=10</code> (100/10), วันที่ 2 ได้ 11 (100/9), ... วันที่ 10 ได้ 100 (100/1) ; ข้อความ <code>----- จำนวนทั้งหมด ที่ต้องทำการประมวลผล ในวันที่ [n] จำนวน [close] สัญญา -----</code> ตรงกับค่าที่คำนวณ ; หลังวันที่ 10 ค่า <code>current</code> กลับเป็น 1</td>
+          <td>Positive</td><td>BR-03, BR-14</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-15</span></td>
+          <td>การแบ่งงานระหว่างหลาย Process</td>
+          <td>ไฟล์ควบคุม <code>process=3</code> และโควตาวันนั้น <code>close=10</code></td>
+          <td>รัน <code>AutoProcessTurnAround 1</code>, <code>2</code>, <code>3</code> แล้วเทียบช่วง <code>material_number</code> ที่แต่ละ Process ทำ</td>
+          <td>ข้อความ <code>----- Process ที่ [1 - 2] Process ละ [3] สัญญา -----</code> และ <code>----- Process สุดท้าย Process ที่ [3] จำนวน [4] สัญญา -----</code> ; Process ที่ 3 รับเศษที่เหลือ</td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-16</span></td>
+          <td>โควตาน้อยกว่าจำนวน Process</td>
+          <td>มีสัญญาเข้าเงื่อนไขจำนวนมาก (ผ่านเงื่อนไข <code>count &gt;= totalProcess</code>) แต่โควตาวันนั้น <code>close=2</code> ขณะที่ <code>process=5</code></td>
+          <td>รัน <code>AutoProcessTurnAround 3</code></td>
+          <td>เกิด <code>IndexOutOfBoundsException</code> ; log <code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code> ; <code>current</code> ไม่ถูกเลื่อน — ยืนยันกับผู้ใช้ว่าระบบใหม่ควรป้องกันหรือคงพฤติกรรมเดิม</td>
+          <td>Negative</td><td>VR-15, BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-17</span></td>
+          <td>ไม่ส่ง argument</td>
+          <td>-</td>
+          <td>รัน <code>AutoProcessTurnAround</code> โดยไม่ใส่ argument</td>
+          <td>log <code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code> พร้อม <code>ArrayIndexOutOfBoundsException</code> ; ไม่มีการเชื่อมต่อฐานข้อมูลหรือ SAP</td>
+          <td>Negative</td><td>VR-14</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-18</span></td>
+          <td>ไม่มีไฟล์ควบคุม</td>
+          <td>ลบ/เปลี่ยนชื่อไฟล์ <code>D:/autoprocess/auto_in/turnAround/quantity_turnAround.txt</code></td>
+          <td>รัน <code>AutoProcessTurnAround 1</code></td>
+          <td>log <code>เกิดข้อผิดพลาด ในการอ่าน File กำหนดจำนวนวันในการประมวลผล : </code> ; batch หยุดก่อนเปิด connection ฐานข้อมูล</td>
+          <td>Negative</td><td>VR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-19</span></td>
+          <td>ไฟล์ควบคุมเขียนกลับไม่ได้</td>
+          <td>ตั้งไฟล์ <code>quantity_turnAround.txt</code> เป็น read-only ; มีงานให้ประมวลผล</td>
+          <td>รัน batch แล้วตรวจ log และตาราง</td>
+          <td>ข้อมูลใน <code>DM_TR_RFG*</code> ถูกบันทึกครบ ; log <code>เกิดข้อผิดพลาดในการอ่าน File</code> ; <code>current</code> ในไฟล์ไม่เปลี่ยน ทำให้รอบถัดไปประมวลผลวันเดิมซ้ำ</td>
+          <td>Negative</td><td>VR-13</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-20</span></td>
+          <td>insert DM_TR_RFG1 ล้มเหลว ไม่หยุด batch</td>
+          <td>จำลองความผิดพลาด เช่นทำให้คอลัมน์ <code>DM_TR_RFG1.house_no_std</code> สั้นกว่าข้อมูลจริง หรือสร้าง constraint ที่ทำให้ insert ไม่ผ่าน</td>
+          <td>รัน batch ที่มีรายการ <code>stock_type='1'</code></td>
+          <td>log <code>Error in insertDmTrRfg1 : </code> ; ไม่มีแถวใหม่ใน <code>DM_TR_RFG1</code> ; แต่ <code>DM_TR_RFG2</code>/<code>DM_TR_RFG3</code> <u>ยังถูกปิด <code>ret_date</code></u> และ <code>DM_TR_RFG_TMP</code> ยังมีแถวใหม่ ; batch ทำงานต่อจนจบ (ข้อมูลไม่สอดคล้องกัน — จุดที่ต้องยืนยัน)</td>
+          <td>Negative</td><td>VR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-21</span></td>
+          <td>insert DM_TR_RFG_TMP ล้มเหลว หยุด batch</td>
+          <td>จำลองความผิดพลาดของการ insert <code>DM_TR_RFG_TMP</code></td>
+          <td>รัน batch</td>
+          <td>log <code>เกิดข้อผิดพลาด : </code> ; batch หยุด ; <code>current</code> ไม่ถูกเลื่อน (ต่างจาก TC-20 อย่างชัดเจน)</td>
+          <td>Negative</td><td>VR-10, VR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-22</span></td>
+          <td>รันซ้ำวันเดียวกันหรือข้ามวันแล้วเจอข้อมูลซ้ำ</td>
+          <td>รัน batch สำเร็จแล้ว 1 ครั้ง โดยมีบ้านที่มีการเคลื่อนไหว</td>
+          <td>รัน batch ซ้ำอีกครั้งด้วยเงื่อนไขเดิม (หรือรันวันถัดไปซึ่งโควตาครอบคลุมบ้านชุดเดิม) แล้วนับแถว</td>
+          <td>มีแถวซ้ำเพิ่มใน <code>DM_TR_RFG_TMP</code> / <code>DM_TR_RFG1</code> / <code>DM_TR_RFG2</code> ด้วย <code>material_number</code> + <code>move_type</code> + <code>posting_date</code> ชุดเดิม เพราะไม่มีการตรวจข้อมูลที่มีอยู่แล้ว (ข้อมูลปัจจุบันยืนยันพฤติกรรมนี้ — <code>DM_TR_RFG_TMP</code> มี 177,915 แถว แต่ไม่ซ้ำเพียง 168,196 ชุด) — จุดที่ต้องยืนยันกับผู้ใช้</td>
+          <td>Negative</td><td>BR-04, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-23</span></td>
+          <td>ไม่มีการหยุดรอ Process อื่น</td>
+          <td>ไฟล์ควบคุม <code>process=2</code> และมีงานให้ประมวลผล</td>
+          <td>รัน batch แล้วดูเวลาในข้อความสองบรรทัดที่พิมพ์</td>
+          <td>เวลาใน <code>เริ่มต้นหยุดรอให้ Process อื่นๆ ...</code> และ <code>จบการหยุดรอ Process อื่นๆ ...</code> เป็นเวลาเดียวกัน (ไม่มีการรอ 90 วินาที เพราะ <code>Thread.sleep</code> ถูก comment)</td>
+          <td>Negative</td><td>BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-24</span></td>
+          <td>DM_TR_RFG3 ไม่มีแถวใหม่</td>
+          <td>มีรายการ <code>stock_type='1'</code> ให้ประมวลผล</td>
+          <td>รัน batch แล้วนับแถวใน <code>DM_TR_RFG3</code> ก่อน/หลัง</td>
+          <td>จำนวนแถวไม่เปลี่ยน มีเพียง <code>ret_date</code> ของแถวเดิมที่ <code>ret_date IS NULL</code> ถูกเติม</td>
+          <td>Negative</td><td>BR-15</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-25</span></td>
+          <td>การเลือกเครื่อง SAP ต่อ Process</td>
+          <td>ตั้ง <code>ipSever</code> เป็น 2 IP (เช่น <code>10.0.0.1,10.0.0.2</code>) ; ไฟล์ควบคุม <code>process=3</code> ; มีงานให้ประมวลผลทุก Process</td>
+          <td>รัน <code>AutoProcessTurnAround 1</code>, <code>2</code>, <code>3</code> แล้วดูว่าแต่ละ Process เชื่อมต่อไป IP ใด (จาก log การเชื่อมต่อ SAP)</td>
+          <td>Process 1: <code>ceil(1&times;2/3) = 1</code> ได้ <code>ipServers[0]</code> = <code>10.0.0.1</code> ; Process 2: <code>ceil(2&times;2/3) = 2</code> ได้ <code>ipServers[1]</code> = <code>10.0.0.2</code> ; Process 3 เป็น Process สุดท้ายจึงใช้ IP ตัวสุดท้ายเสมอ = <code>10.0.0.2</code></td>
+          <td>Positive</td><td>BR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-26</span></td>
+          <td>โควตาทำให้แต่ละ Process ได้งานเพียง 1 รายการ</td>
+          <td>ไฟล์ควบคุม <code>process=2</code> และโควตาของวันนั้น <code>close=3</code> (ทำให้ <code>sub=1</code>) โดย <code>count</code> ยังมากกว่า <code>totalProcess</code></td>
+          <td>รัน <code>AutoProcessTurnAround 2</code></td>
+          <td>เกิด <code>IndexOutOfBoundsException</code> เช่นเดียวกับ TC-16 เพราะสร้าง bean ได้เพียงตัวเดียว ; log <code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code> ; <code>current</code> ไม่ถูกเลื่อน</td>
+          <td>Negative</td><td>VR-15, BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-27</span></td>
+          <td>ขอบเขต transaction และการปิดการเชื่อมต่อ</td>
+          <td>มีงานให้ประมวลผลหลายบ้าน ; เปิด SQL trace หรือเฝ้าดู session ของฐานข้อมูล</td>
+          <td>รัน batch แล้วสังเกต (1) จังหวะที่ข้อมูลมองเห็นได้จาก session อื่น (2) ลำดับการเรียก disconnect</td>
+          <td>ข้อมูลทั้งหมดของการรันมองเห็นได้พร้อมกันตอน connection ถูกปิด ไม่ใช่ทยอยเห็นทีละ record (เพราะไม่มี <code>commit()</code> ในโค้ด มีเพียง commit-on-close ของ driver) ; SAP ถูกตัดการเชื่อมต่อสองครั้ง คือ <code>disConnectSap()</code> จาก engine แล้วตามด้วย <code>processDisConnectSap()</code> จาก orchestrator โดยไม่เกิด error ที่ทำให้ batch ล้ม</td>
+          <td>Positive</td><td>BR-13, BR-17</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+      <p>รายการต่อไปนี้เป็นสิ่งที่ต้องยืนยันกับผู้ใช้/ทีม IT ก่อนพัฒนาระบบใหม่ ทั้งหมดเป็นข้อเท็จจริงที่ตรวจสอบแล้วจากซอร์สโค้ดและ/หรือข้อมูลจริง</p>
+      <ol>
+        <li><strong>โปรแกรมประมวลผลข้อมูลชุดเดิมซ้ำทุกครั้งที่รัน</strong> — โควตาของวัน (<code>close</code>) ถูกใช้หยิบ
+        "<code>close</code> รายการแรก" ของผลลัพธ์ที่ <code>order by a.material_number</code> เสมอ (<code>while(closeCount &lt; close &amp;&amp; rs.next())</code>)
+        ไม่มีการข้ามรายการที่ประมวลผลไปแล้ว และไม่มีคอลัมน์ใดถูกเปลี่ยนสถานะเพื่อกันการหยิบซ้ำ (ต่างจาก <code>AutoProcessDue</code> ที่รายการจะหลุดจากเงื่อนไขค้นหาหลังประมวลผล)
+        ประกอบกับ <code>beginDate</code> ที่ย้อนหลัง 1 เดือนเสมอ ทำให้รายการเดิมถูกดึงจาก SAP และบันทึกซ้ำ
+        <br>ข้อมูลจริงยืนยัน: <code>DM_TR_RFG_TMP</code> มี 177,915 แถว แต่ชุด <code>material_number + move_type + posting_date</code> ที่ไม่ซ้ำมีเพียง 168,196 ชุด
+        (สูงสุดพบชุดเดียวกันซ้ำถึง 24 ครั้ง) และ <code>DM_TR_RFG2</code> มี 85,734 แถว แต่ <code>material_number + posting_date</code> ไม่ซ้ำเพียง 63,514 ชุด
+        <br><em>ต้องยืนยัน:</em> ระบบใหม่ควรกันข้อมูลซ้ำ (ตรวจก่อน insert / ใช้ offset ตามวัน) หรือคงพฤติกรรมเดิมไว้</li>
+
+        <li><strong>ไม่มีคำสั่ง <code>commit()</code> ในโปรแกรม</strong> — มี <code>con.setAutoCommit(false)</code> แต่ไม่มี <code>con.commit()</code> ที่ใดเลย
+        การบันทึกข้อมูลเกิดขึ้นได้เพราะ <code>closeResources(con)</code> ปิด connection แล้ว Oracle JDBC driver commit ให้เอง (commit-on-close)
+        <br><em>ต้องยืนยัน:</em> ระบบใหม่ต้องใส่ <code>commit()</code> อย่างชัดเจน และกำหนดขอบเขตว่าจะ commit ต่อ record หรือต่อการรัน</li>
+
+        <li><strong>ตัวแปร <code>StockType</code> และ <code>moveType</code> ไม่ถูก reset</strong> — ทั้งสองประกาศไว้นอกลูป
+        <ul>
+          <li><code>StockType</code>: เมื่อ <code>SELECT stock_type</code> ไม่พบแถว (<code>rsStockType.next()</code> เป็น false) โค้ดไม่ได้ตั้งค่าเป็น null
+          ทำให้ค่ายังคงเป็นของรายการก่อนหน้า และรายการนั้นอาจถูกบันทึกลง RFG ผิดฝั่ง</li>
+          <li><code>moveType</code>: ไม่ถูก reset เมื่อเปลี่ยนไปบ้านหลังใหม่ ทำให้รายการแรกของบ้านหลังใหม่ถูกข้าม ถ้าชนิดการเคลื่อนไหวบังเอิญเท่ากับรายการสุดท้ายของบ้านหลังก่อนหน้า</li>
+        </ul>
+        <em>ต้องยืนยัน:</em> เป็นพฤติกรรมที่ต้องการหรือเป็นข้อบกพร่องที่ต้องแก้ในระบบใหม่</li>
+
+        <li><strong><code>beginDate</code> อาจเป็นวันที่ที่ไม่มีจริง</strong> — สร้างด้วยการต่อสตริง จึงได้ค่าเช่น <code>20260231</code>, <code>20260431</code>
+        ตัวแปลงวันที่ <code>NhaDateTimeUtil.getDateFromGeneralEnglishFormat()</code> ใช้ <code>SimpleDateFormat</code> แบบ lenient (ไม่ได้เรียก <code>setLenient(false)</code>)
+        จึงเลื่อนวันที่ไปข้างหน้าเงียบ ๆ แทนที่จะแจ้ง error ผลคือช่วงที่ถาม SAP สั้นลงโดยไม่มีใครรู้ ประมาณ 7 วันต่อปี
+        <br><em>ต้องยืนยัน:</em> ความตั้งใจคือ "วันเดียวกันของเดือนก่อน" หรือ "ย้อนหลัง 30 วัน" หรือ "ตั้งแต่ต้นเดือนก่อน"</li>
+
+        <li><strong><code>DM_TR_RFG_TMP</code> ไม่เคยถูกล้าง</strong> — คำสั่ง <code>truncate table DM_TR_RFG_TMP</code> และการเรียกใช้
+        (<code>// pstTruncateDMTrRfgTmp.execute();</code>) ถูก comment ไว้ทั้งคู่ ข้อมูลจึงสะสมตลอด ปัจจุบันมี 177,915 แถว
+        <br><em>ต้องยืนยัน:</em> ต้องการเก็บสะสม (เป็นตารางประวัติ) หรือควรล้างทุกรอบ (เป็นตารางพักตามชื่อ <code>_TMP</code>)</li>
+
+        <li><strong><code>DM_TR_RFG3</code> แทบไม่มีข้อมูล และคำสั่ง insert ของมันใช้ไม่ได้</strong> — บล็อกที่เรียก <code>SQL_INSERT_INTO_DM_TR_RFG3</code> ถูก comment ทั้งหมด
+        ข้อมูลจริงในตารางมีเพียง 1 แถว นอกจากนี้ SQL ดังกล่าวอ้างคอลัมน์ <code>rent_month</code> และ <code>sale_price</code> ซึ่ง<u>ไม่มีอยู่จริงทั้งคู่</u>ในตาราง <code>NHAFE.DM_TR_RFG3</code>
+        (ตรวจจาก <code>all_tab_columns</code> แล้ว มีเฉพาะ <code>PROJ_ID</code>, <code>PROJ_CODE</code>, <code>PROJ_NAME</code>, <code>MODEL_ID</code>, <code>MODEL_CODE</code>, <code>MODEL_NAME</code>, <code>SUB_MODEL_ID</code>, <code>HOUSE_NO_STD</code>, <code>RET_DATE</code>, <code>SALE_DATE</code>, <code>POSTING_DATE</code>, <code>MATERIAL_NUMBER</code>, <code>CONTRACT_TYPE_CODE</code>)
+        ยืนยันว่าคำสั่งนี้ไม่เคยถูกใช้งานจริง หากถูกเรียกจะได้ <code>ORA-00904</code> ทันที
+        <br><em>ต้องยืนยัน:</em> ระบบใหม่ยังต้องมี <code>DM_TR_RFG3</code> และการปิด <code>ret_date</code> ของมันหรือไม่</li>
+
+        <li><strong>ไม่ทราบตารางเวลาการรัน, ค่า <code>args[0]</code> ที่ใช้จริง และเนื้อไฟล์ควบคุมจริง</strong> —
+        batch นี้ไม่ได้เขียนตาราง <code>CL_AUTO_PROCESS_LOG</code> จึงไม่ปรากฏในรายงานสรุป Job (ซึ่งมี 18 job)
+        และไฟล์ <code>quantity_turnAround.txt</code> ไม่ได้อยู่ในซอร์สโค้ด (เป็นไฟล์ที่สร้างตอน deploy)
+        อย่างไรก็ตาม ข้อมูลใน <code>DM_TR_RFG_TMP</code> มี <code>posting_date</code> ล่าสุดเป็น <code>20260201</code> แสดงว่ายังมีการรันอยู่
+        <br><em>ต้องขอจากผู้ใช้:</em> (1) ตารางเวลา/คำสั่งที่ใช้เรียก batch (2) จำนวน Process ที่รันพร้อมกันจริง (3) เนื้อไฟล์ <code>quantity_turnAround.txt</code> บนเครื่อง production</li>
+
+        <li><strong>ไม่มีหน้าจอใดใช้ข้อมูลนี้ในระบบเดิม</strong> — <code>DM6P010</code> ซึ่งเป็นชื่อ bean ที่ batch ใช้ ไม่มี action/form/JSP ใน <code>struts-config-dm.xml</code>
+        (มีเฉพาะ <code>DM3I010</code> ซึ่งเป็นหน้าจอปิดอายัด และ batch ใช้เพียง interface ค่าคงที่ <code>I_DM3I010Form</code> ร่วมกัน)
+        ส่วนเมธอด <code>DMQueryUtils.DM6P010QueryDmTrRfgTmp()</code> และ <code>DM6P010QueryForCheckStockType2()</code> ใช้งานไม่ได้จริง
+        เพราะประกาศ <code>Connection con = null;</code> แล้วเรียก <code>con.prepareStatement()</code> ทันที และ SQL ภายในเขียนเครื่องหมายคำพูดเป็นอักขระ
+        <code>&lsquo;1&rsquo;</code> / <code>&lsquo;2&rsquo;</code> (smart quotes) ซึ่ง Oracle ไม่รับ
+        ผู้ใช้ข้อมูลที่พบมีเพียง <code>CLQueryUtils.processUpdateModelHouse()</code> / <code>processUpdateSubModelHouse()</code> ที่แก้ <code>model_id</code>/<code>sub_model_id</code> ตามเมื่อมีการเปลี่ยนแบบบ้าน
+        <br><em>ต้องยืนยัน:</em> ข้อมูล Turnaround Rent Forgone ถูกนำไปใช้ที่ใด (รายงานนอกระบบ / Excel / ระบบอื่น) และระบบใหม่ยังต้องสร้างข้อมูลนี้หรือไม่</li>
+
+        <li><strong>เมื่อเกิดข้อผิดพลาดใน engine ข้อความ log อาจไม่ครบ</strong> — <code>ProcessTurnAroundUtils.allProcess()</code> ปิด connection ใน <code>finally</code> ของตนเอง
+        (<code>closeResources(con)</code>) ก่อนที่ exception จะถูกโยนกลับไป เมื่อ orchestrator เรียก <code>con.rollback()</code> บน connection ที่ปิดแล้ว จะเกิด exception ซ้อน
+        ทำให้ข้อความ <code>Error In AutoProcessTurnAround : </code> และ <code>เกิดข้อผิดพลาด : </code> ชั้น orchestrator ไม่ถูกพิมพ์ เหลือเพียง
+        <code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code> ที่ <code>main()</code> พร้อม exception ที่บอกว่า connection ปิดแล้ว (ซึ่งบดบังสาเหตุจริง)
+        <br>นอกจากนี้ หาก <code>ProcessUtils.getJDBCConnection()</code> ล้มเหลวเอง <code>con</code> จะเป็น <code>null</code> แล้ว <code>catch</code> ชั้นนอกที่เรียก <code>con.rollback()</code> จะเกิด <code>NullPointerException</code> ทับสาเหตุจริงเช่นกัน
+        <br><em>ต้องยืนยัน:</em> ระบบใหม่ควรจัดการ transaction/connection ที่ชั้นเดียว (orchestrator) และไม่ให้ engine ปิด connection ที่ตนไม่ได้เปิด</li>
+
+        <li><strong>การแบ่งงานหลาย Process ไม่มีการซิงค์กันแล้ว</strong> — คำสั่ง <code>Thread.sleep(90000)</code> ที่เดิมใช้รอให้ทุก Process ค้นหาข้อมูลเสร็จพร้อมกันถูก comment ไว้ (BR-06)
+        ประกอบกับทุก Process ต่างรัน SQL นับจำนวนและ SQL ดึงรายการของตนเอง หากมีข้อมูลเปลี่ยนระหว่างนั้น แต่ละ Process อาจได้ช่วง <code>material_number</code> ไม่ตรงกัน
+        เกิดงานซ้ำหรืองานตกหล่นระหว่าง Process
+        <br><em>ต้องยืนยัน:</em> ปัจจุบันรันกี่ Process พร้อมกัน — ถ้ารัน Process เดียวประเด็นนี้ไม่มีผล</li>
+
+        <li><strong><code>ResultSet rsStockType</code> ไม่ถูกปิดในลูป</strong> — เปิดใหม่ทุกครั้งที่อ่าน <code>stock_type</code> แต่ปิดเฉพาะเมื่อ <code>PreparedStatement</code> ถูกปิดตอนจบ
+        ซึ่งเกิดขึ้นหลังจากวนครบทุก record แล้ว มีความเสี่ยง <code>ORA-01000: maximum open cursors exceeded</code> เมื่อประมวลผลข้อมูลจำนวนมาก
+        <br><em>ต้องยืนยัน:</em> เคยพบปัญหานี้ใน production หรือไม่ (ระบบใหม่ควรปิด cursor ทุกครั้งอยู่แล้ว)</li>
+
+        <li><strong>ตารางและคอลัมน์ที่ตรวจสอบแล้ว</strong> — ทุกตารางที่ SQL อ้างถึง (<code>CT_CONTRACT</code>, <code>CL_PROJECT</code>, <code>CL_MODEL</code>,
+        <code>DM_STOCK_MOVEMENT</code>, <code>DM_TR_RFG_TMP</code>, <code>DM_TR_RFG1</code>, <code>DM_TR_RFG2</code>, <code>DM_TR_RFG3</code>) มีอยู่จริงทั้งใน
+        <code>existing_schema.sql</code> และฐานข้อมูล และชนิด/ขนาดคอลัมน์ที่ส่งค่าข้ามตารางตรงกันทั้งหมด
+        (<code>house_no_std</code> <code>VARCHAR2(12)</code> &rarr; <code>VARCHAR2(12)</code>, <code>sale_price</code> <code>NUMBER(13,2)</code> &rarr; <code>NUMBER(13,2)</code>,
+        <code>contract_date</code> <code>VARCHAR2(8)</code> &rarr; <code>sale_date</code> <code>CHAR(8)</code>, <code>material_number</code> <code>VARCHAR2(20)</code> &rarr; <code>VARCHAR2(20)</code>)
+        มีเพียงข้อสังเกตว่า <code>DM_TR_RFG3.SALE_DATE</code> เป็น <code>NUMBER(13,2)</code> ขณะที่ <code>DM_TR_RFG1</code>/<code>DM_TR_RFG2</code> เป็น <code>CHAR(8)</code>
+        — คอลัมน์นี้ไม่ถูกเขียนโดยโค้ดที่ทำงานจริง จึงไม่กระทบ แต่ระบบใหม่ควรทำให้ชนิดสอดคล้องกัน
+        <br><em>หมายเหตุการตรวจสอบ:</em> ในฐานข้อมูลมีตาราง <code>DM_TR_RFG3</code> สอง owner คือ <code>NHAFE</code> (ที่ระบบใช้จริง โครงสร้างตรงกับ <code>existing_schema.sql</code>) และ <code>STEST</code> (schema ทดสอบ ซึ่งมี <code>SALE_PRICE</code> และสะกดคอลัมน์ผิดเป็น <code>MAERIAL_NUMBER</code>) — การตรวจสอบทั้งหมดในเอกสารนี้อ้างอิง owner <code>NHAFE</code> เท่านั้น</li>
+      </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:230px">Section</th><th style="width:420px">ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>ProcessTurnAroundUtils.java</code> (allProcess) , <code>CLQueryUtils.java</code> (คอมเมนต์ <code>TURNAROUND RENT FORGONE</code>)</td><td>ชื่อโปรแกรมและความหมายของตารางมาจากคอมเมนต์กำกับใน <code>CLQueryUtils</code> ไม่ได้มาจาก javadoc ของ batch ซึ่งคัดลอกผิดมา</td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td><td><code>AutoProcessTurnAround.java</code> (main) , <code>ProcessUtils.getJDBCConnection()</code> , <code>ProxyProcessSapBean.processConnectSap()</code> , <code>FileMessagesUtils.java</code></td><td>ข้อมูลการรันจริงอ้างอิงจากข้อมูลใน <code>DM_TR_RFG_TMP</code></td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>AutoProcessTurnAround.java</code> , <code>AutoProcess.properties</code> , <code>connectSap.properties</code></td><td>-</td></tr>
+        <tr><td>4. Input Parameters &amp; Configuration</td><td><code>AutoProcessTurnAround.java</code> (การอ่าน args/ไฟล์ควบคุม/การคำนวณ) , <code>NhaDateTimeUtil.java</code> , <code>AutoProcess.properties</code> , <code>connectSap.properties</code></td><td>ค่า config เป็น verbatim จากไฟล์ properties ในซอร์ส (เป็นค่าของสภาพแวดล้อมทดสอบ)</td></tr>
+        <tr><td>5. Business Rules</td><td><code>AutoProcessTurnAround.java</code> (BR-02..BR-06, BR-14) , <code>ProcessTurnAroundUtils.java</code> (BR-01, BR-07..BR-13, BR-15, BR-16) , <code>CallBapiGoodSmvt.java</code> (BR-07) , <code>ProxyProcessSapBean.java</code> (BR-17)</td><td>ความหมายของรหัสสถานะ/ประเภทสัญญา และรหัสการเคลื่อนไหว อ่านจากตาราง <code>CT_CONTRACT_STATUS</code>, <code>CT_CONTRACT_TYPE</code>, <code>DM_STOCK_MOVEMENT</code></td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td><td><code>AutoProcessTurnAround.java</code> (VR-01..VR-03, VR-12..VR-15) , <code>ProcessTurnAroundUtils.java</code> (VR-04..VR-11)</td><td>ข้อความทั้งหมด verbatim จากซอร์ส (อ่านด้วย <code>iconv -f windows-874</code>)</td></tr>
+        <tr><td>7. Process Flow / 8. Diagrams</td><td><code>AutoProcessTurnAround.java</code> , <code>ProcessTurnAroundUtils.java</code></td><td>แผนภาพสังเคราะห์จากลำดับคำสั่งจริงในสองคลาส</td></tr>
+        <tr><td>9. Test Scenarios</td><td>สังเคราะห์จาก Section 5 และ 6</td><td>ทุก TC อ้าง BR-/VR- ที่ครอบคลุม</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>เปรียบเทียบซอร์สกับ <code>../nha-backend/db/existing_schema.sql</code> , ข้อมูลจริงในฐานข้อมูล และ <code>struts-config-dm.xml</code></td><td>ตัวเลขข้อมูลจริงมาจากการ query ฐานข้อมูลแบบอ่านอย่างเดียว</td></tr>
+        <tr><td>ภาคผนวก A</td><td><code>ProcessTurnAroundUtils.java</code> (constant SQL) , <code>AutoProcessTurnAround.java</code> (SQL ใน orchestrator) , <code>CallBapiGoodSmvt.java</code> (SAP)</td><td>SQL ถอดแบบ verbatim โดยต่อสตริงจากโค้ด Java</td></tr>
+      </table>
+      </div>
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดในภาคผนวกนี้ถอดแบบ verbatim จาก
+      <code>nhaWEB/src/nha/process/auto/AutoProcessTurnAround.java</code> และ
+      <code>nhaWEB/src/nha/process/utils/ProcessTurnAroundUtils.java</code>
+      โดยต่อสตริง Java (<code>StringBuffer.append</code> / การต่อ String constant) ให้เป็นคำสั่งเดียว
+      จัดรูปแบบเฉพาะการขึ้นบรรทัดและย่อหน้าเพื่อให้อ่านง่ายเท่านั้น ชื่อตาราง/คอลัมน์ เงื่อนไข และเครื่องหมาย <code>?</code> คงไว้ตามต้นฉบับทุกตัวอักษร</p>
+
+      <h3>A.1 AutoProcessTurnAround — SELECT (นับจำนวนบ้านที่ต้องประมวลผลทั้งหมด)</h3>
+      <pre>Select count(distinct a.material_number) count 
+  from ct_contract a, cl_project b, cl_model c 
+ where a.proj_id = b.proj_id and a.proj_id = c.PROJ_ID  
+ and b.proj_id = c.proj_id and a.model_id = c.model_id 
+ and a.contract_type_code  in ('50','20') and ct_status_code in('A01','A03','A05') 
+ order by a.material_number </pre>
+      <p class="note">ไม่มี bind parameter. ค่าที่อ่านกลับคือคอลัมน์ alias <code>count</code> (<code>rs.getInt("count")</code>) ใช้เป็นตัวตั้งของสูตรโควตา BR-03.
+      ข้อความที่ log ก่อนรัน: <code>command QueryCtContract = </code> + ตัว SQL</p>
+
+      <h3>A.2 AutoProcessTurnAround — SELECT (ดึงรายการ material_number เพื่อแบ่งช่วงงาน)</h3>
+      <pre>Select  distinct a.material_number 
+  from ct_contract a, cl_project b, cl_model c 
+ where a.proj_id = b.proj_id and a.proj_id = c.PROJ_ID  
+ and b.proj_id = c.proj_id and a.model_id = c.model_id 
+ and a.contract_type_code  in ('50','20')  and ct_status_code in('A01','A03','A05') 
+ order by a.material_number </pre>
+      <p class="note">ไม่มี bind parameter. โปรแกรมอ่านผลลัพธ์เพียง <code>close</code> แถวแรกเท่านั้น (<code>while(closeCount &lt; close &amp;&amp; rs.next())</code>)
+      แล้วนำมาสร้างช่วง begin/end ต่อ Process (BR-04). ก่อนรันจะพิมพ์ <code>SQL ที่ใช้ในการค้นหาเลขที่สัญญา ที่จะทำการปิดสัญญา [</code> + SQL + <code>]</code>
+      (ข้อความ "ปิดสัญญา" เป็นข้อความที่คัดลอกมาจาก batch อื่น ไม่ตรงกับสิ่งที่โปรแกรมทำ)</p>
+
+      <h3>A.3 ProcessTurnAroundUtils.allProcess — SELECT (ดึงรายละเอียดสัญญาในช่วงที่รับผิดชอบ)</h3>
+      <pre> Select b.proj_id,b.proj_code,b.proj_name,c.model_code, 
+ c.model_name, a.model_id, a.house_no_std, a.material_number,a.contract_type_code , 
+	a.contract_date, a.sale_price 
+  from ct_contract a, cl_project b, cl_model c 
+ where a.proj_id = b.proj_id and a.proj_id = c.PROJ_ID  
+ and b.proj_id = c.proj_id and a.model_id = c.model_id 
+ and a.contract_type_code  in ('50','20')  and a.ct_status_code in ('A01','A03','A05') 
+ and a.material_number between ? and ?     -- ถ้า beginMaterialNo และ endMaterialNo ไม่เป็น null
+ and a.material_number = ?                 -- ถ้ามีเฉพาะ beginMaterialNo (และไม่เป็นค่าว่าง)
+                                           -- ถ้าไม่เข้าทั้งสองกรณี จะไม่มีเงื่อนไข material_number เลย
+ order by a.material_number </pre>
+      <p class="note">Bind parameters (กรณี <code>between</code>): <code>? 1</code> = <code>beginMaterialNo</code>, <code>? 2</code> = <code>endMaterialNo</code> ;
+      (กรณี <code>=</code>): <code>? 1</code> = <code>beginMaterialNo</code>.
+      บรรทัดเงื่อนไข <code>material_number</code> ทั้งสองเป็น dynamic WHERE เลือกใช้เพียงแบบเดียว ไม่เคยมีพร้อมกัน.
+      ข้อความที่ log: <code>command sql DM6P010QueryFirstStep = </code> + SQL + <code>beginMaterialNo [...] endMaterialNo [...]</code></p>
+
+      <h3>A.4 SQL_INSERT_INTO_DM_TR_RFG_TMP — INSERT (บันทึกรายการเคลื่อนไหวดิบทุกรายการ)</h3>
+      <pre>insert into DM_TR_RFG_TMP (proj_id,proj_code,proj_name,model_id,model_code,model_name,sub_model_id, house_no_std,contract_date, 
+ posting_date,sale_price,move_type, material_number ) 
+ values (?,?,?,?,?,?,?,?,?,?,?,?,? )</pre>
+      <p class="note">Bind parameters: <code>? 1</code> = <code>projId</code>, <code>? 2</code> = <code>projCode</code>, <code>? 3</code> = <code>projName</code>,
+      <code>? 4</code> = <code>modelId</code>, <code>? 5</code> = <code>modelCode</code>, <code>? 6</code> = <code>modelName</code>,
+      <code>? 7</code> = <code>null</code> (กำหนดเป็น null ตายตัว ไม่ได้ใช้ค่าจากข้อมูล), <code>? 8</code> = <code>houseNoStd</code>,
+      <code>? 9</code> = <code>contractDate</code>, <code>? 10</code> = <code>postingDate</code>, <code>? 11</code> = <code>salePrice</code> (<code>BigDecimal</code>),
+      <code>? 12</code> = <code>stgeMov</code> (คือ <code>MoveType</code> จาก SAP), <code>? 13</code> = <code>materialNumber</code>.
+      หาก insert ล้มเหลวจะ log <code>เกิดข้อผิดพลาด : </code> แล้วโยน exception ต่อ (VR-10)</p>
+
+      <h3>A.5 SQL_QUERY_STOCK_TYPE — SELECT (แปลงรหัสการเคลื่อนไหวเป็นชนิดสต็อก)</h3>
+      <pre>SELECT A.stock_type  FROM DM_STOCK_MOVEMENT A  WHERE  A.move_type_code = ? </pre>
+      <p class="note">Bind parameters: <code>? 1</code> = <code>bean.getStgeMov()</code> (<code>MoveType</code> ที่ได้จาก SAP).
+      ค่าที่อ่านกลับคือ <code>rsStockType.getString("STOCK_TYPE")</code> แล้ว log ด้วย <code>log.info("StockType  " + StockType)</code></p>
+
+      <h3>A.6 SQL_INSERT_INTO_DM_TR_RFG1 — INSERT (บันทึกรอบที่บ้านกลับเข้าสต็อก)</h3>
+      <pre> Insert into DM_TR_RFG1(proj_id,proj_code,proj_name,model_id, 
+ model_code, model_name,sub_model_id,house_no_std,sale_date, 
+	sale_price, posting_date,material_number,contract_type_code) 
+values(?,?,?,?,?,?,?,?,?,?,?,?,?) </pre>
+      <p class="note">Bind parameters: <code>? 1</code> = <code>projId</code>, <code>? 2</code> = <code>projCode</code>, <code>? 3</code> = <code>projName</code>,
+      <code>? 4</code> = <code>modelId</code>, <code>? 5</code> = <code>modelCode</code>, <code>? 6</code> = <code>modelName</code>,
+      <code>? 7</code> = <code>null</code>, <code>? 8</code> = <code>houseNoStd</code>,
+      <code>? 9</code> = <code>contractDate</code> (ลงคอลัมน์ <code>sale_date</code>), <code>? 10</code> = <code>salePrice</code>,
+      <code>? 11</code> = <code>postingDate</code>, <code>? 12</code> = <code>materialNumber</code>, <code>? 13</code> = <code>contractTypeCode</code>.
+      หากล้มเหลวจะ log <code>Error in insertDmTrRfg1 : </code> เท่านั้น ไม่หยุด batch (VR-09)</p>
+
+      <h3>A.7 SQL_INSERT_INTO_DM_TR_RFG2 — INSERT (บันทึกรอบที่บ้านถูกกันสิทธิ์)</h3>
+      <pre> Insert into DM_TR_RFG2(proj_id,proj_code,proj_name,model_id, 
+ model_code, model_name,sub_model_id,house_no_std,sale_date, 
+	sale_price, posting_date,material_number,contract_type_code) 
+values(?,?,?,?,?,?,?,?,?,?,?,?,?) </pre>
+      <p class="note">Bind parameters เหมือน A.6 ทุกตำแหน่ง <strong>ยกเว้น <code>? 9</code></strong> ซึ่งผูกด้วย <code>postingDate</code> (ไม่ใช่ <code>contractDate</code>)
+      ทำให้คอลัมน์ <code>sale_date</code> และ <code>posting_date</code> ของตารางนี้มีค่าเท่ากันเสมอ (BR-12).
+      หากล้มเหลวจะ log <code>Error in insertDmTrRfg2 : </code> เท่านั้น ไม่หยุด batch (VR-09)</p>
+
+      <h3>A.8 SQL_INSERT_INTO_DM_TR_RFG3 — INSERT ... SELECT (ไม่ถูกเรียกใช้งาน)</h3>
+      <pre> Insert into DM_TR_RFG3(proj_id,proj_code,proj_name,model_id, 
+ model_code, model_name,sub_model_id,house_no_std,rent_month, 
+	sale_price, posting_date,material_number)
+  select proj_id,proj_code,proj_name,model_id,model_code,model_name,sub_model_id, 
+ house_no_std,contract_date,sale_price,posting_date,material_number 
+ From DM_TR_RFG_TMP WHERE stock_Type = '3'  AND posting_date = ? Order by proj_id,model_id,sub_model_id,house_no_std,contract_date  </pre>
+      <p class="note">Bind parameters: <code>? 1</code> = <code>currentDate</code>.
+      คำสั่งนี้ถูก <code>prepareStatement</code> ไว้ทุกครั้ง แต่บล็อกที่เรียก <code>execute()</code> ถูก comment ทั้งหมด จึงไม่เคยทำงาน (BR-15)
+      และหากถูกเรียกจริงก็จะล้มเหลวด้วย <code>ORA-00904</code> เพราะอ้างคอลัมน์ <code>rent_month</code> และ <code>sale_price</code> ที่ไม่มีอยู่ในตาราง <code>NHAFE.DM_TR_RFG3</code> (Remarks ข้อ 6).
+      สังเกตว่าเงื่อนไขอ้าง <code>stock_Type = '3'</code> ซึ่งเป็นค่าที่ไม่ปรากฏใน <code>DM_STOCK_MOVEMENT</code> ปัจจุบัน (มีเพียง <code>'1'</code>, <code>'2'</code>, <code>'9'</code>)
+      และคอลัมน์ <code>DM_TR_RFG_TMP.stock_type</code> ไม่เคยถูกเขียนค่าโดย batch นี้ (ดู A.12)</p>
+
+      <h3>A.9 SQL_UPDATE_DM_TR_RFG1 — UPDATE (ปิดรอบใน RFG1)</h3>
+      <pre>UPDATE DM_TR_RFG1 SET  ret_date = ?  WHERE  material_number = ? AND ret_date IS NULL</pre>
+      <p class="note">Bind parameters: <code>? 1</code> = <code>bean.getPostingDate()</code>, <code>? 2</code> = <code>bean.getMaterialNumber()</code>.
+      เรียกเมื่อ <code>stock_type = '2'</code> (BR-09) — ปิดทุกแถวของบ้านหลังนั้นที่ยังเปิดอยู่</p>
+
+      <h3>A.10 SQL_UPDATE_DM_TR_RFG2 — UPDATE (ปิดรอบใน RFG2)</h3>
+      <pre>UPDATE DM_TR_RFG2 SET  ret_date = ?  WHERE  material_number = ? AND ret_date IS NULL</pre>
+      <p class="note">Bind parameters: <code>? 1</code> = <code>bean.getPostingDate()</code>, <code>? 2</code> = <code>bean.getMaterialNumber()</code>.
+      เรียกเมื่อ <code>stock_type = '1'</code> (BR-09)</p>
+
+      <h3>A.11 SQL_UPDATE_DM_TR_RFG3 — UPDATE (ปิดรอบใน RFG3)</h3>
+      <pre>UPDATE DM_TR_RFG3 SET  ret_date = ?  WHERE  material_number = ? AND ret_date IS NULL</pre>
+      <p class="note">Bind parameters: <code>? 1</code> = <code>bean.getPostingDate()</code>, <code>? 2</code> = <code>bean.getMaterialNumber()</code>.
+      เรียกเมื่อ <code>stock_type = '1'</code> ต่อจาก A.10 — เป็นคำสั่งเดียวที่แตะตาราง <code>DM_TR_RFG3</code> จริง (BR-15)</p>
+
+      <h3>A.12 SQL_UPDATE_STOCK_TYPE — UPDATE (ถูก comment ไว้ทั้งบรรทัด ไม่ได้ใช้งาน)</h3>
+      <pre> UPDATE DM_TR_RFG_TMP A SET A.stock_type = (SELECT stock_type FROM  DM_STOCK_MOVEMENT T WHERE A.move_type = T.move_type_code)</pre>
+      <p class="note">ไม่มี bind parameter. ทั้ง constant และการเรียกใช้ถูก comment ไว้ ตัวแปร <code>PreparedStatement</code> ที่รองรับ (<code>pstUPdateStockType</code>) ก็ไม่ได้ถูกประกาศในโค้ดที่ทำงานจริง
+      ผลคือคอลัมน์ <code>DM_TR_RFG_TMP.stock_type</code> ไม่เคยถูกเขียนค่าโดย batch นี้ (คงเป็น <code>NULL</code> เสมอ)</p>
+
+      <h3>A.13 SQL_TRUNCATE_TABLE_DM_TR_RFG_TMP — TRUNCATE (ถูก comment ไว้ ไม่ได้ใช้งาน)</h3>
+      <pre>truncate table DM_TR_RFG_TMP</pre>
+      <p class="note">ไม่มี bind parameter. ทั้ง constant และบรรทัดที่เรียก (<code>// pstTruncateDMTrRfgTmp.execute(); // truncate table Tmp</code>) ถูก comment ไว้
+      จึงไม่มีการล้างตารางพักเลย (Remarks ข้อ 5)</p>
+
+      <h3>A.SAP SAP Integration</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:200px">BAPI / RFC</th><th style="width:180px">เรียกเมื่อใด</th><th>Input ที่ส่งเข้า</th><th>Output ที่นำไปใช้</th><th style="width:200px">เมธอด/คลาสที่เรียก</th></tr>
+        <tr>
+          <td><code>BAPI_GOODSMVT_GETITEMS</code></td>
+          <td>หนึ่งครั้งต่อหนึ่ง <code>material_number</code> ที่ไม่ซ้ำกับแถวก่อนหน้า ภายในลูป record ของ <code>allProcess()</code></td>
+          <td>
+            range table <code>PstngDateRa</code> 1 แถว: <code>Low</code> = <code>beginDate</code> (แปลงเป็น <code>java.util.Date</code> ด้วย <code>NhaDateTimeUtil.getDateFromGeneralEnglishFormat()</code> รูปแบบ <code>yyyyMMdd</code>),
+            <code>High</code> = <code>toDate</code>, <code>Sign</code> = <code>"I"</code>, <code>Option</code> = <code>"BT"</code><br>
+            range table <code>MaterialRa</code> 1 แถว: <code>Low</code> = <code>material_number</code> ของสัญญา<br>
+            table <code>GoodsmvtItems</code> 1 แถว: <code>MatDoc</code> = <code>bean.getMatDoc()</code> ซึ่ง batch นี้<u>ไม่เคยกำหนดค่า</u> จึงเป็น <code>null</code> เสมอ
+          </td>
+          <td>
+            สร้าง <code>BapiGoodsmvtGetitemsExportBean</code> ต่อแถวผลลัพธ์ แล้วใช้ 5 ฟิลด์:
+            <code>PstngDate</code> (จาก header) &rarr; <code>posting_date</code>,
+            <code>Plant</code> &rarr; <code>plant</code>,
+            <code>MoveType</code> &rarr; <code>stgeMov</code> / <code>move_type</code>,
+            <code>StgeLoc</code> &rarr; <code>stgeLoc</code>,
+            <code>MoveReas</code> &rarr; <code>stgeRea</code>
+          </td>
+          <td><code>ProcessTurnAroundUtils.allProcess()</code> &rarr; <code>CallBapiGoodSmvt.getDataBapiGoodsmvtGetitems(bapiBean, pb)</code></td>
+        </tr>
+      </table>
+      </div>
+      <p class="note"><strong>การเชื่อมต่อ:</strong> orchestrator เรียก <code>ProxyProcessSapBean.processConnectSap(client, user, password, language, systemNum, ip)</code>
+      ซึ่งใช้ <code>JCO.createClient(...)</code> + <code>client.connect()</code> + <code>new JCO.Repository("Test", client)</code> เป็นการเชื่อมต่อแบบ client เดี่ยว (ไม่ใช้ connection pool)
+      เปิดหนึ่งครั้งต่อการรัน 1 Process แล้วส่งต่อให้ engine ใช้ซ้ำทุก record (พารามิเตอร์ <code>connection = true</code> ทำให้ <code>CallBapiGoodSmvt</code> ไม่เปิด/ปิดเอง)
+      <br><strong>การจัดการข้อผิดพลาดจาก SAP:</strong> <code>CallBapiGoodSmvt</code> ตรวจตาราง <code>RETURN</code> หากพบ <code>TYPE</code> เป็น <code>E</code> หรือ <code>A</code>
+      จะโยน <code>CallSapException</code> พร้อมข้อความขึ้นต้นด้วย <code>เกิดข้อผิดพลาดจาก SAP  </code> และ log <code>Error while execute getDataBapiGoodsmvtGetitems</code>
+      แต่ฝั่ง <code>allProcess()</code> จับ exception นี้แล้ว <code>continue</code> เงียบ ๆ (VR-05)
+      <br><strong>การตัดการเชื่อมต่อ:</strong> engine เรียก <code>pb.disConnectSap()</code> (<code>JCO.releaseClient</code>) ใน <code>finally</code> ของตนเอง
+      และ orchestrator เรียก <code>pb.processDisConnectSap()</code> (<code>client.disconnect()</code>) ใน <code>finally</code> ของตนอีกชั้น (BR-17)</p>
+
+      <div class="doc-footer">
+        AutoProcessTurnAround — ประมวลผลข้อมูล Turnaround Rent Forgone (Auto Process Turn Around) · SA Document · Version 1.0 · 11/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PC5I020 - ปรับปรุง (Refresh) สถานะบ้านจาก SAP (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ปรับปรุง (Refresh) สถานะบ้านจาก SAP</h1>
+      <p class="refid">Ref ID: PC5I020 &nbsp;|&nbsp; Module: PC</p>
+    </div>
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>PC5I020 / PC5I020_1</td></tr>
+        <tr><td>ชื่อจอ</td><td>ปรับปรุง (Refresh) สถานะบ้านจาก SAP</td></tr>
+        <tr><td>Module</td><td>PC</td></tr>
+        <tr><td>Program ID</td><td>PC5I020 / PC5I020_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>26/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>26/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/pc/PC5I020.jsp, PC5I020frm.jsp, PC5I020_1frm.jsp</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-pc-a02.xml (PC5I020Form / PC5I020_1Form)</li>
+        <li>nhaWEB/src/nha/pc/action/PC5I020Action.java, PreparePC5I020Action.java, PreparePC5I020_1Action.java</li>
+        <li>nhaWEB/src/nha/pc/action/query/utils/PCQueryUtils.java (query5I020ClStockItem, queryPC5I020MaxLastDate, queryCountMainCt*, queryMatType*, updateCLStockItemByMatType, updateCTcontractByMatType)</li>
+        <li>SAP: bapi.ymm.i.i002 (BAPI_YMM_I_002), bapi.ymm.i.i008 (BAPI_YMM_I_008), CallBapiYmm, BapiUtils.getStatusHouse</li>
+        <li>../nha-backend/db/existing_schema.sql (CL_STOCK_ITEM, CT_CONTRACT)</li>
+      </ul></div>
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>PC5I020</code> ใช้ <strong>ค้นหาและปรับปรุง (Refresh) ข้อมูลสถานะบ้าน/อาคาร (CL_STOCK_ITEM)
+      ให้ตรงกับข้อมูลจากระบบ SAP</strong> รายโครงการ ผู้ใช้เลือกโครงการ (และระบุแบบบ้าน/ทำเล/เลขที่บ้าน หรือสถานะ
+      เป็นเงื่อนไขเพิ่มเติม) ระบบจะแสดงรายการบ้านพร้อมสถานะปัจจุบัน (ว่างพร้อมขาย / ไม่ว่าง / ตัดสต๊อก / ว่างไม่พร้อมขาย),
+      สถานะซ่อม, สถานะรอปรับปรุง, รับคืนเช่าเหมา และประเภทวัสดุ จากนั้นกดปุ่ม <code>Refresh</code>
+      (เลือกได้ทั้งแบบ "refresh รายหลัง" เฉพาะบ้านที่ค้นเจอ หรือ "refresh ทั้งโครงการ") เพื่อเรียก SAP BAPI
+      มาปรับปรุง <code>STOCK_STATUS</code> และ <code>MAT_TYPE</code> ใน CL_STOCK_ITEM ให้เป็นปัจจุบัน</p>
+      <p>จอย่อย <code>PC5I020_1</code> เป็น modal แสดงรายละเอียดบ้านที่เลือกจากตาราง (โครงการ/แบบบ้าน/ทำเล/เลขที่/สถานะ)
+      โดยหัวข้อ modal แสดงข้อความ verbatim <code>"บันทึกข้อมูลรหัสสัญญาให้ใช้ในโครงการ"</code> (โหมดเพิ่ม) /
+      <code>"แก้ไขข้อมูลรหัสสัญญาให้ใช้ในโครงการ"</code> (โหมดแก้ไข) — ดู Remarks ข้อ 1.
+      <strong>จอที่ migrate แล้วเปลี่ยนหัวข้อเป็น <code>"รายละเอียดที่ดิน/อาคาร"</code> โดยเจตนา</strong>
+      (ผู้ใช้ยืนยัน 26/08/2569) และเปิดเป็นแท็บใหม่ <code>/pc/PC5I020_1</code> แทน modal.</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์ / การใช้งาน</th></tr>
+        <tr><td>เจ้าหน้าที่บริหารสินค้า/คลังบ้าน (ผู้ใช้ที่ได้รับสิทธิ์เมนู PC5I020)</td>
+            <td>ค้นหารายการบ้านรายโครงการ และสั่ง Refresh สถานะบ้านจาก SAP</td></tr>
+      </table>
+      <p class="note">struts-config ไม่ได้กำหนด role ระดับ action; การควบคุมสิทธิ์เป็นไปตามระบบเมนู (programID = PC5I020)
+      ตามมาตรฐาน FWStandard ของระบบเดิม</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ login และมีสิทธิ์เข้าถึงเมนู PC5I020</li>
+        <li>ต้องมีข้อมูลโครงการ (CL_PROJECT) และข้อมูลบ้านใน CL_STOCK_ITEM (ซึ่งถูกดึงมาจาก SAP/MM) อยู่ก่อน</li>
+        <li>การ Refresh ต้องเชื่อมต่อระบบ SAP ได้ (BAPI_YMM_I_002 / BAPI_YMM_I_008)</li>
+        <li>ต้องระบุ "รหัสโครงการ" ก่อนจึงจะค้นหาได้ (VR-01)</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 เงื่อนไขค้นหา (PC5I020frm.jsp)</h3>
+      <div class="scroll-x"><table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>หมายเหตุ</th></tr>
+        <tr><td>(radio) refresh รายหลัง / refresh ทั้งโครงการ</td><td>flagRefrash</td><td>-</td><td>radio</td><td>-</td><td>-</td><td>OK</td><td>-</td><td>manual</td><td>ค่า 1=รายหลัง (default), 2=ทั้งโครงการ; ควบคุม enable/disable ฟิลด์แบบบ้าน/ทำเล/เลขที่ (checkFlag)</td></tr>
+        <tr><td>รหัสโครงการ :</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text + LOV</td><td>10</td><td>-</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV (pc5i020Lov)</td><td>onblur=checkCallLovProjCode; upperCase</td></tr>
+        <tr><td>ชื่อโครงการ * :</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td><td>254</td><td>200</td><td><span class="mismatch">mismatch</span></td><td>-</td><td>เติมจาก LOV</td><td>readonly display; form 254 &gt; DB 200</td></tr>
+        <tr><td>รหัสแบบบ้าน/อาคาร :</td><td>modelCode</td><td>CL_STOCK_ITEM.MODEL_CODE</td><td>text + LOV</td><td>10</td><td>20</td><td>OK</td><td>-</td><td>LOV (pc5i020Model2Lov)</td><td>onchange; disable เมื่อ flagRefrash=2</td></tr>
+        <tr><td>ชื่อแบบบ้าน/อาคาร :</td><td>modelName</td><td>CL_MODEL.MODEL_NAME</td><td>text (readonly)</td><td>254</td><td>-</td><td>OK</td><td>-</td><td>เติมจาก LOV</td><td>readonly display</td></tr>
+        <tr><td>รหัสทำเล/ชั้น :</td><td>subModelCode</td><td>CL_STOCK_ITEM.SUB_MODEL_CODE</td><td>text + LOV</td><td>10</td><td>20</td><td>OK</td><td>-</td><td>LOV (pc5i020SubModel2Lov)</td><td>onchange; disable เมื่อ flagRefrash=2</td></tr>
+        <tr><td>ชื่อทำเล/ชั้น :</td><td>subModelName</td><td>CL_SUB_MODEL.SUB_MODEL_NAME</td><td>text (readonly)</td><td>250</td><td>-</td><td>OK</td><td>-</td><td>เติมจาก LOV</td><td>readonly display</td></tr>
+        <tr><td>ที่ดิน/อาคาร เลขที่ :</td><td>houseNo</td><td>CL_STOCK_ITEM.HOUSE_NO</td><td>text</td><td>8</td><td>12</td><td>OK</td><td>-</td><td>manual</td><td>disable เมื่อ flagRefrash=2</td></tr>
+        <tr><td>บ้านเลขที่จริง :</td><td>houseNoAct</td><td>CL_STOCK_ITEM.HOUSE_NO_ACT</td><td>text</td><td>8</td><td>13</td><td>OK</td><td>-</td><td>manual</td><td>เงื่อนไขค้นหาเพิ่มเติม</td></tr>
+        <tr><td>สถานะ :</td><td>stockStatus</td><td>CL_STOCK_ITEM.STOCK_STATUS</td><td>select</td><td>-</td><td>20</td><td>OK</td><td>-</td><td>dropdown</td><td>""=ดูทั้งหมด, 0=ว่างพร้อมขาย, 1=ไม่ว่าง, 2=ตัดสต็อก, 3=ว่างไม่พร้อมขาย</td></tr>
+        <tr><td>ข้อมูลล่าสุดวันที่ :</td><td>lastDate</td><td>max(CL_STOCK_ITEM.LAST_DATE)</td><td>text (readonly)</td><td>-</td><td>TIMESTAMP</td><td>OK</td><td>-</td><td>คำนวณ</td><td>แสดงวันที่ไทยแบบเต็ม (formatToFullDateThai)</td></tr>
+      </table></div>
+
+      <h3>4.2 คอลัมน์ตารางผลลัพธ์ (PC5I020_Table — struts-config)</h3>
+      <div class="scroll-x"><table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field</th><th>ที่มา</th></tr>
+        <tr><td>0</td><td>รหัสบ้าน</td><td>clMaterialNo</td><td>CL_STOCK_ITEM.CL_MATERIAL_NO</td></tr>
+        <tr><td>1</td><td>แบบบ้าน/อาคาร</td><td>modelName</td><td>MODEL_CODE || ' : ' || CL_MODEL.MODEL_NAME</td></tr>
+        <tr><td>2</td><td>ทำเล/ชั้น</td><td>subModelName</td><td>CL_SUB_MODEL.SUB_MODEL_NAME</td></tr>
+        <tr><td>3</td><td>ที่ดิน/อาคาร เลขที่</td><td>houseNo</td><td>CL_STOCK_ITEM.HOUSE_NO</td></tr>
+        <tr><td>4</td><td>บ้านเลขที่จริง</td><td>houseNoAct</td><td>CL_STOCK_ITEM.HOUSE_NO_ACT</td></tr>
+        <tr><td>5</td><td>สถานะบ้าน</td><td>stockStatus</td><td>decode(STOCK_STATUS) + ข้อความจอง Online/ซ่อม (สูตรซับซ้อนใน SQL)</td></tr>
+        <tr><td>6</td><td>วันที่คืนอาคารล่าสุด</td><td>maxEndDate</td><td>max(CT_CONTRACT.END_DATE) เงื่อนไข cust_status D08/D12</td></tr>
+        <tr><td>7</td><td>สถานะซ่อม</td><td>custCareStatus</td><td>V_REPORT_BUDGET_NEW (ปรับปรุงแล้วเสร็จ/ดำเนินการซ่อม/จัดหาผู้รับจ้าง/สำรวจซ่อม)</td></tr>
+        <tr><td>8</td><td>สถานะบ้านว่างรอขาย</td><td>urStatus</td><td>CL_UR_RMK + CL_REASON_RMK ('รอปรับปรุงข้อมูล/'||ur_rmk)</td></tr>
+        <tr><td>9</td><td>รับคืนเช่าเหมา</td><td>errorCode</td><td>MAT_RECLAIM ('เช่าเหมารอรับคืน')</td></tr>
+        <tr><td>10</td><td>ประเภทวัสดุ</td><td>matTypeD</td><td>MAT_TYPE + '-' + คำอธิบาย (ZREN=บ้านเช่า, ZSEL=เช่าซื้อ, Z050=ที่ดิน, Z060=พื้นว่างให้เช่าจัดประโยชน์)</td></tr>
+      </table></div>
+      <p class="note">editRowClass = <code>nha.pc.bean.PcProjectDetBean</code> (ตาม struts-config) แต่ Action เติม row
+      ด้วย <code>ClStockItemBean</code> — ดู Remarks ข้อ 5; pageSize = 14/15</p>
+
+      <h3>4.3 Modal รายละเอียด PC5I020_1 (PC5I020_1frm.jsp — ทุกฟิลด์ readonly)</h3>
+      <div class="scroll-x"><table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>MaxLen</th><th>หมายเหตุ</th></tr>
+        <tr><td>โครงการ :</td><td>projCode / projName</td><td>CL_PROJECT.PROJ_CODE / PROJ_NAME</td><td>6 / 30</td><td>readonly</td></tr>
+        <tr><td>แบบบ้าน/อาคาร :</td><td>modelCode / modelName</td><td>CL_STOCK_ITEM.MODEL_CODE / CL_MODEL.MODEL_NAME</td><td>6 / 30</td><td>readonly</td></tr>
+        <tr><td>ทำเล/ชั้น :</td><td>subModelCode / subModelName</td><td>CL_STOCK_ITEM.SUB_MODEL_CODE / CL_SUB_MODEL.SUB_MODEL_NAME</td><td>6 / 30</td><td>readonly</td></tr>
+        <tr><td>ที่ดิน/อาคาร เลขที่ :</td><td>houseNo</td><td>CL_STOCK_ITEM.HOUSE_NO</td><td>-</td><td>readonly</td></tr>
+        <tr><td>สถานะ :</td><td>stockStatus</td><td>CL_STOCK_ITEM.STOCK_STATUS</td><td>-</td><td>readonly</td></tr>
+      </table></div>
+      <p class="note">ปุ่มใน modal: เพิ่ม (เฉพาะ mode=add), พิมพ์, ยกเลิก — ปุ่ม "เพิ่ม" เรียก checkNullValue('add')/checkCommitForm
+      แต่ <code>PC5I020_1Action.java</code> ไม่มีโค้ด (ว่างเปล่า) จึงไม่มีการบันทึกฝั่ง server ที่ action นี้ — ดู Remarks ข้อ 2</p>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>การค้นหา (fwQuery):</strong> เรียก
+        <code>query5I020ClStockItem(projId, modelCode, subModelCode, houseNo, houseNoAct, stockStatus)</code>
+        คิวรีจาก <code>CL_STOCK_ITEM</code> (outer join CL_PROJECT, CL_MODEL, CL_SUB_MODEL และ subquery ซ่อม/UR/รับคืน)
+        เฉพาะแถวที่ <code>delete_flag &lt;&gt; 'Y'</code>; เรียงตาม CL_MATERIAL_NO; แสดง pageSize 14/15.</li>
+        <li><span class="tag tag-br">BR-02</span> <strong>วันที่ข้อมูลล่าสุด:</strong>
+        <code>queryPC5I020MaxLastDate</code> = max(LAST_DATE) ของ CL_STOCK_ITEM ตามเงื่อนไขเดียวกับการค้นหา
+        แสดงเป็นวันที่ไทยแบบเต็ม (formatToFullDateThai); ถ้า null แสดงค่าว่าง.</li>
+        <li><span class="tag tag-br">BR-03</span> <strong>การแปลงสถานะบ้าน (stockStatus):</strong>
+        decode 0=ว่างพร้อมขาย, 1=ไม่ว่าง, 2=ตัดสต๊อก, 3=ว่างไม่พร้อมขาย; กรณีจอง Online (right_status='44' และ
+        end_reserve_date &gt; sysdate) เพิ่มข้อความ "จอง Online เหลือเวลาอีก X วัน X ชม. X นาที"; กรณี status='3'
+        ต่อท้ายเหตุผลปรับปรุง (จาก cl_stock_chg / cl_stock_chg_rmk).</li>
+        <li><span class="tag tag-br">BR-04</span> <strong>การแปลงประเภทวัสดุ (matTypeD):</strong>
+        ZREN=บ้าน เช่า, ZSEL=เช่าซื้อ, Z050=ที่ดิน, Z060=พื้นว่างให้เช่าจัดประโยชน์; แสดงเป็น "MAT_TYPE-คำอธิบาย".</li>
+        <li><span class="tag tag-br">BR-05</span> <strong>Refresh รายหลัง (flagRefrash='1'):</strong>
+        ใช้รายการบ้านที่อยู่ในตารางผลค้นหา; ถ้าจำนวนแถว &gt; 1 ให้ alert ให้ระบุรหัสแบบบ้าน (VR-03) แล้วหยุด;
+        ดึงข้อมูลแต่ละบ้านจาก SAP <code>BAPI_YMM_I_002</code> (CallBapiYmm.getDataBapiYMM002) นำมาเซ็ต
+        deleteFlag, stockStatus (BapiUtils.getStatusHouse), matType, areaSize (planSize), actualAreaSize, houseNoAct
+        แล้วบันทึกผ่าน EJB <code>CLCtrlLocal.cl1I020SaveTbClStockItem</code>.</li>
+        <li><span class="tag tag-br">BR-06</span> <strong>Refresh ทั้งโครงการ (flagRefrash='2'):</strong>
+        เรียก SAP <code>BAPI_YMM_I_008</code> (getDataBapiYMM008, flag='X') ด้วย projCode เพื่อดึงรายการบ้านทั้งโครงการ;
+        แต่ละรายการแยก modelCode/subModelCode/houseNoStd จาก material ตามชนิด matType (Z050 ตัด substr(6..),
+        ZREN/ZSEL/Z060 ตัด substr(7,10)/substr(10..)) แล้วดึง YMM_I_002 ต่อบ้าน เซ็ตค่าและบันทึกเช่นเดียวกับ BR-05.</li>
+        <li><span class="tag tag-br">BR-07</span> <strong>ตรวจประเภทวัสดุเทียบ SAP (getCheckForAlertMsg):</strong>
+        ต่อบ้านที่ refresh รายหลัง: นับสัญญาหลัก active/non-active (queryCountMainCtIsActiveByMaterialNo /
+        queryCountMainCtIsNoActiveByMaterialNo). กรณีไม่มีสัญญา active (countNoActive&gt;=0) → update mat_type ลง CL_STOCK_ITEM.
+        กรณีมีสัญญา active: ถ้า matType เท่ากับ SAP → update mat_type; ถ้า bean='ZREN' และ SAP='ZSEL'
+        (เปลี่ยนสัญญาเช่าเป็นเช่าซื้อ) → update ทั้ง CL_STOCK_ITEM และ CT_CONTRACT (updateCTcontractByMatType);
+        ถ้า matType ไม่ตรงกับ SAP → เก็บ material เพื่อ alert.</li>
+        <li><span class="tag tag-br">BR-08</span> <strong>ข้อความเตือนความไม่ตรงของ mat_type:</strong> ถ้ามี material ที่ไม่ตรง
+        แสดง alert verbatim: "ประเภทวัสดุของ MaterialNumber [list]\nไม่ตรงกับ SAP กรุณาตรวจสอบประเภทสัญญา".</li>
+        <li><span class="tag tag-br">BR-09</span> <strong>UI control (checkFlag):</strong> เมื่อเลือก "refresh ทั้งโครงการ" (value=2)
+        ระบบ disable และ clear ฟิลด์ modelCode/modelName/LOV แบบบ้าน, subModelCode/subModelName/LOV ทำเล, houseNo;
+        เมื่อเลือก "refresh รายหลัง" (value=1) จะ enable ฟิลด์เหล่านั้นกลับ.</li>
+        <li><span class="tag tag-br">BR-10</span> <strong>สถานะไม่มีคอลัมน์สถานะแยก (status code-logic):</strong>
+        ระบบไม่เก็บ "สถานะ" เป็นคอลัมน์เดียว แต่ derive จากหลายค่า: <code>STOCK_STATUS</code> (0/1/2/3),
+        <code>DELETE_FLAG</code>='Y' (ถูกลบจาก MM → กรองออก), right_status='44' + end_reserve_date (จอง Online),
+        และ subquery ซ่อม/UR/รับคืน — ทั้งหมดประกอบเป็นข้อความสถานะในคอลัมน์ตาราง (BR-03).</li>
+        <li><span class="tag tag-br">BR-11</span> <strong>ปุ่ม Refresh แสดงเมื่อ refresh!=null:</strong> ปุ่ม "Refresh"
+        จะ enabled เฉพาะหลังเข้าหน้าจอผ่าน PreparePC5I020Action (forward path มี <code>?refresh=ok</code>);
+        ก่อนหน้านั้น (refresh.length()==0) ปุ่มจะ disabled.</li>
+        <li><span class="tag tag-br">BR-12</span> <strong>ผลสำเร็จ:</strong> หลัง refresh สำเร็จ โหลดตารางและ lastDate ใหม่
+        แล้วแสดงข้อความผ่าน handleException รหัส "00001" (บันทึกสำเร็จ).</li>
+      </ul>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x"><table>
+        <tr><th>Rule</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>projCode</td><td>ต้องไม่ว่างก่อนค้นหา</td><td><code>กรุณาระบุข้อมูลโครงการก่อนทำการค้นหา</code></td><td>checkSubmitQuery (กดค้นหา)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>projId</td><td>กดเรียก LOV แบบบ้าน/ทำเล แต่ยังไม่เลือกโครงการ</td><td><code>กรุณาระบุโครงการ</code></td><td>checkCallModel2Lov / checkCallSubModelLov</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>ผลค้นหา (refresh รายหลัง)</td><td>refresh รายหลัง และ rows &gt; 1</td><td><code>มีบ้านเลขที่ซ้ำกัน กรุณากรอก รหัสแบบบ้าน/อาคาร เพื่อทำการแก้ไขข้อมูล refresh แบบรายหลัง</code></td><td>fwRefresh (server)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>projCode (modal)</td><td>กด "เพิ่ม" แต่ projCode ว่าง</td><td><code>กรุณาระบุข้อมูลโครงการ</code></td><td>checkCommitForm('add')</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>modelCode (modal)</td><td>กด "เพิ่ม" แต่ modelCode ว่าง</td><td><code>กรุณาระบุข้อมูลแบบบ้าน</code></td><td>checkCommitForm('add')</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>การประมวลผลซ้ำ (modal)</td><td>กด submit ซ้ำขณะกำลังประมวลผล</td><td><code>กรุณารอสักครู่... ระบบกำลังประมวลผล</code></td><td>checkProcess()</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>mat_type vs SAP</td><td>ประเภทวัสดุของ material ไม่ตรงกับ SAP (สัญญาหลัก active)</td><td><code>ประเภทวัสดุของ MaterialNumber [list] ไม่ตรงกับ SAP กรุณาตรวจสอบประเภทสัญญา</code></td><td>fwRefresh / getCheckForAlertMsg</td></tr>
+      </table></div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้เลือกชนิด refresh (รายหลัง/ทั้งโครงการ), เลือกโครงการผ่าน LOV และ (ทางเลือก) ระบุแบบบ้าน/ทำเล/เลขที่/สถานะ
+      แล้วกด "ค้นหา"; ระบบตรวจ projCode (VR-01) ก่อนเรียก <code>query5I020ClStockItem</code> แสดงตารางบ้าน + วันที่ล่าสุด
+      จากนั้นผู้ใช้กด "Refresh" — ระบบเรียก SAP (BAPI_YMM_I_002 รายบ้าน หรือ BAPI_YMM_I_008 ทั้งโครงการ),
+      ปรับปรุง STOCK_STATUS/MAT_TYPE ใน CL_STOCK_ITEM, ตรวจความตรงของ mat_type กับ SAP (BR-07/VR-07) แล้วโหลดตารางใหม่
+      และแจ้งผลสำเร็จ (00001). ดูแผนภาพในหัวข้อ 8.</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="520" height="1140" viewBox="0 0 520 1140" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;d&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;520&quot; pageHeight=&quot;1140&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;f1_f2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f1&quot; target=&quot;f2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f2_f3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f2&quot; target=&quot;f3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f3_f4&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f3&quot; target=&quot;f4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f4_f2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f4&quot; target=&quot;f2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f3_f5&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f3&quot; target=&quot;f5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f5_f6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f5&quot; target=&quot;f6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f6_f7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f6&quot; target=&quot;f7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f7_f14&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f7&quot; target=&quot;f14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f7_f8&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f7&quot; target=&quot;f8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f8_f9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f8&quot; target=&quot;f9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f9_f10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f9&quot; target=&quot;f10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f10_f11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f10&quot; target=&quot;f11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f11_f12&quot; value=&quot;ไม่ตรง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f11&quot; target=&quot;f12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f11_f13&quot; value=&quot;ตรง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f11&quot; target=&quot;f13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f13_f14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f13&quot; target=&quot;f14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f1&quot; value=&quot;เริ่ม&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f2&quot; value=&quot;เลือกโครงการ (LOV) ระบุเงื่อนไขค้นหา&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;104&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f3&quot; value=&quot;ระบุโครงการ? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;194&quot; width=&quot;200&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f4&quot; value=&quot;alert: กรุณาระบุ ข้อมูลโครงการก่อนค้นหา&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;410&quot; y=&quot;204&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f5&quot; value=&quot;query5I020ClStockItem CL_STOCK_ITEM + SAP status&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;304&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f6&quot; value=&quot;แสดงตารางบ้าน + วันที่ข้อมูลล่าสุด&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;404&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f7&quot; value=&quot;กดปุ่ม Refresh?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;494&quot; width=&quot;200&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f8&quot; value=&quot;เลือกชนิด refresh (รายหลัง / ทั้งโครงการ)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;604&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f9&quot; value=&quot;เรียก SAP BAPI YMM_I_002 / YMM_I_008&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;694&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f10&quot; value=&quot;อัปเดต CL_STOCK_ITEM (stock_status, mat_type)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;784&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f11&quot; value=&quot;mat_type ตรง SAP? (BR-07)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;874&quot; width=&quot;200&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f12&quot; value=&quot;alert: ประเภทวัสดุ ไม่ตรงกับ SAP&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;410&quot; y=&quot;884&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f13&quot; value=&quot;โหลดตารางใหม่ + แจ้งบันทึกสำเร็จ (00001)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;984&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f14&quot; value=&quot;จบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;150&quot; y=&quot;1074&quot; width=&quot;200&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;"><defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs><path d="M250.0,64 L250.0,104" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><path d="M250.0,154 L250.0,194" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><path d="M350,229.0 L410,229.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><rect x="366" y="220" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="380" y="229" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่</text><path d="M510.0,204 L510.0,179 L250.0,179 L250.0,154" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><path d="M250.0,264 L250.0,304" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><rect x="236" y="275" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="250" y="284" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ใช่</text><path d="M250.0,354 L250.0,404" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><path d="M250.0,454 L250.0,494" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><path d="M250.0,564 L250.0,1074" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><rect x="236" y="810" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="250" y="819" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่</text><path d="M250.0,564 L250.0,604" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><rect x="236" y="575" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="250" y="584" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ใช่</text><path d="M250.0,654 L250.0,694" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><path d="M250.0,744 L250.0,784" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><path d="M250.0,834 L250.0,874" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><path d="M350,909.0 L410,909.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><rect x="355" y="900" width="50" height="16" fill="#ffffff" opacity="0.85"/><text x="380" y="909" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่ตรง</text><path d="M250.0,944 L250.0,984" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><rect x="236" y="955" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="250" y="964" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ตรง</text><path d="M250.0,1034 L250.0,1074" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/><rect x="150" y="20" width="200" height="44" rx="22.0" ry="22.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/><text x="250" y="42" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">เริ่ม</text><rect x="150" y="104" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="250" y="122" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">เลือกโครงการ (LOV)</text><text x="250" y="136" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ระบุเงื่อนไขค้นหา</text><polygon points="250.0,194 350,229.0 250.0,264 150,229.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/><text x="250" y="222" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ระบุโครงการ?</text><text x="250" y="236" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(VR-01)</text><rect x="410" y="204" width="200" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/><text x="510" y="222" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">alert: กรุณาระบุ</text><text x="510" y="236" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ข้อมูลโครงการก่อนค้นหา</text><polygon points="168,304 350,304 332,354 150,354" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/><text x="250" y="322" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">query5I020ClStockItem</text><text x="250" y="336" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">CL_STOCK_ITEM + SAP status</text><rect x="150" y="404" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="250" y="422" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">แสดงตารางบ้าน +</text><text x="250" y="436" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">วันที่ข้อมูลล่าสุด</text><polygon points="250.0,494 350,529.0 250.0,564 150,529.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/><text x="250" y="529" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">กดปุ่ม Refresh?</text><rect x="150" y="604" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="250" y="622" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">เลือกชนิด refresh</text><text x="250" y="636" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(รายหลัง / ทั้งโครงการ)</text><polygon points="168,694 350,694 332,744 150,744" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/><text x="250" y="712" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">เรียก SAP BAPI</text><text x="250" y="726" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">YMM_I_002 / YMM_I_008</text><rect x="150" y="784" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="250" y="802" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">อัปเดต CL_STOCK_ITEM</text><text x="250" y="816" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(stock_status, mat_type)</text><polygon points="250.0,874 350,909.0 250.0,944 150,909.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/><text x="250" y="902" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">mat_type ตรง SAP?</text><text x="250" y="916" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(BR-07)</text><rect x="410" y="884" width="200" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/><text x="510" y="902" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">alert: ประเภทวัสดุ</text><text x="510" y="916" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ไม่ตรงกับ SAP</text><rect x="150" y="984" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="250" y="1002" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">โหลดตารางใหม่ +</text><text x="250" y="1016" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">แจ้งบันทึกสำเร็จ (00001)</text><rect x="150" y="1074" width="200" height="44" rx="22.0" ry="22.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/><text x="250" y="1096" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">จบ</text></svg></div>
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="750" viewBox="0 0 560 750" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;d&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;560&quot; pageHeight=&quot;750&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1_v2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2_v2e&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v2e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2_v3&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3_v3e&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v3e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3_v4&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4_v4e&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v4e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4_v5&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5_v5e&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v5e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5_v6&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6_v6e&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v6e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6_v7&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7_v8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่มตรวจสอบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;20&quot; width=&quot;210&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;projCode ว่าง? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;100&quot; width=&quot;210&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2e&quot; value=&quot;กรุณาระบุข้อมูลโครงการ ก่อนทำการค้นหา&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;110&quot; width=&quot;210&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;เลือก LOV แบบบ้าน แต่ projId ว่าง? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;200&quot; width=&quot;210&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3e&quot; value=&quot;กรุณาระบุโครงการ&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;210&quot; width=&quot;210&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;refresh รายหลัง &amp;amp; ผลค้นหา &amp;gt; 1 แถว? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;300&quot; width=&quot;210&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4e&quot; value=&quot;มีบ้านเลขที่ซ้ำกัน กรุณากรอก รหัสแบบบ้าน/อาคาร...&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;310&quot; width=&quot;210&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;(modal add) projCode ว่าง? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;400&quot; width=&quot;210&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5e&quot; value=&quot;กรุณาระบุข้อมูลโครงการ&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;410&quot; width=&quot;210&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;(modal add) modelCode ว่าง? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;500&quot; width=&quot;210&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6e&quot; value=&quot;กรุณาระบุข้อมูลแบบบ้าน&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;510&quot; width=&quot;210&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;ผ่านการตรวจสอบ ดำเนินการต่อ&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;600&quot; width=&quot;210&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;จบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;684&quot; width=&quot;210&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;"><defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs><path d="M265.0,64 L265.0,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><path d="M370,135.0 L440,135.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="387" y="126" width="36" height="16" fill="#ffffff" opacity="0.85"/><text x="405" y="135" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ว่าง</text><path d="M265.0,170 L265.0,200" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="236" y="176" width="57" height="16" fill="#ffffff" opacity="0.85"/><text x="265" y="185" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่ว่าง</text><path d="M370,235.0 L440,235.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="390" y="226" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="405" y="235" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ใช่</text><path d="M265.0,270 L265.0,300" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="250" y="276" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="265" y="285" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่</text><path d="M370,335.0 L440,335.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="390" y="326" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="405" y="335" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ใช่</text><path d="M265.0,370 L265.0,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="250" y="376" width="29" height="16" fill="#ffffff" opacity="0.85"/><text x="265" y="385" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่</text><path d="M370,435.0 L440,435.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="387" y="426" width="36" height="16" fill="#ffffff" opacity="0.85"/><text x="405" y="435" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ว่าง</text><path d="M265.0,470 L265.0,500" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="236" y="476" width="57" height="16" fill="#ffffff" opacity="0.85"/><text x="265" y="485" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่ว่าง</text><path d="M370,535.0 L440,535.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="387" y="526" width="36" height="16" fill="#ffffff" opacity="0.85"/><text x="405" y="535" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ว่าง</text><path d="M265.0,570 L265.0,600" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="236" y="576" width="57" height="16" fill="#ffffff" opacity="0.85"/><text x="265" y="585" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่ว่าง</text><path d="M265.0,650 L265.0,684" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/><rect x="160" y="20" width="210" height="44" rx="22.0" ry="22.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/><text x="265" y="42" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">เริ่มตรวจสอบ</text><polygon points="265.0,100 370,135.0 265.0,170 160,135.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/><text x="265" y="128" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">projCode ว่าง?</text><text x="265" y="142" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(VR-01)</text><rect x="440" y="110" width="210" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/><text x="545" y="128" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">กรุณาระบุข้อมูลโครงการ</text><text x="545" y="142" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ก่อนทำการค้นหา</text><polygon points="265.0,200 370,235.0 265.0,270 160,235.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/><text x="265" y="228" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">เลือก LOV แบบบ้าน</text><text x="265" y="242" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">แต่ projId ว่าง? (VR-02)</text><rect x="440" y="210" width="210" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/><text x="545" y="235" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">กรุณาระบุโครงการ</text><polygon points="265.0,300 370,335.0 265.0,370 160,335.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/><text x="265" y="328" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">refresh รายหลัง &amp;</text><text x="265" y="342" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ผลค้นหา &gt; 1 แถว? (VR-03)</text><rect x="440" y="310" width="210" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/><text x="545" y="328" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">มีบ้านเลขที่ซ้ำกัน กรุณากรอก</text><text x="545" y="342" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">รหัสแบบบ้าน/อาคาร...</text><polygon points="265.0,400 370,435.0 265.0,470 160,435.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/><text x="265" y="428" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(modal add) projCode ว่าง?</text><text x="265" y="442" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(VR-04)</text><rect x="440" y="410" width="210" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/><text x="545" y="435" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">กรุณาระบุข้อมูลโครงการ</text><polygon points="265.0,500 370,535.0 265.0,570 160,535.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/><text x="265" y="528" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(modal add) modelCode ว่าง?</text><text x="265" y="542" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">(VR-05)</text><rect x="440" y="510" width="210" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/><text x="545" y="535" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">กรุณาระบุข้อมูลแบบบ้าน</text><rect x="160" y="600" width="210" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="265" y="618" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ผ่านการตรวจสอบ</text><text x="265" y="632" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ดำเนินการต่อ</text><rect x="160" y="684" width="210" height="44" rx="22.0" ry="22.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/><text x="265" y="706" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">จบ</text></svg></div>
+      <h3>8.3 Sequence (User &harr; System &harr; SAP)</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1020" height="720" viewBox="0 0 1020 720" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;seq&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1020&quot; pageHeight=&quot;720&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l0&quot; value=&quot;ผู้ใช้ (User)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;10&quot; y=&quot;20&quot; width=&quot;180&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l1&quot; value=&quot;หน้าจอ (Frontend JSP)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;210&quot; y=&quot;20&quot; width=&quot;180&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l2&quot; value=&quot;PC5I020Action&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;410&quot; y=&quot;20&quot; width=&quot;180&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l3&quot; value=&quot;PCQueryUtils / DB&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;610&quot; y=&quot;20&quot; width=&quot;180&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l4&quot; value=&quot;SAP (BAPI)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;810&quot; y=&quot;20&quot; width=&quot;180&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m110&quot; value=&quot;1. ระบุเงื่อนไข + กดค้นหา&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l0&quot; target=&quot;l1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m154&quot; value=&quot;2. submitForm(&amp;quot;query&amp;quot;)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m198&quot; value=&quot;3. query5I020ClStockItem(...)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m242&quot; value=&quot;4. รายการบ้าน + lastDate&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m286&quot; value=&quot;5. setRows(table)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m330&quot; value=&quot;6. แสดงตารางบ้าน&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l0&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m374&quot; value=&quot;7. กดปุ่ม Refresh&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l0&quot; target=&quot;l1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m418&quot; value=&quot;8. submitForm(&amp;quot;chkSap&amp;quot;)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m462&quot; value=&quot;9. BAPI YMM_I_002 / I_008&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m506&quot; value=&quot;10. ข้อมูลบ้าน/สถานะจาก SAP&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m550&quot; value=&quot;11. save + update mat_type&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m594&quot; value=&quot;12. ผลบันทึก&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m638&quot; value=&quot;13. alert ผลลัพธ์&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l0&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;"><defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs><line x1="100" y1="64" x2="100" y2="700" stroke="#999" stroke-dasharray="4 4"/><line x1="300" y1="64" x2="300" y2="700" stroke="#999" stroke-dasharray="4 4"/><line x1="500" y1="64" x2="500" y2="700" stroke="#999" stroke-dasharray="4 4"/><line x1="700" y1="64" x2="700" y2="700" stroke="#999" stroke-dasharray="4 4"/><line x1="900" y1="64" x2="900" y2="700" stroke="#999" stroke-dasharray="4 4"/><line x1="100" y1="110" x2="300" y2="110" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><text x="200" y="104" text-anchor="middle" font-size="11" fill="#1f2d3d">1. ระบุเงื่อนไข + กดค้นหา</text><line x1="300" y1="154" x2="500" y2="154" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><text x="400" y="148" text-anchor="middle" font-size="11" fill="#1f2d3d">2. submitForm(&quot;query&quot;)</text><line x1="500" y1="198" x2="700" y2="198" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><text x="600" y="192" text-anchor="middle" font-size="11" fill="#1f2d3d">3. query5I020ClStockItem(...)</text><line x1="700" y1="242" x2="500" y2="242" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/><text x="600" y="236" text-anchor="middle" font-size="11" fill="#1f2d3d">4. รายการบ้าน + lastDate</text><line x1="500" y1="286" x2="300" y2="286" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/><text x="400" y="280" text-anchor="middle" font-size="11" fill="#1f2d3d">5. setRows(table)</text><line x1="300" y1="330" x2="100" y2="330" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/><text x="200" y="324" text-anchor="middle" font-size="11" fill="#1f2d3d">6. แสดงตารางบ้าน</text><line x1="100" y1="374" x2="300" y2="374" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><text x="200" y="368" text-anchor="middle" font-size="11" fill="#1f2d3d">7. กดปุ่ม Refresh</text><line x1="300" y1="418" x2="500" y2="418" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><text x="400" y="412" text-anchor="middle" font-size="11" fill="#1f2d3d">8. submitForm(&quot;chkSap&quot;)</text><line x1="500" y1="462" x2="900" y2="462" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><text x="700" y="456" text-anchor="middle" font-size="11" fill="#1f2d3d">9. BAPI YMM_I_002 / I_008</text><line x1="900" y1="506" x2="500" y2="506" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/><text x="700" y="500" text-anchor="middle" font-size="11" fill="#1f2d3d">10. ข้อมูลบ้าน/สถานะจาก SAP</text><line x1="500" y1="550" x2="700" y2="550" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><text x="600" y="544" text-anchor="middle" font-size="11" fill="#1f2d3d">11. save + update mat_type</text><line x1="700" y1="594" x2="500" y2="594" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/><text x="600" y="588" text-anchor="middle" font-size="11" fill="#1f2d3d">12. ผลบันทึก</text><line x1="500" y1="638" x2="100" y2="638" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/><text x="300" y="632" text-anchor="middle" font-size="11" fill="#1f2d3d">13. alert ผลลัพธ์</text><rect x="10" y="20" width="180" height="44" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="100" y="42" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ผู้ใช้ (User)</text><rect x="210" y="20" width="180" height="44" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="300" y="42" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">หน้าจอ (Frontend JSP)</text><rect x="410" y="20" width="180" height="44" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="500" y="42" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">PC5I020Action</text><rect x="610" y="20" width="180" height="44" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="700" y="42" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">PCQueryUtils / DB</text><rect x="810" y="20" width="180" height="44" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="900" y="42" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">SAP (BAPI)</text></svg></div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x"><table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาบ้านในโครงการสำเร็จ</td><td>มีข้อมูล CL_STOCK_ITEM ในโครงการ</td><td>เลือกโครงการ → กดค้นหา</td><td>แสดงตารางบ้าน + วันที่ข้อมูลล่าสุด</td><td>Positive</td><td>BR-01, BR-02, BR-03, BR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>ค้นหาโดยไม่ระบุโครงการ</td><td>-</td><td>กดค้นหาโดย projCode ว่าง</td><td>alert "กรุณาระบุข้อมูลโครงการก่อนทำการค้นหา"; ไม่ค้นหา</td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>เรียก LOV แบบบ้านก่อนเลือกโครงการ</td><td>-</td><td>กดปุ่ม LOV แบบบ้าน โดย projId ว่าง</td><td>alert "กรุณาระบุโครงการ"</td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>Refresh รายหลังพบบ้านซ้ำ &gt; 1</td><td>ผลค้นหามีหลายแถว, เลือก refresh รายหลัง</td><td>กด Refresh</td><td>alert "มีบ้านเลขที่ซ้ำกัน กรุณากรอก รหัสแบบบ้าน/อาคาร เพื่อทำการแก้ไขข้อมูล refresh แบบรายหลัง"</td><td>Negative</td><td>VR-03, BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>Refresh รายหลังสำเร็จ</td><td>ผลค้นหา 1 แถว, SAP ใช้งานได้</td><td>เลือก refresh รายหลัง → กด Refresh</td><td>CL_STOCK_ITEM ถูกอัปเดต stock_status/mat_type, โหลดตารางใหม่, แจ้งสำเร็จ (00001)</td><td>Positive</td><td>BR-05, BR-07, BR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>Refresh ทั้งโครงการสำเร็จ</td><td>เลือก refresh ทั้งโครงการ, SAP ใช้งานได้</td><td>เลือกโครงการ → เลือก refresh ทั้งโครงการ → กด Refresh</td><td>เรียก BAPI_YMM_I_008, อัปเดตบ้านทั้งโครงการ, แจ้งสำเร็จ</td><td>Positive</td><td>BR-06, BR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>ประเภทวัสดุไม่ตรง SAP</td><td>บ้านมีสัญญาหลัก active และ mat_type ต่างจาก SAP</td><td>กด Refresh รายหลัง</td><td>alert "ประเภทวัสดุของ MaterialNumber ... ไม่ตรงกับ SAP กรุณาตรวจสอบประเภทสัญญา"</td><td>Negative</td><td>VR-07, BR-07, BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>UI control เมื่อเลือก refresh ทั้งโครงการ</td><td>-</td><td>เลือก radio "refresh ทั้งโครงการ"</td><td>ฟิลด์แบบบ้าน/ทำเล/เลขที่ ถูก disable และ clear</td><td>Positive</td><td>BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>เปิด modal รายละเอียดบ้าน</td><td>มีผลค้นหา</td><td>คลิกแถวในตาราง</td><td>เปิด PC5I020_1 แสดงรายละเอียดบ้าน (readonly)</td><td>Positive</td><td>BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>ปุ่ม Refresh disabled ก่อนเข้า prepare</td><td>เข้าหน้าจอครั้งแรก</td><td>สังเกตปุ่ม Refresh</td><td>ปุ่ม Refresh disabled เมื่อ refresh.length()==0</td><td>Positive</td><td>BR-11</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>กด submit modal ซ้ำ</td><td>เปิด modal โหมด add</td><td>กดปุ่มเพิ่มซ้ำขณะประมวลผล</td><td>alert "กรุณารอสักครู่... ระบบกำลังประมวลผล"</td><td>Negative</td><td>VR-06</td></tr>
+      </table></div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box"><ol>
+        <li><strong>ชื่อจอ/หัวข้อ modal กำกวม (สรุปแล้ว):</strong> ฟังก์ชันจริงของจอคือ "Refresh สถานะบ้านจาก SAP" แต่หัวข้อ modal
+        PC5I020_1 แสดง verbatim "บันทึก/แก้ไขข้อมูลรหัสสัญญาให้ใช้ในโครงการ" ซึ่งเป็น caption ของจอ
+        <code>CT2I010</code> ที่ copy มาผิดในระบบเดิม และไม่พบชื่อเมนูใน struts/schema —
+        <strong>ผู้ใช้ยืนยัน 26/08/2569 ให้จอใหม่ใช้ "รายละเอียดที่ดิน/อาคาร"</strong>
+        (เบี่ยงจากกฎ Text Preservation โดยเจตนา).</li>
+        <li><strong>PC5I020_1Action ว่างเปล่า:</strong> ปุ่ม "เพิ่ม/พิมพ์" ใน modal เรียก submit แต่ไฟล์
+        <code>PC5I020_1Action.java</code> ไม่มีโค้ด (no-op) — modal จึงเป็นแบบ "ดูรายละเอียด/readonly" เท่านั้น
+        ต้องยืนยันว่าไม่ต้องมีฟังก์ชันบันทึก/พิมพ์ในจอย่อย.</li>
+        <li><strong>DB size mismatch:</strong> projName form maxlength 254 แต่ DB <code>CL_PROJECT.PROJ_NAME</code> = 200
+        (เป็น readonly display เท่านั้น จึงไม่กระทบการบันทึก).</li>
+        <li><strong>UPDATE ใช้ string concatenation:</strong> <code>updateCLStockItemByMatType</code> และ
+        <code>updateCTcontractByMatType</code> ต่อค่า materialNumber/matType ลง SQL โดยตรง (ไม่ bind param) —
+        ระบบใหม่ควรใช้ parameter binding.</li>
+        <li><strong>editRowClass ไม่ตรงชนิด bean:</strong> struts-config กำหนด editRowClass =
+        <code>PcProjectDetBean</code> แต่ Action เติม/อ่าน row เป็น <code>ClStockItemBean</code> — ต้องตรวจ mapping
+        ตอน migrate (อาจเป็น dead config เพราะ table ไม่มีปุ่ม edit/delete).</li>
+        <li><strong>ตาราง/วิว นอก schema:</strong> SQL ค้นหาอ้าง <code>V_REPORT_BUDGET_NEW</code>, <code>MAT_RECLAIM</code>,
+        <code>CL_UR_RMK</code>, <code>CL_REASON_RMK</code>, <code>CL_STOCK_CHG</code>, <code>CL_STOCK_CHG_RMK</code>,
+        <code>gis.re_cust_book_mobile</code> — บางตัวอาจไม่อยู่ใน existing_schema.sql (trust จาก query เดิม).</li>
+        <li><strong>พึ่งพา SAP:</strong> การ Refresh ต้องเชื่อม SAP (BAPI_YMM_I_002 / BAPI_YMM_I_008) — ระบบใหม่ต้องมี
+        service เชื่อม SAP/RFC เทียบเท่า และจัดการ CallSapException.</li>
+        <li><strong>การบันทึกผ่าน EJB:</strong> บันทึก CL_STOCK_ITEM ผ่าน EJB <code>CLCtrlLocal.cl1I020SaveTbClStockItem</code>
+        (logic อยู่ฝั่ง CL module) — ต้อง map เป็น MyBatis/service ในระบบใหม่.</li>
+      </ol></div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <div class="scroll-x"><table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>PC5I020frm.jsp, PC5I020Action.java</td><td>ฟังก์ชัน refresh + radio</td></tr>
+        <tr><td>2 Actors</td><td>PC5I020.jsp (programID/FWStandard)</td><td>-</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PC5I020Action.fwQuery / checkSubmitQuery</td><td>VR-01</td></tr>
+        <tr><td>4 Fields</td><td>PC5I020frm.jsp, PC5I020_1frm.jsp, struts-config-pc-a02.xml</td><td>ฟิลด์ + คอลัมน์ตาราง</td></tr>
+        <tr><td>5 Business Rules</td><td>PC5I020Action.java (fwQuery/fwRefresh/getCheckForAlertMsg/getDataSaveClStock1-2)</td><td>logic + SAP</td></tr>
+        <tr><td>6 Validation</td><td>PC5I020frm.jsp (JS), PC5I020_1frm.jsp (JS), PC5I020Action.fwRefresh</td><td>VR-01..07</td></tr>
+        <tr><td>7-8 Flow/Diagrams</td><td>สังเคราะห์จาก Action + struts forward</td><td>-</td></tr>
+        <tr><td>9 Test</td><td>derived จาก 5 + 6</td><td>-</td></tr>
+        <tr><td>A Appendix SQL</td><td>PCQueryUtils.java</td><td>verbatim SQL</td></tr>
+      </table></div>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอด verbatim จาก <code>nhaWEB/src/nha/pc/action/query/utils/PCQueryUtils.java</code>
+      (จัดบรรทัด/ย่อหน้าเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/JOIN/WHERE/`?`)</p>
+
+      <h3>A.1 query5I020ClStockItem — SELECT (ค้นหารายการบ้าน + สถานะจาก CL_STOCK_ITEM)</h3>
+      <pre>select a.CL_MATERIAL_NO, b.PROJ_CODE, a.PROJ_ID, PROJ_NAME, c.MODEL_ID, a.MODEL_CODE,
+       a.MODEL_CODE||'  :  '||MODEL_NAME MODEL_NAME, a.SUB_MODEL_CODE, d.SUB_MODEL_ID,
+       SUB_MODEL_NAME, a.HOUSE_NO,
+       case when right_status = '44' and end_reserve_date &gt; sysdate then
+            decode(stock_STATUS,'0','ว่างพร้อมขาย','1','ไม่ว่าง','2','ตัดสต๊อก','3','ว่างไม่พร้อมขาย','')
+            ||'จอง Online เหลือเวลาอีก '||extract(day from end_reserve_date - sysdate)||' วัน'
+            ||extract(hour from end_reserve_date - sysdate)||' ชม.'
+            ||extract(minute from end_reserve_date - sysdate)||' นาที'
+       else case when stock_status = '3' then
+            decode(stock_STATUS, ...)|| (เหตุผลปรับปรุงจาก cl_stock_chg / cl_stock_chg_rmk)
+       else decode(stock_STATUS,'0','ว่างพร้อมขาย','1','ไม่ว่าง','2','ตัดสต๊อก','3','ว่างไม่พร้อมขาย','')
+       end end STOCK_STATUS,
+       ur_status,
+       (สูตร custcare_status จาก V_REPORT_BUDGET_NEW: ปรับปรุงแล้วเสร็จ/ดำเนินการซ่อม/จัดหาผู้รับจ้าง/สำรวจซ่อม) custcare_status,
+       to_char(max_end_date,'dd/mm/yyyy','NLS_CALENDAR=''THAI BUDDHA'' NLS_DATE_LANGUAGE=THAI') max_end_date,
+       a.MAT_TYPE, a.USER_ID, a.LAST_DATE, a.HOUSE_NO_ACT,
+       DECODE(mr.material_number,'', '', decode(mr.delete_flag,'Y','','เช่าเหมารอรับคืน')) MAT_RECLAIM
+from   cl_stock_item a, cl_project b, cl_model c, cl_sub_model d,
+       (select a.*, b.model_code from gis.re_cust_book_mobile a, cl_model b
+        where a.proj_id = b.proj_id and a.right_status = '44' and a.model_id = b.model_id(+)) mo,
+       (select material_number, max(to_date(max_end_date,'yyyymmdd')) max_end_date from
+          (select material_number, max(end_date) max_end_date from ct_contract
+           where cust_status_code in ('D12','D08') and contract_type_code in ('20','50','80')
+             and substr(contract_no,7,2) in ('02','03','06','08','09') group by material_number
+           union
+           select material_number, max(end_date) max_end_date from ct_contract
+           where cust_status_code in ('D12','D08') and contract_type_code in ('10')
+             and substr(contract_no,7,2) in ('01','05') and last_due_no = '999' group by material_number)
+        group by material_number) yy,
+       (... cc / cc2 / cc3 / cc4 / cc5 : subquery สถานะซ่อมจาก V_REPORT_BUDGET_NEW ...),
+       (... tur : subquery CL_UR_RMK + v_cl_project + CL_REASON_RMK ...),
+       mat_reclaim mr
+where  a.cl_material_no = cc.material_number(+) and a.cl_material_no = mr.material_number(+)
+   and a.cl_material_no = cc2.material_number(+) and a.cl_material_no = tur.material_no(+)
+   and a.cl_material_no = yy.material_number(+) and a.proj_id = b.proj_id(+)
+   and a.proj_id = c.proj_id(+) and a.model_code = c.model_code(+) and a.proj_id = d.proj_id(+)
+   and a.cl_material_no = cc3.material_number(+) and a.cl_material_no = cc4.material_number(+)
+   and a.cl_material_no = cc5.material_number(+) and a.sub_model_code = d.sub_model_code(+)
+   and (a.delete_flag &lt;&gt; 'Y' or nvl(a.delete_flag,'N') = 'N')
+   and a.proj_id = mo.proj_id(+) and a.model_code = mo.model_code(+) and a.house_no = mo.house_no(+)
+   and a.PROJ_ID = ?            -- ถ้า projId ไม่ว่าง
+   and a.MODEL_CODE = ?         -- ถ้า modelCode ไม่ว่าง
+   and a.SUB_MODEL_CODE = ?     -- ถ้า subModelCode ไม่ว่าง
+   and a.HOUSE_NO = ?           -- ถ้า houseNo ไม่ว่าง
+   and a.HOUSE_NO_ACT = ?       -- ถ้า houseNoAct ไม่ว่าง
+   [EJBUtils.setStringStatement("a.STOCK_STATUS", stockStatus)]  -- ถ้า stockStatus ไม่ว่าง
+order by a.CL_MATERIAL_NO</pre>
+      <p class="note">bind: ? 1→projId, ? 2→modelCode, ? 3→subModelCode, ? 4→houseNo, ? 5→houseNoAct
+      (a.STOCK_STATUS เติมผ่าน EJBUtils.setStringStatement). หมายเหตุ: stockStatus ผูกแบบ inline ใน EJBUtils ไม่ใช่ ? bind ปกติ</p>
+
+      <h3>A.2 queryPC5I020MaxLastDate — SELECT (วันที่ข้อมูลล่าสุด)</h3>
+      <pre>Select max(CL_STOCK_ITEM.LAST_DATE) LAST_DATE
+From   CL_STOCK_ITEM
+Where  1=1
+   and PROJ_ID = ?         -- ถ้า projId ไม่ว่าง
+   and MODEL_CODE = ?      -- ถ้า modelCode ไม่ว่าง
+   and SUB_MODEL_CODE = ?  -- ถ้า subModelCode ไม่ว่าง
+   and HOUSE_NO = ?        -- ถ้า houseNo ไม่ว่าง
+   and HOUSE_NO_ACT = ?    -- ถ้า houseNoAct ไม่ว่าง
+   and STOCK_STATUS = ?    -- ถ้า stockStatus ไม่ว่าง</pre>
+      <p class="note">bind ตามลำดับเงื่อนไขที่ไม่ว่าง: projId, modelCode, subModelCode, houseNo, houseNoAct, stockStatus</p>
+
+      <h3>A.3 queryCountMainCtIsNoActiveByMaterialNo — SELECT (นับสัญญาหลักที่ไม่ active)</h3>
+      <pre>SELECT COUNT(*) NUMBER_OF_CONTACT FROM CT_CONTRACT
+WHERE material_number = ?
+  AND ct_status_code NOT IN ('A01', 'A03', 'A05')
+  and SUBSTR(CT_CONTRACT.contract_no,7,1) = '0'</pre>
+      <p class="note">bind: ? 1→materialNumber</p>
+
+      <h3>A.4 queryCountMainCtIsActiveByMaterialNo — SELECT (นับสัญญาหลักที่ active)</h3>
+      <pre>SELECT COUNT(*) NUMBER_OF_CONTACT FROM CT_CONTRACT
+WHERE material_number = ?
+  AND ct_status_code IN ('A01', 'A03', 'A05')
+  and SUBSTR(CT_CONTRACT.contract_no,7,1) = '0' and contract_type_code not in ('75')</pre>
+      <p class="note">bind: ? 1→materialNumber</p>
+
+      <h3>A.5 queryMatTypeCtContractByMaterialNumber — SELECT (ดึง mat_type จากสัญญา active)</h3>
+      <pre>select mat_type from ct_contract
+where material_number = '&lt;materialNumber&gt;' and ct_status_code in ('A01','A03','A05')</pre>
+      <p class="note">หมายเหตุ: ต่อ materialNumber แบบ string concatenation (ไม่ bind) — ควรแก้เป็น parameter binding</p>
+
+      <h3>A.6 updateCLStockItemByMatType — UPDATE (ปรับ mat_type ใน CL_STOCK_ITEM)</h3>
+      <pre>UPDATE CL_STOCK_ITEM SET mat_type = '&lt;matType&gt;'
+WHERE cl_material_no = '&lt;materialNumber&gt;'</pre>
+      <p class="note">string concatenation (ไม่ bind)</p>
+
+      <h3>A.7 updateCTcontractByMatType — UPDATE (ปรับ mat_type ใน CT_CONTRACT กรณีเปลี่ยนเช่า→เช่าซื้อ)</h3>
+      <pre>UPDATE CT_CONTRACT SET mat_type = '&lt;matType&gt;'
+WHERE material_number = '&lt;materialNumber&gt;'
+  AND CT_STATUS_CODE IN ('A01','A03','A05') AND CONTRACT_TYPE_CODE = '50'</pre>
+      <p class="note">string concatenation (ไม่ bind); ใช้เมื่อ bean='ZREN' และ SAP='ZSEL'</p>
+
+      <h3>A.8 SAP Integration</h3>
+      <table>
+        <tr><th>BAPI / RFC</th><th>Trigger</th><th>Input</th><th>Output ที่ใช้</th><th>ผู้เรียก (ไฟล์)</th></tr>
+        <tr><td><code>BAPI_YMM_I_002</code></td><td>fwRefresh — ดึงข้อมูลบ้านรายหลัง/ทั้งโครงการ (ต่อ material)</td><td>clMaterialNo / material</td><td>deleteFlag, statusHouse (BapiUtils.getStatusHouse), matType, planSize, actualSize, address</td><td>CallBapiYmm.getDataBapiYMM002 (bapi.ymm.i.i002) — PC5I020Action.getDataSaveClStock1/2</td></tr>
+        <tr><td><code>BAPI_YMM_I_008</code></td><td>fwRefresh — refresh ทั้งโครงการ (flagRefrash='2')</td><td>BapiYmmI008Bean{project=projCode, flag='X'}</td><td>รายการบ้านทั้งโครงการ (material, model, subModel, type)</td><td>CallBapiYmm.getDataBapiYMM008 (bapi.ymm.i.i008) — PC5I020Action.getDataCallYmmI008</td></tr>
+      </table>
+      <p class="note">การบันทึกผลลง CL_STOCK_ITEM ทำผ่าน EJB <code>CLCtrlLocal.cl1I020SaveTbClStockItem</code></p>
+
+      <div class="doc-footer">
+        PC5I020 — ปรับปรุง (Refresh) สถานะบ้านจาก SAP · SA Document · Version 1.0 · 26/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

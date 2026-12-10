@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessNplStatUtils - ระบบสร้างสถิติหนี้ค้างชำระรายเดือน (Auto Process NPL Statistic) (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+    </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ระบบสร้างสถิติหนี้ค้างชำระรายเดือน (Auto Process NPL Statistic)</h1>
+      <p class="refid">Ref ID: AutoProcessNplStatUtils &nbsp;|&nbsp; Module: NP — Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0 -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessNplStatUtils</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>ระบบสร้างสถิติหนี้ค้างชำระรายเดือน (Auto Process NPL Statistic) (Batch Job — Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>NP — Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessNplStatUtils</code> / Engine: <code>AbstractProcessNplStatUtils</code>, <code>ProcessNplStatUtils</code> (Thread)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>11/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>11/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul><li><code>nhaWEB/src/nha/process/auto/AutoProcessNplStatUtils.java</code> — orchestrator (<code>main()</code>, <code>process()</code>, <code>process1()</code>, <code>singleProcess2()</code>, <code>process2()</code>)</li><li><code>nhaWEB/src/nha/process/utils/AbstractProcessNplStatUtils.java</code> — SQL ทั้งหมด, business logic, สถานะ</li><li><code>nhaWEB/src/nha/process/utils/ProcessNplStatUtils.java</code> — Thread worker ของขั้นตอนที่ 1</li><li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> — <code>getJDBCConnection()</code>, <code>getAutoProcessResource()</code></li><li><code>nhaWEB/src/bapiUtil/zar/CallBapiZar.java</code> + <code>bapi/zar/i/i011</code> — BAPI_ZAR_I_011</li><li><code>nhaWEB/src/nha/process/bean/</code> — <code>ThreadIndicate</code>, <code>NpArrearsMasBean</code>, <code>NpArrearsDetBean</code>, <code>NpProjContractTypeBean</code></li><li><code>nhaWEB/src/nha/np/action/NP2P010Action.java</code> — หน้าจอสั่งประมวลผลขั้นตอนที่ 2 ด้วยมือ</li><li><code>nhaWEB/src/resources/AutoProcess.properties</code></li><li><code>../nha-backend/db/existing_schema.sql</code> — cross-check ชนิด/ขนาดคอลัมน์</li></ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+
+<p>โปรแกรมนี้เป็น <strong>Batch (Java <code>main()</code>)</strong> ทำหน้าที่สร้าง <strong>สถิติหนี้ค้างชำระรายเดือน</strong>
+ของ NHA โดยแบ่งเป็น 2 ขั้นตอนที่ทำงานต่อเนื่องกันในการรันครั้งเดียว :</p>
+<ol>
+  <li><strong>ขั้นตอนที่ 1</strong> — ดึงรายการหนี้เปิด (open item) ของลูกค้าทุกรายจาก SAP ด้วย BAPI
+      <code>BAPI_ZAR_I_011</code> แล้วบันทึกลงตาราง <code>NP_SAP</code> โดยกระจายงานออกเป็นหลาย Thread
+      ตามค่า <code>NP_STAT_THREAD_NUM</code> (log ระบบเดิม :
+      <code>ขั้นตอนที่ 1 - เริ่มต้นการ Open Item จาก SAP เพื่อหารายการหนี้ลงตาราง NP_SAP</code>)</li>
+  <li><strong>ขั้นตอนที่ 2</strong> — ประมวลผลข้อมูลใน <code>NP_SAP</code> ร่วมกับ <code>CT_DUE_TRN</code> และ
+      <code>NP_NPL_DET</code> เพื่อสรุปเป็นสถิติหนี้ค้างชำระ 2 ชุด คือ <strong>โครงการเอื้ออาทร</strong>
+      (<code>NP_EUAAT_ARREARS</code> / <code>NP_EUAAT_ARREARS_DET</code>) และ <strong>โครงการบ้าน</strong>
+      (<code>NP_HOUSING_ARREARS</code> / <code>NP_HOUSING_ARREARS_DET</code>)
+      (log ระบบเดิม : <code>ขั้นตอนที่ 2 - ทำการประมวลผลข้อมูลใน NP_SAP</code>)</li>
+</ol>
+<p><strong>รันเมื่อไร</strong> — batch ตรวจสอบเองว่าถึงรอบหรือยังจากตาราง <code>NP_NPL_CONTROL</code> เทียบกับ
+<code>INITIAL_PROGRAM_CONFIG</code> (ดู VR-01) ถ้ายังไม่ถึงรอบจะจบการทำงานทันทีพร้อม log
+<code>ยังไม่ถึงเวลา Run Process</code> จึงตั้ง scheduler ให้เรียกถี่กว่ารอบจริงได้โดยไม่เกิดข้อมูลซ้ำ</p>
+<p><strong>ผลลัพธ์ปลายทาง</strong> — ข้อมูลสถิติในตาราง <code>NP_*_ARREARS</code> เป็นฐานของรายงานหนี้ค้างชำระ
+ของ module NP และ <code>NEXT_POSTING_YYYYMM</code> ใน <code>NP_NPL_CONTROL</code> ถูกเลื่อนไปเดือนถัดไปเพื่อกันการรันซ้ำ</p>
+<div class="info-box"><strong>ขอบเขตการทำงานใน 1 รอบ :</strong>
+ประมวลผล <em>ทุกลูกค้า</em> และ <em>ทุกโครงการ</em> ในครั้งเดียว ไม่มีการแบ่งโควตารายวันเหมือน batch ตั้ง Due
+สิ่งที่ถูกแบ่งคือ "จำนวน Thread" ที่ทำงานขนานกันในขั้นตอนที่ 1 เท่านั้น (BR-03)</div>
+
+      <hr>
+      <h2 id="s2">2. Execution Context &amp; Actors</h2>
+
+<p>Batch นี้ <strong>ไม่มีหน้าจอผู้ใช้</strong> (ไม่มี JSP / struts-config / form field) ถูกเรียกผ่าน scheduler
+ในระดับระบบปฏิบัติการหรือ job scheduler ภายนอก ที่ <code>AutoProcessNplStatUtils.main(String[] args)</code>
+ซึ่ง<strong>ไม่อ่านค่าใด ๆ จาก <code>args</code></strong></p>
+<div class="scroll-x">
+<table>
+<tr><th>Actor / ระบบ</th><th>บทบาท</th></tr>
+<tr><td>Scheduler (ภายนอกระบบ)</td><td>เรียก <code>AutoProcessNplStatUtils.main()</code> ตามเวลาที่กำหนด ; โครงการอ้างอิงไม่มีไฟล์ตั้งเวลา (ดู Remarks ข้อ 1)</td></tr>
+<tr><td>Oracle Database (NHAFE)</td><td>ทั้งแหล่งควบคุม (<code>NP_NPL_CONTROL</code>, <code>INITIAL_PROGRAM_CONFIG</code>), แหล่งข้อมูล (<code>CT_CONTRACT</code>, <code>CT_DUE_TRN</code>, <code>NP_NPL_DET</code>) และปลายทาง (<code>NP_SAP</code>, <code>NP_*_ARREARS</code>) ; เชื่อมต่อด้วย plain JDBC ผ่าน <code>ProcessUtils.getJDBCConnection()</code></td></tr>
+<tr><td>SAP</td><td>แหล่งรายการหนี้เปิดของลูกค้า เรียกผ่าน BAPI <code>BAPI_ZAR_I_011</code> ครั้งละ 1 รหัสลูกค้า (BR-17, ภาคผนวก A.SAP)</td></tr>
+<tr><td>Thread ภายใน (<code>ProcessNplStatUtils</code>)</td><td>Worker ของขั้นตอนที่ 1 แต่ละตัวเปิด JDBC connection ของตัวเอง และรับผิดชอบช่วง <code>cust_code</code> ที่ได้รับมอบหมาย</td></tr>
+<tr><td>หน้าจอ NP2P010</td><td>ช่องทางสั่งประมวลผล <strong>เฉพาะขั้นตอนที่ 2</strong> ด้วยมือ (<code>new AutoProcessNplStatUtils().singleProcess2(key)</code>) โดยเลือกปีเดือนจาก <code>NP_SAP.KEY_YYYYMM</code> ; เมื่อเสร็จแจ้ง <code>ประมวลผลจัดกลุ่มข้อมูลหนี้ค้างชำระ เดือน&lt;เดือน&gt; เรียบร้อย</code></td></tr>
+<tr><td>File system</td><td><strong>ไม่ใช้</strong> — batch นี้ไม่อ่านและไม่เขียนไฟล์ข้อมูลหรือไฟล์ error บันทึกความผิดพลาดลงตาราง <code>NP_SAP_ERROR</code> และ log4j เท่านั้น</td></tr>
+</table>
+</div>
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+
+<ul>
+  <li>ไฟล์ <code>resources/AutoProcess.properties</code> ต้องมีและตั้งค่า <code>jdbc_driver_class</code>,
+      <code>jdbc_url</code>, <code>jdbc_username</code>, <code>jdbc_password</code> ถูกต้อง
+      (<code>ProcessUtils.getJDBCConnection()</code> อ่าน ResourceBundle <code>resources.AutoProcess</code>)</li>
+  <li>ตาราง <code>NP_NPL_CONTROL</code> ต้องมีข้อมูล และคอลัมน์ <code>NEXT_POSTING_YYYYMM</code>,
+      <code>NP_STAT_THREAD_NUM</code> ต้องมีค่า ; ถ้า <code>NP_STAT_THREAD_NUM</code> เป็น 0
+      จะเกิด <code>ArithmeticException</code> ตอนหารจำนวนงาน (Remarks ข้อ 3)</li>
+  <li>ตาราง <code>INITIAL_PROGRAM_CONFIG</code> ต้องมีแถว <code>NAME = 'PostingDate'</code> — เงื่อนไขเริ่มงาน
+      คือ <code>substr(value,1,6)</code> ต้อง<strong>ไม่</strong>เท่ากับ <code>NP_NPL_CONTROL.NEXT_POSTING_YYYYMM</code></li>
+  <li>SAP พร้อมให้บริการ BAPI <code>BAPI_ZAR_I_011</code> สำหรับ company code <code>1000</code></li>
+  <li>ตารางอ้างอิงต้องมีข้อมูลตั้งต้น : <code>NP_SAP_HKONT</code>, <code>NP_EUAAT_STATUS</code>,
+      <code>NP_EUAAT_COND</code>, <code>NP_HOUSING_COND</code>, <code>NP_CONTRACT_TYPE</code>, <code>PM_MAPPING</code></li>
+  <li>Oracle sequence <code>NP_EUAAT_SEQ</code> และ <code>NP_HOUSING_SEQ</code> ต้องมีอยู่ มิฉะนั้น
+      <code>getNpSeq()</code> จะ throw (VR-10)</li>
+  <li>ข้อมูลสถิติของงวดก่อนหน้าใน <code>NP_*_ARREARS</code> ควรมีอยู่ เพราะยอด <code>remaindebt</code> /
+      <code>allamt</code> ของงวดนี้คำนวณต่อยอดจากงวดก่อน (BR-11)</li>
+</ul>
+
+      <hr>
+      <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+
+<h3>4.1 Command-line Arguments</h3>
+<p><code>public static void main(String[] args)</code> ของ batch นี้ <strong>ไม่อ่านค่าใด ๆ จาก <code>args</code></strong>
+เนื้อในมีเพียง <code>new AutoProcessNplStatUtils().process();</code> ดังนั้นการรันจึงไม่ต้องส่ง argument
+และการส่ง argument เพิ่มก็ไม่มีผลใด ๆ ค่าควบคุมทั้งหมดมาจากตาราง <code>NP_NPL_CONTROL</code> แทน</p>
+<div class="scroll-x">
+<table>
+<tr><th>Argument</th><th>ความหมาย</th><th>ค่า</th><th>หมายเหตุ</th></tr>
+<tr><td><code>args[0..n]</code></td><td>ไม่ถูกใช้งาน</td><td>-</td><td><code>main()</code> ไม่อ้างถึง <code>args</code> เลย — ไม่มี guard และไม่จำเป็นต้องมี</td></tr>
+</table>
+</div>
+<p class="note">บรรทัดที่ถูก comment ปิดไว้เหนือ <code>process()</code> คือรูปแบบการสั่งประมวลผลเฉพาะขั้นตอนที่ 2 ด้วยมือ :
+<code>//new AutoProcessNplStatUtils().singleProcess2("200910");</code> ซึ่งเป็นเมธอดเดียวกับที่หน้าจอ NP2P010 เรียกใช้</p>
+
+<h3>4.2 ค่าคงที่และกลุ่มรหัสที่ใช้ตัดสินใจ</h3>
+<div class="scroll-x">
+<table>
+<tr><th>กลุ่ม</th><th>ค่า</th><th>ความหมายตามโค้ด</th><th>ที่มา</th></tr>
+<tr><td><code>nplFlag</code></td><td><code>'A'</code></td><td>ทั้งหมด (ทั้งฝั่ง SAP และฝั่ง NPL) — เงื่อนไข <code>(? = 'A' or ? = v.sys)</code></td><td><code>NP_EUAAT_ARREARS.NPL_FLAG</code> comment : <code>flag หนี้ค้างชำระลูกหนี้ A-ทั้งหมด //S-เฉพาะ AR // F-เฉพาะ NAR</code></td></tr>
+<tr><td><code>nplFlag</code></td><td><code>'S'</code></td><td>เฉพาะรายการที่มี <code>fi_doc</code> (ลงบัญชี SAP แล้ว)</td><td><code>case when ? = 'S' then case when ct10.fi_doc is not null ...</code></td></tr>
+<tr><td><code>nplFlag</code></td><td><code>'F'</code></td><td>เฉพาะรายการที่ <code>fi_doc</code> เป็น null (ยังไม่ลงบัญชี SAP)</td><td><code>when ? = 'F' then case when ct10.fi_doc is null ...</code></td></tr>
+<tr><td><code>hkont</code></td><td><code>= 2291000</code></td><td>ฝั่ง<strong>เอื้ออาทร</strong> (รหัสบัญชีมัดจำรอเรียกเก็บ) + <code>doc_type = 'DZ'</code> + <code>proj_type = '01'</code></td><td><code>getProjOfEuaat / getNpEuaatArrears(Det)</code></td></tr>
+<tr><td><code>hkont</code></td><td><code>&lt;&gt; 2291000</code></td><td>ฝั่ง<strong>บ้าน</strong> + <code>doc_type = 'DN'</code></td><td><code>getProjOfHousing / getNpHousingArrears(Det)</code></td></tr>
+<tr><td><code>error_type</code></td><td><code>'1'</code></td><td>เรียก BAPI ไม่สำเร็จ (VR-03)</td><td><code>ProcessNplStatUtils.process()</code></td></tr>
+<tr><td><code>error_type</code></td><td><code>'2'</code></td><td>ดึง/เรียงข้อมูลสัญญาของลูกค้าไม่สำเร็จ (VR-05)</td><td>เดียวกัน</td></tr>
+<tr><td><code>error_type</code></td><td><code>'3'</code></td><td>จับคู่สัญญาของรายการหนี้ไม่ได้ (VR-07)</td><td>เดียวกัน</td></tr>
+<tr><td><code>error_type</code></td><td><code>'4'</code></td><td>ตรวจสอบ/บันทึกลง <code>NP_SAP</code> ไม่สำเร็จ (VR-08)</td><td>เดียวกัน</td></tr>
+<tr><td><code>ct_status_code</code></td><td><code>'A01','A03','A05','A04'</code></td><td>สถานะสัญญาที่นำมาคิดสถิติ</td><td>ทุกคิวรีของขั้นตอนที่ 2</td></tr>
+<tr><td><code>sr_status_code</code></td><td>ไม่อยู่ใน <code>'B01','B02','B03','B04'</code></td><td>ตัดสัญญาที่อยู่ระหว่างขอคืน/ยกเลิกออก</td><td><code>getProjOf* / getNp*Arrears</code></td></tr>
+<tr><td><code>dm_status_code</code></td><td><code>&lt;&gt; 'C11'</code></td><td>ไม่เอาพวกตัดหนี้สูญแล้ว (comment ระบบเดิม : <code>// ไม่เอาพวกตัดหนี้สูญแล้ว</code>)</td><td>ฝั่งบ้าน</td></tr>
+<tr><td><code>due_no</code></td><td><code>&lt;&gt; 555</code></td><td>ตัดงวดพิเศษ 555 ออกจากการนับ</td><td><code>getProjOf* / getNp*Arrears</code></td></tr>
+</table>
+</div>
+
+<h3>4.3 ค่าที่คำนวณตอนรัน (Derived Values)</h3>
+<div class="scroll-x">
+<table>
+<tr><th>ค่า</th><th>ที่มา / สูตร</th><th>รูปแบบ</th><th>ตัวอย่าง</th></tr>
+<tr><td><code>procDate</code></td><td><code>NhaDateTimeUtil.getCurrentDateEnglishString()</code> (comment : <code>// procDate เป็นวันปัจจุบัน</code>)</td><td><code>yyyyMMdd</code> (ค.ศ.)</td><td><code>20260911</code></td></tr>
+<tr><td><code>keyDate</code></td><td><code>getKeyDate() + "01"</code> แล้วส่งเข้า <code>getEndDateOfMonth()</code> (ตั้งวันที่ = 1, +1 เดือน, -1 วัน)</td><td><code>yyyyMMdd</code> (ค.ศ.)</td><td><code>next_posting_yyyymm = 202509</code> &rarr; <code>20250901</code> &rarr; <code>20250930</code></td></tr>
+<tr><td><code>keyYyyymm</code></td><td><code>keyDate.substring(0, 6)</code> ใช้เป็นคีย์ของทุกคิวรีในขั้นตอนที่ 2</td><td><code>yyyyMM</code></td><td><code>202509</code></td></tr>
+<tr><td>ค่าใหม่ของ <code>next_posting_yyyymm</code></td><td><code>getEndDateNextMonth(keyDate).substring(0, 6)</code> (ตั้งวันที่ = 1, +2 เดือน, -1 วัน)</td><td><code>yyyyMM</code></td><td><code>20250930</code> &rarr; <code>20251031</code> &rarr; <code>202510</code></td></tr>
+<tr><td><code>allThread</code></td><td><code>getNumOfThread()</code> = <code>NP_NPL_CONTROL.NP_STAT_THREAD_NUM</code></td><td>ตัวเลข</td><td><code>4</code></td></tr>
+<tr><td><code>allCustCode</code></td><td><code>countAllCustCode()</code> = จำนวน <code>distinct cust_code</code> ใน <code>CT_CONTRACT</code></td><td>ตัวเลข</td><td><code>120,000</code></td></tr>
+<tr><td><code>rowOfEachThread</code> / <code>remainder</code></td><td><code>allCustCode / allThread</code> และ <code>allCustCode % allThread</code> (integer)</td><td>ตัวเลข</td><td><code>120000 / 4 = 30000</code>, เศษ <code>0</code></td></tr>
+<tr><td><code>startCustCode</code> / <code>endCustCode</code></td><td><code>getCustCodeOfRow(startRow)</code> / <code>getCustCodeOfRow(endRow)</code></td><td>รหัสลูกค้า</td><td>ขอบเขตของแต่ละ Thread</td></tr>
+<tr><td>เดือนก่อนหน้า (ใน SQL)</td><td><code>decode(substr(yyyymm,5,2),'01', (ปี-1)||'12', ปี||lpad(เดือน-1,2,'0'))</code></td><td><code>yyyyMM</code></td><td><code>202501</code> &rarr; <code>202412</code>, <code>202503</code> &rarr; <code>202502</code></td></tr>
+</table>
+</div>
+<p class="note">ทั้ง <code>getEndDateOfMonth()</code> และ <code>getEndDateNextMonth()</code> ใช้
+<code>SimpleDateFormat("yyyyMMdd", Locale.US)</code> และ <code>Calendar.getInstance(Locale.US)</code>
+จึงเป็นปี <strong>ค.ศ.</strong> ทั้งหมด ไม่มีการแปลง พ.ศ. ในโปรแกรมนี้</p>
+
+<h3>4.4 ค่า Configuration</h3>
+<p><strong>(ก) ตารางควบคุม <code>NP_NPL_CONTROL</code></strong> — เป็น "ไฟล์ config" ของ batch นี้ (batch ไม่ได้อ่านไฟล์ควบคุมใด ๆ)</p>
+<div class="scroll-x">
+<table>
+<tr><th>คอลัมน์</th><th>ชนิด (schema)</th><th>ความหมาย (comment ในฐานข้อมูล)</th><th>batch ใช้ทำอะไร</th></tr>
+<tr><td><code>NEXT_POSTING_YYYYMM</code></td><td><code>VARCHAR2(6)</code></td><td>-</td><td>ปีเดือนของรอบที่จะประมวลผล ; batch อ่านเป็น <code>keyDate</code> และเขียนกลับเป็นเดือนถัดไปเมื่อเริ่มงาน (BR-02)</td></tr>
+<tr><td><code>NP_STAT_THREAD_NUM</code></td><td><code>NUMBER(2)</code></td><td>-</td><td>จำนวน Thread ที่รันขนานกันในขั้นตอนที่ 1 (BR-03)</td></tr>
+<tr><td><code>ARREARS_CTRL</code></td><td><code>VARCHAR2(1)</code></td><td>-</td><td><code>'1'</code> เท่านั้นจึงจะทำ <code>backupArrears</code> (BR-09)</td></tr>
+<tr><td><code>NP_STAT_A_KEY_DATE</code> / <code>NP_STAT_A_PROC_DATE</code></td><td><code>VARCHAR2(8)</code></td><td>-</td><td>batch นี้ไม่ได้เขียน (ดู Remarks ข้อ 8)</td></tr>
+<tr><td><code>NP_STAT_P_KEY_DATE</code> / <code>NP_STAT_P_PROC_DATE</code></td><td><code>VARCHAR2(8)</code></td><td><code>เก็บ key_date / proc_date ที่เกิดจาก program NP2P010</code></td><td>ไม่ถูกใช้โดย batch นี้</td></tr>
+<tr><td><code>NP_STAT_FROM_PROGRAM</code></td><td><code>VARCHAR2(1)</code></td><td><code>Flag บอกว่า การตั้งเวลาจาก program NP2P010 ทำงานแล้วหรือยัง 0 = ยังไม่ได้ทำ 1 = ทำแล้ว</code></td><td>ไม่ถูกใช้โดย batch นี้</td></tr>
+</table>
+</div>
+<p><strong>(ข) <code>INITIAL_PROGRAM_CONFIG</code></strong> — <code>NAME = 'PostingDate'</code>,
+<code>VALUE VARCHAR2(200)</code> ; batch ใช้ <code>substr(value,1,6)</code> เทียบกับ <code>next_posting_yyyymm</code> (VR-01)</p>
+<p><strong>(ค) <code>resources/AutoProcess.properties</code></strong> — batch ใช้เฉพาะกลุ่มการเชื่อมต่อฐานข้อมูล</p>
+<div class="scroll-x">
+<table>
+<tr><th>Key</th><th>ค่าในระบบเดิม (verbatim)</th><th>หน้าที่</th></tr>
+<tr><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td>Driver class</td></tr>
+<tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td><td>URL ฐานข้อมูล</td></tr>
+<tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ผู้ใช้ฐานข้อมูล</td></tr>
+<tr><td><code>jdbc_password</code></td><td><code>fetest</code></td><td>รหัสผ่าน</td></tr>
+</table>
+</div>
+<p class="note">คีย์กลุ่มไฟล์ (<code>due_message_file_path</code>, <code>quantity_*</code> ฯลฯ) ในไฟล์เดียวกันเป็นของ batch อื่น
+<strong>AutoProcessNplStatUtils ไม่ได้ใช้</strong> และ <code>user_id</code> ที่ batch บันทึกลงฐานข้อมูลเป็นค่าคงที่ในโค้ด
+(<code>'AutoNpl'</code>, <code>'AutoStat'</code>, <code>'Autostat'</code>, <code>'autostat'</code>) ไม่ได้อ่านจาก properties</p>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+
+<p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+<h3>5.1 การกำหนดรอบประมวลผลและวันที่</h3>
+<p><span class="tag tag-br">BR-01</span> <strong>รอบประมวลผลมาจากฐานข้อมูล ไม่ใช่จากวันที่ปัจจุบัน</strong> —
+<code>getKeyDate()</code> อ่าน <code>NP_NPL_CONTROL.NEXT_POSTING_YYYYMM</code> ต่อท้ายด้วย <code>"01"</code>
+แล้วส่งเข้า <code>getEndDateOfMonth()</code> เพื่อได้ <strong>วันสุดท้ายของเดือนนั้น</strong>
+ส่วน <code>procDate</code> เป็นวันที่ปัจจุบัน (comment ระบบเดิม : <code>// procDate เป็นวันปัจจุบัน</code>, <code>// keyDate</code>)
+(<code>AutoProcessNplStatUtils.process()</code>, <code>getEndDateOfMonth()</code>)</p>
+<pre>keyDate   = getKeyDate() + "01"            // เช่น "202509" -&gt; "20250901"
+keyDate   = getEndDateOfMonth(keyDate)     // ตั้ง DATE = 1, +1 เดือน, -1 วัน -&gt; "20250930"
+keyYyyymm = keyDate.substring(0, 6)        // "202509"  ใช้เป็นคีย์ของทุกคิวรีขั้นตอนที่ 2
+procDate  = NhaDateTimeUtil.getCurrentDateEnglishString()   // yyyyMMdd ค.ศ. ของวันนี้</pre>
+<p class="note">ผลข้างเคียงที่สำคัญ : เพราะ <code>keyDate</code> ถูกบังคับเป็นวันสุดท้ายของเดือน ค่า
+<code>keydate</code> ที่ส่งเข้า SAP จึงหมายถึง "ยอดหนี้เปิด ณ สิ้นเดือน" เสมอ ไม่ว่าจะรัน batch วันไหนของเดือนถัดไป</p>
+
+<p><span class="tag tag-br">BR-02</span> <strong>เลื่อนรอบและบันทึกประวัติ "ก่อน" เริ่มประมวลผลจริง</strong> —
+<code>updateNextPostingYyyymmAndNpProcSap()</code> ถูกเรียกทันทีหลังคำนวณวันที่ (log :
+<code>ทำการ insert updateNextPostingYyyymmAndNpProcSap ลง np_npl_control</code> /
+<code>ทำการ insert updateNextPostingYyyymmAndNpProcSap ลง np_npl_control เรียบร้อยแล้ว</code>) ทำ 2 คำสั่ง :
+<code>update np_npl_control set next_posting_yyyymm = &lt;เดือนถัดไป&gt;</code> และ
+<code>insert into np_proc_sap (proc_date, create_date, key_date, user_id) values (procDate, sysdate, keyDate(6 หลัก), 'AutoNpl')</code>
+(<code>AbstractProcessNplStatUtils.java:786-812</code>)</p>
+<pre>ค่าใหม่ = getEndDateNextMonth(keyDate).substring(0, 6)
+        // ตั้ง DATE = 1, +2 เดือน, -1 วัน  -&gt;  วันสุดท้ายของเดือนถัดไป  -&gt;  ตัดเหลือ yyyyMM
+เช่น keyDate = 20250930  -&gt;  20251031  -&gt;  next_posting_yyyymm = 202510
+userId ที่บันทึกลง NP_PROC_SAP = "AutoNpl"  (ค่าคงที่ในโค้ด)</pre>
+<p class="note">การเลื่อนรอบเกิดขึ้น <strong>ก่อน</strong> ตรวจ <code>allCustCode &gt; 0</code> ดังนั้นถ้าเข้ากรณี VR-02
+รอบจะถูกเลื่อนไปแล้วทั้งที่ยังไม่ได้ประมวลผล — ดู Remarks ข้อ 2</p>
+
+<h3>5.2 การกระจายงานและการรันขนาน (Orchestration)</h3>
+<p><span class="tag tag-br">BR-03</span> <strong>แบ่งลูกค้าออกเป็นช่วงเท่า ๆ กันตามจำนวน Thread เศษยกให้ Thread สุดท้าย</strong> —
+<code>process1()</code> คำนวณจำนวนรายการต่อ Thread แล้วแปลงเลขแถวเป็น <code>cust_code</code> ด้วย
+<code>getCustCodeOfRow()</code> ก่อนสร้าง <code>ProcessNplStatUtils</code> ให้แต่ละ Thread
+(log : <code>กำหนด Thread ทั้งหมด : [n] สำหรับจำนวน custCode ทั้งหมด : [m]</code>,
+<code>แต่ละ Thread ต้องทำรายการทั้งหมด [x] รายการ</code>,
+<code>Thread สุดท้าย ต้องทำรายการที่เหลือ [y] รายการ เพิ่มด้วย </code>)
+(<code>AutoProcessNplStatUtils.process1()</code>)</p>
+<pre>rowOfEachThread = allCustCode / allThread        // integer division
+remainder       = allCustCode % allThread
+สำหรับ Thread ลำดับที่ i (1..allThread):
+    endRow   = i * rowOfEachThread
+    startRow = endRow - rowOfEachThread + 1
+    ถ้า remainder &gt; 0 และ i == allThread  -&gt;  endRow += remainder
+    startCustCode = getCustCodeOfRow(startRow)
+    endCustCode   = getCustCodeOfRow(endRow)
+    new ProcessNplStatUtils(ti, startCustCode, endCustCode, keyDate, procDate)</pre>
+<p>จากนั้น orchestrator วน <code>for(;;)</code> ตรวจ <code>tis[i].getSuccess()</code> ของทุก Thread ทุก ๆ 30 วินาที
+จนกว่าจะเสร็จครบ (comment ระบบเดิม :
+<code>ถ้า Thread แต่ละตัวทำงานเสร็จแล้ว tis[i].getSuccess() จะต้องเป็น true ถ้าทุก Thread ทำงาน เสร็จ bool จะต้องเป็น true</code>,
+<code>// ทุก Thread ทำงานเสร็จ ทำการออกจาก loop ตรวจสอบ ทำงานต่อไป</code>,
+<code>// ยังมี Thread ที่ทำงานไม่เสร็จ ให้รอเวลา เพื่อตรวจสอบอีกครั้ง</code>) แล้วสรุปผลด้วย log
+<code>ขั้นตอนที่ 1 - รายงานผล</code> + <code>Thread ที่ [i] จำนวนความสำเร็จ [successOperate]</code></p>
+<p class="note">Worker แต่ละตัวหน่วง <code>Thread.sleep(1000 * 60 * 2)</code> = 2 นาที ก่อนเริ่มทำงานจริง
+(<code>ProcessNplStatUtils.run()</code>) และ orchestrator หน่วงอีก <code>Thread.sleep(60000)</code> = 1 นาที
+(comment : <code>// หน่วงเวลา 1 นาที</code>) ก่อนเข้าขั้นตอนที่ 2</p>
+
+<h3>5.3 ขอบเขตของสถิติที่สร้าง</h3>
+<p><span class="tag tag-br">BR-04</span> <strong>ฝั่งเอื้ออาทรสร้างเฉพาะ <code>nplFlag = 'A'</code> ฝั่งบ้านสร้างทั้ง <code>'A'</code>, <code>'S'</code>, <code>'F'</code></strong> —
+เหตุผลระบุไว้เป็น comment ในโค้ดตรงที่ปิดการเรียก <code>'S'</code> และ <code>'F'</code> ของเอื้ออาทรไว้ :
+<code>เพราะว่า เอื้อาทรไม่มี F, S แยกกัน เลย run แค่ A เท่านั้น</code>
+(<code>AutoProcessNplStatUtils.process2()</code>)</p>
+<pre>nplFlag = "A";  queryInsertNpEuaatArrears(...)      // เอื้ออาทร - รอบเดียว
+nplFlag = "A";  queryInsertNpHousingArrears(...)    // บ้าน - 3 รอบ
+nplFlag = "S";  queryInsertNpHousingArrears(...)
+nplFlag = "F";  queryInsertNpHousingArrears(...)</pre>
+<p>การแยกสองฝั่งใช้รหัสบัญชีเป็นตัวตัดสิน : <strong>เอื้ออาทร</strong> คือ <code>np_sap_hkont.hkont = 2291000</code>
+คู่กับ <code>ct_due_trn.doc_type = 'DZ'</code> และ <code>proj_type = '01'</code> ส่วน <strong>บ้าน</strong> คือ
+<code>hkont &lt;&gt; 2291000</code> คู่กับ <code>doc_type = 'DN'</code></p>
+<p><span class="tag tag-br">BR-05</span> <strong>มิติของ "สถานะ" ต่างกันระหว่างสองฝั่ง</strong> — เอื้ออาทรจัดกลุ่มด้วย
+<code>NP_EUAAT_STATUS</code> (คอลัมน์ <code>NP_EUAAT_ARREARS.NP_EUAAT_STATUS NUMBER(2)</code>) ส่วนบ้านจัดกลุ่มด้วย
+<code>NP_CONTRACT_TYPE</code> (คอลัมน์ <code>NP_HOUSING_ARREARS.CONTRACT_TYPE_CODE1 VARCHAR2(2)</code>)
+โค้ดจึงเทียบคนละ property : ฝั่งเอื้ออาทรใช้ <code>pc.getNpEuaatStatus()</code> และฝั่งบ้านใช้ <code>pc.getNpContractType()</code>
+ในการจับคู่ master กับ project (<code>queryInsertNpEuaatArrears()</code> / <code>queryInsertNpHousingArrears()</code>)</p>
+
+<h3>5.4 การสร้างสถิติ 1 โครงการ + 1 สถานะ (Core Action — Deep Dive)</h3>
+<p><span class="tag tag-br">BR-06</span> <strong>ลบสถิติของงวดเดิมก่อนเสมอ แต่ไม่ลบกลุ่มลูกหนี้เอื้ออาทร <code>'1'</code> และ <code>'3'</code></strong> —
+<code>clearArrears(con, keyDate)</code> ยิง DELETE 4 คำสั่งตามลำดับ <code>np_housing_arrears_det</code> &rarr;
+<code>np_housing_arrears</code> &rarr; <code>np_euaat_arrears_det</code> &rarr; <code>np_euaat_arrears</code>
+โดยสองคำสั่งหลังมีเงื่อนไขเพิ่ม <code>and np_euaat_status not in ('1','3')</code>
+ทำให้กลุ่มลูกหนี้ 2 กลุ่มนี้เป็นข้อมูลที่ผู้ใช้บันทึกเองและไม่ถูก batch ทับ
+(<code>AbstractProcessNplStatUtils.clearArrears():605-624</code>)</p>
+
+<p><span class="tag tag-br">BR-07</span> <strong>ลำดับการทำงานของ <code>queryInsertNp*Arrears()</code> ต่อ 1 งวด</strong>
+(<code>AutoProcessNplStatUtils.java</code>) :</p>
+<ol>
+  <li>เตรียม <code>PreparedStatement</code> ของ INSERT ทั้ง 4 ชุด (master/detail ของทั้งสองฝั่ง) ไว้ล่วงหน้าใน <code>process2()</code> เพื่อใช้ซ้ำทุกแถว</li>
+  <li>ดึง <strong>รายการโครงการ + สถานะ</strong> ที่ต้องมีสถิติ — <code>getProjOfEuaat()</code> / <code>getProjOfHousing()</code>
+      (log : <code>กำลัง Query Data สำหรับ Project ของ Euaat</code> / <code>... ของ Housing</code>) ผลลัพธ์เป็น
+      <code>NpProjContractTypeBean</code> ที่มี <code>projCode</code>, <code>projId</code>, <code>bpCode</code>, <code>baCode</code> และสถานะ</li>
+  <li>ดึง <strong>ยอดรวมระดับ master</strong> — <code>getNpEuaatArrears()</code> / <code>getNpHousingArrears()</code>
+      (รวมยอดจาก <code>CT_DUE_TRN</code> ของงวดนั้น พร้อมยอดยกมาจากงวดก่อน — BR-11)</li>
+  <li>ดึง <strong>ยอดรวมระดับ detail</strong> — <code>getNpEuaatArrearsDet()</code> / <code>getNpHousingArrearsDet()</code>
+      (แยกตามกลุ่มงวดค้าง — BR-12)</li>
+  <li>วนทีละโครงการ+สถานะ แล้วค้นแถว master ที่ <code>obj.getProjCode().equals(pc.getProjCode())</code>
+      <strong>และ</strong> <code>obj.getStatus().equals(...)</code></li>
+  <li><strong>ถ้าไม่พบ</strong> (comment ระบบเดิม : <code>// หาไม่เจอใน master</code>) สร้าง <code>NpArrearsMasBean</code> ขึ้นใหม่
+      ด้วยยอด 0 ทั้งหมด, <code>closeStatus = "0"</code>, <code>userId = "AutoStat"</code> ;
+      <strong>ต่างกันตรงยอดยกมา</strong> — ฝั่ง<strong>บ้าน</strong>เรียก <code>getHousingRemainDebt(projId, keyYyyymm, contractTypeCode, nplFlag)</code>
+      มาใส่ทั้ง <code>remaindebt</code> และ <code>lastremaindebt</code> ส่วนฝั่ง<strong>เอื้ออาทร</strong>ใส่ <code>new BigDecimal(0)</code></li>
+  <li>ขอเลข serial ใหม่ <em>ทุกแถวเสมอ</em> — <code>mas.setSerial(getNpSeq("NP_EUAAT_SEQ", con))</code> หรือ
+      <code>getNpSeq("NP_HOUSING_SEQ", con)</code> และ <code>mas.setLastDate(new Timestamp(System.currentTimeMillis()))</code></li>
+  <li>INSERT master (comment : <code>// insert ลง np_euaat_arrears</code> / <code>// insert ลง np_housing_arrears</code>)</li>
+  <li>วน <code>allDetail</code> ทั้งหมด เลือกเฉพาะแถวที่ตรง master แล้วผูก serial เดียวกันก่อน INSERT detail (BR-08)</li>
+</ol>
+<p class="note">เพราะ <code>clearArrears()</code> ลบข้อมูลงวดนั้นทิ้งไปแล้ว และทุกแถวขอ serial ใหม่จาก sequence
+การรันซ้ำงวดเดิมจึงได้ <code>EUAAT_SERIAL</code> / <code>HOUSING_SERIAL</code> ชุดใหม่เสมอ — serial ไม่ใช่ค่าที่คงที่ข้ามการรัน</p>
+
+<p><span class="tag tag-br">BR-08</span> <strong>คีย์จับคู่ detail กับ master ต่างกันสองฝั่ง</strong> —
+ฝั่งเอื้ออาทรจับคู่ด้วย <code>obj.getProjId().equals(mas.getProjId()) &amp;&amp; obj.getStatus().equals(mas.getStatus())</code>
+ส่วนฝั่งบ้านจับคู่ด้วย <code>obj.getProjId().equals(mas.getProjId()) &amp;&amp; obj.getContractTypeCode().equals(mas.getStatus())</code>
+แถว detail ที่ไม่ตรง master ใดเลยจะ<strong>ไม่ถูกบันทึก</strong> (ไม่มี log เตือน)
+<br>detail ของเอื้ออาทรบันทึก <code>EUAAT_SUMINTEREST</code> เป็น <code>new BigDecimal(0)</code> เสมอ
+ส่วนของบ้านบันทึก <code>DM_STATUS_CODE</code> เพิ่มจากคิวรี (<code>nvl(ct1.dm_status_code,'00')</code>)</p>
+
+<p><span class="tag tag-br">BR-09</span> <strong>การ backup ยอดหนี้ทำต่อเมื่อ <code>arrears_ctrl = '1'</code></strong> —
+<code>backupArrears(con, keyYyyymm)</code> อ่าน <code>select arrears_ctrl from np_npl_control</code> (log :
+<code>arrears_ctrl เป็น &lt;ค่า&gt;</code>) ถ้าเท่ากับ <code>'1'</code> จึงยิง UPDATE 4 คำสั่ง (log :
+<code> ทำการ backup arrears... </code> และ <code> ทำการ backup arrears เรียบร้อย</code>) :</p>
+<pre>-- 1) เก็บสำเนายอดปัจจุบันไว้ในคอลัมน์ _BCK_
+update np_housing_arrears set housing_bck_remaindebt = housing_remaindebt
+     , housing_bck_allamt = housing_allamt            where housing_yyyymm = ?
+-- 2) เลื่อนยอดของงวดนี้ขึ้นมาเป็นยอดปัจจุบัน
+update np_housing_arrears set housing_remaindebt = housing_lastremaindebt
+     , housing_allamt = housing_thisamt               where housing_yyyymm = ?
+-- ทำซ้ำแบบเดียวกันกับ np_euaat_arrears (euaat_bck_* / euaat_lastremaindebt / euaat_thisamt)</pre>
+<p class="note"><code>backupArrears()</code> ถูกเรียกใน <code>process2()</code> จึงทำงาน<strong>ทุกครั้งที่ประมวลผลขั้นตอนที่ 2</strong>
+รวมถึงตอนที่หน้าจอ NP2P010 สั่งรันซ้ำ — ถ้ารันซ้ำงวดเดิมหลายครั้ง คอลัมน์ <code>_BCK_</code> จะถูกทับด้วยค่าที่ backup รอบก่อน</p>
+
+<h3>5.5 การคำนวณยอดเงิน</h3>
+<p><span class="tag tag-br">BR-10</span> <strong>รายการฝั่งเครดิต (<code>DB_CR_IND = 'H'</code>) ถูกกลับเครื่องหมาย</strong> —
+<code>setDuePrice(duePrice, drCr)</code> คูณด้วยค่าคงที่ <code>MINUTE_ONE = new BigDecimal(-1)</code>
+เมื่อ <code>drCr.equals("H")</code> นอกนั้นคืนค่าเดิม ไม่มีการ <code>setScale()</code> หรือปัดเศษเพิ่มในชั้นนี้
+(<code>AbstractProcessNplStatUtils.setDuePrice()</code>)</p>
+<pre>if ("H".equals(drCr))  duePrice = duePrice.multiply(MINUTE_ONE);   // MINUTE_ONE = new BigDecimal(-1)
+คอลัมน์ปลายทาง NP_SAP.DUE_PRICE = NUMBER(14,2)
+ค่าที่รับมาจาก SAP ผ่าน NhaNumberUtil.setScaleNotNull(rowBean.getLcAmount())</pre>
+
+<p><span class="tag tag-br">BR-11</span> <strong>ยอดยกมา / ยอดสะสม รีเซ็ตที่เดือนตุลาคม (ต้นปีงบประมาณ)</strong> —
+ทั้ง <code>getNpEuaatArrears()</code> และ <code>getNpHousingArrears()</code> มีนิพจน์เดียวกัน :
+ถ้าเดือนของงวดคือ <code>10</code> ให้ใช้ยอดของงวดนั้นตรง ๆ มิฉะนั้นให้ไปดึงยอดของ<strong>เดือนก่อนหน้า</strong>
+จากตารางเดียวกันมาเป็นยอดยกมา / บวกสะสม</p>
+<pre>remaindebt = nvl( case when substr(yyyymm,5,2) = 10
+                       then &lt;ยอดของงวดนี้&gt;
+                       else (select x.euaat_lastremaindebt  -- หรือ housing_lastremaindebt
+                             from  np_euaat_arrears x
+                             where x.npl_flag = ...  and x.proj_id = ...
+                               and x.np_euaat_status = ...  -- หรือ x.contract_type_code1
+                               and x.euaat_yyyymm = &lt;เดือนก่อนหน้า&gt;)
+                  end, 0)
+
+allamt     = nvl( case when substr(yyyymm,5,2) = 10
+                       then &lt;ยอดของงวดนี้&gt;
+                       else &lt;ยอดของงวดนี้&gt; + (select x.euaat_thisamt ... &lt;เดือนก่อนหน้า&gt;)
+                  end, 0)
+
+&lt;เดือนก่อนหน้า&gt; = decode(substr(yyyymm,5,2), '01', to_char(to_number(substr(yyyymm,1,4)) - 1) || '12'
+                        , substr(yyyymm,1,4) || lpad(to_char(to_number(substr(yyyymm,5,2)) - 1), 2, '0'))</pre>
+<p class="note">ผลคือ <strong>ยอดสะสมจะเริ่มนับใหม่ทุกเดือนตุลาคม</strong> ซึ่งตรงกับรอบปีงบประมาณไทย
+และ <code>nvl(..., 0)</code> ทำให้งวดที่ไม่มีข้อมูลเดือนก่อนได้ยอดยกมา 0 โดยอัตโนมัติ</p>
+
+<p><span class="tag tag-br">BR-12</span> <strong>การจัดกลุ่ม detail ใช้ "จำนวนเดือนที่ค้าง" ไม่ใช่จำนวนงวด</strong> —
+คิวรี detail นับ <code>count(distinct substr(due_date,1,6)) cnt_due</code> ต่อ 1 สัญญา แล้วจับกลุ่มด้วย
+<code>cnt_due between n4.from_dueno and n4.to_dueno</code> จากตาราง <code>NP_EUAAT_COND</code> (ฝั่งเอื้ออาทร
+ผูก <code>np_euaat_status</code> ด้วย) หรือ <code>NP_HOUSING_COND</code> (ฝั่งบ้าน)
+ดังนั้นสัญญาที่ค้างหลายรายการในเดือนเดียวกันนับเป็น 1</p>
+
+<h3>5.6 การจับคู่รายการหนี้จาก SAP กับสัญญา</h3>
+<p><span class="tag tag-br">BR-13</span> <strong>ลำดับการจับคู่สัญญา (<code>searchContract()</code>) เป็นลำดับความสำคัญ 5 ชั้น</strong> —
+หยุดที่ชั้นแรกที่ตรง (<code>AbstractProcessNplStatUtils.searchContract()</code>) :</p>
+<ol>
+  <li><code>contractNo</code> ตรงกันทั้งหมด</li>
+  <li>เลข 4 ตัวท้ายของ <code>contractNo</code> ตรงกัน (ต้องมีความยาว &gt; 3)</li>
+  <li><code>contractTypeCode</code> ตรงกัน</li>
+  <li><code>hkont</code> มี <code>"2291000"</code> อยู่ในค่า <strong>และ</strong> <code>contractNo.substring(7,9)</code> เป็น <code>"01"</code> หรือ <code>"05"</code></li>
+  <li>ถ้ายังไม่ตรงเลย ใช้ <code>contractList.get(0)</code> — comment ระบบเดิม :
+      <code>// ต้องมีแน่ ๆ ยัดเยียดให้มี ถ้าไม่มี ผมจะตายด้วยน้ำมือป้าเอ๋</code></li>
+</ol>
+<p class="note">เพราะมีชั้นที่ 5 เป็น fallback เสมอ <code>searchContract()</code> จะคืน <code>null</code>
+ก็ต่อเมื่อลูกค้ารายนั้น<strong>ไม่มีสัญญาเลย</strong> ซึ่งเป็นกรณีเดียวที่ทำให้เกิด VR-07</p>
+<p><span class="tag tag-br">BR-14</span> <strong>วนรายการหนี้จากท้ายรายการไปหน้า เพราะมีการลบระหว่างวน</strong> —
+<code>for(int j = bapiList.size() - 1; j &gt;= 0; j--)</code> เนื่องจากรายการที่ไม่ผ่าน <code>isAcrossItem()</code>
+จะถูก <code>bapiList.remove(j)</code> ทิ้งทันที การวนย้อนกลับจึงไม่ทำให้ index เลื่อน
+<br>ก่อนตรวจ ระบบแปลง <code>dueNo</code> ด้วย <code>NhaUtil.replaceAll(StringUtils.trim(rowBean.getRefKey1()), ".", "")</code>
+และถ้าเป็นสัญญาเช่าหรือค่าน้ำ (<code>ProcessUtils.isRent()</code> / <code>ProcessUtils.isWater()</code>)
+จะสลับเดือน-ปีด้วย <code>NhaDateTimeUtil.reverseMMAndYY(dueNo)</code>
+(<code>ProcessNplStatUtils.process()</code>)</p>
+
+<h3>5.7 สถานะของระบบ (Status Code-Logic)</h3>
+<p><span class="tag tag-br">BR-15</span> <strong>ระบบเดิมไม่มีคอลัมน์ "สถานะการประมวลผล" — สถานะถูกอ่านจากค่าของคอลัมน์วันที่/flag ในโค้ด</strong>
+(จึงไม่มี state diagram ในเอกสารนี้) รายการคอลัมน์ที่ทำหน้าที่เป็นสถานะ :</p>
+<div class="scroll-x">
+<table>
+<tr><th>คอลัมน์</th><th>ค่า</th><th>ความหมายที่โค้ดใช้</th><th>ที่มา</th></tr>
+<tr><td><code>NP_NPL_CONTROL.NEXT_POSTING_YYYYMM</code></td><td><code>yyyyMM</code></td><td>รอบถัดไปที่ยังไม่ประมวลผล ; ถ้าตรงกับ <code>PostingDate</code> แปลว่ารอบนี้ทำไปแล้ว</td><td><code>isRunProcess()</code> (VR-01)</td></tr>
+<tr><td><code>NP_NPL_CONTROL.ARREARS_CTRL</code></td><td><code>'1'</code></td><td>เปิดให้ backup ยอดหนี้</td><td><code>backupArrears()</code> (BR-09)</td></tr>
+<tr><td><code>NP_*_ARREARS.NPL_FLAG</code></td><td><code>'A'</code> / <code>'S'</code> / <code>'F'</code></td><td>ขอบเขตข้อมูลของสถิติชุดนั้น (comment ในฐานข้อมูล : <code>flag หนี้ค้างชำระลูกหนี้ A-ทั้งหมด //S-เฉพาะ AR // F-เฉพาะ NAR</code>)</td><td>BR-04</td></tr>
+<tr><td><code>NP_*_ARREARS.CLOSE_STATUS</code></td><td>เขียนเป็น <code>'0'</code> เสมอ</td><td>สถานะการปิดงบเดือนนั้น (comment ในฐานข้อมูล : <code>1-ปิดแล้ว</code>) — batch สร้างแถวใหม่เป็น "ยังไม่ปิด" เท่านั้น</td><td><code>'0' close_status</code> ในคิวรี master</td></tr>
+<tr><td><code>NP_EUAAT_ARREARS.NP_EUAAT_STATUS</code></td><td><code>'1'</code>, <code>'3'</code></td><td>กลุ่มลูกหนี้ที่ <strong>ไม่ถูกลบ</strong> โดย <code>clearArrears()</code> (ข้อมูลที่ผู้ใช้ดูแลเอง)</td><td>BR-06</td></tr>
+<tr><td><code>CT_DUE_TRN.FI_DOC</code></td><td><code>not null</code> / <code>null</code></td><td>ลงบัญชี SAP แล้ว (<code>'S'</code>) หรือยัง (<code>'F'</code>) — ใช้แยก <code>nplFlag</code></td><td>คิวรีขั้นตอนที่ 2</td></tr>
+<tr><td><code>CT_CONTRACT.CT_STATUS_CODE</code></td><td><code>'A01','A03','A05','A04'</code></td><td>สัญญาที่นำมาคิดสถิติ ; <code>'A04'</code> ถูกตรวจเพิ่มด้วยวันที่ปิดสัญญา</td><td>ทุกคิวรีขั้นตอนที่ 2</td></tr>
+<tr><td><code>CT_CONTRACT.DM_STATUS_CODE</code></td><td><code>'C11'</code></td><td>ตัดหนี้สูญแล้ว — ถูกกรองออกฝั่งบ้าน</td><td><code>nvl(ct1.dm_status_code,'-') &lt;&gt; 'C11'</code></td></tr>
+<tr><td><code>NP_SAP_HKONT.NP_CONTRACT_DUP</code></td><td><code>'2'</code></td><td>รออนุมัติตัดหนี้สูญ — เปลี่ยนไปตรวจ <code>n11.clear_item</code> แทน <code>n12.npl_close_date</code></td><td><code>getProjOfHousing()</code>, <code>getNpHousingArrearsDet()</code></td></tr>
+<tr><td><code>NP_NPL_DET.SYS_FLAG</code> / <code>DELETE_FLAG</code> / <code>PAY_FLAG</code></td><td><code>'F'</code> / <code>'N'</code> / <code>'Y'</code></td><td>แหล่งข้อมูลฝั่ง NPL ที่ยังไม่ถูกลบ ; <code>PAY_FLAG='Y'</code> เพิ่มการตรวจ <code>pm_bill.bill_date</code></td><td>คิวรีขั้นตอนที่ 2</td></tr>
+<tr><td><code>NP_SAP_ERROR.ERROR_TYPE</code></td><td><code>'1'</code>..<code>'4'</code></td><td>ชนิดของความล้มเหลวในขั้นตอนที่ 1 (ดู 4.2)</td><td><code>ProcessNplStatUtils.process()</code></td></tr>
+</table>
+</div>
+
+<h3>5.8 ขอบเขต Transaction</h3>
+<p><span class="tag tag-br">BR-16</span> <strong>ขั้นตอนที่ 1 commit ต่อ 1 ลูกค้า ขั้นตอนที่ 2 ไม่มี transaction</strong> —</p>
+<div class="scroll-x">
+<table>
+<tr><th>ขั้นตอน</th><th>การควบคุม</th><th>ผลเมื่อเกิดข้อผิดพลาด</th></tr>
+<tr><td>ขั้นตอนที่ 1 (<code>ProcessNplStatUtils.process()</code>)</td><td><code>con.setAutoCommit(false)</code> แล้ว <code>con.commit()</code> หลังจบลูกค้า 1 ราย ; ทุก Thread มี connection ของตัวเอง</td><td><code>con.rollback()</code> เฉพาะรายการของลูกค้ารายนั้น แล้วไปรายถัดไป (VR-09) — ลูกค้าที่ commit ไปแล้วยังคงอยู่</td></tr>
+<tr><td>ขั้นตอนที่ 2 (<code>singleProcess2()</code> / <code>process2()</code>)</td><td><strong>ไม่มี</strong> <code>setAutoCommit(false)</code>, <code>commit()</code> หรือ <code>rollback()</code> — ใช้ค่า default ของ connection (auto-commit) ; ทุก INSERT/DELETE/UPDATE เป็น single-row <code>executeUpdate()</code> ไม่มี <code>addBatch()</code></td><td>แต่ละคำสั่งผูกพันทันที ; ถ้าล้มกลางทาง (VR-10/VR-11) ข้อมูลของงวดนั้นจะค้างครึ่งทาง — ลบแล้วแต่ยังสร้างไม่ครบ (ดู Remarks ข้อ 5)</td></tr>
+</table>
+</div>
+
+<h3>5.9 การเชื่อมต่อระบบภายนอก (Integration Routing)</h3>
+<p><span class="tag tag-br">BR-17</span> <strong>มี BAPI เดียว และเปิด-ปิด session ใหม่ทุกครั้งที่เรียก</strong> —
+ขั้นตอนที่ 1 เรียก <code>CallBapiZar.getDataBapiZarI011(BapiZarI011Bean)</code> แบบ 1 argument ซึ่งภายในเรียกต่อด้วย
+<code>pb = null, connection = false</code> หมายความว่า proxy bean เปิดและปิด SAP session ของตัวเอง
+<strong>ต่อการเรียก 1 ครั้ง = ต่อลูกค้า 1 ราย</strong> (ไม่ได้เปิด connection ค้างไว้ใช้ซ้ำเหมือน AutoProcessDue)
+<br>input ที่ batch กำหนดมีเพียง 4 ค่า — <code>companycode = "1000"</code>, <code>noteditems = "X"</code>,
+<code>keydate = keyDate</code> (ตั้งครั้งเดียวนอก loop) และ <code>customer = custCode</code> (ตั้งใหม่ทุกรอบ)
+<br>ถ้า SAP คืน return row ที่ <code>type</code> เป็น <code>E</code> หรือ <code>A</code> จะถูกโยนเป็น
+<code>CallSapException</code> และเข้าเงื่อนไข VR-03 (<code>ProcessNplStatUtils.process()</code>, <code>CallBapiZar</code>)
+<br>ขั้นตอนที่ 2 <strong>ไม่เรียก SAP เลย</strong> — ใช้เฉพาะข้อมูลที่ขั้นตอนที่ 1 บันทึกไว้ใน <code>NP_SAP</code>
+ร่วมกับตารางในระบบ</p>
+
+      <hr>
+      <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+<div class="scroll-x">
+<table>
+<tr><th>ID</th><th>เงื่อนไข</th><th>ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+<tr><td><span class="tag tag-vr">VR-01</span></td><td>คิวรี <code>isRunProcess()</code> พบแถว กล่าวคือ <code>substr(INITIAL_PROGRAM_CONFIG.value,1,6)</code> ของ <code>name='PostingDate'</code> เท่ากับ <code>NP_NPL_CONTROL.next_posting_yyyymm</code></td><td><code>ยังไม่ถึงเวลา Run Process</code></td><td><strong>Abort ทั้ง batch</strong> — <code>log.info</code> แล้วจบ <code>process()</code> ทันที ไม่ทำทั้งขั้นตอนที่ 1 และ 2</td></tr>
+<tr><td><span class="tag tag-vr">VR-02</span></td><td><code>countAllCustCode() = 0</code> (ไม่มี <code>cust_code</code> ใน <code>CT_CONTRACT</code>)</td><td><code>ไม่มีรหัสลูกค้า</code></td><td><strong>ข้ามทั้งขั้นตอนที่ 1 และ 2</strong> — <code>log.error</code> อย่างเดียว ; แต่ <code>updateNextPostingYyyymmAndNpProcSap</code> ถูกเรียกไปก่อนหน้าแล้ว (ดู Remarks ข้อ 2)</td></tr>
+<tr><td><span class="tag tag-vr">VR-03</span></td><td><code>CallBapiZar.getDataBapiZarI011()</code> โยน exception (รวมถึง <code>CallSapException</code> เมื่อ SAP คืน return type <code>E</code> หรือ <code>A</code>)</td><td>log : <code>Thread [n] เกิดข้อผิดพลาด ในการเรียกใช้งาน Bapi_Zar_I_011</code><br>NP_SAP_ERROR : <code>เกิดข้อผิดพลาด ในการเรียกใช้งาน Bapi_Zar_I_011 : &lt;message&gt;</code></td><td><strong>ข้ามลูกค้ารายนั้น</strong> (<code>continue</code>) + INSERT <code>NP_SAP_ERROR</code> <code>error_type = '1'</code></td></tr>
+<tr><td><span class="tag tag-vr">VR-04</span></td><td><code>bapiList == null || bapiList.size() == 0</code> (ลูกค้าไม่มีรายการหนี้เปิด)</td><td>ไม่มีข้อความ — บรรทัด <code>ไม่มีรายการเปิดสำหรับลูกค้ารหัส &lt;custCode&gt;</code> ถูก comment ปิดไว้</td><td><strong>ข้ามลูกค้ารายนั้นเงียบ ๆ</strong> ไม่บันทึก <code>NP_SAP_ERROR</code></td></tr>
+<tr><td><span class="tag tag-vr">VR-05</span></td><td><code>setContractList()</code> โยน exception (ดึงสัญญาของลูกค้าไม่สำเร็จ)</td><td>NP_SAP_ERROR : <code>เกิดข้อผิดพลาดในการทำการเรียงลำดับ รายการหนี้จาก ประเภทลูกหนี้ และ งวด, clear ข้อมูลสัญญา, ดึงข้อมูลสัญญาของ custCode : &lt;message&gt;</code></td><td><strong>ข้ามลูกค้ารายนั้น</strong> + INSERT <code>NP_SAP_ERROR</code> <code>error_type = '2'</code></td></tr>
+<tr><td><span class="tag tag-vr">VR-06</span></td><td><code>isAcrossItem()</code> คืน true — เงื่อนไขที่ยังทำงานจริงมี 3 ข้อ : <code>docType</code> ว่าง/null, <code>hkont</code> ว่าง/null, หรือ <code>hkont</code> ไม่อยู่ใน <code>hkontList</code> (<code>NP_SAP_HKONT</code>)</td><td><code>ไม่เป็นรายการหนี้เพราะ docType : [&lt;docType&gt;] เป็น Null หรือ ค่าว่าง </code><br><code>ไม่เป็นรายการหนี้เพราะ hkont : [&lt;hkont&gt;] เป็น Null หรือ ค่าว่าง</code><br>(กรณี hkont ไม่อยู่ในรายการ : บรรทัด log ถูก comment ปิด)</td><td><strong>ตัดรายการนั้นออกจาก <code>bapiList</code></strong> (<code>bapiList.remove(j)</code>) แล้วทำรายการถัดไป ไม่บันทึก <code>NP_SAP_ERROR</code> ; ข้อความที่เหลือออกเป็น <code>log.debug</code> เท่านั้น</td></tr>
+<tr><td><span class="tag tag-vr">VR-07</span></td><td><code>searchContract()</code> คืน null — เกิดได้เมื่อ <code>contractList</code> ว่าง (ลูกค้าไม่มีสัญญาเลย)</td><td>NP_SAP_ERROR : <code>ไม่พบสัญญาของรายการนี้ contractTypeCode = [&lt;ค่า&gt;] contractNo = [&lt;ค่า&gt;] dueNo = [&lt;ค่า&gt;]</code></td><td><strong>ข้ามรายการหนี้นั้น</strong> + INSERT <code>NP_SAP_ERROR</code> <code>error_type = '3'</code></td></tr>
+<tr><td><span class="tag tag-vr">VR-08</span></td><td>เกิด exception ระหว่างอ่านค่าจาก line item หรือ <code>insertNpSap()</code></td><td>log : <code>Thread [n] เกิดข้อผิดพลาดในการตรวจสอบรายการหนี้, Insert ลง NP_SAP</code><br>NP_SAP_ERROR : <code>เกิดข้อผิดพลาดในการตรวจสอบรายการหนี้, Insert ลง NP_SAP : &lt;message&gt;</code></td><td><strong>ข้ามรายการหนี้นั้น</strong> + INSERT <code>NP_SAP_ERROR</code> <code>error_type = '4'</code></td></tr>
+<tr><td><span class="tag tag-vr">VR-09</span></td><td><code>con.commit()</code> ของลูกค้า 1 รายล้มเหลว</td><td><code>Thread [n] เกิดข้อผิดพลาดของการ commit</code></td><td><strong><code>con.rollback()</code> แล้วข้ามลูกค้ารายนั้น</strong> — ไม่บันทึก <code>NP_SAP_ERROR</code> มีแต่ log</td></tr>
+<tr><td><span class="tag tag-vr">VR-10</span></td><td><code>getNpSeq()</code> ได้ชื่อ sequence ว่าง หรือ <code>nextval</code> ไม่คืนแถว</td><td><code>ไม่มี Sequence Name</code> / <code>Not found Sequence Name:&lt;sequenceName&gt;</code></td><td><strong>throw Exception</strong> — ถูกจับที่ <code>process2()</code> ทำให้ทั้ง <code>queryInsertNp*Arrears</code> ที่ค้างอยู่หยุดกลางคัน</td></tr>
+<tr><td><span class="tag tag-vr">VR-11</span></td><td>เกิด exception ใด ๆ ใน <code>clearArrears()</code> หรือ <code>process2()</code></td><td><code>เกิดข้อผิดพลาดในการ clearArrears</code> / <code>เกิดข้อผิดพลาดที่ process2</code></td><td><strong>กลืน exception</strong> — <code>log.error</code> แล้วทำงานต่อ/จบ method ตามปกติ ไม่มี rollback (ดู BR-16 และ Remarks ข้อ 5)</td></tr>
+<tr><td><span class="tag tag-vr">VR-12</span></td><td>เกิด exception ใด ๆ ใน <code>process()</code> (ระดับ batch) หรือ <code>singleProcess2()</code></td><td><code>เกิดข้อผิดพลาดที่ process</code> / <code>เกิดข้อผิดพลาดที่ AutoProcessNplStatUtils</code></td><td><strong>จบ batch</strong> — <code>log.error</code> + <code>e.printStackTrace()</code> แล้วปิด connection ใน <code>finally</code></td></tr>
+</table>
+</div>
+<p class="note"><strong>ไม่มีไฟล์ error</strong> — batch นี้ไม่เขียนไฟล์รายการที่ประมวลผลไม่ได้ (ต่างจาก AutoProcessDue ที่เขียน
+<code>can_not_due_list.txt</code>) ความผิดพลาดระดับรายการถูกบันทึกลงตาราง <code>NP_SAP_ERROR</code>
+(<code>CUST_CODE</code>, <code>PROC_DATE</code>, <code>ERROR_DESC VARCHAR2(500)</code>, <code>CREATE_DATE</code>,
+<code>ERROR_TYPE VARCHAR2(1)</code>, <code>KEY_YYYYMM</code>) ส่วนที่เหลือออกทาง log4j เท่านั้น</p>
+<p class="note"><strong>เงื่อนไขที่ถูก comment ปิดไว้ใน <code>isAcrossItem()</code></strong> (ยังอยู่ในโค้ดแต่ไม่ทำงาน) —
+ควรยืนยันกับผู้ใช้ว่าตั้งใจปิดถาวร : <code>!isDebt(docType)</code> (<code>docType</code> ต้องเป็น <code>DN</code>/<code>RI</code>/<code>DZ</code>),
+<code>dueNo</code> ว่าง, <code>checkDate</code> ว่าง, <code>contractTypeCode</code> ว่าง, <code>clearDocNo</code> มีค่า,
+<code>spGl</code> มีค่าและไม่ใช่ <code>X</code>/<code>F</code>, และ <code>drCr != 'S'</code></p>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+
+<h3>7.1 ระดับ Batch (Orchestration)</h3>
+<ol>
+  <li><code>main()</code> เรียก <code>process()</code> โดยไม่ส่ง argument</li>
+  <li><code>isRunProcess()</code> — ถ้ายังไม่ถึงรอบ จบทันที (VR-01) ; ถ้าถึงรอบ log
+      <code>เริ่มต้นทำงาน เวลา [&lt;วันเวลา&gt;]</code></li>
+  <li>คำนวณ <code>procDate</code>, <code>keyDate</code> (BR-01) และอ่าน <code>allThread</code>, <code>allCustCode</code>
+      (log : <code>thread ทั้งหมด : n</code>, <code>cust code ทั้งหมด[m]</code>, <code>procDate : ...</code>, <code>keyDate : ...</code>)</li>
+  <li>เลื่อน <code>next_posting_yyyymm</code> และ INSERT <code>NP_PROC_SAP</code> (BR-02)</li>
+  <li>ถ้า <code>allCustCode &gt; 0</code> ทำต่อ มิฉะนั้น log <code>ไม่มีรหัสลูกค้า</code> แล้วจบ (VR-02)</li>
+  <li><strong>ขั้นตอนที่ 1</strong> — <code>process1()</code> แบ่งช่วง <code>cust_code</code> สร้าง Thread
+      <code>ProcessNplStatUtils</code> ตามจำนวนที่กำหนด (BR-03) แล้ววนรอทุก 30 วินาทีจนทุก Thread เสร็จ</li>
+  <li>หน่วง <code>Thread.sleep(60000)</code> 1 นาที</li>
+  <li><strong>ขั้นตอนที่ 2</strong> — <code>singleProcess2(keyDate)</code> เปิด JDBC connection ใหม่ แล้วเรียก
+      <code>clearArrears()</code> (BR-06) ตามด้วย <code>process2()</code></li>
+  <li><code>process2()</code> เตรียม <code>PreparedStatement</code> ทั้ง 4 ชุด แล้วสร้างสถิติ :
+      เอื้ออาทร <code>'A'</code> ; บ้าน <code>'A'</code>, <code>'S'</code>, <code>'F'</code> (BR-04)
+      จบด้วย <code>backupArrears()</code> (BR-09)</li>
+  <li>ปิด <code>PreparedStatement</code> และ connection ใน <code>finally</code> (log
+      <code>ขั้นตอนที่ 2 - จบการประมวลผล</code> และ <code>จบการทำงาน เวลา [&lt;วันเวลา&gt;]</code>)</li>
+</ol>
+
+<h3>7.2 ระดับรายการ (Per-Record)</h3>
+<p><strong>(ก) ขั้นตอนที่ 1 — ต่อ 1 <code>cust_code</code></strong> (<code>ProcessNplStatUtils.process()</code>) :
+Thread หน่วง 2 นาที &rarr; เปิด connection ของตัวเอง &rarr; <code>setAutoCommit(false)</code> &rarr;
+โหลด <code>hkontList</code> จาก <code>NP_SAP_HKONT</code> &rarr; วน <code>cust_code</code> ในช่วงที่รับผิดชอบ :
+เรียก BAPI (VR-03) &rarr; ตรวจว่ามีรายการเปิดหรือไม่ (VR-04) &rarr; โหลดสัญญาของลูกค้า (VR-05) &rarr;
+วนรายการหนี้จากท้ายไปหน้า (BR-14) : คัดกรองด้วย <code>isAcrossItem()</code> (VR-06) &rarr;
+จับคู่สัญญา (BR-13 / VR-07) &rarr; กลับเครื่องหมายเงิน (BR-10) &rarr; INSERT <code>NP_SAP</code> (VR-08) ;
+จบลูกค้า 1 ราย <code>commit()</code> (BR-16 / VR-09) ; เมื่อหมดช่วง log
+<code>Thread [n] เสร็จสิ้นแล้วทั้งหมด [x] ราย</code> แล้ว <code>ti.setSuccess(true)</code></p>
+<p><strong>(ข) ขั้นตอนที่ 2 — ต่อ 1 โครงการ + 1 สถานะ</strong> (<code>queryInsertNpEuaatArrears()</code> /
+<code>queryInsertNpHousingArrears()</code>) : ค้นแถว master ที่ตรง <code>projCode</code> + สถานะ &rarr;
+ถ้าไม่พบให้สร้างใหม่ยอด 0 (ฝั่งบ้านดึงยอดยกมาด้วย <code>getHousingRemainDebt()</code>) &rarr;
+ขอ serial จาก sequence (BR-07 / VR-10) &rarr; INSERT master &rarr;
+วน detail ที่ตรง master ผูก serial เดียวกันแล้ว INSERT (BR-08)</p>
+<p>ดูภาพประกอบใน Section 8 : 8.1 ระดับ batch, 8.2 ระดับรายการ, 8.3 ลำดับการสื่อสารระหว่างระบบ</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+<h3>8.1 Batch Process Flow</h3>
+<div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="790" height="1910" viewBox="0 0 790 1910" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessNplStatUtils Batch Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;790&quot; pageHeight=&quot;1910&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม AutoProcessNplStatUtils.main()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;อ่าน INITIAL_PROGRAM_CONFIG&amp;lt;br&amp;gt;+ NP_NPL_CONTROL (isRunProcess)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;ถึงเวลา Run Process? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;220&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;คำนวณ procDate / keyDate = สิ้นเดือน&amp;lt;br&amp;gt;ของ next_posting_yyyymm (BR-01)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;อ่านจำนวน Thread จาก NP_NPL_CONTROL&amp;lt;br&amp;gt;+ นับ cust_code จาก CT_CONTRACT&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;UPDATE NP_NPL_CONTROL&amp;lt;br&amp;gt;+ INSERT NP_PROC_SAP (BR-02)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;มีรหัสลูกค้า? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;620&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;แบ่งช่วง custCode ให้แต่ละ Thread&amp;lt;br&amp;gt;getCustCodeOfRow (BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;ขั้นตอนที่ 1 : สร้าง Thread ProcessNplStatUtils&amp;lt;br&amp;gt;เรียก SAP BAPI_ZAR_I_011 ลง NP_SAP&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;ทุก Thread ทำงานเสร็จ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;หน่วงเวลา 1 นาที Thread.sleep(60000)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;ขั้นตอนที่ 2 : singleProcess2(keyDate)&amp;lt;br&amp;gt;เปิด JDBC connection&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;clearArrears : ลบข้อมูลงวดนี้ออก&amp;lt;br&amp;gt;NP_EUAAT / NP_HOUSING_ARREARS (BR-06)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n14&quot; value=&quot;สร้างสถิติเอื้ออาทร nplFlag = A เท่านั้น&amp;lt;br&amp;gt;queryInsertNpEuaatArrears (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n15&quot; value=&quot;สร้างสถิติบ้าน nplFlag = A, S, F&amp;lt;br&amp;gt;queryInsertNpHousingArrears (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n16&quot; value=&quot;arrears_ctrl = 1 ? (BR-09)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1520&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n17&quot; value=&quot;backupArrears : UPDATE ยอดหนี้&amp;lt;br&amp;gt;NP_HOUSING_ARREARS, NP_EUAAT_ARREARS&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n18&quot; value=&quot;ปิด JDBC connection&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n19&quot; value=&quot;จบการทำงาน&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err1&quot; value=&quot;log : ยังไม่ถึงเวลา Run Process&amp;lt;br&amp;gt;จบการทำงาน&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;230&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err2&quot; value=&quot;log.error : ไม่มีรหัสลูกค้า&amp;lt;br&amp;gt;ไม่ทำขั้นตอนที่ 1 และ 2&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;630&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err3&quot; value=&quot;Thread.sleep(30000) รอ 30 วินาที&amp;lt;br&amp;gt;แล้วตรวจสอบใหม่ (BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;930&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err4&quot; value=&quot;ข้าม backupArrears&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1530&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note_ctrl&quot; value=&quot;ตารางควบคุม : NP_NPL_CONTROL (มีแถวเดียว)&amp;lt;br&amp;gt;next_posting_yyyymm = ปีเดือนที่จะประมวลผลรอบถัดไป&amp;lt;br&amp;gt;np_stat_thread_num  = จำนวน Thread ที่รันขนานกัน&amp;lt;br&amp;gt;arrears_ctrl = '1' จึงจะ backup ยอดหนี้ (BR-09)&amp;lt;br&amp;gt;เงื่อนไขเริ่มงาน : substr(value,1,6) ของ name='PostingDate'&amp;lt;br&amp;gt;        ใน INITIAL_PROGRAM_CONFIG ต้องไม่เท่ากับ next_posting_yyyymm&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fff9d6;strokeColor=#d6b656;size=14;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;95&quot; width=&quot;350&quot; height=&quot;102&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note_sap&quot; value=&quot;เชื่อมต่อ SAP เพื่ออะไร ?&amp;lt;br&amp;gt;ดึงรายการหนี้เปิด (open item) ของลูกค้าทีละราย&amp;lt;br&amp;gt;BAPI : BAPI_ZAR_I_011 (CallBapiZar.getDataBapiZarI011)&amp;lt;br&amp;gt;เรียกจาก ProcessNplStatUtils.process()&amp;lt;br&amp;gt;input : companycode='1000', noteditems='X', keydate, customer&amp;lt;br&amp;gt;ผลลัพธ์บันทึกลง NP_SAP, ข้อผิดพลาดลง NP_SAP_ERROR&amp;lt;br&amp;gt;เปิด-ปิด SAP session ใหม่ทุกครั้งที่เรียก (1 ครั้งต่อ 1 ลูกค้า)&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fff9d6;strokeColor=#d6b656;size=14;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;795&quot; width=&quot;350&quot; height=&quot;117&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n13&quot; target=&quot;n14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n15&quot; target=&quot;n16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n16&quot; target=&quot;n17&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n17&quot; target=&quot;n18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n18&quot; target=&quot;n19&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;err1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;err2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;ยังไม่เสร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;err3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n16&quot; target=&quot;err4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e22&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;err4&quot; target=&quot;n18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e23&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;note_ctrl&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e24&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;note_sap&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="790" height="1910" fill="#ffffff"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,290 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,470 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,570 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,690 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,770 L170,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,870 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,990 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1070 L170,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1270 L170,1320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1370 L170,1420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1470 L170,1520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1590 L170,1620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1670 L170,1720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1770 L170,1820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,255 L340,255 L400,255" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,655 L340,655 L400,655" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,955 L340,955 L400,955" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,1555 L340,1555 L400,1555" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M520,1580 L520,1690 L170,1690 L170,1720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M300,145 L400,111" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M300,845 L400,811" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<text x="186" y="305" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="705" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="1005" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="1605" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="340" y="246" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="340" y="646" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="340" y="946" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ยังไม่เสร็จ</text>
+<text x="340" y="1546" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="45" text-anchor="middle" dominant-baseline="central" font-size="11">เริ่ม AutoProcessNplStatUtils.main()</text>
+<polygon points="58,120 300,120 282,170 40,170" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="137" text-anchor="middle" dominant-baseline="central" font-size="11">อ่าน INITIAL_PROGRAM_CONFIG</text>
+<text x="170" y="153" text-anchor="middle" dominant-baseline="central" font-size="11">+ NP_NPL_CONTROL (isRunProcess)</text>
+<polygon points="170,220 280,255 170,290 60,255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="255" text-anchor="middle" dominant-baseline="central" font-size="11">ถึงเวลา Run Process? (VR-01)</text>
+<rect x="40" y="320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="337" text-anchor="middle" dominant-baseline="central" font-size="11">คำนวณ procDate / keyDate = สิ้นเดือน</text>
+<text x="170" y="353" text-anchor="middle" dominant-baseline="central" font-size="11">ของ next_posting_yyyymm (BR-01)</text>
+<polygon points="58,420 300,420 282,470 40,470" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="437" text-anchor="middle" dominant-baseline="central" font-size="11">อ่านจำนวน Thread จาก NP_NPL_CONTROL</text>
+<text x="170" y="453" text-anchor="middle" dominant-baseline="central" font-size="11">+ นับ cust_code จาก CT_CONTRACT</text>
+<polygon points="58,520 300,520 282,570 40,570" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="537" text-anchor="middle" dominant-baseline="central" font-size="11">UPDATE NP_NPL_CONTROL</text>
+<text x="170" y="553" text-anchor="middle" dominant-baseline="central" font-size="11">+ INSERT NP_PROC_SAP (BR-02)</text>
+<polygon points="170,620 280,655 170,690 60,655" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="655" text-anchor="middle" dominant-baseline="central" font-size="11">มีรหัสลูกค้า? (VR-02)</text>
+<rect x="40" y="720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="737" text-anchor="middle" dominant-baseline="central" font-size="11">แบ่งช่วง custCode ให้แต่ละ Thread</text>
+<text x="170" y="753" text-anchor="middle" dominant-baseline="central" font-size="11">getCustCodeOfRow (BR-03)</text>
+<rect x="40" y="820" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="837" text-anchor="middle" dominant-baseline="central" font-size="11">ขั้นตอนที่ 1 : สร้าง Thread ProcessNplStatUtils</text>
+<text x="170" y="853" text-anchor="middle" dominant-baseline="central" font-size="11">เรียก SAP BAPI_ZAR_I_011 ลง NP_SAP</text>
+<polygon points="170,920 280,955 170,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="955" text-anchor="middle" dominant-baseline="central" font-size="11">ทุก Thread ทำงานเสร็จ?</text>
+<rect x="40" y="1020" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1045" text-anchor="middle" dominant-baseline="central" font-size="11">หน่วงเวลา 1 นาที Thread.sleep(60000)</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1137" text-anchor="middle" dominant-baseline="central" font-size="11">ขั้นตอนที่ 2 : singleProcess2(keyDate)</text>
+<text x="170" y="1153" text-anchor="middle" dominant-baseline="central" font-size="11">เปิด JDBC connection</text>
+<polygon points="58,1220 300,1220 282,1270 40,1270" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1237" text-anchor="middle" dominant-baseline="central" font-size="11">clearArrears : ลบข้อมูลงวดนี้ออก</text>
+<text x="170" y="1253" text-anchor="middle" dominant-baseline="central" font-size="11">NP_EUAAT / NP_HOUSING_ARREARS (BR-06)</text>
+<rect x="40" y="1320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1337" text-anchor="middle" dominant-baseline="central" font-size="11">สร้างสถิติเอื้ออาทร nplFlag = A เท่านั้น</text>
+<text x="170" y="1353" text-anchor="middle" dominant-baseline="central" font-size="11">queryInsertNpEuaatArrears (BR-04)</text>
+<rect x="40" y="1420" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1437" text-anchor="middle" dominant-baseline="central" font-size="11">สร้างสถิติบ้าน nplFlag = A, S, F</text>
+<text x="170" y="1453" text-anchor="middle" dominant-baseline="central" font-size="11">queryInsertNpHousingArrears (BR-04)</text>
+<polygon points="170,1520 280,1555 170,1590 60,1555" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="1555" text-anchor="middle" dominant-baseline="central" font-size="11">arrears_ctrl = 1 ? (BR-09)</text>
+<polygon points="58,1620 300,1620 282,1670 40,1670" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1637" text-anchor="middle" dominant-baseline="central" font-size="11">backupArrears : UPDATE ยอดหนี้</text>
+<text x="170" y="1653" text-anchor="middle" dominant-baseline="central" font-size="11">NP_HOUSING_ARREARS, NP_EUAAT_ARREARS</text>
+<rect x="40" y="1720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1745" text-anchor="middle" dominant-baseline="central" font-size="11">ปิด JDBC connection</text>
+<rect x="40" y="1820" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1845" text-anchor="middle" dominant-baseline="central" font-size="11">จบการทำงาน</text>
+<rect x="400" y="230" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="247" text-anchor="middle" dominant-baseline="central" font-size="11">log : ยังไม่ถึงเวลา Run Process</text>
+<text x="520" y="263" text-anchor="middle" dominant-baseline="central" font-size="11">จบการทำงาน</text>
+<rect x="400" y="630" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="647" text-anchor="middle" dominant-baseline="central" font-size="11">log.error : ไม่มีรหัสลูกค้า</text>
+<text x="520" y="663" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ทำขั้นตอนที่ 1 และ 2</text>
+<rect x="400" y="930" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="520" y="947" text-anchor="middle" dominant-baseline="central" font-size="11">Thread.sleep(30000) รอ 30 วินาที</text>
+<text x="520" y="963" text-anchor="middle" dominant-baseline="central" font-size="11">แล้วตรวจสอบใหม่ (BR-03)</text>
+<rect x="400" y="1530" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="1555" text-anchor="middle" dominant-baseline="central" font-size="11">ข้าม backupArrears</text>
+<path d="M400,95 L736,95 L750,109 L750,197 L400,197 Z" fill="#fff9d6" stroke="#d6b656"/>
+<path d="M736,95 L736,109 L750,109" fill="none" stroke="#d6b656"/>
+<text x="408" y="111" font-size="10" fill="#5f5320">ตารางควบคุม : NP_NPL_CONTROL (มีแถวเดียว)</text>
+<text x="408" y="126" font-size="10" fill="#5f5320">next_posting_yyyymm = ปีเดือนที่จะประมวลผลรอบถัดไป</text>
+<text x="408" y="141" font-size="10" fill="#5f5320">np_stat_thread_num  = จำนวน Thread ที่รันขนานกัน</text>
+<text x="408" y="156" font-size="10" fill="#5f5320">arrears_ctrl = '1' จึงจะ backup ยอดหนี้ (BR-09)</text>
+<text x="408" y="171" font-size="10" fill="#5f5320">เงื่อนไขเริ่มงาน : substr(value,1,6) ของ name='PostingDate'</text>
+<text x="408" y="186" font-size="10" fill="#5f5320">        ใน INITIAL_PROGRAM_CONFIG ต้องไม่เท่ากับ next_posting_yyyymm</text>
+<path d="M400,795 L736,795 L750,809 L750,912 L400,912 Z" fill="#fff9d6" stroke="#d6b656"/>
+<path d="M736,795 L736,809 L750,809" fill="none" stroke="#d6b656"/>
+<text x="408" y="811" font-size="10" fill="#5f5320">เชื่อมต่อ SAP เพื่ออะไร ?</text>
+<text x="408" y="826" font-size="10" fill="#5f5320">ดึงรายการหนี้เปิด (open item) ของลูกค้าทีละราย</text>
+<text x="408" y="841" font-size="10" fill="#5f5320">BAPI : BAPI_ZAR_I_011 (CallBapiZar.getDataBapiZarI011)</text>
+<text x="408" y="856" font-size="10" fill="#5f5320">เรียกจาก ProcessNplStatUtils.process()</text>
+<text x="408" y="871" font-size="10" fill="#5f5320">input : companycode='1000', noteditems='X', keydate, customer</text>
+<text x="408" y="886" font-size="10" fill="#5f5320">ผลลัพธ์บันทึกลง NP_SAP, ข้อผิดพลาดลง NP_SAP_ERROR</text>
+<text x="408" y="901" font-size="10" fill="#5f5320">เปิด-ปิด SAP session ใหม่ทุกครั้งที่เรียก (1 ครั้งต่อ 1 ลูกค้า)</text>
+</svg>
+</div>
+<h3>8.2 Per-Record Validation / Decision Logic</h3>
+<div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="690" height="1810" viewBox="0 0 690 1810" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessNplStatUtils Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;690&quot; pageHeight=&quot;1810&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;ขั้นตอนที่ 1 : ต่อ 1 custCode&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;เรียก SAP BAPI_ZAR_I_011&amp;lt;br&amp;gt;(keydate = สิ้นเดือน, customer = custCode)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;เรียก BAPI สำเร็จ? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;220&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;มีรายการหนี้เปิด? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;320&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;ดึงสัญญา CT_CONTRACT ได้? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;วนรายการหนี้จากรายการท้ายสุด&amp;lt;br&amp;gt;ไปหารายการแรก (BR-14)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;isAcrossItem = true ? (VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;620&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;จับคู่สัญญาได้? (VR-07)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;720&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;dbCrInd = 'H' ให้คูณ -1&amp;lt;br&amp;gt;setDuePrice (BR-10)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;INSERT NP_SAP สำเร็จ? (VR-08)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;commit สำเร็จ? (VR-09)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1020&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;commit ครบ 1 custCode&amp;lt;br&amp;gt;ไปลูกค้ารายถัดไป (BR-16)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;ขั้นตอนที่ 2 : ต่อ 1 โครงการ + สถานะ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v14&quot; value=&quot;พบแถว master ของงวดนี้? (BR-07)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1320&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v15&quot; value=&quot;ขอเลขที่ NP_EUAAT_SEQ / NP_HOUSING_SEQ&amp;lt;br&amp;gt;(getNpSeq) BR-07&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v16&quot; value=&quot;INSERT NP_EUAAT_ARREARS /&amp;lt;br&amp;gt;NP_HOUSING_ARREARS (master)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v17&quot; value=&quot;INSERT NP_EUAAT_ARREARS_DET /&amp;lt;br&amp;gt;NP_HOUSING_ARREARS_DET (BR-08)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v18&quot; value=&quot;จบ 1 รายการ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev1&quot; value=&quot;INSERT NP_SAP_ERROR error_type = '1'&amp;lt;br&amp;gt;ข้าม custCode นี้&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;230&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev2&quot; value=&quot;ข้าม custCode นี้&amp;lt;br&amp;gt;ไม่บันทึก NP_SAP_ERROR&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;330&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev3&quot; value=&quot;INSERT NP_SAP_ERROR error_type = '2'&amp;lt;br&amp;gt;ข้าม custCode นี้&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;430&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev4&quot; value=&quot;ตัดรายการทิ้งจาก bapiList&amp;lt;br&amp;gt;ไม่บันทึก NP_SAP_ERROR&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;630&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev5&quot; value=&quot;INSERT NP_SAP_ERROR error_type = '3'&amp;lt;br&amp;gt;ไม่พบสัญญาของรายการนี้&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;730&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev6&quot; value=&quot;INSERT NP_SAP_ERROR error_type = '4'&amp;lt;br&amp;gt;ข้ามรายการนี้&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;930&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev7&quot; value=&quot;rollback + log ข้อผิดพลาดของการ commit&amp;lt;br&amp;gt;ข้าม custCode นี้&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1030&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev8&quot; value=&quot;สร้าง master ใหม่ยอด 0&amp;lt;br&amp;gt;Housing ใช้ getHousingRemainDebt (BR-07)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1330&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v13&quot; target=&quot;v14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v14&quot; target=&quot;v15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v15&quot; target=&quot;v16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v16&quot; target=&quot;v17&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v17&quot; target=&quot;v18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;ev1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;ev2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;ev3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;ev4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;ev5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e22&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;ev6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e23&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;ev7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e24&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v14&quot; target=&quot;ev8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e25&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ev8&quot; target=&quot;v15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="690" height="1810" fill="#ffffff"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,290 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,390 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,490 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,570 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,690 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,790 L170,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,870 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,990 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1090 L170,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1270 L170,1320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1390 L170,1420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1470 L170,1520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1570 L170,1620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1670 L170,1720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,255 L340,255 L400,255" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,355 L340,355 L400,355" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,455 L340,455 L400,455" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,655 L340,655 L400,655" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,755 L340,755 L400,755" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,955 L340,955 L400,955" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,1055 L340,1055 L400,1055" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,1355 L340,1355 L400,1355" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M520,1380 L520,1395 L170,1395 L170,1420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<text x="186" y="305" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="405" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="705" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ไม่ใช่</text>
+<text x="186" y="805" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="1005" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="1105" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="1405" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="340" y="246" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="340" y="346" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="340" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="340" y="646" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ใช่</text>
+<text x="340" y="746" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="340" y="946" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="340" y="1046" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="340" y="1346" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่พบ</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="45" text-anchor="middle" dominant-baseline="central" font-size="11">ขั้นตอนที่ 1 : ต่อ 1 custCode</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="137" text-anchor="middle" dominant-baseline="central" font-size="11">เรียก SAP BAPI_ZAR_I_011</text>
+<text x="170" y="153" text-anchor="middle" dominant-baseline="central" font-size="11">(keydate = สิ้นเดือน, customer = custCode)</text>
+<polygon points="170,220 280,255 170,290 60,255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="255" text-anchor="middle" dominant-baseline="central" font-size="11">เรียก BAPI สำเร็จ? (VR-03)</text>
+<polygon points="170,320 280,355 170,390 60,355" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="355" text-anchor="middle" dominant-baseline="central" font-size="11">มีรายการหนี้เปิด? (VR-04)</text>
+<polygon points="170,420 280,455 170,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="455" text-anchor="middle" dominant-baseline="central" font-size="11">ดึงสัญญา CT_CONTRACT ได้? (VR-05)</text>
+<rect x="40" y="520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="537" text-anchor="middle" dominant-baseline="central" font-size="11">วนรายการหนี้จากรายการท้ายสุด</text>
+<text x="170" y="553" text-anchor="middle" dominant-baseline="central" font-size="11">ไปหารายการแรก (BR-14)</text>
+<polygon points="170,620 280,655 170,690 60,655" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="655" text-anchor="middle" dominant-baseline="central" font-size="11">isAcrossItem = true ? (VR-06)</text>
+<polygon points="170,720 280,755 170,790 60,755" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="755" text-anchor="middle" dominant-baseline="central" font-size="11">จับคู่สัญญาได้? (VR-07)</text>
+<rect x="40" y="820" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="837" text-anchor="middle" dominant-baseline="central" font-size="11">dbCrInd = 'H' ให้คูณ -1</text>
+<text x="170" y="853" text-anchor="middle" dominant-baseline="central" font-size="11">setDuePrice (BR-10)</text>
+<polygon points="170,920 280,955 170,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="955" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT NP_SAP สำเร็จ? (VR-08)</text>
+<polygon points="170,1020 280,1055 170,1090 60,1055" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="1055" text-anchor="middle" dominant-baseline="central" font-size="11">commit สำเร็จ? (VR-09)</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1137" text-anchor="middle" dominant-baseline="central" font-size="11">commit ครบ 1 custCode</text>
+<text x="170" y="1153" text-anchor="middle" dominant-baseline="central" font-size="11">ไปลูกค้ารายถัดไป (BR-16)</text>
+<rect x="40" y="1220" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1245" text-anchor="middle" dominant-baseline="central" font-size="11">ขั้นตอนที่ 2 : ต่อ 1 โครงการ + สถานะ</text>
+<polygon points="170,1320 280,1355 170,1390 60,1355" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="1355" text-anchor="middle" dominant-baseline="central" font-size="11">พบแถว master ของงวดนี้? (BR-07)</text>
+<rect x="40" y="1420" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1437" text-anchor="middle" dominant-baseline="central" font-size="11">ขอเลขที่ NP_EUAAT_SEQ / NP_HOUSING_SEQ</text>
+<text x="170" y="1453" text-anchor="middle" dominant-baseline="central" font-size="11">(getNpSeq) BR-07</text>
+<polygon points="58,1520 300,1520 282,1570 40,1570" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1537" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT NP_EUAAT_ARREARS /</text>
+<text x="170" y="1553" text-anchor="middle" dominant-baseline="central" font-size="11">NP_HOUSING_ARREARS (master)</text>
+<polygon points="58,1620 300,1620 282,1670 40,1670" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1637" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT NP_EUAAT_ARREARS_DET /</text>
+<text x="170" y="1653" text-anchor="middle" dominant-baseline="central" font-size="11">NP_HOUSING_ARREARS_DET (BR-08)</text>
+<rect x="40" y="1720" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1745" text-anchor="middle" dominant-baseline="central" font-size="11">จบ 1 รายการ</text>
+<rect x="400" y="230" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="247" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT NP_SAP_ERROR error_type = '1'</text>
+<text x="520" y="263" text-anchor="middle" dominant-baseline="central" font-size="11">ข้าม custCode นี้</text>
+<rect x="400" y="330" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="347" text-anchor="middle" dominant-baseline="central" font-size="11">ข้าม custCode นี้</text>
+<text x="520" y="363" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่บันทึก NP_SAP_ERROR</text>
+<rect x="400" y="430" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="447" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT NP_SAP_ERROR error_type = '2'</text>
+<text x="520" y="463" text-anchor="middle" dominant-baseline="central" font-size="11">ข้าม custCode นี้</text>
+<rect x="400" y="630" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="647" text-anchor="middle" dominant-baseline="central" font-size="11">ตัดรายการทิ้งจาก bapiList</text>
+<text x="520" y="663" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่บันทึก NP_SAP_ERROR</text>
+<rect x="400" y="730" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="747" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT NP_SAP_ERROR error_type = '3'</text>
+<text x="520" y="763" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่พบสัญญาของรายการนี้</text>
+<rect x="400" y="930" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="947" text-anchor="middle" dominant-baseline="central" font-size="11">INSERT NP_SAP_ERROR error_type = '4'</text>
+<text x="520" y="963" text-anchor="middle" dominant-baseline="central" font-size="11">ข้ามรายการนี้</text>
+<rect x="400" y="1030" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="1047" text-anchor="middle" dominant-baseline="central" font-size="11">rollback + log ข้อผิดพลาดของการ commit</text>
+<text x="520" y="1063" text-anchor="middle" dominant-baseline="central" font-size="11">ข้าม custCode นี้</text>
+<rect x="400" y="1330" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="520" y="1347" text-anchor="middle" dominant-baseline="central" font-size="11">สร้าง master ใหม่ยอด 0</text>
+<text x="520" y="1363" text-anchor="middle" dominant-baseline="central" font-size="11">Housing ใช้ getHousingRemainDebt (BR-07)</text>
+</svg>
+</div>
+<h3>8.3 Sequence (Batch &harr; Thread &harr; SAP &harr; DB)</h3>
+<div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1360" height="1226" viewBox="0 0 1360 1226" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessNplStatUtils Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1360&quot; pageHeight=&quot;1226&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;L1&quot; value=&quot;Scheduler (Job)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;-5&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L2&quot; value=&quot;AutoProcessNplStatUtils (main)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;225&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L3&quot; value=&quot;ProcessNplStatUtils (Thread 1..N)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;515&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L4&quot; value=&quot;SAP (BAPI)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;805&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L5&quot; value=&quot;Oracle DB (NHAFE)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1075&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;44&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;1. run AutoProcessNplStatUtils.main() (ไม่มี command-line argument)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L1&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;2. SELECT INITIAL_PROGRAM_CONFIG + NP_NPL_CONTROL (isRunProcess) VR-01&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;3. ถ้าพบแถว = ยังไม่ถึงเวลา Run Process จบการทำงาน&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L5&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;4. SELECT next_posting_yyyymm, np_stat_thread_num จาก NP_NPL_CONTROL&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;5. keyDate (วันสิ้นเดือน yyyyMMdd), allThread&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L5&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;6. SELECT count(distinct cust_code) จาก CT_CONTRACT (VR-02)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;7. UPDATE NP_NPL_CONTROL.next_posting_yyyymm + INSERT NP_PROC_SAP (BR-02)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;8. SELECT cust_code ของ startRow / endRow (getCustCodeOfRow) BR-03&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;9. new ProcessNplStatUtils(ti, startCustCode, endCustCode, keyDate, procDate)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;10. Thread.sleep(120000) หน่วง 2 นาทีก่อนเริ่ม + getJDBCConnection()&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;11. SELECT distinct cust_code between ? and ? (CT_CONTRACT), NP_SAP_HKONT&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;12. BAPI_ZAR_I_011 (companycode=1000, noteditems=X, keydate, customer) VR-03&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;13. LINEITEMS = รายการหนี้เปิดของลูกค้า (VR-04)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;14. SELECT CT_CONTRACT ของ custCode (setContractList) VR-05&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;15. INSERT NP_SAP / NP_SAP_ERROR ต่อ 1 รายการหนี้ (VR-06 .. VR-08)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;16. commit ต่อ 1 custCode (BR-16) หรือ rollback เมื่อผิดพลาด (VR-09)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;17. ti.setSuccess(true) + successOperate&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;18. Thread.sleep(30000) รอจนทุก Thread เสร็จ แล้ว Thread.sleep(60000)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;19. DELETE NP_EUAAT_ARREARS(_DET) / NP_HOUSING_ARREARS(_DET) (BR-06)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;20. SELECT โครงการ+สถานะ / master / detail (getProjOf.., getNp..Arrears)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;21. proj list, allMaster, allDetail&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L5&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;22. SELECT NP_EUAAT_SEQ.nextval / NP_HOUSING_SEQ.nextval (BR-07)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e22&quot; value=&quot;23. INSERT NP_EUAAT_ARREARS(_DET) / NP_HOUSING_ARREARS(_DET) (BR-04, BR-08)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e23&quot; value=&quot;24. UPDATE backup ยอดหนี้ เมื่อ arrears_ctrl = '1' (backupArrears) BR-09&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e24&quot; value=&quot;25. จบการทำงาน (ปิด JDBC connection)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="1360" height="1226" fill="#ffffff"/>
+<path d="M120,72 L120,1196" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M350,72 L350,1196" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M640,72 L640,1196" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M930,72 L930,1196" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M1200,72 L1200,1196" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M120,110 L350,110" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,154 L1200,154" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M1200,198 L350,198" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M350,242 L1200,242" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M1200,286 L350,286" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M350,330 L1200,330" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,374 L1200,374" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,418 L1200,418" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,462 L640,462" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M640,500 L700,500 L700,516 L640,516" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M640,550 L1200,550" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M640,594 L930,594" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M930,638 L640,638" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M640,682 L1200,682" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M640,726 L1200,726" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M640,770 L1200,770" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M640,814 L350,814" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M350,852 L410,852 L410,868 L350,868" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,902 L1200,902" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,946 L1200,946" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M1200,990 L350,990" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M350,1034 L1200,1034" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,1078 L1200,1078" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,1122 L1200,1122" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,1166 L120,1166" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<text x="235" y="100" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">1. run AutoProcessNplStatUtils.main() (ไม่มี command-line argument)</text>
+<text x="775" y="144" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">2. SELECT INITIAL_PROGRAM_CONFIG + NP_NPL_CONTROL (isRunProcess) VR-01</text>
+<text x="775" y="188" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">3. ถ้าพบแถว = ยังไม่ถึงเวลา Run Process จบการทำงาน</text>
+<text x="775" y="232" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">4. SELECT next_posting_yyyymm, np_stat_thread_num จาก NP_NPL_CONTROL</text>
+<text x="775" y="276" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">5. keyDate (วันสิ้นเดือน yyyyMMdd), allThread</text>
+<text x="775" y="320" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">6. SELECT count(distinct cust_code) จาก CT_CONTRACT (VR-02)</text>
+<text x="775" y="364" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">7. UPDATE NP_NPL_CONTROL.next_posting_yyyymm + INSERT NP_PROC_SAP (BR-02)</text>
+<text x="775" y="408" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">8. SELECT cust_code ของ startRow / endRow (getCustCodeOfRow) BR-03</text>
+<text x="495" y="452" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">9. new ProcessNplStatUtils(ti, startCustCode, endCustCode, keyDate, procDate)</text>
+<text x="710" y="508" text-anchor="start" dominant-baseline="central" font-size="10" fill="#333">10. Thread.sleep(120000) หน่วง 2 นาทีก่อนเริ่ม + getJDBCConnection()</text>
+<text x="920" y="540" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">11. SELECT distinct cust_code between ? and ? (CT_CONTRACT), NP_SAP_HKONT</text>
+<text x="785" y="584" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">12. BAPI_ZAR_I_011 (companycode=1000, noteditems=X, keydate, customer) VR-03</text>
+<text x="785" y="628" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">13. LINEITEMS = รายการหนี้เปิดของลูกค้า (VR-04)</text>
+<text x="920" y="672" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">14. SELECT CT_CONTRACT ของ custCode (setContractList) VR-05</text>
+<text x="920" y="716" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">15. INSERT NP_SAP / NP_SAP_ERROR ต่อ 1 รายการหนี้ (VR-06 .. VR-08)</text>
+<text x="920" y="760" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">16. commit ต่อ 1 custCode (BR-16) หรือ rollback เมื่อผิดพลาด (VR-09)</text>
+<text x="495" y="804" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">17. ti.setSuccess(true) + successOperate</text>
+<text x="420" y="860" text-anchor="start" dominant-baseline="central" font-size="10" fill="#333">18. Thread.sleep(30000) รอจนทุก Thread เสร็จ แล้ว Thread.sleep(60000)</text>
+<text x="775" y="892" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">19. DELETE NP_EUAAT_ARREARS(_DET) / NP_HOUSING_ARREARS(_DET) (BR-06)</text>
+<text x="775" y="936" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">20. SELECT โครงการ+สถานะ / master / detail (getProjOf.., getNp..Arrears)</text>
+<text x="775" y="980" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">21. proj list, allMaster, allDetail</text>
+<text x="775" y="1024" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">22. SELECT NP_EUAAT_SEQ.nextval / NP_HOUSING_SEQ.nextval (BR-07)</text>
+<text x="775" y="1068" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">23. INSERT NP_EUAAT_ARREARS(_DET) / NP_HOUSING_ARREARS(_DET) (BR-04, BR-08)</text>
+<text x="775" y="1112" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">24. UPDATE backup ยอดหนี้ เมื่อ arrears_ctrl = '1' (backupArrears) BR-09</text>
+<text x="235" y="1156" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">25. จบการทำงาน (ปิด JDBC connection)</text>
+<rect x="-5" y="20" width="250" height="44" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="120" y="42" text-anchor="middle" dominant-baseline="central" font-size="11">Scheduler (Job)</text>
+<rect x="225" y="20" width="250" height="44" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="350" y="42" text-anchor="middle" dominant-baseline="central" font-size="11">AutoProcessNplStatUtils (main)</text>
+<rect x="515" y="20" width="250" height="44" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="640" y="42" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessNplStatUtils (Thread 1..N)</text>
+<rect x="805" y="20" width="250" height="44" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="930" y="42" text-anchor="middle" dominant-baseline="central" font-size="11">SAP (BAPI)</text>
+<rect x="1075" y="20" width="250" height="44" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1200" y="42" text-anchor="middle" dominant-baseline="central" font-size="11">Oracle DB (NHAFE)</text>
+</svg>
+</div>
+<p class="note">ไฟล์ <code>.svg</code> ทั้งสามเป็น draw.io SVG ที่แก้ไขได้ — เปิดด้วย draw.io หรือ VS Code
+extension "Draw.io Integration" ได้โดยตรง และแสดงผลใน browser/Word ได้ตามปกติ</p>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+<div class="scroll-x">
+<table>
+<tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+<tr><td><span class="tag tag-tc">TC-01</span></td><td>ประมวลผลครบทั้ง 2 ขั้นตอนตามปกติ</td><td><code>NP_NPL_CONTROL.NEXT_POSTING_YYYYMM = '202509'</code> ; <code>INITIAL_PROGRAM_CONFIG</code> <code>PostingDate</code> ขึ้นต้นด้วย <code>202510</code> ; <code>NP_STAT_THREAD_NUM = 2</code> ; มีลูกค้าและสัญญาในระบบ ; SAP พร้อมใช้งาน</td><td>รัน <code>AutoProcessNplStatUtils</code></td><td><code>NP_SAP</code> มีรายการของ <code>KEY_YYYYMM = '202509'</code> ; <code>NP_EUAAT_ARREARS(_DET)</code> และ <code>NP_HOUSING_ARREARS(_DET)</code> ของงวด <code>202509</code> ถูกสร้างใหม่ ; <code>NEXT_POSTING_YYYYMM</code> เปลี่ยนเป็น <code>202510</code> ; มีแถวใหม่ใน <code>NP_PROC_SAP</code> (<code>USER_ID = 'AutoNpl'</code>)</td><td>Positive</td><td>BR-01, BR-02, BR-04, BR-06, BR-07</td></tr>
+<tr><td><span class="tag tag-tc">TC-02</span></td><td>ยังไม่ถึงรอบ — batch ต้องไม่ทำอะไรเลย</td><td>ตั้ง <code>substr(INITIAL_PROGRAM_CONFIG.value,1,6)</code> ของ <code>PostingDate</code> ให้เท่ากับ <code>NEXT_POSTING_YYYYMM</code></td><td>รัน batch</td><td>log <code>ยังไม่ถึงเวลา Run Process</code> ; ไม่มีแถวใหม่ใน <code>NP_SAP</code>, <code>NP_PROC_SAP</code> และ <code>NP_*_ARREARS</code> ; <code>NEXT_POSTING_YYYYMM</code> ไม่เปลี่ยน</td><td>Negative</td><td>VR-01</td></tr>
+<tr><td><span class="tag tag-tc">TC-03</span></td><td>ไม่มีรหัสลูกค้าในระบบ</td><td>ทำให้ <code>select distinct cust_code from ct_contract where cust_code is not null</code> ไม่คืนแถว (ใช้ฐานข้อมูลทดสอบ)</td><td>รัน batch</td><td>log.error <code>ไม่มีรหัสลูกค้า</code> ; ไม่มีการสร้าง Thread และไม่มีสถิติใหม่ ; <strong>แต่</strong> <code>NEXT_POSTING_YYYYMM</code> ถูกเลื่อนไปแล้ว และมีแถวใน <code>NP_PROC_SAP</code> (พฤติกรรมตามระบบเดิม — ดู Remarks ข้อ 2)</td><td>Negative</td><td>VR-02, BR-02</td></tr>
+<tr><td><span class="tag tag-tc">TC-04</span></td><td>วันที่ <code>keyDate</code> ต้องเป็นวันสุดท้ายของเดือนเสมอ</td><td><code>NEXT_POSTING_YYYYMM = '202502'</code> (เดือนกุมภาพันธ์)</td><td>รัน batch แล้วดู log <code>keyDate : ...</code></td><td><code>keyDate = 20250228</code> และคิวรีทั้งหมดใช้ <code>keyYyyymm = 202502</code> ; ค่าใหม่ของ <code>NEXT_POSTING_YYYYMM</code> เป็น <code>202503</code></td><td>Positive</td><td>BR-01, BR-02</td></tr>
+<tr><td><span class="tag tag-tc">TC-05</span></td><td>การแบ่งงานเมื่อจำนวนลูกค้าหารไม่ลงตัว</td><td><code>NP_STAT_THREAD_NUM = 3</code> ; จำนวน <code>distinct cust_code</code> = 100</td><td>รัน batch แล้วดู log ของ <code>process1()</code></td><td>log แสดง <code>แต่ละ Thread ต้องทำรายการทั้งหมด [33] รายการ</code> และ <code>Thread สุดท้าย ต้องทำรายการที่เหลือ [1] รายการ เพิ่มด้วย </code> ; Thread ที่ 3 ครอบคลุมแถวที่ 67-100 ; รวมทุก Thread ครบ 100 ราย ไม่ซ้ำไม่ขาด</td><td>Positive</td><td>BR-03</td></tr>
+<tr><td><span class="tag tag-tc">TC-06</span></td><td>เรียก BAPI ไม่สำเร็จ</td><td>ปิดการเชื่อมต่อ SAP หรือส่ง <code>customer</code> ที่ทำให้ SAP คืน return type <code>E</code></td><td>รัน batch (หรือรันเฉพาะขั้นตอนที่ 1)</td><td>มีแถวใน <code>NP_SAP_ERROR</code> <code>ERROR_TYPE = '1'</code> และ <code>ERROR_DESC</code> ขึ้นต้นด้วย <code>เกิดข้อผิดพลาด ในการเรียกใช้งาน Bapi_Zar_I_011 : </code> ; ลูกค้ารายถัดไปยังถูกประมวลผลต่อ</td><td>Negative</td><td>VR-03, BR-17</td></tr>
+<tr><td><span class="tag tag-tc">TC-07</span></td><td>ลูกค้าไม่มีรายการหนี้เปิดใน SAP</td><td>เลือกลูกค้าที่ SAP คืน LINEITEMS ว่าง</td><td>รัน batch</td><td>ไม่มีแถวของลูกค้ารายนั้นใน <code>NP_SAP</code> และ <strong>ไม่มี</strong>แถวใน <code>NP_SAP_ERROR</code> ; batch ทำงานต่อตามปกติ</td><td>Negative</td><td>VR-04</td></tr>
+<tr><td><span class="tag tag-tc">TC-08</span></td><td>รายการหนี้ที่ <code>hkont</code> ไม่อยู่ใน <code>NP_SAP_HKONT</code></td><td>ลูกค้ามีรายการเปิดที่ <code>hkont</code> ไม่มีใน <code>NP_SAP_HKONT</code></td><td>รัน batch</td><td>รายการนั้นไม่ถูกบันทึกลง <code>NP_SAP</code> และไม่มีแถวใน <code>NP_SAP_ERROR</code> ; รายการอื่นของลูกค้ารายเดียวกันยังถูกบันทึก</td><td>Negative</td><td>VR-06</td></tr>
+<tr><td><span class="tag tag-tc">TC-09</span></td><td>ลูกค้าไม่มีสัญญาใน <code>CT_CONTRACT</code> แต่มีรายการเปิดใน SAP</td><td>มี <code>cust_code</code> ที่ SAP คืนรายการ แต่ <code>CT_CONTRACT</code> ไม่มีแถวของรหัสนั้น</td><td>รัน batch</td><td>มีแถวใน <code>NP_SAP_ERROR</code> <code>ERROR_TYPE = '3'</code> ข้อความขึ้นต้นด้วย <code>ไม่พบสัญญาของรายการนี้ contractTypeCode = [</code></td><td>Negative</td><td>VR-07, BR-13</td></tr>
+<tr><td><span class="tag tag-tc">TC-10</span></td><td>การจับคู่สัญญาเมื่อ <code>contractNo</code> ไม่ตรงตรง ๆ</td><td>ลูกค้ามีหลายสัญญา และรายการจาก SAP มี <code>VERTN</code> ที่ตรงเฉพาะ 4 หลักท้าย</td><td>รัน batch แล้วตรวจ <code>NP_SAP.CONTRACT_ID</code></td><td>รายการถูกผูกกับสัญญาที่ 4 หลักท้ายตรงกัน (ไม่ใช่สัญญาแรกใน list)</td><td>Positive</td><td>BR-13</td></tr>
+<tr><td><span class="tag tag-tc">TC-11</span></td><td>รายการฝั่งเครดิตต้องเป็นยอดติดลบ</td><td>ลูกค้ามีรายการเปิดที่ <code>DB_CR_IND = 'H'</code> ยอด 1,000</td><td>รัน batch แล้วตรวจ <code>NP_SAP.DUE_PRICE</code></td><td><code>DUE_PRICE = -1000</code> ; รายการที่ <code>DB_CR_IND = 'S'</code> ยังเป็นบวกตามเดิม</td><td>Positive</td><td>BR-10</td></tr>
+<tr><td><span class="tag tag-tc">TC-12</span></td><td>commit ล้มเหลวระหว่างขั้นตอนที่ 1</td><td>จำลองข้อผิดพลาดตอน commit (เช่น ปิด connection ระหว่างทาง)</td><td>รัน batch</td><td>log <code>Thread [n] เกิดข้อผิดพลาดของการ commit</code> ; รายการของลูกค้ารายนั้นถูก rollback ทั้งหมด ; ไม่มีแถวใน <code>NP_SAP_ERROR</code> ; ลูกค้ารายถัดไปยังทำงานต่อ</td><td>Negative</td><td>VR-09, BR-16</td></tr>
+<tr><td><span class="tag tag-tc">TC-13</span></td><td>ลบข้อมูลงวดเดิมก่อนสร้างใหม่ และรักษากลุ่ม <code>'1'</code>, <code>'3'</code></td><td>มี <code>NP_EUAAT_ARREARS</code> ของงวดเดียวกันอยู่แล้ว ทั้ง <code>NP_EUAAT_STATUS</code> ที่เป็น <code>'1'</code>, <code>'3'</code> และค่าอื่น</td><td>รัน batch (หรือกด NP2P010 งวดนั้น)</td><td>แถวที่ <code>NP_EUAAT_STATUS</code> เป็น <code>'1'</code> และ <code>'3'</code> <strong>ยังอยู่ครบ</strong> พร้อม detail เดิม ; แถวสถานะอื่นถูกลบแล้วสร้างใหม่ด้วย <code>EUAAT_SERIAL</code> ชุดใหม่ ; ฝั่ง <code>NP_HOUSING_ARREARS</code> ถูกลบทั้งหมด</td><td>Positive</td><td>BR-06, BR-07</td></tr>
+<tr><td><span class="tag tag-tc">TC-14</span></td><td>โครงการที่ไม่มียอดครบกำหนดในงวดนั้น</td><td>เลือกโครงการที่ปรากฏในผลของ <code>getProjOfHousing()</code> แต่ไม่มีแถวใน <code>getNpHousingArrears()</code></td><td>รัน batch แล้วตรวจ <code>NP_HOUSING_ARREARS</code> ของงวดนั้น</td><td>มีแถว master ของโครงการนั้น โดย <code>HOUSING_ALLCUST = 0</code>, <code>HOUSING_ALLAMT = 0</code>, <code>HOUSING_THISAMT = 0</code>, <code>CLOSE_STATUS = '0'</code>, <code>USER_ID = 'AutoStat'</code> และ <code>HOUSING_REMAINDEBT</code> = ยอดจาก <code>getHousingRemainDebt()</code> ; เทียบกับฝั่งเอื้ออาทรที่จะได้ <code>EUAAT_REMAINDEBT = 0</code></td><td>Positive</td><td>BR-07</td></tr>
+<tr><td><span class="tag tag-tc">TC-15</span></td><td>ยอดยกมาและยอดสะสมข้ามเดือน</td><td>มีสถิติของงวด <code>202508</code> อยู่แล้ว</td><td>รัน batch สำหรับงวด <code>202509</code> แล้วเทียบยอด</td><td><code>HOUSING_REMAINDEBT</code> ของ <code>202509</code> = <code>HOUSING_LASTREMAINDEBT</code> ของ <code>202508</code> ; <code>HOUSING_ALLAMT</code> = ยอดของงวดนี้ + <code>HOUSING_THISAMT</code> ของ <code>202508</code></td><td>Positive</td><td>BR-11</td></tr>
+<tr><td><span class="tag tag-tc">TC-16</span></td><td>เดือนตุลาคมต้องรีเซ็ตยอดสะสม</td><td>มีสถิติของงวด <code>202509</code> อยู่แล้ว</td><td>รัน batch สำหรับงวด <code>202510</code></td><td><code>REMAINDEBT</code> และ <code>ALLAMT</code> ของ <code>202510</code> ใช้ยอดของงวดนั้นตรง ๆ ไม่บวกยอดของ <code>202509</code></td><td>Positive</td><td>BR-11</td></tr>
+<tr><td><span class="tag tag-tc">TC-17</span></td><td>การจัดกลุ่มตามจำนวนเดือนที่ค้าง</td><td>มีสัญญาที่ค้าง 2 รายการในเดือนเดียวกัน และอีกสัญญาที่ค้าง 3 เดือนต่างกัน ; <code>NP_HOUSING_COND</code> มีช่วง <code>from_dueno</code>/<code>to_dueno</code> ครอบคลุม</td><td>รัน batch แล้วตรวจ <code>NP_HOUSING_ARREARS_DET</code></td><td>สัญญาแรกถูกนับเป็น <code>cnt_due = 1</code> (ไม่ใช่ 2) และเข้ากลุ่มของช่วงที่ครอบคลุม 1 ; สัญญาที่สองเข้ากลุ่มของช่วงที่ครอบคลุม 3</td><td>Positive</td><td>BR-12</td></tr>
+<tr><td><span class="tag tag-tc">TC-18</span></td><td>เอื้ออาทรต้องมีเฉพาะ <code>NPL_FLAG = 'A'</code></td><td>ข้อมูลปกติ</td><td>รัน batch แล้ว <code>select distinct npl_flag from np_euaat_arrears where euaat_yyyymm = &lt;งวด&gt;</code> และคิวรีเดียวกันกับ <code>np_housing_arrears</code></td><td>ฝั่งเอื้ออาทรพบเฉพาะ <code>'A'</code> ; ฝั่งบ้านพบทั้ง <code>'A'</code>, <code>'S'</code>, <code>'F'</code></td><td>Positive</td><td>BR-04, BR-05</td></tr>
+<tr><td><span class="tag tag-tc">TC-19</span></td><td><code>backupArrears</code> ทำงานเฉพาะเมื่อเปิด flag</td><td>ตั้ง <code>NP_NPL_CONTROL.ARREARS_CTRL = '0'</code> (หรือ null)</td><td>รัน batch แล้วตรวจคอลัมน์ <code>_BCK_</code></td><td><code>HOUSING_BCK_REMAINDEBT</code> / <code>EUAAT_BCK_ALLAMT</code> ไม่ถูกเขียน ; log แสดง <code>arrears_ctrl เป็น 0</code> และไม่มี <code> ทำการ backup arrears... </code></td><td>Negative</td><td>BR-09</td></tr>
+<tr><td><span class="tag tag-tc">TC-20</span></td><td><code>backupArrears</code> เมื่อเปิด flag</td><td>ตั้ง <code>ARREARS_CTRL = '1'</code></td><td>รัน batch แล้วเทียบค่าก่อน/หลัง</td><td><code>*_BCK_REMAINDEBT</code> = ค่า <code>*_REMAINDEBT</code> ก่อนหน้า และ <code>*_REMAINDEBT</code> ถูกทับด้วย <code>*_LASTREMAINDEBT</code> ; ทำทั้งฝั่งบ้านและเอื้ออาทร</td><td>Positive</td><td>BR-09</td></tr>
+<tr><td><span class="tag tag-tc">TC-21</span></td><td>ไม่มี sequence ในฐานข้อมูล</td><td>ลบหรือเปลี่ยนชื่อ <code>NP_HOUSING_SEQ</code> ในฐานข้อมูลทดสอบ</td><td>รันขั้นตอนที่ 2</td><td>เกิด <code>Exception</code> ข้อความ <code>Not found Sequence Name:NP_HOUSING_SEQ</code> ; log <code>เกิดข้อผิดพลาดที่ process2</code> ; ข้อมูลงวดนั้นถูกลบไปแล้วแต่สร้างไม่ครบ (ยืนยันพฤติกรรมกับผู้ใช้ — Remarks ข้อ 5)</td><td>Negative</td><td>VR-10, VR-11, BR-16</td></tr>
+<tr><td><span class="tag tag-tc">TC-22</span></td><td>สั่งประมวลผลขั้นตอนที่ 2 ซ้ำจากหน้าจอ NP2P010</td><td>มีข้อมูลใน <code>NP_SAP</code> ของงวดที่เลือก</td><td>เข้าหน้า NP2P010 เลือกเดือนแล้วกดประมวลผล</td><td>ระบบเรียก <code>singleProcess2(keyYyyymm)</code> — ลบและสร้างสถิติของงวดนั้นใหม่โดย<strong>ไม่</strong>เรียก SAP และ<strong>ไม่</strong>แตะ <code>NEXT_POSTING_YYYYMM</code> ; แจ้งข้อความ <code>ประมวลผลจัดกลุ่มข้อมูลหนี้ค้างชำระ เดือน&lt;เดือน&gt; เรียบร้อย</code></td><td>Positive</td><td>BR-04, BR-06, BR-09</td></tr>
+<tr><td><span class="tag tag-tc">TC-23</span></td><td>รันซ้ำรอบเดิมของ batch ต้องไม่ทำงาน</td><td>รัน batch ครั้งแรกสำเร็จแล้ว</td><td>รัน batch ซ้ำทันที</td><td>ครั้งที่สองจบด้วย <code>ยังไม่ถึงเวลา Run Process</code> เพราะ <code>NEXT_POSTING_YYYYMM</code> ถูกเลื่อนไปเท่ากับ <code>PostingDate</code> แล้ว ; ข้อมูลไม่ถูกสร้างซ้ำ</td><td>Positive</td><td>VR-01, BR-02</td></tr>
+</table>
+</div>
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+
+<div class="warn-box">
+<p>รายการต่อไปนี้คือสิ่งที่ต้องให้ผู้ใช้/IT ยืนยันก่อนนำไปพัฒนาใหม่ ทั้งหมดเป็นพฤติกรรมที่ตรวจพบจริงในโค้ดระบบเดิม</p>
+<ol>
+  <li><strong>ไม่พบไฟล์ตั้งเวลาของ scheduler ในโครงการอ้างอิง</strong> — ไม่มี <code>.bat</code>, <code>.sh</code>,
+      cron หรือ job definition ใดที่เรียก <code>AutoProcessNplStatUtils</code> (ค้นทั้ง workspace พบการอ้างถึงเพียง 2 ที่ คือ
+      ตัวคลาสเองและ <code>NP2P010Action</code>) จึง<strong>ต้องยืนยันกับผู้ใช้ว่ารอบการรันจริงคือวันที่เท่าไรของเดือน</strong>
+      และใครเป็นผู้ปรับ <code>INITIAL_PROGRAM_CONFIG.PostingDate</code></li>
+  <li><strong>รอบถูกเลื่อนก่อนตรวจว่ามีข้อมูลหรือไม่</strong> — <code>updateNextPostingYyyymmAndNpProcSap()</code>
+      ถูกเรียกก่อนเงื่อนไข <code>if (allCustCode &gt; 0)</code> ดังนั้นถ้าเข้ากรณี VR-02 ระบบจะเลื่อน
+      <code>NEXT_POSTING_YYYYMM</code> ไปแล้วทั้งที่ยังไม่ได้ประมวลผล และการรันซ้ำจะติด VR-01 ทันที
+      ต้องยืนยันว่าเป็นพฤติกรรมที่ต้องการหรือเป็นข้อบกพร่องที่ควรแก้ในระบบใหม่</li>
+  <li><strong>ไม่มี guard ของค่าควบคุม</strong> — ถ้า <code>NP_STAT_THREAD_NUM</code> เป็น 0 หรือ null
+      <code>allCustCode / allThread</code> จะเกิด <code>ArithmeticException</code> ; ถ้า
+      <code>NEXT_POSTING_YYYYMM</code> เป็น null <code>getKeyDate() + "01"</code> จะได้ <code>"null01"</code>
+      แล้ว <code>getEndDateOfMonth()</code> จะคืน <code>null</code> เงียบ ๆ (ดูข้อ 4)</li>
+  <li><strong><code>getEndDateOfMonth()</code> / <code>getEndDateNextMonth()</code> คืน <code>null</code> เมื่อ parse ไม่สำเร็จ</strong> —
+      ทั้งสองเมธอด <code>return newKeyDate;</code> อยู่ใน <code>finally</code> ทำให้ exception ถูกกลืน
+      (log เพียง <code>error getEndNextMonth</code>) และค่า <code>null</code> จะถูกส่งต่อไปทั้งกระบวนการ</li>
+  <li><strong>ขั้นตอนที่ 2 ไม่มี transaction</strong> — <code>clearArrears()</code> ลบข้อมูลของงวดทิ้งก่อน แล้ว
+      <code>process2()</code> สร้างใหม่ทีละแถวแบบ auto-commit และจับ <code>Exception</code> ไว้แล้ว log อย่างเดียว (VR-11)
+      ถ้าล้มกลางทาง ข้อมูลสถิติของงวดนั้นจะ<strong>ค้างไม่ครบ</strong> โดยไม่มีการ rollback
+      ต้องยืนยันว่าระบบใหม่ควรครอบ transaction ทั้งงวดหรือไม่</li>
+  <li><strong>ลูปรอ Thread ไม่มี timeout</strong> — <code>for(;;)</code> ใน <code>process1()</code> ออกจากลูปเมื่อ
+      <code>tis[i].getSuccess()</code> เป็น true ครบทุกตัวเท่านั้น ถ้า Thread ใดตายก่อนถึงบรรทัด
+      <code>ti.setSuccess(true)</code> (เช่น exception ที่ <code>run()</code> จับไว้) batch จะรอไม่สิ้นสุด</li>
+  <li><strong>เอื้ออาทรรันเฉพาะ <code>nplFlag = 'A'</code></strong> — โค้ดของ <code>'S'</code> และ <code>'F'</code>
+      ถูก comment ปิดพร้อมเหตุผล <code>เพราะว่า เอื้อาทรไม่มี F, S แยกกัน เลย run แค่ A เท่านั้น</code>
+      ต้องยืนยันว่ายังเป็นจริงอยู่ในปัจจุบัน</li>
+  <li><strong>คอลัมน์สถานะของ NP2P010 ไม่ถูกเขียนโดย batch</strong> — <code>NP_STAT_A_KEY_DATE</code>,
+      <code>NP_STAT_A_PROC_DATE</code>, <code>NP_STAT_PROC_BY</code>, <code>NP_STAT_USER_ID</code>,
+      <code>NP_STAT_FROM_PROGRAM</code>, <code>NP_STAT_DAY_PER_MONTH</code> ใน <code>NP_NPL_CONTROL</code>
+      มีอยู่ในตารางแต่ batch ไม่แตะ (batch เขียนเฉพาะ <code>NEXT_POSTING_YYYYMM</code>)
+      เช่นเดียวกับ <code>NP_PROC_SAP.STATUS</code> ที่ไม่ถูกกำหนดค่าในคำสั่ง INSERT</li>
+  <li><strong><code>USER_ID</code> ไม่สม่ำเสมอ</strong> — <code>'AutoNpl'</code> ใน <code>NP_PROC_SAP</code>,
+      <code>'AutoStat'</code> ใน master ทั้งสองฝั่ง, <code>'Autostat'</code> ใน <code>NP_EUAAT_ARREARS_DET</code>
+      และ <code>'autostat'</code> ใน <code>NP_HOUSING_ARREARS_DET</code> (ต่างกันที่ตัวพิมพ์)
+      ควรยืนยันว่าจะคงค่าเดิมเพื่อความเข้ากันได้กับรายงาน หรือรวมเป็นค่าเดียวในระบบใหม่</li>
+  <li><strong>คิวรี detail ฝั่งบ้าน bind <code>null</code> ให้เงื่อนไขกรองโครงการเสมอ</strong> —
+      <code>getNpHousingArrearsDet()</code> มี <code>AND (? IS NULL OR ? = ct1.proj_id)</code> แต่โค้ดเรียก
+      <code>ptm.setString(index++, null)</code> ทั้งสองตำแหน่ง ทำให้เงื่อนไขเป็นจริงเสมอ
+      (พารามิเตอร์นี้ไม่ถูกใช้งาน) — ต้องยืนยันว่าระบบใหม่ยังต้องรองรับการกรองรายโครงการหรือไม่</li>
+  <li><strong>คิวรีบางตัวต่อค่าเป็น literal แทน bind parameter</strong> — <code>getCustCodeOfRow()</code>,
+      <code>listCustCode()</code>, <code>getProjByProjId()</code>, <code>getHousingRemainDebt()</code>,
+      <code>updateNextPostingYyyymmAndNpProcSap()</code> และ <code>getNpSeq()</code>
+      ในระบบใหม่ควรเปลี่ยนเป็น MyBatis parameter ทั้งหมด (ยกเว้นชื่อ sequence ที่ผูกไม่ได้)</li>
+  <li><strong><code>getNpEuaatArrearsDet()</code> ใช้ <code>cl_project</code> ขณะที่คิวรีอื่นใช้ <code>v_cl_project</code></strong> —
+      ในระบบปัจจุบัน <code>CL_PROJECT</code> มีแถวที่ <code>BP_CODE</code> เป็น null ซึ่ง view อาจกรองออก
+      ทำให้จำนวนโครงการที่ได้ต่างกัน ต้องยืนยันว่าเป็นความตั้งใจหรือความไม่สอดคล้องที่ตกค้าง</li>
+  <li><strong>เงื่อนไขคัดกรองรายการหนี้ถูกปิดไว้เกือบทั้งหมด</strong> — ใน <code>isAcrossItem()</code> เหลือทำงานจริงเพียง
+      3 เงื่อนไข (ดูหมายเหตุท้าย Section 6) เงื่อนไขอื่น เช่น <code>docType</code> ต้องอยู่ใน
+      <code>DN</code>/<code>RI</code>/<code>DZ</code>, <code>clearDocNo</code> ต้องว่าง, <code>drCr</code> ต้องเป็น
+      <code>'S'</code> ถูก comment ปิด ต้องยืนยันว่าระบบใหม่จะคงสภาพ "ปิด" ไว้เหมือนเดิม</li>
+  <li><strong><code>loopProcess2()</code> เป็นโค้ดที่เรียกไม่ถึง</strong> — เป็น <code>private</code> และไม่มีผู้เรียก
+      ใช้สำหรับประมวลผลย้อนหลังหลายเดือนติดกัน ถ้าผู้ใช้ยังต้องการฟังก์ชันนี้ ต้องเปิดเป็นเมนูในระบบใหม่</li>
+  <li><strong>ตาราง/วิว ที่ไม่ปรากฏใน <code>existing_schema.sql</code></strong> — <code>V_CL_PROJECT</code>
+      และ sequence <code>NP_EUAAT_SEQ</code>, <code>NP_HOUSING_SEQ</code> ไม่อยู่ในไฟล์ schema (ไฟล์ dump เก็บเฉพาะตาราง)
+      ตามกฎให้ยึดตามคิวรีระบบเดิม — <strong>ไม่ถือว่าไม่มีอยู่จริง</strong> แต่ต้องยืนยันว่ายังถูก deploy อยู่ในฐานข้อมูลเป้าหมาย</li>
+  <li><strong>ไม่พบ DB mismatch ด้านขนาด/ชนิดข้อมูล</strong> — ตรวจทุกคอลัมน์ที่ batch เขียนแล้วตรงกับ
+      <code>existing_schema.sql</code> ทั้งหมด (เช่น <code>USER_ID VARCHAR2(15)</code> รองรับ <code>'AutoStat'</code>,
+      <code>NP_PROC_SAP.KEY_DATE VARCHAR2(6)</code> ตรงกับ <code>keyDate.substring(0,6)</code>,
+      <code>NP_EUAAT_ARREARS.NP_EUAAT_STATUS NUMBER(2)</code> ตรงกับ <code>Integer.parseInt(status)</code>)</li>
+</ol>
+</div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+<div class="scroll-x">
+<table>
+<tr><th>Section</th><th>ไฟล์ต้นฉบับ (Reference Project)</th><th>หมายเหตุ</th></tr>
+<tr><td>1. Purpose</td><td><code>nha/process/auto/AutoProcessNplStatUtils.java</code> — <code>main()</code>, <code>process()</code></td><td>log/comment ระดับ orchestrator</td></tr>
+<tr><td>2. Execution Context &amp; Actors</td><td><code>AutoProcessNplStatUtils.java</code>, <code>nha/process/utils/ProcessUtils.java</code>, <code>nha/np/action/NP2P010Action.java</code></td><td>แหล่งของ actor : scheduler, DB, SAP, หน้าจอ NP2P010</td></tr>
+<tr><td>3. Pre-conditions</td><td><code>resources/AutoProcess.properties</code>, <code>nha/process/utils/AbstractProcessNplStatUtils.java</code></td><td>คีย์ JDBC + ตารางควบคุม</td></tr>
+<tr><td>4. Input Parameters &amp; Configuration</td><td><code>AutoProcessNplStatUtils.process()</code>, <code>AbstractProcessNplStatUtils.getKeyDate()/getNumOfThread()/isRunProcess()</code>, <code>AutoProcess.properties</code>, <code>../nha-backend/db/existing_schema.sql</code></td><td>cross-check คอลัมน์ตามกฎข้อ 3</td></tr>
+<tr><td>5. Business Rules</td><td><code>AutoProcessNplStatUtils.java</code> (process1/process2/queryInsertNp*Arrears), <code>AbstractProcessNplStatUtils.java</code> (SQL + calc), <code>ProcessNplStatUtils.java</code> (thread worker), <code>bapiUtil/zar/CallBapiZar.java</code></td><td>ทุกข้ออ้าง class/method</td></tr>
+<tr><td>6. Processing &amp; Skip Rules</td><td><code>AbstractProcessNplStatUtils.isRunProcess()/isAcrossItem()/getNpSeq()/clearArrears()</code>, <code>ProcessNplStatUtils.process()</code>, <code>AutoProcessNplStatUtils.process()/process2()</code></td><td>ข้อความ verbatim จาก log และ <code>NP_SAP_ERROR</code></td></tr>
+<tr><td>7. Process Flow</td><td><code>AutoProcessNplStatUtils.process()/process1()/singleProcess2()/process2()</code>, <code>ProcessNplStatUtils.run()/process()</code></td><td>ลำดับขั้นตอนทั้ง 2 ระดับ</td></tr>
+<tr><td>8. Diagrams</td><td>สังเคราะห์จาก Section 5-7</td><td>ไฟล์ <code>*_SA_flow.svg</code>, <code>*_SA_validation.svg</code>, <code>*_SA_sequence.svg</code> (แก้ไขได้ด้วย draw.io)</td></tr>
+<tr><td>9. Test Scenarios</td><td>สรุปจาก Section 5 และ 6</td><td>ทุก TC อ้าง BR-/VR- ที่ครอบคลุม</td></tr>
+<tr><td>10. Remarks &amp; Notes</td><td>วิเคราะห์ช่องว่างจากไฟล์ทั้งหมดข้างต้น + <code>existing_schema.sql</code></td><td>เฉพาะประเด็นที่ต้องให้ผู้ใช้ยืนยัน</td></tr>
+<tr><td>ภาคผนวก A</td><td><code>AbstractProcessNplStatUtils.java</code> (สตริง SQL ทั้งหมด), <code>ProcessNplStatUtils.java</code>, <code>bapiUtil/zar/CallBapiZar.java</code></td><td>SQL ถอดมาแบบ verbatim</td></tr>
+</table>
+</div>
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+<p class="note">SQL ทั้งหมดในภาคผนวกนี้ถอดมาแบบ verbatim จาก <code>nhaWEB/src/nha/process/utils/AbstractProcessNplStatUtils.java</code> โดยต่อสตริงที่ถูกแยกเป็นหลายบรรทัดในโค้ด Java ให้เป็นคำสั่งเต็ม ปรับเฉพาะการขึ้นบรรทัดเพื่อให้อ่านง่าย ไม่มีการเปลี่ยนชื่อตาราง/คอลัมน์ เงื่อนไข JOIN/WHERE สาขา UNION หรือตำแหน่ง <code>?</code> ; ระบบใหม่ยังไม่มี SQL จึงใช้ชุดนี้เป็นฐานในการแปลงเป็น MyBatis mapper</p>
+<h3>A.1 sqlCheckRunProcess (isRunProcess) &mdash; SELECT (ตรวจสอบว่าถึงรอบประมวลผลหรือยัง)</h3>
+<pre>select 'A' from initial_program_config a, np_npl_control b
+where name = 'PostingDate' and substr(a.value,1,6) = b.next_posting_yyyymm</pre>
+<p class="note"><strong>Bind parameters :</strong> ไม่มี bind parameter (ใช้ Statement) — ถ้าคิวรีคืนแถว แปลว่ายังไม่ถึงเวลารัน<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:38, isRunProcess():888</code></p>
+<h3>A.2 sqlGetKeyYyyymm (getKeyDate) &mdash; SELECT (ดึงปีเดือนของรอบที่จะประมวลผล)</h3>
+<pre>select next_posting_yyyymm from np_npl_control</pre>
+<p class="note"><strong>Bind parameters :</strong> ไม่มี bind parameter<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:40</code></p>
+<h3>A.3 getNumOfThread &mdash; SELECT (ดึงจำนวน Thread ที่จะรันขนานกัน)</h3>
+<pre>select np_stat_thread_num from np_npl_control</pre>
+<p class="note"><strong>Bind parameters :</strong> ไม่มี bind parameter — ถ้าไม่พบแถว คืนค่า 0<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.getNumOfThread()</code></p>
+<h3>A.4 countAllCustCode &mdash; SELECT (นับจำนวนรหัสลูกค้าทั้งหมดที่ต้องประมวลผล)</h3>
+<pre>select count(*) count_all from (
+ select distinct cust_code from ct_contract  where cust_code is not null  order by cust_code )</pre>
+<p class="note"><strong>Bind parameters :</strong> ไม่มี bind parameter<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.countAllCustCode()</code></p>
+<h3>A.5 getCustCodeOfRow &mdash; SELECT (หา cust_code ของลำดับแถวที่ระบุ (ใช้กำหนดขอบเขตของแต่ละ Thread))</h3>
+<pre>select cust_code from (
+ select rownum row_num, cust_code from (
+   select distinct cust_code from ct_contract  where cust_code is not null  order by cust_code
+ ) v1
+) v2 where row_num = &lt;row&gt;</pre>
+<p class="note"><strong>Bind parameters :</strong> &lt;row&gt; ถูกต่อเป็น literal ในสตริง ไม่ได้ใช้ bind parameter<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.getCustCodeOfRow()</code></p>
+<h3>A.6 listCustCode &mdash; SELECT (ดึงรายการ cust_code ตามช่วงที่ Thread รับผิดชอบ)</h3>
+<pre>select distinct cust_code from ct_contract
+where cust_code is not null
+ and cust_code between '&lt;fromCustCode&gt;' and '&lt;toCustCode&gt;'   -- ถ้า fromCustCode และ toCustCode ไม่ว่างทั้งคู่
+order by cust_code</pre>
+<p class="note"><strong>Bind parameters :</strong> ค่าถูกต่อเป็น literal ไม่ได้ใช้ bind parameter (ใช้ Statement)<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.listCustCode()</code></p>
+<h3>A.7 updateNextPostingYyyymmAndNpProcSap &mdash; UPDATE + INSERT (เลื่อนรอบไปเดือนถัดไป และบันทึกประวัติการประมวลผล)</h3>
+<pre>update np_npl_control
+set next_posting_yyyymm = '&lt;value&gt;'
+
+insert into np_proc_sap (proc_date, create_date, key_date, user_id)
+values ('&lt;procDate&gt;', sysdate, '&lt;keyDate.substring(0,6)&gt;', '&lt;userId&gt;')</pre>
+<p class="note"><strong>Bind parameters :</strong> ค่าทั้งหมดถูกต่อเป็น literal (Statement) ไม่ใช่ bind parameter ; batch เรียกด้วย userId = 'AutoNpl'<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:786-812</code></p>
+<h3>A.8 sqlGetHkontList (getHkontList) &mdash; SELECT (ดึงรหัสบัญชีที่ถือว่าเป็นหนี้)</h3>
+<pre>select distinct hkont from np_sap_hkont order by hkont</pre>
+<p class="note"><strong>Bind parameters :</strong> ไม่มี bind parameter<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:42</code></p>
+<h3>A.9 sqlGetContracts (setContractList) &mdash; SELECT (ดึงสัญญาทั้งหมดของลูกค้า 1 ราย เพื่อจับคู่กับรายการหนี้จาก SAP)</h3>
+<pre>SELECT a.contract_id, a.contract_no, a.main_contract
+ , a.reference_contract, a.ct_status_code
+ , a.dm_status_code, a.sr_status_code, a.cust_status_code
+ , a.ct_change_code, a.proj_id
+ , a.contract_type_code, a.pay_type
+from ct_contract a
+where a.cust_code = ?
+order by a.contract_type_code, a.contract_id</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 = custCode<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:44-51</code></p>
+<h3>A.10 sqlInsertNpSap (insertNpSap) &mdash; INSERT (บันทึกรายการหนี้เปิดที่ได้จาก SAP)</h3>
+<pre>INSERT INTO NP_SAP (
+ CUST_CODE, CONTRACT_ID, CONTRACT_NO,
+ SP_GL_IND, CLEAR_DATE, CLR_DOC_NO,
+ MATERIAL_NUMBER, FISC_YEAR, DOC_NO,
+ POSTING_DATE, BLINE_DATE, DOC_DATE, DOC_TYPE,
+ DB_CR_IND, DUE_PRICE, DUE_NO,
+ CONTRACT_TYPE_CODE, PROJ_CODE, DUE_DATE,
+ HKONT, PROC_DATE, CREATE_DATE, KEY_YYYYMM, ZUMSK)
+VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+ , ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 custCode, 2 contractId, 3 contractNo, 4 spGlInd, 5 clearDate, 6 clrDocNo, 7 materialNumber, 8 fiscYear (Integer.parseInt), 9 docNo, 10 postingDate, 11 blineDate, 12 docDate, 13 docType, 14 dbCrInd, 15 duePrice, 16 dueNo, 17 contractTypeCode, 18 projCode, 19 dueDate, 20 hkont, 21 procDate, 22 new Timestamp(System.currentTimeMillis()), 23 keyYyyymm, 24 zumsk<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:53-63</code></p>
+<h3>A.11 sqlInsertNpSapError (insertNpSapError) &mdash; INSERT (บันทึกข้อผิดพลาดรายลูกค้า/รายรายการ)</h3>
+<pre>INSERT INTO NP_SAP_ERROR (
+ CUST_CODE, PROC_DATE, ERROR_DESC,
+ CREATE_DATE, ERROR_TYPE, KEY_YYYYMM)
+VALUES ( ?, ?, ?, ?, ?, ?)</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 custCode, 2 procDate, 3 errorDesc, 4 new Timestamp(System.currentTimeMillis()), 5 errorType, 6 keyYyyymm<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:65-68</code></p>
+<h3>A.12 clearArrears &mdash; DELETE (ลบสถิติของงวดเดิมออกก่อนสร้างใหม่)</h3>
+<pre>delete from np_housing_arrears_det where housing_serial in (select housing_serial from np_housing_arrears where housing_yyyymm = ?)
+
+delete from np_housing_arrears where housing_yyyymm = ?
+
+delete from np_euaat_arrears_det where euaat_serial in (select euaat_serial from np_euaat_arrears where euaat_yyyymm = ? and np_euaat_status not in ('1','3'))
+
+delete from np_euaat_arrears where euaat_yyyymm = ? and np_euaat_status not in ('1','3')</pre>
+<p class="note"><strong>Bind parameters :</strong> ทุกคำสั่ง ? 1 = keyDate.substring(0,6) ; ลำดับการทำงาน housing_det -&gt; housing -&gt; euaat_det -&gt; euaat ; ฝั่งเอื้ออาทรไม่ลบ np_euaat_status '1' และ '3'<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:28-33, clearArrears():605-624</code></p>
+<h3>A.13 sqlSelectProjOfEuaat (getProjOfEuaat) &mdash; SELECT (หารายการ โครงการ + กลุ่มลูกหนี้ ของเอื้ออาทรที่ต้องสร้างสถิติ)</h3>
+<pre>select v.*, cl6.proj_id, cl6.bp_code, cl6.ba_code
+from (
+select distinct cl6.proj_code, n5.np_euaat_status
+from np_sap_hkont n16, pm_mapping pm4, ct_due_trn ct10
+, ct_contract ct1, np_contract_type ct3, v_cl_project cl6, np_euaat_status n5
+where n16.hkont = 2291000
+and ct10.doc_type = 'DZ'
+and nvl(delete_flag,'N') != 'Y'
+and nvl(ct1.sr_status_code, 'BXX') not in ('B01', 'B02', 'B03', 'B04')
+and ct1.ct_status_code in ('A01','A03','A05','A04')
+and ct10.due_no &lt;&gt; 555
+and proj_type = '01'
+and substr(ct10.due_date,1,6) = ?
+and case when  ? = 'S' then case when ct10.fi_doc is not null then 1 else 0 end
+when ?  = 'F' then case when ct10.fi_doc is null then 1 else 0 end else 1 end = 1
+and ct10.acc_code =  pm4.mapping_id
+and ct10.contract_id = ct1.contract_id
+and  n16.hkont = to_number(pm4.acc_code)
+and n16.np_contract_type = substr(ct1.contract_no,7,2)
+and n16.np_contract_type = ct3.np_contract_type
+and ct1.proj_id = cl6.proj_id(+)
+and n16.np_contract_type = n5.np_contract_type
+and n16.hkont = n5.hkont
+union
+select v.proj_code, v.np_euaat_status from (
+select distinct cl6.proj_code, np_euaat_status
+from (
+select   'F' sys, n16.np_contract_type, n11.contract_id,  n11.cust_code    ,
+to_number(n11.hkont)  hkont  ,n16.hkont_name,   n11.proj_code    ,
+n11.posting_date ,   n11.doc_type, n11.doc_date ,   n11.due_price , n11.due_date ,  to_char(n11.due_no) due_no, n11.bill_no, pm1.bill_date,
+n12.npl_close_date , clear_item , item_num, n11.pay_amount
+from np_sap_hkont n16, np_npl_mas n12, ct_contract ct1, np_npl_det n11, pm_bill pm1
+where n16.hkont = 2291000
+and n11.sys_flag = 'F'
+and n11.delete_flag = 'N'
+and ct1.ct_status_code in  ('A01', 'A03', 'A05', 'A04')
+and doc_type in ('DZ', 'RI', 'RD', 'DN')
+and substr (ct1.cust_code, 1, 2) = '01'
+and nvl (substr (n12.npl_close_date, 1, 6), '999999') &gt; ?
+and substr (n11.posting_date, 1, 6) &lt;=  ?
+and case when n11.pay_flag = 'Y'
+then case when nvl (substr (pm1.bill_date, 1, 6), '999999') &gt;  ? then 1 else 0 end
+else 1 end = 1
+and to_number (n11.hkont) = to_number (n16.hkont)
+and n11.contract_id = ct1.contract_id
+and n16.np_contract_type = substr(ct1.contract_no,7,2)
+and n11.bill_no = pm1.bill_no(+)
+and n11.contract_id = n12.contract_id(+)
+union all
+select  'S' sys ,  n16.np_contract_type, n15. contract_id,n15.cust_code    ,
+to_number(n15.hkont)    ,n16.hkont_name,  cl1.proj_code    ,  n15.posting_date,
+doc_type, doc_date , due_price ,due_date,  due_no, null bill_no, null bill_date,
+null npl_close_date, null clear_item, null item_num, null pay_amount
+from np_sap_hkont n16, np_sap n15 , ct_contract ct1, v_cl_project cl1 ,  (select   contract_id, max (to_char (closed_date, 'YYYYMMDD')) max_close_date
+from ct_contract_closed
+group by contract_id) ct2
+where n16.hkont = 2291000
+and key_yyyymm = ?
+and ct1.ct_status_code in ('A01', 'A03', 'A05', 'A04')
+and doc_type in ('DZ', 'RI', 'RD', 'DN')
+and case when ct1.ct_status_code = 'A04' then case when nvl (substr (ct2.max_close_date, 1, 6), '999999') &gt; ? then 1 else 0 end else 1 end = 1
+and n15.contract_id = ct2.contract_id(+)
+and n15.contract_id = ct1.contract_id
+and ct1.proj_id = cl1.proj_id(+)
+and to_number (n15.hkont) = to_number (n16.hkont)
+and n16.np_contract_type = substr (n15.contract_no, 7, 2)
+)v , np_sap_hkont n5 ,v_cl_project cl6 ,  ct_contract ct1, np_euaat_status n6
+where (? = 'A' or ? = v.sys)
+and v.contract_id = ct1.contract_id
+and ct1.proj_id = cl6.proj_id(+)
+and v.np_contract_type = n5.np_contract_type
+and v.hkont = n5.hkont and n5.hkont = n6.hkont and n6.np_contract_type = n5.np_contract_type
+) v
+) v
+left outer join v_cl_project cl6 on (v.proj_code = cl6.proj_code)
+order  by v.np_euaat_status, v.proj_code</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 keyYyyymm, 2 nplFlag, 3 nplFlag, 4 keyYyyymm, 5 keyYyyymm, 6 keyYyyymm, 7 keyYyyymm, 8 keyYyyymm, 9 nplFlag, 10 nplFlag<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:104-183</code></p>
+<h3>A.14 sqlSelectProjOfHousing (getProjOfHousing) &mdash; SELECT (หารายการ โครงการ + ประเภทสัญญา ของบ้านที่ต้องสร้างสถิติ)</h3>
+<pre>select a.proj_code, a.contract_type_code1 np_contract_type, a.proj_id, a.bp_code, a.ba_code
+from np_housing_arrears a
+where housing_yyyymm = decode(substr(?, 5, 2), '01', to_char(to_number(substr(?, 1 ,4)) -1) || '12' , substr(?, 1 ,4) || decode(length(to_char(to_number(substr(?, 5, 2)) - 1)), 2, to_char(to_number(substr(?, 5, 2)) - 1), lpad(to_char(to_number(substr(?, 5, 2)) - 1), 2, '0')))
+and a.npl_flag = ?
+union
+select v.proj_code, v.np_contract_type, cl6.proj_id, cl6.bp_code, cl6.ba_code
+from (
+select distinct cl6.proj_code, n16.np_contract_type
+from np_sap_hkont n16, pm_mapping pm4, ct_due_trn ct10
+, ct_contract ct1, np_contract_type ct3, v_cl_project cl6
+where n16.hkont &lt;&gt; 2291000 and ct10.doc_type = 'DN'
+and nvl(delete_flag,'N') != 'Y'
+and nvl(ct1.sr_status_code, 'BXX') not in ('B01', 'B02', 'B03', 'B04')
+and ct1.ct_status_code in ('A01','A03','A05','A04')
+and ct10.due_no &lt;&gt; 555
+and substr(ct10.due_date,1,6) = ?
+and case when  ? = 'S' then case when ct10.fi_doc is not null then 1 else 0 end
+when ?  = 'F' then case when ct10.fi_doc is null then 1 else 0 end else 1 end = 1
+and ct10.acc_code =  pm4.mapping_id
+and ct10.contract_id = ct1.contract_id
+and  n16.hkont = to_number(pm4.acc_code)
+and n16.np_contract_type = ct3.np_contract_type
+and ct1.proj_id = cl6.proj_id(+)
+union
+select v.proj_code, v.np_contract_type from (
+select  distinct cl6.proj_code, n5.np_contract_type
+from     (
+select 'F' sys, n16.np_contract_type, n11.contract_id, n11.cust_code,
+to_number (n11.hkont) hkont, n16.hkont_name, n11.proj_code,
+n11.posting_date, n11.doc_type, n11.doc_date, n11.due_price,
+n11.due_date, to_char (n11.due_no) due_no, n11.bill_no,
+pm1.bill_date, n12.npl_close_date, clear_item, item_num,
+n11.pay_amount
+from np_sap_hkont n16, np_npl_mas n12, ct_contract ct1, np_npl_det n11, pm_bill pm1
+where n16.hkont &lt;&gt; 2291000
+and n11.sys_flag = 'F'
+and n11.delete_flag = 'N'
+and
+case when n16.np_contract_dup = '2'
+then case when nvl (substr (n11.clear_item, 1, 6), '999999') &gt; ? then 1 else 0 end
+else
+case when ct1.ct_status_code = 'A04'
+then case when nvl (substr (n12.npl_close_date, 1, 6), '999999') &gt; ? then 1 else 0 end
+else 1 end end = 1
+and substr (n11.posting_date, 1, 6) &lt;= ?
+and case when n11.pay_flag = 'Y'
+then case when nvl (substr (pm1.bill_date, 1, 6), '999999') &gt; ? then 1 else 0 end
+else 1 end = 1
+and to_number (n11.hkont) = to_number (n16.hkont)
+and n11.contract_id = ct1.contract_id
+and n11.bill_no = pm1.bill_no(+)
+and n11.contract_id = n12.contract_id(+)
+and nvl(ct1.dm_status_code,'-') &lt;&gt;  'C11'
+union all
+select  'S' sys ,  n16.np_contract_type, n15. contract_id,n15.cust_code    ,
+to_number(n15.hkont)    ,n16.hkont_name,  cl1.proj_code    ,  n15.posting_date,
+doc_type, doc_date , due_price ,due_date,  due_no, null bill_no, null bill_date,
+null npl_close_date, null clear_item, null item_num, null pay_amount
+from np_sap_hkont n16, np_sap n15, ct_contract ct1, v_cl_project cl1
+where n16.hkont &lt;&gt; 2291000
+and key_yyyymm = ?
+and to_number (n15.hkont) = to_number (n16.hkont)
+and n15.contract_id = ct1.contract_id
+and ct1.proj_id = cl1.proj_id(+)
+) v, np_sap_hkont n5, v_cl_project cl6, ct_contract ct1
+where (? = 'A' or ? = v.sys)
+and v.contract_id = ct1.contract_id
+and ct1.proj_id = cl6.proj_id(+)
+and v.np_contract_type = n5.np_contract_type
+and v.hkont = n5.hkont
+) v
+) v
+left outer join v_cl_project cl6 on (v.proj_code = cl6.proj_code)
+order by np_contract_type, proj_code</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1-6 keyYyyymm (6 ตัวใน decode หาเดือนก่อนหน้า), 7 nplFlag, 8 keyYyyymm, 9 nplFlag, 10 nplFlag, 11 keyYyyymm, 12 keyYyyymm, 13 keyYyyymm, 14 keyYyyymm, 15 keyYyyymm, 16 nplFlag, 17 nplFlag<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:185-260 (SQL), 1417-1436 (bind)</code></p>
+<h3>A.15 sqlSelectForEuaatArrears (getNpEuaatArrears) &mdash; SELECT (สรุปยอดหนี้ค้างระดับ Master ของเอื้ออาทร)</h3>
+<pre>select v1.ba_code, v1.yyyymm, v1.status, v1.sum_amt, v1.user_id, v1.npl_flag
+, v1.remaindebt lastremaindebt
+, v1.bp_code, v1.proj_id
+, v1.allcust
+, v1.allamt thisamt
+, v1.close_status
+, v1.proj_code
+, nvl(case when substr(v1.yyyymm,5,2) = 10 then v1.remaindebt else (
+select x.euaat_lastremaindebt
+from np_euaat_arrears x
+where x.npl_flag = v1.npl_flag
+and x.proj_id = v1.proj_id
+and x.np_euaat_status = v1.status
+and x.euaat_yyyymm = decode(substr(v1.yyyymm, 5, 2), '01', to_char(to_number(substr(v1.yyyymm, 1 ,4)) -1) || '12' , substr(v1.yyyymm, 1 ,4) || decode(length(to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1)), 2, to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1), lpad(to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1), 2, '0')))
+) end, 0) remaindebt
+, nvl(case when substr(v1.yyyymm,5,2) = 10 then v1.allamt else v1.allamt + (
+select x.euaat_thisamt
+from np_euaat_arrears x
+where x.npl_flag = v1.npl_flag
+and x.proj_id = v1.proj_id
+and x.np_euaat_status = v1.status
+and x.euaat_yyyymm = decode(substr(v1.yyyymm, 5, 2), '01', to_char(to_number(substr(v1.yyyymm, 1 ,4)) -1) || '12' , substr(v1.yyyymm, 1 ,4) || decode(length(to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1)), 2, to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1), lpad(to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1), 2, '0')))
+) end, 0) allamt
+from (
+select cl6.ba_code
+, ? yyyymm
+, n5.np_euaat_status status
+, 0 sum_amt
+, 'AutoStat' user_id
+, ? npl_flag
+, (select sum(N3.euaat_sumarrears)
+from np_euaat_arrears_det N3, np_euaat_arrears N2
+where N3.euaat_serial = N2.euaat_serial
+and N2.proj_id = ct1.proj_id
+and N2.np_euaat_status = n5.np_euaat_status
+and N2.euaat_yyyymm = decode(substr(?, 5, 2), '01', to_char(to_number(substr(?, 1 ,4)) -1) || '12' , substr(?, 1 ,4) || decode(length(to_char(to_number(substr(?, 5, 2)) - 1)), 2, to_char(to_number(substr(?, 5, 2)) - 1), lpad(to_char(to_number(substr(?, 5, 2)) - 1), 2, '0')))
+and N2.npl_flag = ?
+) remaindebt
+, cl6.bp_code
+, ct1.proj_id
+, count(distinct ct10.cust_code) allcust
+, nvl(sum(amount),0) allamt
+, '0' close_status
+, cl6.proj_code
+, 0 lastremaindebt
+, 0 thisamt
+from np_sap_hkont n16, pm_mapping pm4, ct_due_trn ct10
+, ct_contract ct1, np_contract_type ct3, v_cl_project cl6, np_euaat_status n5
+where n16.hkont = 2291000
+and ct10.doc_type = 'DZ'
+and nvl(delete_flag,'N') != 'Y'
+and nvl(ct1.sr_status_code, 'BXX') not in ('B01', 'B02', 'B03', 'B04')
+and ct1.ct_status_code in ('A01','A03','A05','A04')
+and ct10.due_no &lt;&gt; 555
+and proj_type = '01'
+and substr(ct10.due_date,1,6) = ?
+and case when  ? = 'S' then case when ct10.fi_doc is not null then 1 else 0 end
+when ?  = 'F' then case when ct10.fi_doc is null then 1 else 0 end else 1 end = 1
+and ct10.acc_code =  pm4.mapping_id
+and ct10.contract_id = ct1.contract_id
+and  n16.hkont = to_number(pm4.acc_code)
+and n16.np_contract_type = substr(ct1.contract_no,7,2)
+and n16.np_contract_type = ct3.np_contract_type
+and ct1.proj_id = cl6.proj_id(+)
+and n16.np_contract_type = n5.np_contract_type
+and n16.hkont = n5.hkont
+group by cl6.ba_code, cl6.bp_code, ct1.proj_id, cl6.proj_code, n5.np_euaat_status
+order by cl6.ba_code, cl6.bp_code, ct1.proj_id, cl6.proj_code, n5.np_euaat_status
+) v1</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 keyYyyymm, 2 nplFlag, 3-8 keyYyyymm, 9 nplFlag, 10 keyYyyymm, 11 nplFlag, 12 nplFlag<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:309-372</code></p>
+<h3>A.16 sqlSelectForHousingArrears (getNpHousingArrears) &mdash; SELECT (สรุปยอดหนี้ค้างระดับ Master ของบ้าน)</h3>
+<pre>select v1.ba_code, v1.yyyymm, v1.status, v1.sum_amt, v1.user_id, v1.npl_flag
+, v1.remaindebt lastremaindebt
+, v1.bp_code, v1.proj_id
+, v1.allcust
+, v1.allamt thisamt
+, v1.close_status
+, v1.proj_code
+, nvl(case when substr(v1.yyyymm,5,2) = 10 then v1.remaindebt else (
+select x.housing_lastremaindebt
+from np_housing_arrears x
+where x.npl_flag = v1.npl_flag
+and x.proj_id = v1.proj_id
+and x.contract_type_code1 = v1.status
+and x.housing_yyyymm = decode(substr(v1.yyyymm, 5, 2), '01', to_char(to_number(substr(v1.yyyymm, 1 ,4)) -1) || '12' , substr(v1.yyyymm, 1 ,4) || decode(length(to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1)), 2, to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1), lpad(to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1), 2, '0')))
+) end, 0) remaindebt
+, nvl(case when substr(v1.yyyymm,5,2) = 10 then v1.allamt else v1.allamt + (
+select x.housing_thisamt
+from np_housing_arrears x
+where x.npl_flag = v1.npl_flag
+and x.proj_id = v1.proj_id
+and x.contract_type_code1 = v1.status
+and x.housing_yyyymm = decode(substr(v1.yyyymm, 5, 2), '01', to_char(to_number(substr(v1.yyyymm, 1 ,4)) -1) || '12' , substr(v1.yyyymm, 1 ,4) || decode(length(to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1)), 2, to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1), lpad(to_char(to_number(substr(v1.yyyymm, 5, 2)) - 1), 2, '0')))
+) end, 0) allamt
+from (
+select cl6.ba_code
+, ? yyyymm
+, n16.np_contract_type status
+, 0 sum_amt
+, 'AutoStat' user_id
+, ? npl_flag
+, (select sum(N3.housing_sumarrears)
+from np_housing_arrears_det N3, np_housing_arrears N2
+where N3.housing_serial = N2.housing_serial
+and N2.proj_id = ct1.proj_id
+and N2.contract_type_code1 = n16.np_contract_type
+and N2.housing_yyyymm = decode(substr(?, 5, 2), '01', to_char(to_number(substr(?, 1 ,4)) -1) || '12' , substr(?, 1 ,4) || decode(length(to_char(to_number(substr(?, 5, 2)) - 1)), 2, to_char(to_number(substr(?, 5, 2)) - 1), lpad(to_char(to_number(substr(?, 5, 2)) - 1), 2, '0')))
+and N2.npl_flag = ?
+) remaindebt
+, cl6.bp_code
+, ct1.proj_id
+, count(distinct ct10.cust_code) allcust
+, nvl(sum(amount),0) allamt
+, '0' close_status
+, cl6.proj_code
+, 0 lastremaindebt
+, 0 thisamt
+from np_sap_hkont n16, pm_mapping pm4, ct_due_trn ct10
+, ct_contract ct1, np_contract_type ct3, v_cl_project cl6
+where n16.hkont &lt;&gt; 2291000 and ct10.doc_type = 'DN'
+and nvl(delete_flag,'N') != 'Y'
+and nvl(ct1.sr_status_code, 'BXX') not in ('B01', 'B02', 'B03', 'B04')
+and ct1.ct_status_code in ('A01','A03','A05','A04')
+and ct10.due_no &lt;&gt; 555
+and substr(ct10.due_date,1,6) = ?
+and case when  ? = 'S' then case when ct10.fi_doc is not null then 1 else 0 end
+when ?  = 'F' then case when ct10.fi_doc is null then 1 else 0 end else 1 end = 1
+and ct10.acc_code =  pm4.mapping_id
+and ct10.contract_id = ct1.contract_id
+and  n16.hkont = to_number(pm4.acc_code)
+and n16.np_contract_type = ct3.np_contract_type
+and ct1.proj_id = cl6.proj_id(+)
+group by cl6.ba_code, cl6.bp_code, ct1.proj_id, cl6.proj_code, n16.np_contract_type
+order by cl6.ba_code, cl6.bp_code, ct1.proj_id, cl6.proj_code, n16.np_contract_type
+) v1</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 keyYyyymm, 2 nplFlag, 3-8 keyYyyymm, 9 nplFlag, 10 keyYyyymm, 11 nplFlag, 12 nplFlag<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:377-438</code></p>
+<h3>A.17 sqlSelectForEuaatArrearsDet (getNpEuaatArrearsDet) &mdash; SELECT (สรุปยอดหนี้ค้างแยกตามกลุ่มงวดค้าง ของเอื้ออาทร)</h3>
+<pre>select  ?  yyyymm, ?  npl_flag, ct1.proj_id,n5.np_euaat_status,n4.euaat_cond_no
+, count(distinct ct1.cust_code) sumcust, sum(v.arrears) sumarrears
+, 'Autostat' user_id
+from (
+select  sys, hkont, np_contract_type, contract_id,cust_code, sum(due_price) arrears, count(distinct substr(due_date,1,6)) cnt_due
+from(
+select case when ? = 'A' then 'A' else 'F' end sys, n16.np_contract_type, n11.contract_id,  n11.cust_code    ,
+to_number(n11.hkont)  hkont  ,n16.hkont_name,   n11.proj_code    ,
+n11.posting_date ,   n11.doc_type, n11.doc_date ,   n11.due_price , n11.due_date ,  to_char(n11.due_no) due_no, n11.bill_no, pm1.bill_date,
+n12.npl_close_date , clear_item , item_num, n11.pay_amount
+from np_sap_hkont n16, np_npl_mas n12 ,  ct_contract ct1, np_npl_det n11 , pm_bill pm1
+where n16.hkont = 2291000 and n11.sys_flag = 'F' and n11.delete_flag = 'N'
+and ct1.ct_status_code in ('A01','A03','A05','A04')
+and doc_type in ('DZ','RI','RD','DN') and substr(ct1.cust_code,1,2) = '01'
+and nvl(substr(n12.npl_close_date,1,6),'999999') &gt;  ?
+and substr(n11.posting_date,1,6) &lt;=  ?
+and case when n11.pay_flag = 'Y'
+then case when nvl (substr (pm1.bill_date, 1, 6), '999999') &gt;  ? then 1 else 0 end
+else 1 end = 1
+and  to_number(n11.hkont) =  to_number(n16.hkont)
+and n11.contract_id = ct1.contract_id
+and n16.np_contract_type = substr(ct1.contract_no,7,2)
+and n11.bill_no = pm1.bill_no(+)
+and n11.contract_id = n12.contract_id(+)
+union all
+select case when ? = 'A' then 'A' else 'S' end sys ,  n16.np_contract_type, n15. contract_id,n15.cust_code    ,
+to_number(n15.hkont)    ,n16.hkont_name,  cl1.proj_code    ,  n15.posting_date,
+doc_type, doc_date , due_price ,due_date,  due_no, null, null , null, null ,null, null
+from np_sap_hkont n16,  np_sap  n15 , ct_contract ct1, v_cl_project cl1 ,
+( select contract_id,  max(to_char(closed_date,'YYYYMMDD'))  max_close_date
+from ct_contract_closed
+group by contract_id) ct2
+where n16.hkont = 2291000
+and key_yyyymm =  ?
+and ct1.ct_status_code in ('A01', 'A03', 'A05', 'A04')
+and doc_type in ('DZ','RI','RD','DN')
+and case when ct1.ct_status_code = 'A04' then case when nvl (substr (ct2.max_close_date, 1, 6), '999999') &gt; ? then 1 else 0 end else 1 end = 1
+and n15.contract_id = ct2.contract_id(+)
+and n15.contract_id = ct1.contract_id
+and ct1.proj_id = cl1.proj_id(+)
+and to_number(n15.hkont) =  to_number(n16.hkont)
+and n16.np_contract_type = substr(n15.contract_no,7,2)
+)
+group by  sys, np_contract_type, contract_id,hkont, cust_code
+)
+v , ct_contract ct1, cl_project cl6, np_euaat_status n5, np_euaat_cond n4
+where cnt_due  between n4.from_dueno and n4.to_dueno
+and (? = 'A' or ? = v.sys)
+and v.contract_id = ct1.contract_id
+and ct1.proj_id = cl6.proj_id(+)
+and v.np_contract_type = n5.np_contract_type
+and v.hkont = n5.hkont
+and n4.np_euaat_status = n5.np_euaat_status
+group by ct1.proj_id,n5.np_euaat_status,n4.euaat_cond_no
+order by  n5.np_euaat_status,n4.euaat_cond_no, ct1.proj_id</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 keyYyyymm, 2 nplFlag, 3 nplFlag, 4 keyYyyymm, 5 keyYyyymm, 6 keyYyyymm, 7 nplFlag, 8 keyYyyymm, 9 keyYyyymm, 10 nplFlag, 11 nplFlag<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:440-472</code></p>
+<h3>A.18 sqlSelectForHousingArrearsDet (getNpHousingArrearsDet) &mdash; SELECT (สรุปยอดหนี้ค้างแยกตามกลุ่มงวดค้าง + สถานะบอกเลิก ของบ้าน)</h3>
+<pre>SELECT ?  yyyymm, ?  npl_flag, ct1.proj_id,n5.NP_CONTRACT_TYPE ,n4.housing_cond_no, NVL(ct1.dm_status_code,'00')  dm_status_code
+, COUNT(DISTINCT ct1.cust_code) sumcust, SUM(v.arrears) sumarrears
+, 'autostat' user_id
+FROM (
+SELECT  sys, hkont, NP_CONTRACT_TYPE, contract_id,cust_code, SUM(due_price) arrears, COUNT(DISTINCT SUBSTR(due_date,1,6)) cnt_due
+FROM (
+SELECT case when ? = 'A' then 'A' else 'F' end sys, n16.NP_CONTRACT_TYPE, n11.contract_id,  n11.cust_code    ,
+TO_NUMBER(n11.hkont)  hkont  ,n16.hkont_name,   n11.proj_code    ,
+n11.posting_date ,   n11.doc_type, n11.doc_date ,   n11.due_price , n11.due_date ,  TO_CHAR(n11.due_no) due_no, n11.bill_no, pm1.bill_date,
+n12.npl_close_date , clear_item , item_num, n11.pay_amount
+FROM NP_SAP_HKONT n16, NP_NPL_MAS n12 ,  CT_CONTRACT ct1, NP_NPL_DET n11 , PM_BILL pm1
+WHERE n16.hkont &lt;&gt; 2291000 AND n11.sys_flag = 'F' AND n11.delete_flag = 'N'
+and
+case when n16.np_contract_dup = '2'
+then case when nvl (substr (n11.clear_item, 1, 6), '999999') &gt; ? then 1 else 0 end
+else
+case when ct1.ct_status_code = 'A04'
+then case when nvl (substr (n12.npl_close_date, 1, 6), '999999') &gt; ? then 1 else 0 end
+else 1 end end = 1
+and substr (n11.posting_date, 1, 6) &lt;= ?
+and case when n11.pay_flag = 'Y'
+then case when nvl (substr (pm1.bill_date, 1, 6), '999999') &gt;  ? then 1 else 0 end
+else 1 end = 1
+and to_number (n11.hkont) = to_number (n16.hkont)
+and n11.contract_id = ct1.contract_id
+and n11.bill_no = pm1.bill_no(+)
+and n11.contract_id = n12.contract_id(+)
+and nvl(ct1.dm_status_code,'-') &lt;&gt;  'C11'
+   UNION ALL
+select case when ? = 'A' then 'A' else 'S' end sys ,  n16.np_contract_type, n15. contract_id,n15.cust_code    ,
+to_number(n15.hkont)    ,n16.hkont_name,  cl1.proj_code    ,  n15.posting_date,
+doc_type, doc_date , due_price ,due_date,  due_no, null bill_no, null bill_date,
+null npl_close_date, null clear_item, null item_num, null pay_amount
+from np_sap_hkont n16, np_sap n15, ct_contract ct1, v_cl_project cl1
+where n16.hkont &lt;&gt; 2291000
+and key_yyyymm = ?
+and to_number (n15.hkont) = to_number (n16.hkont)
+and n15.contract_id = ct1.contract_id
+and ct1.proj_id = cl1.proj_id(+)
+    )
+    GROUP BY  sys, NP_CONTRACT_TYPE, contract_id,hkont, cust_code
+     )
+   v , CT_CONTRACT ct1, V_CL_PROJECT cl6, NP_SAP_HKONT n5, NP_HOUSING_COND n4
+    WHERE  cnt_due  BETWEEN n4.from_dueno AND n4.to_dueno
+    AND (? IS NULL OR ? = ct1.proj_id)
+    AND (? = 'A' OR ? = v.sys)
+   AND v.contract_id = ct1.contract_id
+   AND ct1.proj_id = cl6.proj_id(+)
+   AND v.NP_CONTRACT_TYPE = n5.NP_CONTRACT_TYPE
+   AND v.hkont = n5.hkont
+   GROUP BY ct1.proj_id,n5.NP_CONTRACT_TYPE, NVL(ct1.dm_status_code,'00')  , n4.housing_cond_no
+  ORDER  BY n5.NP_CONTRACT_TYPE, NVL(ct1.dm_status_code,'00')  , n4.housing_cond_no,  ct1.proj_id</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 keyYyyymm, 2 nplFlag, 3 nplFlag, 4 keyYyyymm, 5 keyYyyymm, 6 keyYyyymm, 7 keyYyyymm, 8 nplFlag, 9 keyYyyymm, 10 null, 11 null, 12 nplFlag, 13 nplFlag — ตัวที่ 10 และ 11 ถูก bind เป็น null เสมอ ทำให้เงื่อนไข (? IS NULL OR ? = ct1.proj_id) เป็นจริงเสมอ (ไม่กรองโครงการ)<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:477-511 (SQL), 1747-1761 (bind)</code></p>
+<h3>A.19 sqlInsertNpEuaatArrearsMas (insertNpEuaatArrearsMas) &mdash; INSERT (บันทึก Master สถิติหนี้ค้างเอื้ออาทร)</h3>
+<pre>INSERT INTO NP_EUAAT_ARREARS (
+ EUAAT_SERIAL, BA_CODE, EUAAT_YYYYMM,
+ NP_EUAAT_STATUS, EUAAT_SUMAMT, USER_ID,
+ LAST_DATE, NPL_FLAG, EUAAT_REMAINDEBT,
+ BP_CODE, PROJ_ID, EUAAT_ALLCUST,
+ EUAAT_ALLAMT, CLOSE_STATUS, PROJ_CODE,
+ EUAAT_LASTREMAINDEBT, EUAAT_THISAMT,
+ EUAAT_BCK_REMAINDEBT, EUAAT_BCK_ALLAMT)
+VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 serial, 2 baCode, 3 yyyymm, 4 Integer.parseInt(status), 5 sumamt, 6 userId, 7 lastDate, 8 nplFlag, 9 remaindebt, 10 bpCode, 11 projId, 12 allCust, 13 allamt, 14 closeStatus, 15 projCode, 16 lastremaindebt, 17 thisamt, 18 bckRemaindebt, 19 bckAllamt<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:80-88</code></p>
+<h3>A.20 sqlInsertNpHousingArrearsMas (insertNpHousingArrearsMas) &mdash; INSERT (บันทึก Master สถิติหนี้ค้างบ้าน)</h3>
+<pre>INSERT INTO NP_HOUSING_ARREARS (
+ HOUSING_SERIAL, BA_CODE, HOUSING_YYYYMM,
+ CONTRACT_TYPE_CODE1, HOUSING_SUMAMT, USER_ID,
+ LAST_DATE, NPL_FLAG, HOUSING_REMAINDEBT,
+ BP_CODE, PROJ_ID, HOUSING_ALLCUST,
+ HOUSING_ALLAMT, CLOSE_STATUS, PROJ_CODE,
+ HOUSING_LASTREMAINDEBT, HOUSING_THISAMT,
+ HOUSING_BCK_REMAINDEBT, HOUSING_BCK_ALLAMT)
+VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 serial, 2 baCode, 3 yyyymm, 4 status, 5 sumamt, 6 userId, 7 lastDate, 8 nplFlag, 9 remaindebt, 10 bpCode, 11 projId, 12 allCust, 13 allamt, 14 closeStatus, 15 projCode, 16 lastremaindebt, 17 thisamt, 18 bckRemaindebt, 19 bckAllamt<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:70-78</code></p>
+<h3>A.21 sqlInsertNpEuaatArrearsDet (insertNpEuaatArrearsDet) &mdash; INSERT (บันทึก Detail สถิติหนี้ค้างเอื้ออาทร)</h3>
+<pre>INSERT INTO NP_EUAAT_ARREARS_DET (
+    EUAAT_SERIAL, EUAAT_COND_NO, EUAAT_SUMCUST,
+    EUAAT_SUMARREARS, EUAAT_SUMINTEREST, USER_ID,
+    LAST_DATE)
+VALUES ( ?, ?, ?, ?, ?, ?, ?)</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 serial, 2 condNo, 3 sumcust, 4 sumarrears, 5 new BigDecimal(0) (EUAAT_SUMINTEREST คงที่ 0), 6 userId, 7 lastDate<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:90-95</code></p>
+<h3>A.22 sqlInsertNpHousingArrearsDet (insertNpHousingArrearsDet) &mdash; INSERT (บันทึก Detail สถิติหนี้ค้างบ้าน)</h3>
+<pre>INSERT INTO NP_HOUSING_ARREARS_DET (
+    HOUSING_SERIAL, HOUSING_COND_NO, DM_STATUS_CODE,
+    HOUSING_SUMCUST, HOUSING_SUMARREARS, USER_ID,
+    LAST_DATE)
+VALUES ( ?, ?, ?, ?, ?, ?, ?)</pre>
+<p class="note"><strong>Bind parameters :</strong> ? 1 serial, 2 condNo, 3 status (DM_STATUS_CODE), 4 sumcust, 5 sumarrears, 6 userId, 7 lastDate<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:97-102</code></p>
+<h3>A.23 getHousingRemainDebt &mdash; SELECT (หายอดหนี้ค้างยกมาของเดือนก่อน สำหรับ Master ของบ้านที่สร้างใหม่)</h3>
+<pre>select sum(N3.housing_sumarrears)
+from np_housing_arrears_det N3, np_housing_arrears N2
+where N3.housing_serial = N2.housing_serial
+and N2.proj_id = '&lt;projId&gt;'
+and N2.contract_type_code1 = '&lt;contractTypeCode1&gt;'
+and N2.housing_yyyymm = decode(substr('&lt;keyYyyymm&gt;', 5, 2), '01', to_char(to_number(substr('&lt;keyYyyymm&gt;', 1 ,4)) -1) || '12' , substr('&lt;keyYyyymm&gt;', 1 ,4) || decode(length(to_char(to_number(substr('&lt;keyYyyymm&gt;', 5, 2)) - 1)), 2, to_char(to_number(substr('&lt;keyYyyymm&gt;', 5, 2)) - 1), lpad(to_char(to_number(substr('&lt;keyYyyymm&gt;', 5, 2)) - 1), 2, '0')))
+and N2.npl_flag = '&lt;nplFlag&gt;'</pre>
+<p class="note"><strong>Bind parameters :</strong> ค่าทั้งหมดถูกต่อเป็น literal ไม่ได้ใช้ bind parameter<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:1988-1994</code></p>
+<h3>A.24 backupArrears &mdash; SELECT + UPDATE (สำรองยอดหนี้ของงวด แล้วเลื่อนยอดเดือนนี้ขึ้นเป็นยอดปัจจุบัน)</h3>
+<pre>select arrears_ctrl from np_npl_control
+
+update np_housing_arrears
+set housing_bck_remaindebt = housing_remaindebt, housing_bck_allamt = housing_allamt
+where housing_yyyymm = ?
+
+update np_housing_arrears
+set housing_remaindebt = housing_lastremaindebt, housing_allamt = housing_thisamt
+where housing_yyyymm = ?
+
+update np_euaat_arrears
+set euaat_bck_remaindebt = euaat_remaindebt, euaat_bck_allamt = euaat_allamt
+where euaat_yyyymm = ?
+
+update np_euaat_arrears
+set euaat_remaindebt = euaat_lastremaindebt, euaat_allamt = euaat_thisamt
+where euaat_yyyymm = ?</pre>
+<p class="note"><strong>Bind parameters :</strong> ทุก UPDATE ? 1 = keyYyyymm ; ทำงานเฉพาะเมื่อ arrears_ctrl = '1' ; ลำดับ housing(2 คำสั่ง) -&gt; euaat(2 คำสั่ง)<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:514-529 (SQL), 1896-1918 (exec)</code></p>
+<h3>A.25 getNpSeq &mdash; SELECT (ขอเลขที่ Serial ของ Master)</h3>
+<pre>select &lt;sequenceName&gt;.nextval from dual</pre>
+<p class="note"><strong>Bind parameters :</strong> &lt;sequenceName&gt; ต่อเป็นสตริงโดยตรง ; batch เรียกด้วย 'NP_EUAAT_SEQ' และ 'NP_HOUSING_SEQ'<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:1938</code></p>
+<h3>A.26 getProjByProjId &mdash; SELECT (ดึงข้อมูลโครงการจาก proj_id)</h3>
+<pre>select * from v_cl_project where proj_id = '&lt;projId&gt;'</pre>
+<p class="note"><strong>Bind parameters :</strong> ต่อเป็น literal ไม่ได้ใช้ bind parameter ; ใน batch นี้ถูกเรียกจากโค้ดที่ถูก comment ปิดไว้เท่านั้น<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.java:1963</code></p>
+<h3>A.27 getListKeyYyyymmNpSap &mdash; SELECT (ดึงรายการปีเดือนที่มีข้อมูลใน NP_SAP (ใช้เป็นตัวเลือกของหน้าจอ NP2P010))</h3>
+<pre>select distinct a.key_yyyymm from np_sap a order by a.key_yyyymm desc</pre>
+<p class="note"><strong>Bind parameters :</strong> ไม่มี bind parameter<br><strong>ที่มา :</strong> <code>AbstractProcessNplStatUtils.getListKeyYyyymmNpSap()</code></p>
+<h3>A.SAP SAP Integration</h3>
+<div class="scroll-x">
+<table>
+<tr><th>BAPI / RFC</th><th>เรียกเมื่อไร</th><th>Input (struct / params)</th><th>Output ที่ใช้</th><th>Class / method ที่เรียก</th></tr>
+<tr><td><code>BAPI_ZAR_I_011</code><br>(แสดงรายการหนี้เปิดของลูกค้า)</td><td>ขั้นตอนที่ 1 — เรียก 1 ครั้งต่อ 1 <code>cust_code</code> ภายใน loop ของแต่ละ Thread</td><td><code>BapiZarI011Bean</code> : <code>companycode = "1000"</code>, <code>noteditems = "X"</code>, <code>keydate = keyDate</code> (yyyyMMdd = วันสิ้นเดือนของงวด), <code>customer = custCode</code><br><span class="note">field อื่นของ bean (<code>docNo</code>, <code>fiscYear</code>, <code>contractNo</code>, <code>actionCode</code>, <code>spGlInd</code>, <code>xblnr</code>) ไม่ถูกกำหนดค่า</span></td><td><code>LINEITEMS</code> table &rarr; <code>LineitemsRowBean</code> : <code>getVertn()</code>&rarr;contractNo, <code>getSpGlInd()</code>, <code>getClearDate()</code>, <code>getClrDocNo()</code>, <code>getAllocNmbr()</code>&rarr;materialNumber, <code>getFiscYear()</code>, <code>getDocNo()</code>, <code>getPstngDate()</code>, <code>getBlineDate()</code>, <code>getDocDate()</code>, <code>getDocType()</code>, <code>getDbCrInd()</code>, <code>getLcAmount()</code>&rarr;duePrice, <code>getRefKey2()</code>&rarr;contractTypeCode, <code>getRefKey1()</code>&rarr;dueNo, <code>getRefKey3()</code>&rarr;projCode, <code>getDuedate()</code>, <code>getHkont()</code>, <code>getZumsk()</code><br>ทั้งหมดถูกบันทึกลง <code>NP_SAP</code></td><td><code>ProcessNplStatUtils.process()</code> &rarr; <code>bapiUtil.zar.CallBapiZar.getDataBapiZarI011(BapiZarI011Bean)</code> &rarr; <code>ProxyBapiZarI011BapiBean</code></td></tr>
+</table>
+</div>
+<p class="note"><strong>การจัดการข้อผิดพลาดของ SAP :</strong> <code>CallBapiZar</code> วน <code>ReturnTableBean.getReturnRowList()</code> ถ้าพบ <code>type</code> เป็น <code>E</code> หรือ <code>A</code> จะโยน <code>CallSapException(type, NhaConstants.ERROR_ON_SAP + message, messageV1, messageV2, messageV3)</code> ซึ่งถูกจับที่ <code>ProcessNplStatUtils.process()</code> แล้วบันทึกลง <code>NP_SAP_ERROR</code> <code>ERROR_TYPE = '1'</code> (VR-03)<br><strong>การเชื่อมต่อ :</strong> เรียกผ่าน overload 1 argument ซึ่งภายในใช้ <code>pb = null, connection = false</code> ทำให้ proxy bean เปิด-ปิด SAP session ของตัวเองต่อการเรียก 1 ครั้ง — ไม่ได้เปิด connection ค้างไว้ใช้ซ้ำทั้ง Thread (BR-17)<br><strong>ขั้นตอนที่ 2 ไม่เรียก SAP</strong> ใช้เฉพาะข้อมูลที่ขั้นตอนที่ 1 บันทึกไว้ใน <code>NP_SAP</code></p>
+
+      <div class="doc-footer">
+        AutoProcessNplStatUtils — ระบบสร้างสถิติหนี้ค้างชำระรายเดือน (Auto Process NPL Statistic) · SA Document · Version 1.0 · 11/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

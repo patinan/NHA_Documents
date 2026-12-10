@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessCheckFiDocClearOffline - ตรวจสอบรายการค้างในบัญชีพักของใบเสร็จ (Check FI Doc Clear Offline) (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ &middot; System Analysis Document</p>
+      <h1>ตรวจสอบรายการค้างในบัญชีพักของใบเสร็จ (Check FI Doc Clear Offline)</h1>
+      <p class="refid">Ref ID: AutoProcessCheckFiDocClearOffline &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto) &mdash; ระบบงาน PM (ล้างบัญชีพัก)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessCheckFiDocClearOffline</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>ตรวจสอบรายการค้างในบัญชีพักของใบเสร็จ (Check FI Doc Clear Offline) (Batch Job &mdash; Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / <code>nha.process.auto</code>) &mdash; ข้อมูลที่ประมวลผลเป็นของระบบงาน PM (หน้าจอ <code>PM2P030</code> ล้างบัญชีพัก)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessCheckFiDocClearOffline</code> / Method: <code>autoProcess()</code> (ไม่มี engine utils แยกต่างหาก &mdash; ตรรกะทั้งหมดอยู่ใน class เดียว)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>10/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft &mdash; รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>10/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessCheckFiDocClearOffline.java</code> &mdash; ตัวโปรแกรม batch ทั้งหมด (orchestrator + ตรรกะรายรายการ + SQL constants)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> &mdash; <code>getJDBCConnection()</code></li>
+        <li><code>nhaWEB/src/resources/AutoProcess.properties</code> &mdash; ค่าเชื่อมต่อฐานข้อมูล</li>
+        <li><code>nhaWEB/src/nha/proxy/ProxyProcessSapBean.java</code> &mdash; <code>connectSap()</code> / <code>executeSap()</code> / <code>disConnectSap()</code></li>
+        <li><code>nhaWEB/src/resources/connectSap.properties</code> &mdash; ค่าเชื่อมต่อ SAP (JCO pool)</li>
+        <li><code>nhaWEB/src/nha/proxy/ProxyBapiZglI003BapiBean.java</code> และ package <code>bapi/zgl/i/i003/*</code> &mdash; โครงสร้าง BAPI <code>BAPI_ZGL_I_003</code></li>
+        <li><code>nhaWEB/src/nha/common/utils/NhaConstants.java</code> &mdash; <code>NHA_COMPANY_CODE</code></li>
+        <li><code>nhaWEB/src/nha/common/utils/NhaDateTimeUtil.java</code> &mdash; <code>getNowTimestampForLastDate()</code></li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessPmClearOfflineNewUtils.java</code>, <code>ProcessPmClearOfflineThread.java</code> &mdash; batch ต้นทางที่เขียนคอลัมน์ <code>FLAG</code> ของตารางเดียวกัน (ใช้อ้างอิงความหมายของสถานะ)</li>
+        <li><code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code>, <code>nhaWEB/WebContent/nha/pm/PM2P030.jsp</code> &mdash; หน้าจอสรุปผล <code>PM2P030</code> (ล้างบัญชีพัก)</li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> (และ <code>existing_schema.sql.bak-2026-06-22</code>) &mdash; โครงสร้างตาราง</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p><code>AutoProcessCheckFiDocClearOffline</code> คือโปรแกรม Batch (Java <code>main()</code>) สำหรับ
+         <strong>ตรวจสอบกับ SAP ว่าเอกสารบัญชี (FI Doc) ของใบเสร็จแต่ละใบ ยังมีรายการค้างอยู่ในบัญชีพัก <code>0001172009</code> หรือไม่</strong>
+         แล้วบันทึกผลการตรวจสอบกลับลงคอลัมน์ <code>FOUND</code> ของตาราง <code>PM_CLEAR_OFFLINE_2</code>
+         (<code>AutoProcessCheckFiDocClearOffline.autoProcess():88-208</code>)</p>
+      <p>โปรแกรม<strong>ไม่ post เอกสารใด ๆ ขึ้น SAP</strong> เป็นการเรียกอ่านอย่างเดียว (BAPI <code>BAPI_ZGL_I_003</code> ซึ่งคืน Line Item ของเอกสาร)
+         เป็นงานตรวจสอบ/สอบทานข้อมูล (verification) ของชุดข้อมูลเดียวกับที่ batch ล้างบัญชีพักหลัก
+         (<code>AutoProcessPmClearOffline</code> &rarr; <code>ProcessPmClearOfflineNewUtils</code>) ใช้ทำงาน (ลำดับการรันระหว่างสอง batch ดู Section 10 ข้อ 6)</p>
+      <p><strong>รันเมื่อไร:</strong> ถูกเรียกจากตัวจัดตารางเวลา (Scheduler) ของเครื่องโดย <strong>ไม่ต้องส่ง argument ใด ๆ</strong>
+         (<code>main(String[] args)</code> ไม่ได้อ่านค่า <code>args</code> เลย &mdash; บรรทัด 210-213) และไม่มีการแบ่งงานหลาย Process หรือโควตาต่อวัน
+         &mdash; รันหนึ่งครั้งคือประมวลผลทุกรายการที่เข้าเงื่อนไขจนหมด</p>
+      <p><strong>ผลลัพธ์ปลายทาง:</strong> คอลัมน์ <code>FOUND</code> (<code>'Y'</code>/<code>'N'</code>/<code>'E'</code>), <code>FLAG</code> (<code>'X'</code>),
+         <code>ERRORMSG</code> และ <code>LAST_DATE</code> ของ <code>PM_CLEAR_OFFLINE_2</code> ถูกปรับปรุงรายรายการ
+         และมี log ผ่าน log4j เท่านั้น (<strong>ไม่มีไฟล์ error, ไม่มีตาราง log สรุปรอบการทำงาน</strong>)</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>โปรแกรมนี้ <strong>ไม่มีผู้ใช้งานหน้าจอ (no end-user)</strong> ทำงานเป็น process เดี่ยว ติดต่อกับระบบอื่น 2 ทางคือ ฐานข้อมูล Oracle และ SAP
+         (<strong>ไม่มีการอ่าน/เขียนไฟล์ใด ๆ</strong> นอกจาก log)</p>
+      <table>
+        <tr><th>Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>Scheduler / OS (ผู้สั่งรัน)</td><td>สั่งรัน <code>java nha.process.auto.AutoProcessCheckFiDocClearOffline</code> ตามรอบเวลาที่กำหนด &mdash; ไม่ต้องส่ง argument (BR-01) ; ไม่พบไฟล์ scheduler/shell script ที่อ้างถึง class นี้ใน reference project และไม่ปรากฏในสรุปการรันจริง <code>CL_AUTO_PROCESS_LOG_Job_Summary.xlsx</code> (18 job) เพราะ batch นี้ไม่เขียน <code>CL_AUTO_PROCESS_LOG</code> (ดู BR-13 และ Section 10 ข้อ 6)</td></tr>
+        <tr><td>ฐานข้อมูล Oracle</td><td>ทั้งต้นทางและปลายทาง &mdash; อ่านรายการจาก <code>PM_CLEAR_OFFLINE_2</code> และเขียนผลกลับที่แถวเดิมผ่าน updatable ResultSet ; เชื่อมต่อแบบ JDBC ตรงด้วยค่าใน <code>AutoProcess.properties</code> (<code>ProcessUtils.getJDBCConnection()</code>)</td></tr>
+        <tr><td>SAP (BAPI ZGL)</td><td>ระบบบัญชีต้นทางของข้อมูลที่ใช้ตรวจสอบ &mdash; โปรแกรมเรียก <code>BAPI_ZGL_I_003</code> เพื่อขอ Line Item ของเอกสาร FI ตามบัญชีพัก <code>0001172009</code> ผ่าน JCO pool (<code>ProxyProcessSapBean.connectSap()</code> / <code>executeSap()</code>)</td></tr>
+        <tr><td>Log (log4j)</td><td>ช่องทางรายงานผลเพียงช่องทางเดียวของ batch นี้ &mdash; <code>LogManager.getLogger(AutoProcessCheckFiDocClearOffline.class)</code> ใช้ทั้ง <code>log.info</code> (ทุกรายการ), <code>log.warn</code> (ไม่พบ FI Doc/FI Year) และ <code>log.error</code> (ข้อผิดพลาด)</td></tr>
+        <tr><td>หน้าจอ <code>PM2P030</code> (ล้างบัญชีพัก)</td><td>ไม่ได้เรียก batch นี้ แต่เป็นหน้าจอที่ผู้ใช้ดูผลลัพธ์ &mdash; แสดงจำนวนรายการแยกตามค่า <code>FLAG</code> ของ <code>PM_CLEAR_OFFLINE_2</code> (<code>PMQueryUtils.SQL_QUERY_SUM_PM_CLEAR_OFFLINE_2</code>, ดู Appendix A.6) ; ข้อความ log ของ batch นี้ขึ้นต้นด้วย <code>PM2P030</code> เพื่อผูกกับหน้าจอดังกล่าว</td></tr>
+        <tr><td>Batch ต้นทาง <code>AutoProcessPmClearOffline</code></td><td>batch คนละตัวที่ทำการล้างบัญชีพักจริง (post ขึ้น SAP) และเป็นผู้เขียนค่า <code>FLAG</code> เกือบทั้งหมดของตารางเดียวกัน &mdash; batch ฉบับนี้เขียนเฉพาะ <code>FOUND</code> และ <code>FLAG='X'</code> (BR-14)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีไฟล์ <code>resources/AutoProcess.properties</code> ใน classpath และค่าเชื่อมต่อฐานข้อมูล (<code>jdbc_driver_class</code>, <code>jdbc_url</code>, <code>jdbc_username</code>, <code>jdbc_password</code>) ใช้งานได้ &mdash; ถ้าเชื่อมต่อไม่ได้ batch จะจบทันทีโดยไม่ประมวลผลรายการใด (VR-08)</li>
+        <li>มีไฟล์ <code>resources/connectSap.properties</code> และ SAP Application Server ตาม <code>ipSever</code> พร้อมใช้งาน (<code>client</code>, <code>user</code>, <code>password</code>, <code>language</code>, <code>systemNum</code>, <code>poolSize</code>) &mdash; ถ้า <code>connectSap()</code> ล้มเหลว batch จะจบทันที (VR-08)</li>
+        <li>ผู้ใช้ SAP ต้องมีสิทธิ์เรียก <code>BAPI_ZGL_I_003</code> ของบริษัท <code>1000</code></li>
+        <li>มีรายการใน <code>PM_CLEAR_OFFLINE_2</code> ที่ <code>FOUND = 'Y'</code> อย่างน้อย 1 รายการ &mdash; ถ้าไม่มี โปรแกรมจะวนลูป 0 รอบแล้วจบตามปกติ (ไม่มีข้อความแจ้ง)</li>
+        <li>รายการที่จะตรวจสอบได้ผลต้องมีค่าใน <code>FIDOC</code> และ <code>FIYEAR</code> (มิฉะนั้นถูก mark <code>FLAG='X'</code> ตาม VR-02 / VR-03)</li>
+        <li><strong>ไม่ต้องมีไฟล์ควบคุมโควตาหรือไฟล์ config อื่นใด</strong> และไม่ต้องส่ง argument (ต่างจาก <code>AutoProcessDue</code> / <code>AutoProcessFine</code>)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+      <h3>4.1 Command-line Arguments</h3>
+      <p><strong>ไม่มี</strong> &mdash; <code>main(String[] args)</code> สร้าง instance แล้วเรียก <code>autoProcess()</code> ทันที ไม่ได้อ่านค่าใน <code>args</code> เลย
+         ดังนั้นการส่งหรือไม่ส่ง argument ไม่มีผลต่อการทำงาน (<code>AutoProcessCheckFiDocClearOffline.java:210-213</code>)</p>
+      <pre>public static void main(String[] args){
+    final AutoProcessCheckFiDocClearOffline autoProcessCheckFiDocClearOffline = new AutoProcessCheckFiDocClearOffline();
+    autoProcessCheckFiDocClearOffline.autoProcess();
+}</pre>
+
+      <h3>4.2 ค่าคงที่ที่กำหนดตายตัวในโปรแกรม (Hard-coded Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ค่า</th><th>ที่ใช้</th><th>ค่า (verbatim)</th><th>หมายเหตุ / comment ในระบบเดิม</th></tr>
+        <tr><td>Company Code</td><td><code>bapiZglI003BapiImportBean.setCompanycode(NHA_COMPANY_CODE)</code></td><td><code>"1000"</code></td><td>ค่าคงที่จาก <code>NhaConstants.NHA_COMPANY_CODE</code> (บรรทัด 1069)</td></tr>
+        <tr><td>G/L Account (บัญชีพัก)</td><td><code>bapiZglI003BapiImportBean.setGlAccount("0001172009")</code></td><td><code>"0001172009"</code></td><td>comment ต่อท้ายบรรทัดในระบบเดิม: <code>//H0852 [บัญชีพัก-ลูกหนี้ไม่มีสัญญา]</code></td></tr>
+        <tr><td>เงื่อนไขคัดเลือกข้อมูล</td><td><code>SQL_PROCESS_PM_CLEAR_OFFLINE_2</code></td><td><code>Where found='Y'</code></td><td>ในไฟล์เดียวกันมีเงื่อนไขอื่นอีก 5 บรรทัดที่ถูก comment ไว้ (ดู Appendix A.1 และ Section 10 ข้อ 2)</td></tr>
+        <tr><td>ลำดับการประมวลผล</td><td><code>SQL_PROCESS_PM_CLEAR_OFFLINE_2</code></td><td><code>Order By Bill_No</code></td><td>เรียงตามเลขที่ใบเสร็จ</td></tr>
+        <tr><td>ชนิดของ ResultSet</td><td><code>conn.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_UPDATABLE)</code></td><td>&mdash;</td><td>เป็นเหตุผลที่ไม่มีคำสั่ง <code>UPDATE</code> ในโปรแกรม (BR-08)</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 ค่าที่คำนวณตอน Runtime (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ค่า</th><th>ที่มา (method / บรรทัด)</th><th>สูตร / รูปแบบ</th><th>ตัวอย่าง</th></tr>
+        <tr><td><code>KEYDATE</code> ของ BAPI<br>(ตัวแปร <code>postingDateForBapiZarI001</code>)</td>
+            <td><code>autoProcess():102-105</code></td>
+            <td><code>Calendar.getInstance()</code> &rarr; <code>set(Calendar.DAY_OF_MONTH, 1)</code> &rarr; <code>add(Calendar.MONTH, 1)</code> = <strong>วันที่ 1 ของเดือนถัดไป</strong> ; ส่งเป็น <code>java.util.Date</code> (JCO แปลงเป็น <code>DATS</code> ให้เอง)</td>
+            <td>รันวันที่ 10/09/2026 &rarr; <code>01/10/2026</code></td></tr>
+        <tr><td><code>now</code> (ค่าที่เขียนลง <code>LAST_DATE</code>)</td>
+            <td><code>NhaDateTimeUtil.getNowTimestampForLastDate()</code> (บรรทัด 75) เรียกที่ <code>autoProcess():107</code></td>
+            <td><code>new Timestamp(System.currentTimeMillis())</code> แล้ว <code>setNanos(0)</code> = เวลาปัจจุบันตัดเศษวินาทีทิ้ง</td>
+            <td><code>2026-09-10 22:15:03.0</code></td></tr>
+        <tr><td><code>amount</code></td>
+            <td><code>autoProcess():115</code></td>
+            <td><code>rs.getBigDecimal("Amount").setScale(2, BigDecimal.ROUND_UNNECESSARY)</code> &mdash; ใช้เฉพาะประกอบข้อความ error (BR-11)</td>
+            <td><code>1500.00</code></td></tr>
+        <tr><td><code>count</code> / <code>successCount</code></td>
+            <td><code>autoProcess():109-110, 161</code></td>
+            <td>ตัวนับลำดับรายการ (ใช้ใน log) และตัวนับรายการที่สำเร็จ &mdash; <code>successCount</code> ถูกบวกแต่ไม่ถูกนำไปแสดงหรือบันทึกที่ใด (BR-13)</td>
+            <td>&mdash;</td></tr>
+      </table>
+      </div>
+      <p class="note">ข้อสังเกต: ตัวแปร <code>postingDateForBapiZarI001</code> ตั้งชื่ออ้างถึง BAPI <code>ZAR_I_001</code> แต่ถูกส่งเป็น <code>KEYDATE</code> ของ <code>BAPI_ZGL_I_003</code> (ชื่อไม่ตรงกับการใช้งานจริง &mdash; ดู Section 10 ข้อ 11)</p>
+
+      <h3>4.4 Config File Keys</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ไฟล์</th><th>Key</th><th>ค่า (verbatim จากระบบเดิม)</th><th>วัตถุประสงค์</th></tr>
+        <tr><td rowspan="4"><code>resources/AutoProcess.properties</code></td><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td>JDBC driver</td></tr>
+        <tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td><td>ฐานข้อมูลปลายทาง</td></tr>
+        <tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ผู้ใช้ฐานข้อมูล</td></tr>
+        <tr><td><code>jdbc_password</code></td><td><code>fetest</code></td><td>รหัสผ่านฐานข้อมูล</td></tr>
+        <tr><td rowspan="6"><code>resources/connectSap.properties</code></td><td><code>client</code></td><td><code>400</code></td><td>SAP client (ในไฟล์มีบรรทัด client 900 ถูก comment ไว้)</td></tr>
+        <tr><td><code>ipSever</code></td><td><code>192.168.146.29</code></td><td>IP ของ SAP Application Server (รองรับหลายเครื่องคั่นด้วย <code>,</code> &mdash; ดู BR-10)</td></tr>
+        <tr><td><code>systemNum</code></td><td><code>00</code></td><td>System number</td></tr>
+        <tr><td><code>poolSize</code></td><td><code>15</code></td><td>จำนวน connection ใน JCO pool</td></tr>
+        <tr><td><code>user</code> / <code>password</code></td><td>(ตามไฟล์ config ของแต่ละ environment)</td><td>บัญชีผู้ใช้ SAP</td></tr>
+        <tr><td><code>language</code></td><td>(ตามไฟล์ config)</td><td>ภาษาที่ใช้ติดต่อ SAP</td></tr>
+      </table>
+      </div>
+      <p class="note">อ้างอิง: <code>ProcessUtils.getJDBCConnection():80</code> (อ่าน bundle <code>resources.AutoProcess</code>), <code>ProxyProcessSapBean.connectSap():97</code> (อ่าน bundle <code>resources.connectSap</code>) &mdash; <strong>batch นี้ไม่ได้อ่านไฟล์ config เองโดยตรง</strong> ทั้งหมดเป็นการอ่านผ่าน utility ข้างต้น</p>
+
+      <h3>4.5 คอลัมน์ที่โปรแกรมอ่าน / เขียน (DB Cross-check)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>คอลัมน์ (<code>PM_CLEAR_OFFLINE_2</code>)</th><th>ชนิดข้อมูลตาม schema</th><th>โปรแกรมใช้อย่างไร</th><th>ผลการตรวจสอบ</th></tr>
+        <tr><td><code>BILL_NO</code></td><td><code>VARCHAR2(25)</code> not null (PK)</td><td>อ่าน &mdash; ใช้เป็นตัวระบุรายการใน log และข้อความ error</td><td>ตรงกัน</td></tr>
+        <tr><td><code>FIDOC</code></td><td><code>VARCHAR2(30)</code></td><td>อ่าน &mdash; ส่งเป็น <code>DOC_NO</code> ของ BAPI ; ว่าง = VR-02</td><td>ตรงกัน</td></tr>
+        <tr><td><code>FIYEAR</code></td><td><code>VARCHAR2(4)</code></td><td>อ่าน &mdash; ส่งเป็น <code>FISC_YEAR</code> ของ BAPI ; ว่าง = VR-03</td><td>ตรงกัน (ปี ค.ศ.)</td></tr>
+        <tr><td><code>AMOUNT</code></td><td><code>NUMBER(14,2)</code> not null</td><td>อ่าน &mdash; ประกอบข้อความ error เท่านั้น</td><td>ตรงกัน &mdash; schema เป็น not null และ scale 2 อยู่แล้ว ดังนั้น VR-01 เป็นการป้องกันเชิงรับ (defensive) ที่ในทางปฏิบัติไม่ควรเกิด</td></tr>
+        <tr><td><code>FOUND</code></td><td><code>VARCHAR2(1)</code></td><td><strong>เขียน</strong> &mdash; <code>'Y'</code> / <code>'N'</code> / <code>'E'</code></td><td>ตรงกัน (comment ใน schema: <code>Flag บอกว่าตรวจสอบพบข้อมูล</code>)</td></tr>
+        <tr><td><code>FLAG</code></td><td><code>VARCHAR2(1)</code></td><td><strong>เขียน</strong> &mdash; <code>'X'</code> เมื่อไม่มี <code>FIDOC</code>/<code>FIYEAR</code></td><td>ตรงกัน (comment ใน schema ระบุ <code>X=ข้อมูลไม่มี fidoc หรือไม่มี custCode</code>)</td></tr>
+        <tr><td><code>ERRORMSG</code></td><td><code>VARCHAR2(200)</code></td><td><strong>เขียน</strong> &mdash; ข้อความ error ทั้งหมด</td><td><span class="mismatch">ต้องระวัง</span> &mdash; ข้อความจาก SAP หรือ <code>Unknown Error[...]</code> อาจยาวเกิน 200 ตัวอักษร ทำให้เกิด <code>ORA-12899</code> ระหว่าง <code>updateRow()</code> (ดู Section 10 ข้อ 4)</td></tr>
+        <tr><td><code>LAST_DATE</code></td><td><code>TIMESTAMP(6)</code></td><td><strong>เขียน</strong> &mdash; เวลาปัจจุบัน (ตัดเศษวินาที)</td><td>ตรงกัน</td></tr>
+        <tr><td><code>POSTING_DATE</code>, <code>BP_CODE</code>, <code>CUST_CODE</code>, <code>RETURN_FIDOC</code>, <code>MAT_NO</code>, <code>RETURN_FIYEAR</code>, <code>RETURN_POSTING_DATE</code>, <code>RETURN_DOC_DATE</code></td><td>ตามตาราง (VARCHAR2)</td><td>อยู่ใน SELECT list แต่<strong>โปรแกรมไม่ได้อ่านค่าและไม่ได้เขียน</strong></td><td>&mdash;</td></tr>
+        <tr><td colspan="4"><strong><code>PM_CLEAR_OFFLINE_2_B003</code></strong> : <code>SEQ NUMBER</code> (PK), <code>BILL_NO VARCHAR2(25)</code>, <code>ACCOUNT_CODE VARCHAR2(10)</code>, <code>AMOUNT NUMBER(14,2)</code>, <code>TERM NUMBER(4)</code> &mdash; มีอยู่จริงใน schema แต่<strong>ไม่มีโค้ดที่ทำงานจริงเขียนลงตารางนี้</strong> (BR-12)<br><span class="mismatch">mismatch</span> : โค้ดที่ถูก comment ไว้ผูกค่า <code>TERM</code> ด้วย <code>pstmt.setString(index++, term)</code> โดย <code>term = lineitemsRowBean.getRefKey1()</code> ซึ่งเป็น String ของ SAP field <code>REF_KEY_1</code> แต่คอลัมน์ในฐานข้อมูลเป็น <code>NUMBER(4)</code> &mdash; ถ้าเปิดใช้งานโค้ดส่วนนี้ ค่าที่ไม่ใช่ตัวเลขจะเกิด <code>ORA-01722</code> และค่าที่เกิน 4 หลักจะเกิด <code>ORA-01438</code> (ดู Appendix A.5 และ Section 10 ข้อ 3)</td></tr>
+      </table>
+      </div>
+      <p class="note">อ้างอิงโครงสร้าง: <code>../nha-backend/db/existing_schema.sql</code> ; comment ของตาราง <code>PM_CLEAR_OFFLINE_2</code> ระบุว่า <code>ข้อมูลสำหรับล้างบัญชีพัก กรณีเอื้ออาทรขายใหม่ (ปัจจุบันไม่ได้ใช้งาน)</code> (ดู Section 10 ข้อ 8)</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method/บรรทัด)</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>ขอบเขตการทำงานต่อ 1 รอบ: รันเดี่ยว ไม่มีการแบ่งงาน</strong> &mdash;
+        <code>main()</code> สร้าง instance แล้วเรียก <code>autoProcess()</code> ทันที ไม่มีการอ่าน <code>args</code>, ไม่มีไฟล์ควบคุมโควตา,
+        ไม่มีการแบ่งช่วงข้อมูลตาม Process และไม่มีการหน่วงเวลา (sleep) &mdash; 1 รอบการรันคือประมวลผลทุกรายการที่เข้าเงื่อนไขจนหมด ResultSet
+        (<code>AutoProcessCheckFiDocClearOffline.main():210-213</code>, <code>autoProcess():88-208</code>)</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>การคัดเลือกรายการที่จะตรวจสอบ</strong> &mdash;
+        ใช้ <code>SQL_PROCESS_PM_CLEAR_OFFLINE_2</code> อ่านจาก <code>PM_CLEAR_OFFLINE_2</code> ด้วยเงื่อนไข <code>Where found='Y'</code>
+        เรียงตาม <code>Order By Bill_No</code> โดยเปิดเป็น updatable ResultSet
+        (<code>ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_UPDATABLE</code> &mdash; บรรทัด 97-98)
+        กล่าวคือ batch นี้<strong>ตรวจซ้ำเฉพาะรายการที่เคยถูกทำเครื่องหมายว่า &quot;พบข้อมูล&quot; ไว้แล้ว</strong>
+        (โค้ดต้นฉบับมีเงื่อนไข <code>Where</code> แบบอื่นอีก 5 บรรทัดที่ถูก comment ไว้ &mdash; ดู Appendix A.1)</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>ค่าวันที่ที่ใช้เรียก SAP คำนวณครั้งเดียวก่อนเข้าลูป</strong> &mdash;
+        <code>KEYDATE</code> = วันที่ 1 ของเดือนถัดไป (<code>set(Calendar.DAY_OF_MONTH, 1)</code> แล้ว <code>add(Calendar.MONTH, 1)</code>) และ
+        <code>LAST_DATE</code> = <code>NhaDateTimeUtil.getNowTimestampForLastDate()</code> (เวลาปัจจุบัน <code>setNanos(0)</code>)
+        ทั้งสองค่าคำนวณ<strong>ครั้งเดียว</strong>ที่บรรทัด 102-107 แล้วใช้ค่าเดิมกับทุกรายการในรอบนั้น &mdash;
+        ดังนั้นทุกแถวที่ batch แตะในรอบเดียวกันจะมี <code>LAST_DATE</code> เท่ากันหมด</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>การประกอบ Input ของ BAPI <code>BAPI_ZGL_I_003</code> (รายรายการ)</strong> &mdash;
+        (<code>autoProcess():138-146</code>)</p>
+      <pre>bapiZglI003BapiImportBean.setCompanycode(NHA_COMPANY_CODE);     // COMPANYCODE = "1000"
+bapiZglI003BapiImportBean.setDocNo(fidoc);                     // DOC_NO      = PM_CLEAR_OFFLINE_2.FIDOC
+bapiZglI003BapiImportBean.setFiscYear(fiyear);                 // FISC_YEAR   = PM_CLEAR_OFFLINE_2.FIYEAR
+bapiZglI003BapiImportBean.setGlAccount("0001172009"); //H0852 [บัญชีพัก-ลูกหนี้ไม่มีสัญญา]
+bapiZglI003BapiImportBean.setKeydate(postingDateForBapiZarI001); // KEYDATE  = วันที่ 1 ของเดือนถัดไป
+
+proxyProcessSapBean.executeSap(bapiZglI003BapiBean);</pre>
+      <p class="note">comment <code>//H0852 [บัญชีพัก-ลูกหนี้ไม่มีสัญญา]</code> เป็นข้อความในระบบเดิมที่อธิบายว่าเลขบัญชี <code>0001172009</code> คือบัญชีพักของลูกหนี้ที่ไม่มีสัญญา</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>การตัดสินผล: ใช้เพียง &quot;มี/ไม่มี&quot; Line Item เท่านั้น</strong> &mdash;
+        หลังเรียก SAP โปรแกรมอ่านตาราง <code>LINEITEMS</code> ที่ได้กลับมา แล้วตัดสินดังนี้ (<code>autoProcess():148-156</code>)</p>
+      <pre>if(lineitemsTableBean == null || (returnRowList = lineitemsTableBean.getReturnRowList()) == null || returnRowList.size() == 0){
+    rs.updateString("Found", "N");     // ไม่มีรายการค้างในบัญชีพัก
+} else{
+    rs.updateString("Found", "Y");     // ยังมีรายการค้างในบัญชีพัก
+//  insertLineItemFrom011ToPmClearOffline(conn, billNo, returnRowList);
+}</pre>
+      <p>กล่าวคือ<strong>ใช้แค่จำนวนแถวที่ SAP คืนมา</strong> ไม่มีการเปรียบเทียบจำนวนเงิน ไม่มีการอ่านค่า <code>HKONT</code> / <code>LC_AMOUNT</code> / <code>REF_KEY_1</code>
+        (ค่าเหล่านั้นถูกใช้เฉพาะใน method ที่ถูก comment ไม่ให้ทำงาน &mdash; BR-12)</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>การจัดการข้อผิดพลาดรายรายการ: mark แล้วไปต่อ ไม่หยุด batch</strong> &mdash;
+        ทุก exception ในลูปถูกจับด้วย <code>catch</code> 3 ชั้น (<code>JCO.AbapException</code> &rarr; <code>CallSapException</code> &rarr; <code>Exception</code>)
+        โดยทั้ง 3 ชั้นทำเหมือนกันคือ <code>log.error</code> แล้วเขียน <code>Found='E'</code>, <code>Errormsg</code>, <code>Last_Date</code> ลงแถวเดิม
+        จากนั้น<strong>ลูปเดินต่อไปยังรายการถัดไปเสมอ</strong> (<code>autoProcess():162-198</code>) &mdash; รายละเอียดข้อความดู VR-04 ถึง VR-06</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>สถานะของข้อมูลอ่านจากค่าคอลัมน์ ไม่มีคอลัมน์ status แยก (Status Code-logic)</strong> &mdash;
+        ระบบเดิมไม่มีคอลัมน์สถานะเฉพาะ แต่ใช้ค่าใน 4 คอลัมน์ต่อไปนี้แทน</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>คอลัมน์</th><th>ค่า</th><th>ความหมาย</th><th>ผู้เขียนค่า</th></tr>
+        <tr><td rowspan="3"><code>FOUND</code></td><td><code>'Y'</code></td><td>SAP คืน Line Item = ยังมีรายการค้างในบัญชีพัก</td><td rowspan="3">batch ฉบับนี้เท่านั้น (<code>autoProcess():152,154,167,179,191</code>)</td></tr>
+        <tr><td><code>'N'</code></td><td>SAP ไม่คืน Line Item = ไม่มีรายการค้าง</td></tr>
+        <tr><td><code>'E'</code></td><td>เรียก SAP ไม่สำเร็จ (ยังไม่ทราบผล)</td></tr>
+        <tr><td rowspan="2"><code>FLAG</code></td><td><code>'X'</code></td><td>ข้อมูลต้นทางไม่สมบูรณ์ (ไม่มี <code>FIDOC</code> หรือ <code>FIYEAR</code>) &mdash; comment ใน schema: <code>X=ข้อมูลไม่มี fidoc หรือไม่มี custCode</code></td><td>batch ฉบับนี้ (บรรทัด 121, 131) และ <code>ProcessPmClearOfflineThread</code></td></tr>
+        <tr><td>ค่าอื่น ๆ</td><td>สถานะการล้างบัญชีพักที่เขียนโดย batch อื่น เช่น <code>Y</code>=post ได้, <code>N</code>=จำนวนเงินไม่เท่ากับ SAP, <code>F</code>=หา fidoc ไม่เจอ, <code>S</code>=Call SAP Error, <code>U</code>=Unknown Error, <code>D</code>=No Detail, <code>B</code>=ลูกหนี้ขายสิทธิ์, <code>H</code>=ไม่มีรายการใน Bapi เบอร์11, <code>Z</code>=ZUMSK จากเบอร์ 011 Invalid (ข้อความ verbatim จาก comment ของ schema)</td><td><code>ProcessPmClearOfflineThread</code> (batch <code>AutoProcessPmClearOffline</code>)</td></tr>
+        <tr><td><code>ERRORMSG</code></td><td>ข้อความ</td><td>เหตุผลของสถานะล่าสุด (ทับค่าเดิมทุกครั้งที่มี error)</td><td>batch ฉบับนี้ + batch อื่น</td></tr>
+        <tr><td><code>LAST_DATE</code></td><td>timestamp</td><td>เวลาที่แถวถูกแตะครั้งล่าสุด &mdash; ใช้เป็นหลักฐานว่ารายการผ่าน batch รอบไหน</td><td>batch ฉบับนี้ + batch อื่น</td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>ข้อควรทราบ:</strong> เส้นทาง <code>FLAG='X'</code> (VR-02 / VR-03) <strong>ไม่ได้แตะคอลัมน์ <code>FOUND</code></strong>
+        ค่า <code>FOUND</code> จึงยังคงเป็น <code>'Y'</code> ทำให้แถวนั้นถูกเลือกขึ้นมาใหม่ทุกครั้งที่รัน batch (วนซ้ำไม่รู้จบจนกว่าจะมีการแก้ข้อมูล) &mdash; ดู Section 10 ข้อ 5</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>วิธีปรับปรุงข้อมูล: updatable ResultSet ไม่ใช่คำสั่ง UPDATE</strong> &mdash;
+        โปรแกรมไม่มี SQL <code>UPDATE</code> เลย ทุกการเขียนทำผ่าน <code>rs.updateString(...)</code> / <code>rs.updateTimestamp(...)</code> แล้วปิดท้ายด้วย
+        <code>rs.updateRow()</code> ซึ่ง JDBC driver จะแปลงเป็น <code>UPDATE ... WHERE ROWID = ?</code> ให้เอง
+        (คอลัมน์ที่เขียน: <code>FOUND</code>, <code>FLAG</code>, <code>ERRORMSG</code>, <code>LAST_DATE</code> &mdash; ดู Appendix A.2)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>ขอบเขต Transaction: commit อัตโนมัติทีละแถว ไม่มี rollback</strong> &mdash;
+        <code>ProcessUtils.getJDBCConnection()</code> คืน connection จาก <code>DriverManager.getConnection(url, username, password)</code>
+        โดย<strong>ไม่ได้เรียก <code>setAutoCommit(false)</code></strong> และตัว batch เองก็ไม่ได้เรียก <code>commit()</code> / <code>rollback()</code> ที่ใด
+        ดังนั้นการทำงานอยู่ในโหมด auto-commit &mdash; <code>updateRow()</code> แต่ละครั้ง commit ทันทีและถาวร
+        การหยุด batch กลางคันจึงไม่ทำให้ข้อมูลที่ประมวลผลไปแล้วย้อนกลับ (รันใหม่ได้ ไม่ต้องล้างข้อมูล)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>วงจรการเชื่อมต่อ SAP: เปิดครั้งเดียวต่อรอบ ใช้ซ้ำทุกรายการ</strong> &mdash;
+        <code>proxyProcessSapBean.connectSap()</code> ถูกเรียกครั้งเดียวก่อนเข้าลูป (บรรทัด 100) และ <code>disConnectSap()</code> อยู่ใน <code>finally</code> (บรรทัด 204-206)
+        โดย <code>connectSap()</code> ใช้ JCO client pool ตาม <code>connectSap.properties</code> และเลือกเครื่องแบบ round-robin เมื่อกำหนด <code>ipSever</code> ไว้หลายค่า
+        ; ภายใน <code>executeSap()</code> มีกลไก retry เมื่อ SAP ตอบว่าเอกสาร <code>ถูกบล็อคโดย</code> ผู้ใช้อื่น (สูงสุด <code>BLOCK_RETRY_COUNT</code> = 2 ครั้ง)
+        ถ้ายังไม่สำเร็จจึงโยน <code>CallSapException</code> ออกมาให้ batch จับ (VR-05)
+        (<code>ProxyProcessSapBean.connectSap():97</code>, <code>executeSap():914</code>, <code>disConnectSap():2672</code>)</p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong><code>AMOUNT</code> ถูกอ่านเพื่อใช้ในข้อความเท่านั้น</strong> &mdash;
+        <code>rs.getBigDecimal("Amount").setScale(2, BigDecimal.ROUND_UNNECESSARY)</code> (บรรทัด 115) ถูกอ่าน<strong>ก่อน</strong>การตรวจ <code>FIDOC</code>/<code>FIYEAR</code>
+        และค่าที่ได้ถูกใช้เฉพาะในการประกอบข้อความ <code>ไม่พบ FI DOC ...</code> / <code>ไม่พบ FI Year ...</code> เท่านั้น
+        ไม่มีการนำไปเทียบยอดกับ SAP (ต่างจาก batch <code>AutoProcessPmClearOffline</code> ที่เทียบยอด)</p>
+
+      <p><span class="tag tag-br">BR-12</span> <strong>โค้ดที่ถูกปิดการทำงาน: การบันทึก Line Item ลง <code>PM_CLEAR_OFFLINE_2_B003</code></strong> &mdash;
+        method <code>insertLineItemFrom011ToPmClearOffline()</code> (บรรทัด 28-74) มีครบทั้ง DELETE / SELECT MAX(Seq) / INSERT
+        แต่จุดที่เรียกใช้ (บรรทัด 155) ถูก comment ไว้ ทำให้<strong>ไม่มีโค้ดใดในระบบเดิมเขียนลงตาราง <code>PM_CLEAR_OFFLINE_2_B003</code> เลย</strong>
+        (ตรวจทั้ง source tree แล้วไม่พบ class อื่นที่อ่านหรือเขียนตารางนี้) &mdash; SQL ทั้ง 3 คำสั่งยังคงถอดไว้ใน Appendix A.3-A.5 เพื่อประกอบการตัดสินใจ (Section 10 ข้อ 3)</p>
+
+      <p><span class="tag tag-br">BR-13</span> <strong>การรายงานผล: log4j อย่างเดียว ไม่มีสรุปรอบการทำงาน</strong> &mdash;
+        ทุกรายการมี <code>log.info("PM2P030 รายการที่[" + (count++) + "], BillNo[" + billNo + "]")</code> (บรรทัด 114) ;
+        ข้อผิดพลาดใช้ <code>log.warn</code> / <code>log.error</code> ;
+        ตัวแปร <code>successCount</code> (บรรทัด 110, 161) ถูกนับแต่<strong>ไม่ถูกนำไปแสดงหรือบันทึกที่ใดเลย</strong> ;
+        และ<strong>ไม่มีการเขียนไฟล์ error, ไม่มีการบันทึกลง <code>CL_AUTO_PROCESS_LOG</code></strong> ต่างจาก batch อื่นในระบบเดียวกัน
+        (นอกจากนี้ label <code>BILL_LABEL:</code> ที่บรรทัด 111 ไม่ถูกอ้างถึงด้วย <code>break</code>/<code>continue</code> ใด ๆ &mdash; เป็นโค้ดตกค้าง)</p>
+
+      <p><span class="tag tag-br">BR-14</span> <strong>ความสัมพันธ์กับ batch และหน้าจออื่นในสายงานล้างบัญชีพัก</strong> &mdash;
+        <code>PM_CLEAR_OFFLINE_2</code> ไม่มี <code>INSERT</code> จาก Java ที่ใดในระบบเดิม (ข้อมูลถูกนำเข้าจากภายนอก) ;
+        batch <code>AutoProcessPmClearOffline</code> &rarr; <code>ProcessPmClearOfflineNewUtils.processPmClearOffline2()</code> &rarr; <code>ProcessPmClearOfflineThread</code>
+        เป็นผู้ล้างบัญชีพักจริง (เรียก <code>BAPI_ZAR_I_005</code> / <code>I_011</code> / <code>I_027</code> และ <code>BAPI_ZGL_I_003</code>) และเป็นผู้เขียนค่า <code>FLAG</code> เกือบทั้งหมด ;
+        หน้าจอ <code>PM2P030</code> (เมนู <code>ล้างบัญชีพัก</code>) แสดงจำนวนรายการแยกตาม <code>FLAG</code> (Appendix A.6) ;
+        batch ฉบับนี้ทำหน้าที่เฉพาะ<strong>ตรวจสอบและเขียนคอลัมน์ <code>FOUND</code></strong> ให้กับข้อมูลชุดเดียวกัน</p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:74px">ID</th><th>เงื่อนไข (บรรทัด)</th><th>ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+
+        <tr><td><span class="tag tag-vr">VR-01</span></td>
+          <td>อ่าน <code>Amount</code> แล้ว <code>setScale(2, ROUND_UNNECESSARY)</code> ไม่สำเร็จ &mdash; ค่าเป็น <code>null</code> (NPE) หรือมีทศนิยมเกิน 2 ตำแหน่ง (<code>ArithmeticException: Rounding necessary</code>) (บรรทัด 115)</td>
+          <td><code>Unknown Error[&lt;ข้อความของ exception&gt;]</code></td>
+          <td>ตกไปที่ <code>catch(Exception ex)</code> ตัวสุดท้าย &rarr; <code>Found='E'</code> + <code>Errormsg</code> + <code>Last_Date</code> &rarr; <strong>ข้ามไปรายการถัดไป</strong> ; ตาม schema คอลัมน์ <code>AMOUNT</code> เป็น <code>NUMBER(14,2) not null</code> จึงเป็นการป้องกันเชิงรับ</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-02</span></td>
+          <td><code>GenericValidator.isBlankOrNull(fidoc)</code> &mdash; ไม่มีเลขที่เอกสาร FI (บรรทัด 117-126)</td>
+          <td><code>ไม่พบ FI DOC จาก Pm_Clear_Offline_2, billNo[&lt;Bill_No&gt;], amount[&lt;Amount&gt;]</code></td>
+          <td><code>log.warn</code> &rarr; <code>Flag='X'</code>, <code>Errormsg</code>=ข้อความข้างต้น, <code>Last_Date</code>=now &rarr; <code>updateRow()</code> &rarr; <code>continue</code> ไปรายการถัดไป <strong>โดยไม่เรียก SAP และไม่แก้ค่า <code>FOUND</code></strong></td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-03</span></td>
+          <td><code>GenericValidator.isBlankOrNull(fiyear)</code> &mdash; ไม่มีปีบัญชี (บรรทัด 127-136)</td>
+          <td><code>ไม่พบ FI Year จาก Pm_Clear_Offline_2, billNo[&lt;Bill_No&gt;], amount[&lt;Amount&gt;]</code></td>
+          <td>เหมือน VR-02 ทุกประการ (<code>Flag='X'</code>, <code>continue</code>, ไม่แก้ <code>FOUND</code>)</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-04</span></td>
+          <td>เรียก SAP แล้วได้ <code>JCO.AbapException</code> (ABAP dump / exception ฝั่ง SAP) (บรรทัด 162-173)</td>
+          <td><code>&lt;ae.getMessage() ของ SAP&gt;</code> (บันทึกลง <code>Errormsg</code> ตามที่ SAP ส่งมา)</td>
+          <td><code>log.error(message, ae)</code> &rarr; <code>Found='E'</code> + <code>Errormsg</code> + <code>Last_Date</code> &rarr; ไปรายการถัดไป (batch ไม่หยุด)</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-05</span></td>
+          <td>เรียก SAP แล้วได้ <code>CallSapException</code> &mdash; SAP ตอบ RETURN type <code>E</code>/<code>A</code> (รวมกรณี retry เอกสาร <code>ถูกบล็อคโดย</code> ครบ 2 ครั้งแล้วยังไม่ผ่าน) (บรรทัด 174-185)</td>
+          <td><code>&lt;cse.getMessage() ของ SAP&gt;</code></td>
+          <td>เหมือน VR-04 (<code>Found='E'</code> แล้วไปต่อ)</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-06</span></td>
+          <td>Exception อื่น ๆ ที่ไม่ใช่ 2 ชนิดข้างต้น (เช่น SQL error ระหว่าง <code>updateRow()</code>, ปัญหา network) (บรรทัด 186-197)</td>
+          <td><code>Unknown Error[&lt;ex.getMessage()&gt;]</code></td>
+          <td><code>log.error(message, ex)</code> &rarr; <code>Found='E'</code> + <code>Errormsg</code> + <code>Last_Date</code> &rarr; ไปรายการถัดไป</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-07</span></td>
+          <td>เกิด exception <strong>ซ้อน</strong> ระหว่างพยายามบันทึกสถานะ error (เช่น <code>Errormsg</code> ยาวเกิน <code>VARCHAR2(200)</code>) (บรรทัด 171-172, 183-184, 195-196)</td>
+          <td><code>Error in an error.</code></td>
+          <td><code>log.error("Error in an error.", ex)</code> เท่านั้น &mdash; <strong>แถวนั้นไม่ถูก mark ใด ๆ</strong> จึงถูกเลือกขึ้นมาใหม่ในรอบถัดไป</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-08</span></td>
+          <td>ข้อผิดพลาดระดับ batch: เชื่อมต่อฐานข้อมูลไม่ได้, <code>executeQuery</code> ล้มเหลว หรือ <code>connectSap()</code> ล้มเหลว (บรรทัด 200-201)</td>
+          <td>&mdash; (บันทึกด้วย <code>log.error(ex, ex)</code> คือข้อความของ exception ตรง ๆ ไม่มีข้อความกำหนดเอง)</td>
+          <td><strong>จบทั้ง batch ทันที ไม่ประมวลผลรายการใดเลย</strong> ; ยังคงเข้า <code>finally</code> เพื่อปิด resource ; <strong>process จบด้วย exit code ปกติ</strong> ผู้เรียกจึงไม่ทราบว่าล้มเหลว</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-09</span></td>
+          <td><code>disConnectSap()</code> โยน exception ตอนปิดงาน (บรรทัด 204-206)</td>
+          <td>&mdash; (<code>catch(Exception ex){}</code> เป็น block ว่าง)</td>
+          <td><strong>ถูกกลืนเงียบ ไม่มี log</strong> &mdash; ไม่กระทบผลการประมวลผลที่ commit ไปแล้ว</td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>ไม่มีไฟล์รายงานข้อผิดพลาด (error file)</strong> ใน batch นี้ &mdash; ต่างจาก <code>AutoProcessDue</code> ที่เขียน <code>can_not_due_list.txt</code>
+        ช่องทางเดียวที่เก็บสาเหตุคือคอลัมน์ <code>ERRORMSG</code> ของแถวนั้น ๆ (<code>VARCHAR2(200)</code>) และ log ของ log4j</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>ระดับ Batch (Orchestration)</h3>
+      <ol>
+        <li>Scheduler สั่งรัน <code>main()</code> &rarr; เรียก <code>autoProcess()</code> ทันที (ไม่รับ argument &mdash; BR-01)</li>
+        <li>เชื่อมต่อฐานข้อมูล Oracle ผ่าน <code>ProcessUtils.getJDBCConnection()</code> (ค่าจาก <code>AutoProcess.properties</code>)</li>
+        <li>สร้าง <code>Statement</code> แบบ <code>TYPE_FORWARD_ONLY, CONCUR_UPDATABLE</code> แล้ว query <code>PM_CLEAR_OFFLINE_2</code> ด้วยเงื่อนไข <code>found='Y'</code> เรียงตาม <code>Bill_No</code> (BR-02)</li>
+        <li>เชื่อมต่อ SAP ครั้งเดียวด้วย <code>connectSap()</code> (BR-10) &mdash; ถ้าขั้นตอนที่ 2-4 ล้มเหลว จะจบทั้ง batch (VR-08)</li>
+        <li>คำนวณ <code>KEYDATE</code> (วันที่ 1 ของเดือนถัดไป) และ <code>LAST_DATE</code> (เวลาปัจจุบัน) ครั้งเดียวสำหรับทั้งรอบ (BR-03)</li>
+        <li>วนอ่าน ResultSet ทีละแถวจนหมด &mdash; แต่ละแถวประมวลผลตามหัวข้อถัดไป (ไม่มีโควตา ไม่มีการหยุดกลางคัน)</li>
+        <li>เมื่อหมดรายการ: ปิด <code>ResultSet</code> / <code>Statement</code> / <code>Connection</code> ใน <code>finally</code> แล้วเรียก <code>disConnectSap()</code> (ละเว้น exception &mdash; VR-09) และจบโปรแกรม</li>
+      </ol>
+
+      <h3>ระดับรายรายการ (Per-Record)</h3>
+      <ol>
+        <li>อ่าน <code>Bill_No</code> แล้วเขียน log <code>PM2P030 รายการที่[i], BillNo[...]</code> (BR-13)</li>
+        <li>อ่าน <code>Amount</code> พร้อม <code>setScale(2, ROUND_UNNECESSARY)</code> &mdash; ใช้เฉพาะประกอบข้อความ error (BR-11 / VR-01)</li>
+        <li>ตรวจ <code>Fidoc</code>: ถ้าว่าง &rarr; <code>Flag='X'</code> + ข้อความ <code>ไม่พบ FI DOC ...</code> &rarr; ข้ามไปรายการถัดไป (VR-02)</li>
+        <li>ตรวจ <code>Fiyear</code>: ถ้าว่าง &rarr; <code>Flag='X'</code> + ข้อความ <code>ไม่พบ FI Year ...</code> &rarr; ข้ามไปรายการถัดไป (VR-03)</li>
+        <li>ประกอบ Import ของ <code>BAPI_ZGL_I_003</code> (<code>1000</code> / <code>Fidoc</code> / <code>Fiyear</code> / <code>0001172009</code> / <code>KEYDATE</code>) แล้วเรียก <code>executeSap()</code> (BR-04)</li>
+        <li>ถ้าเรียก SAP ไม่สำเร็จ &rarr; <code>Found='E'</code> + ข้อความจาก SAP (VR-04 / VR-05 / VR-06) แล้วไปรายการถัดไป</li>
+        <li>ถ้าสำเร็จ: ไม่มี Line Item &rarr; <code>Found='N'</code> ; มี Line Item &rarr; <code>Found='Y'</code> (BR-05)</li>
+        <li>เขียน <code>Last_Date</code> แล้ว <code>rs.updateRow()</code> &mdash; commit ทันทีเพราะ auto-commit (BR-08 / BR-09) จากนั้นวนไปรายการถัดไป</li>
+      </ol>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Batch Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="1110" viewBox="0 0 760 1110" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Batch Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;760&quot; pageHeight=&quot;1110&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม AutoProcessCheckFiDocClearOffline.main()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;เชื่อมต่อฐานข้อมูล Oracle (JDBC)&amp;lt;br&amp;gt;ProcessUtils.getJDBCConnection()&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;อ่าน PM_CLEAR_OFFLINE_2&amp;lt;br&amp;gt;เงื่อนไข found='Y' (updatable ResultSet)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;เชื่อมต่อ SAP (JCO pool)&amp;lt;br&amp;gt;ProxyProcessSapBean.connectSap()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;เชื่อมต่อ / Query สำเร็จ?&amp;lt;br&amp;gt;(VR-08)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;log.error(ex) แล้วจบทั้ง batch&amp;lt;br&amp;gt;(ไม่ประมวลผลรายการใด)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;440&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;คำนวณ KEYDATE = วันที่ 1 ของเดือนถัดไป&amp;lt;br&amp;gt;Last_Date = เวลาปัจจุบัน (BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;มีรายการถัดไป? (rs.next())&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;620&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;ประมวลผลรายการที่ i : BAPI_ZGL_I_003&amp;lt;br&amp;gt;+ update FOUND / FLAG (ดูแผนภาพ 8.2)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;ปิด ResultSet / Statement / Connection&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;disConnectSap() — ละเว้น exception (VR-09)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;920&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;จบการทำงาน&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note_cfg&quot; value=&quot;ไฟล์ config : resources/AutoProcess.properties&amp;lt;br&amp;gt;jdbc_driver_class = oracle.jdbc.driver.OracleDriver&amp;lt;br&amp;gt;jdbc_url = jdbc:oracle:thin:@192.168.142.137:1521:fedb10&amp;lt;br&amp;gt;jdbc_username = nhafe / jdbc_password = fetest&amp;lt;br&amp;gt;หมายเหตุ : ไม่รับ argument และไม่มีไฟล์ควบคุมโควตา&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff9d6;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=6;fontSize=10;fontColor=#5f5320;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;100&quot; width=&quot;350&quot; height=&quot;95&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note_sap&quot; value=&quot;เชื่อมต่อ SAP เพื่ออะไร ?&amp;lt;br&amp;gt;ตรวจสอบว่า FI Doc ของใบเสร็จยังมีรายการค้างอยู่&amp;lt;br&amp;gt;ในบัญชีพัก G/L 0001172009 [บัญชีพัก-ลูกหนี้ไม่มีสัญญา]&amp;lt;br&amp;gt;BAPI : BAPI_ZGL_I_003 (แสดง Line Item ของเอกสาร)&amp;lt;br&amp;gt;เรียกผ่าน ProxyProcessSapBean.executeSap()&amp;lt;br&amp;gt;ผลลัพธ์บันทึกที่คอลัมน์ FOUND ของ PM_CLEAR_OFFLINE_2&amp;lt;br&amp;gt;เปิด connection ครั้งเดียว ใช้ซ้ำทุกรายการในลูป&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff9d6;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=6;fontSize=10;fontColor=#5f5320;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;300&quot; width=&quot;350&quot; height=&quot;130&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed5&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed6&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed8&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed9&quot; value=&quot;วนรายการถัดไป&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed10&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed13&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;note_cfg&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;note_sap&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="760" height="1110" fill="#ffffff"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,455 L340,455 L340,465 L400,465" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,490 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,570 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,690 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M40,745 L18,745 L18,655 L60,655" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,655 L340,655 L340,845 L300,845" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,870 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,970 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M300,145 L370,147" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M300,345 L370,347" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4"/>
+<text x="330" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่สำเร็จ</text>
+<text x="186" y="505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">สำเร็จ</text>
+<text x="330" y="646" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่มี</text>
+<text x="186" y="705" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">มี</text>
+<text x="24" y="700" text-anchor="start" dominant-baseline="central" font-size="10" fill="#444">วนรายการถัดไป</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="45" text-anchor="middle" dominant-baseline="central" font-size="10">เริ่ม AutoProcessCheckFiDocClearOffline.main()</text>
+<polygon points="58,120 300,120 282,170 40,170" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="138.5" text-anchor="middle" dominant-baseline="central" font-size="10">เชื่อมต่อฐานข้อมูล Oracle (JDBC)</text>
+<text x="170" y="151.5" text-anchor="middle" dominant-baseline="central" font-size="10">ProcessUtils.getJDBCConnection()</text>
+<polygon points="58,220 300,220 282,270 40,270" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="238.5" text-anchor="middle" dominant-baseline="central" font-size="10">อ่าน PM_CLEAR_OFFLINE_2</text>
+<text x="170" y="251.5" text-anchor="middle" dominant-baseline="central" font-size="10">เงื่อนไข found='Y' (updatable ResultSet)</text>
+<rect x="40" y="320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="338.5" text-anchor="middle" dominant-baseline="central" font-size="10">เชื่อมต่อ SAP (JCO pool)</text>
+<text x="170" y="351.5" text-anchor="middle" dominant-baseline="central" font-size="10">ProxyProcessSapBean.connectSap()</text>
+<polygon points="170,420 280,455 170,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="448.5" text-anchor="middle" dominant-baseline="central" font-size="10">เชื่อมต่อ / Query สำเร็จ?</text>
+<text x="170" y="461.5" text-anchor="middle" dominant-baseline="central" font-size="10">(VR-08)</text>
+<rect x="400" y="440" width="260" height="50" fill="#f8cecc" stroke="#b85450"/>
+<text x="530" y="458.5" text-anchor="middle" dominant-baseline="central" font-size="10">log.error(ex) แล้วจบทั้ง batch</text>
+<text x="530" y="471.5" text-anchor="middle" dominant-baseline="central" font-size="10">(ไม่ประมวลผลรายการใด)</text>
+<rect x="40" y="520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="538.5" text-anchor="middle" dominant-baseline="central" font-size="10">คำนวณ KEYDATE = วันที่ 1 ของเดือนถัดไป</text>
+<text x="170" y="551.5" text-anchor="middle" dominant-baseline="central" font-size="10">Last_Date = เวลาปัจจุบัน (BR-03)</text>
+<polygon points="170,620 280,655 170,690 60,655" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="655" text-anchor="middle" dominant-baseline="central" font-size="10">มีรายการถัดไป? (rs.next())</text>
+<rect x="40" y="720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="738.5" text-anchor="middle" dominant-baseline="central" font-size="10">ประมวลผลรายการที่ i : BAPI_ZGL_I_003</text>
+<text x="170" y="751.5" text-anchor="middle" dominant-baseline="central" font-size="10">+ update FOUND / FLAG (ดูแผนภาพ 8.2)</text>
+<rect x="40" y="820" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="845" text-anchor="middle" dominant-baseline="central" font-size="10">ปิด ResultSet / Statement / Connection</text>
+<rect x="40" y="920" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="945" text-anchor="middle" dominant-baseline="central" font-size="10">disConnectSap() — ละเว้น exception (VR-09)</text>
+<rect x="40" y="1020" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1045" text-anchor="middle" dominant-baseline="central" font-size="10">จบการทำงาน</text>
+<path d="M370,100 L706,100 L720,114 L720,195 L370,195 Z" fill="#fff9d6" stroke="#d6b656"/>
+<text x="378" y="116" font-size="10" fill="#5f5320">ไฟล์ config : resources/AutoProcess.properties</text>
+<text x="378" y="131" font-size="10" fill="#5f5320">jdbc_driver_class = oracle.jdbc.driver.OracleDriver</text>
+<text x="378" y="146" font-size="10" fill="#5f5320">jdbc_url = jdbc:oracle:thin:@192.168.142.137:1521:fedb10</text>
+<text x="378" y="161" font-size="10" fill="#5f5320">jdbc_username = nhafe / jdbc_password = fetest</text>
+<text x="378" y="176" font-size="10" fill="#5f5320">หมายเหตุ : ไม่รับ argument และไม่มีไฟล์ควบคุมโควตา</text>
+<path d="M370,300 L706,300 L720,314 L720,430 L370,430 Z" fill="#fff9d6" stroke="#d6b656"/>
+<text x="378" y="316" font-size="10" fill="#5f5320">เชื่อมต่อ SAP เพื่ออะไร ?</text>
+<text x="378" y="331" font-size="10" fill="#5f5320">ตรวจสอบว่า FI Doc ของใบเสร็จยังมีรายการค้างอยู่</text>
+<text x="378" y="346" font-size="10" fill="#5f5320">ในบัญชีพัก G/L 0001172009 [บัญชีพัก-ลูกหนี้ไม่มีสัญญา]</text>
+<text x="378" y="361" font-size="10" fill="#5f5320">BAPI : BAPI_ZGL_I_003 (แสดง Line Item ของเอกสาร)</text>
+<text x="378" y="376" font-size="10" fill="#5f5320">เรียกผ่าน ProxyProcessSapBean.executeSap()</text>
+<text x="378" y="391" font-size="10" fill="#5f5320">ผลลัพธ์บันทึกที่คอลัมน์ FOUND ของ PM_CLEAR_OFFLINE_2</text>
+<text x="378" y="406" font-size="10" fill="#5f5320">เปิด connection ครั้งเดียว ใช้ซ้ำทุกรายการในลูป</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์แก้ไขได้: <code>AutoProcessCheckFiDocClearOffline_SA_flow.svg</code> (เปิดใน draw.io / VS Code Draw.io Integration ได้)</p>
+
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="790" height="1210" viewBox="0 0 790 1210" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Per-Record Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;790&quot; pageHeight=&quot;1210&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่มประมวลผล 1 รายการ (rs.next())&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;log.info &amp;quot;PM2P030 รายการที่[i], BillNo[...]&amp;quot;&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;อ่าน Amount + setScale(2)&amp;lt;br&amp;gt;สำเร็จ? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;220&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;มีค่า Fidoc? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;320&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;มีค่า Fiyear? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;สร้าง Import ของ BAPI_ZGL_I_003 : 1000 /&amp;lt;br&amp;gt;Fidoc / Fiyear / 0001172009 / KEYDATE (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;executeSap(BapiZglI003BapiBean) — เรียก SAP&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;เรียก SAP สำเร็จ?&amp;lt;br&amp;gt;(VR-04 / VR-05 / VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;720&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;LINEITEMS มีรายการ? (BR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;820&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;Found = 'Y'&amp;lt;br&amp;gt;(insert B003 ถูก comment ไว้ — BR-12)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;920&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;Last_Date = เวลาปัจจุบัน → rs.updateRow()&amp;lt;br&amp;gt;(BR-08 ; commit ทันที BR-09)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;จบรายการ → วนรายการถัดไป&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x1&quot; value=&quot;Found='E' , Errormsg = &amp;quot;Unknown Error[...]&amp;quot;&amp;lt;br&amp;gt;log.error + rs.updateRow()&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;225&quot; width=&quot;310&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x2&quot; value=&quot;Flag='X' , Errormsg = &amp;quot;ไม่พบ FI DOC จาก Pm_Clear_&amp;lt;br&amp;gt;Offline_2, billNo[..], amount[..]&amp;quot; → continue&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;325&quot; width=&quot;310&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x3&quot; value=&quot;Flag='X' , Errormsg = &amp;quot;ไม่พบ FI Year จาก Pm_Clear_&amp;lt;br&amp;gt;Offline_2, billNo[..], amount[..]&amp;quot; → continue&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;425&quot; width=&quot;310&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x4&quot; value=&quot;Found='E' , Errormsg = ข้อความจาก SAP&amp;lt;br&amp;gt;(JCO.AbapException / CallSapException / อื่น ๆ)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;725&quot; width=&quot;310&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x5&quot; value=&quot;Found = 'N' (SAP ไม่คืน Line Item)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;825&quot; width=&quot;310&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev3&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev4&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev5&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev8&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev9&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ex1&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;x1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ex2&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;x2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ex3&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;x3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ex4&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;x4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ex5&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;x5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;exn1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x1&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;exn2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x2&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;exn3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x3&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;exn4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x4&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;exn5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x5&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="790" height="1210" fill="#ffffff"/>
+<path d="M180,70 L180,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,170 L180,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,290 L180,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,390 L180,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,490 L180,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,570 L180,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,670 L180,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,790 L180,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,890 L180,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,970 L180,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,1070 L180,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,255 L400,255" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,355 L400,355" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,455 L400,455" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,755 L400,755" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,855 L400,855" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M710,255 L755,255 L755,1145 L320,1145" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M710,355 L755,355 L755,1145 L320,1145" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M710,455 L755,455 L755,1145 L320,1145" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M710,755 L755,755 L755,1145 L320,1145" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M555,875 L555,1045 L320,1045" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<text x="350" y="245" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่สำเร็จ</text>
+<text x="350" y="345" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่มี</text>
+<text x="350" y="445" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่มี</text>
+<text x="350" y="745" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่สำเร็จ</text>
+<text x="350" y="845" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่มี</text>
+<text x="188" y="305" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">สำเร็จ</text>
+<text x="188" y="405" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">มี</text>
+<text x="188" y="505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">มี</text>
+<text x="188" y="805" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">สำเร็จ</text>
+<text x="188" y="905" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">มี</text>
+<rect x="40" y="20" width="280" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="180" y="45" text-anchor="middle" dominant-baseline="central" font-size="10">เริ่มประมวลผล 1 รายการ (rs.next())</text>
+<rect x="40" y="120" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="180" y="145" text-anchor="middle" dominant-baseline="central" font-size="10">log.info "PM2P030 รายการที่[i], BillNo[...]"</text>
+<polygon points="180,220 300,255 180,290 60,255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="248.5" text-anchor="middle" dominant-baseline="central" font-size="10">อ่าน Amount + setScale(2)</text>
+<text x="180" y="261.5" text-anchor="middle" dominant-baseline="central" font-size="10">สำเร็จ? (VR-01)</text>
+<polygon points="180,320 300,355 180,390 60,355" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="355" text-anchor="middle" dominant-baseline="central" font-size="10">มีค่า Fidoc? (VR-02)</text>
+<polygon points="180,420 300,455 180,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="455" text-anchor="middle" dominant-baseline="central" font-size="10">มีค่า Fiyear? (VR-03)</text>
+<rect x="40" y="520" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="180" y="538.5" text-anchor="middle" dominant-baseline="central" font-size="10">สร้าง Import ของ BAPI_ZGL_I_003 : 1000 /</text>
+<text x="180" y="551.5" text-anchor="middle" dominant-baseline="central" font-size="10">Fidoc / Fiyear / 0001172009 / KEYDATE (BR-04)</text>
+<rect x="40" y="620" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="180" y="645" text-anchor="middle" dominant-baseline="central" font-size="10">executeSap(BapiZglI003BapiBean) — เรียก SAP</text>
+<polygon points="180,720 300,755 180,790 60,755" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="748.5" text-anchor="middle" dominant-baseline="central" font-size="10">เรียก SAP สำเร็จ?</text>
+<text x="180" y="761.5" text-anchor="middle" dominant-baseline="central" font-size="10">(VR-04 / VR-05 / VR-06)</text>
+<polygon points="180,820 300,855 180,890 60,855" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="855" text-anchor="middle" dominant-baseline="central" font-size="10">LINEITEMS มีรายการ? (BR-05)</text>
+<rect x="40" y="920" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="180" y="938.5" text-anchor="middle" dominant-baseline="central" font-size="10">Found = 'Y'</text>
+<text x="180" y="951.5" text-anchor="middle" dominant-baseline="central" font-size="10">(insert B003 ถูก comment ไว้ — BR-12)</text>
+<rect x="40" y="1020" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="180" y="1038.5" text-anchor="middle" dominant-baseline="central" font-size="10">Last_Date = เวลาปัจจุบัน → rs.updateRow()</text>
+<text x="180" y="1051.5" text-anchor="middle" dominant-baseline="central" font-size="10">(BR-08 ; commit ทันที BR-09)</text>
+<rect x="40" y="1120" width="280" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="180" y="1145" text-anchor="middle" dominant-baseline="central" font-size="10">จบรายการ → วนรายการถัดไป</text>
+<rect x="400" y="225" width="310" height="60" fill="#f8cecc" stroke="#b85450"/>
+<text x="555" y="248.5" text-anchor="middle" dominant-baseline="central" font-size="10">Found='E' , Errormsg = "Unknown Error[...]"</text>
+<text x="555" y="261.5" text-anchor="middle" dominant-baseline="central" font-size="10">log.error + rs.updateRow()</text>
+<rect x="400" y="325" width="310" height="60" fill="#f8cecc" stroke="#b85450"/>
+<text x="555" y="348.5" text-anchor="middle" dominant-baseline="central" font-size="10">Flag='X' , Errormsg = "ไม่พบ FI DOC จาก Pm_Clear_</text>
+<text x="555" y="361.5" text-anchor="middle" dominant-baseline="central" font-size="10">Offline_2, billNo[..], amount[..]" → continue</text>
+<rect x="400" y="425" width="310" height="60" fill="#f8cecc" stroke="#b85450"/>
+<text x="555" y="448.5" text-anchor="middle" dominant-baseline="central" font-size="10">Flag='X' , Errormsg = "ไม่พบ FI Year จาก Pm_Clear_</text>
+<text x="555" y="461.5" text-anchor="middle" dominant-baseline="central" font-size="10">Offline_2, billNo[..], amount[..]" → continue</text>
+<rect x="400" y="725" width="310" height="60" fill="#f8cecc" stroke="#b85450"/>
+<text x="555" y="748.5" text-anchor="middle" dominant-baseline="central" font-size="10">Found='E' , Errormsg = ข้อความจาก SAP</text>
+<text x="555" y="761.5" text-anchor="middle" dominant-baseline="central" font-size="10">(JCO.AbapException / CallSapException / อื่น ๆ)</text>
+<rect x="400" y="825" width="310" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="555" y="850" text-anchor="middle" dominant-baseline="central" font-size="10">Found = 'N' (SAP ไม่คืน Line Item)</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์แก้ไขได้: <code>AutoProcessCheckFiDocClearOffline_SA_validation.svg</code> &mdash; กล่องสีแดงคือรายการที่ถูก mark เป็นข้อผิดพลาดแล้วข้ามไปรายการถัดไป (ไม่มีกรณีใดที่ทำให้ batch หยุดกลางลูป)</p>
+
+      <h3>8.3 Sequence (Batch &harr; DB &harr; SAP &harr; Log)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1365" height="830" viewBox="0 0 1365 830" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1365&quot; pageHeight=&quot;830&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;L1&quot; value=&quot;Scheduler / OS&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;25&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L2&quot; value=&quot;AutoProcessCheckFiDoc&amp;lt;br&amp;gt;ClearOffline (Batch)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;255&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L3&quot; value=&quot;Oracle DB&amp;lt;br&amp;gt;PM_CLEAR_OFFLINE_2&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;485&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L4&quot; value=&quot;ProxyProcessSapBean&amp;lt;br&amp;gt;(JCO)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;705&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L5&quot; value=&quot;SAP&amp;lt;br&amp;gt;BAPI_ZGL_I_003&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;925&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L6&quot; value=&quot;Log (log4j)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1135&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;loop1&quot; value=&quot;loop : ทุกรายการที่ found='Y'&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#8a98a8;verticalAlign=top;align=left;fontSize=11;fontColor=#5b6b7b;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;90&quot; y=&quot;302&quot; width=&quot;1200&quot; height=&quot;382&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;1. สั่งรัน java nha.process.auto.AutoProcessCheckFiDocClearOffline (ไม่มี argument)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L1&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;2. getJDBCConnection() — resources/AutoProcess.properties&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;3. SELECT Fidoc, Fiyear, Amount, Bill_No, ... , Found FROM Pm_Clear_Offline_2 WHERE found='Y' ORDER BY Bill_No&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m4&quot; value=&quot;4. ResultSet (TYPE_FORWARD_ONLY, CONCUR_UPDATABLE)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m5&quot; value=&quot;5. connectSap() — เปิด JCO pool ครั้งเดียว ใช้ซ้ำทุกรายการ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m6&quot; value=&quot;6. log.info &amp;quot;PM2P030 รายการที่[i], BillNo[...]&amp;quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m7&quot; value=&quot;7. (VR-02 / VR-03 ไม่มี Fidoc หรือ Fiyear) Flag='X' + Errormsg + updateRow() → ข้ามไปรายการถัดไป&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m8&quot; value=&quot;8. executeSap(BapiZglI003BapiBean)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m9&quot; value=&quot;9. BAPI_ZGL_I_003 : COMPANYCODE=1000, DOC_NO=Fidoc, FISC_YEAR=Fiyear, GL_ACCOUNT=0001172009, KEYDATE&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m10&quot; value=&quot;10. LINEITEMS (HKONT, LC_AMOUNT, REF_KEY_1, ...) + RETURN&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L5&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m11&quot; value=&quot;11. LineitemsTableBean.getReturnRowList()&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m12&quot; value=&quot;12. Found='Y' (มี Line Item) หรือ 'N' (ไม่มี) , Last_Date = now , rs.updateRow() — commit ทันที&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m13&quot; value=&quot;13. (VR-04/05/06) log.error(message) ของ SAP หรือ Unknown Error&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m14&quot; value=&quot;14. Found='E' + Errormsg + rs.updateRow()&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m15&quot; value=&quot;15. close ResultSet / Statement / Connection&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m16&quot; value=&quot;16. disConnectSap() → JCO.releaseClient (ละเว้น exception)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="1365" height="830" fill="#ffffff"/>
+<path d="M120,72 L120,800" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M350,72 L350,800" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M580,72 L580,800" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M800,72 L800,800" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M1020,72 L1020,800" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M1230,72 L1230,800" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M120,115 L350,115" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,157 L580,157" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,199 L580,199" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M580,241 L350,241" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M350,283 L800,283" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,325 L1230,325" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,367 L580,367" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,409 L800,409" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M800,451 L1020,451" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M1020,493 L800,493" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M800,535 L350,535" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M350,577 L580,577" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,619 L1230,619" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,661 L580,661" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,705 L580,705" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M350,747 L800,747" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<text x="235" y="107" text-anchor="middle" font-size="10" fill="#1f2d3d">1. สั่งรัน java nha.process.auto.AutoProcessCheckFiDocClearOffline (ไม่มี argument)</text>
+<text x="465" y="149" text-anchor="middle" font-size="10" fill="#1f2d3d">2. getJDBCConnection() — resources/AutoProcess.properties</text>
+<text x="465" y="191" text-anchor="middle" font-size="10" fill="#1f2d3d">3. SELECT Fidoc, Fiyear, Amount, Bill_No, ... , Found FROM Pm_Clear_Offline_2 WHERE found='Y' ORDER BY Bill_No</text>
+<text x="465" y="233" text-anchor="middle" font-size="10" fill="#1f2d3d">4. ResultSet (TYPE_FORWARD_ONLY, CONCUR_UPDATABLE)</text>
+<text x="575" y="275" text-anchor="middle" font-size="10" fill="#1f2d3d">5. connectSap() — เปิด JCO pool ครั้งเดียว ใช้ซ้ำทุกรายการ</text>
+<text x="790" y="317" text-anchor="middle" font-size="10" fill="#1f2d3d">6. log.info "PM2P030 รายการที่[i], BillNo[...]"</text>
+<text x="465" y="359" text-anchor="middle" font-size="10" fill="#1f2d3d">7. (VR-02 / VR-03 ไม่มี Fidoc หรือ Fiyear) Flag='X' + Errormsg + updateRow() → ข้ามไปรายการถัดไป</text>
+<text x="575" y="401" text-anchor="middle" font-size="10" fill="#1f2d3d">8. executeSap(BapiZglI003BapiBean)</text>
+<text x="910" y="430" text-anchor="middle" font-size="10" fill="#1f2d3d">9. BAPI_ZGL_I_003 : COMPANYCODE=1000, DOC_NO=Fidoc,</text>
+<text x="910" y="443" text-anchor="middle" font-size="10" fill="#1f2d3d">FISC_YEAR=Fiyear, GL_ACCOUNT=0001172009, KEYDATE</text>
+<text x="910" y="485" text-anchor="middle" font-size="10" fill="#1f2d3d">10. LINEITEMS (HKONT, LC_AMOUNT, REF_KEY_1, ...) + RETURN</text>
+<text x="575" y="527" text-anchor="middle" font-size="10" fill="#1f2d3d">11. LineitemsTableBean.getReturnRowList()</text>
+<text x="465" y="569" text-anchor="middle" font-size="10" fill="#1f2d3d">12. Found='Y' (มี Line Item) หรือ 'N' (ไม่มี) , Last_Date = now , rs.updateRow() — commit ทันที</text>
+<text x="790" y="611" text-anchor="middle" font-size="10" fill="#1f2d3d">13. (VR-04/05/06) log.error(message) ของ SAP หรือ Unknown Error</text>
+<text x="465" y="653" text-anchor="middle" font-size="10" fill="#1f2d3d">14. Found='E' + Errormsg + rs.updateRow()</text>
+<text x="465" y="697" text-anchor="middle" font-size="10" fill="#1f2d3d">15. close ResultSet / Statement / Connection</text>
+<text x="575" y="739" text-anchor="middle" font-size="10" fill="#1f2d3d">16. disConnectSap() → JCO.releaseClient (ละเว้น exception)</text>
+<rect x="25" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="120" y="46" text-anchor="middle" dominant-baseline="central" font-size="11">Scheduler / OS</text>
+<rect x="255" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="350" y="39.5" text-anchor="middle" dominant-baseline="central" font-size="11">AutoProcessCheckFiDoc</text>
+<text x="350" y="52.5" text-anchor="middle" dominant-baseline="central" font-size="11">ClearOffline (Batch)</text>
+<rect x="485" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="580" y="39.5" text-anchor="middle" dominant-baseline="central" font-size="11">Oracle DB</text>
+<text x="580" y="52.5" text-anchor="middle" dominant-baseline="central" font-size="11">PM_CLEAR_OFFLINE_2</text>
+<rect x="705" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="800" y="39.5" text-anchor="middle" dominant-baseline="central" font-size="11">ProxyProcessSapBean</text>
+<text x="800" y="52.5" text-anchor="middle" dominant-baseline="central" font-size="11">(JCO)</text>
+<rect x="925" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1020" y="39.5" text-anchor="middle" dominant-baseline="central" font-size="11">SAP</text>
+<text x="1020" y="52.5" text-anchor="middle" dominant-baseline="central" font-size="11">BAPI_ZGL_I_003</text>
+<rect x="1135" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1230" y="46" text-anchor="middle" dominant-baseline="central" font-size="11">Log (log4j)</text>
+<rect x="90" y="302" width="1200" height="382" fill="none" stroke="#8a98a8" stroke-dasharray="6 4"/>
+<rect x="90" y="302" width="200" height="20" fill="#eef2f6" stroke="#8a98a8"/>
+<text x="98" y="316" font-size="11" fill="#5b6b7b">loop : ทุกรายการที่ found='Y'</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์แก้ไขได้: <code>AutoProcessCheckFiDocClearOffline_SA_sequence.svg</code> &mdash; ข้อความหมายเลข 6-14 อยู่ภายใน loop ที่วนทุกรายการที่ <code>found='Y'</code></p>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case &nbsp;|&nbsp; ช่อง Covers อ้างกลับไปยัง BR-/VR- ที่ทดสอบ</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:74px">ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>ขั้นตอน</th><th>ผลลัพธ์ที่คาดหวัง</th><th style="width:70px">ชนิด</th><th style="width:110px">Covers</th></tr>
+
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+          <td>ตรวจสอบสำเร็จ พบรายการค้างในบัญชีพัก (happy path)</td>
+          <td>มีแถวใน <code>PM_CLEAR_OFFLINE_2</code> ที่ <code>FOUND='Y'</code>, มี <code>FIDOC</code> และ <code>FIYEAR</code> ที่มีอยู่จริงใน SAP และยังมี Line Item ในบัญชี <code>0001172009</code></td>
+          <td>รัน <code>java nha.process.auto.AutoProcessCheckFiDocClearOffline</code></td>
+          <td>แถวนั้นได้ <code>FOUND='Y'</code>, <code>LAST_DATE</code> = เวลาที่รัน, <code>ERRORMSG</code> ไม่ถูกแก้ ; log มีบรรทัด <code>PM2P030 รายการที่[1], BillNo[...]</code></td>
+          <td>Positive</td><td>BR-02, BR-04, BR-05, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+          <td>ตรวจสอบสำเร็จ แต่ไม่พบรายการค้าง</td>
+          <td>แถวที่ <code>FIDOC</code>/<code>FIYEAR</code> ชี้ไปยังเอกสารที่ถูกล้างบัญชีพักไปแล้ว (SAP ไม่คืน Line Item ของ <code>0001172009</code>)</td>
+          <td>รัน batch</td>
+          <td>แถวนั้นได้ <code>FOUND='N'</code> และ <code>LAST_DATE</code> ถูกปรับปรุง ; ไม่มี error ใน log</td>
+          <td>Positive</td><td>BR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+          <td>ข้อมูลไม่มีเลขที่เอกสาร FI</td>
+          <td>แถวที่ <code>FOUND='Y'</code> แต่ <code>FIDOC</code> เป็น null หรือช่องว่าง</td>
+          <td>รัน batch แล้วตรวจแถวนั้นและ log</td>
+          <td><code>FLAG='X'</code>, <code>ERRORMSG</code> = <code>ไม่พบ FI DOC จาก Pm_Clear_Offline_2, billNo[...], amount[...]</code> (จำนวนเงินแสดงทศนิยม 2 ตำแหน่ง), <code>LAST_DATE</code> ถูกปรับปรุง, <strong><code>FOUND</code> ยังเป็น <code>'Y'</code></strong> ; ไม่มีการเรียก SAP ; log ระดับ WARN</td>
+          <td>Negative</td><td>VR-02, BR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+          <td>ข้อมูลไม่มีปีบัญชี</td>
+          <td>แถวที่ <code>FOUND='Y'</code>, มี <code>FIDOC</code> แต่ <code>FIYEAR</code> ว่าง</td>
+          <td>รัน batch</td>
+          <td><code>FLAG='X'</code>, <code>ERRORMSG</code> = <code>ไม่พบ FI Year จาก Pm_Clear_Offline_2, billNo[...], amount[...]</code>, <code>FOUND</code> ไม่เปลี่ยน</td>
+          <td>Negative</td><td>VR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+          <td>SAP ตอบกลับเป็น ABAP Exception</td>
+          <td>แถวที่ <code>FIDOC</code>/<code>FIYEAR</code> ทำให้ BAPI เกิด exception ฝั่ง SAP (เช่น ปีบัญชีไม่ถูกต้อง)</td>
+          <td>รัน batch แล้วตรวจแถวและ log</td>
+          <td><code>FOUND='E'</code>, <code>ERRORMSG</code> = ข้อความที่ SAP ส่งกลับ, <code>LAST_DATE</code> ถูกปรับปรุง ; <strong>batch ไม่หยุด</strong> ประมวลผลรายการถัดไปต่อ</td>
+          <td>Negative</td><td>VR-04, BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+          <td>SAP ตอบ RETURN type <code>E</code>/<code>A</code> (CallSapException)</td>
+          <td>เอกสารถูกล็อกโดยผู้ใช้อื่น หรือสิทธิ์ไม่พอ</td>
+          <td>รัน batch ระหว่างที่เอกสารถูกล็อก</td>
+          <td>ระบบ retry ภายใน <code>executeSap()</code> สูงสุด 2 ครั้ง ; ถ้ายังไม่ผ่าน &rarr; <code>FOUND='E'</code> + ข้อความจาก SAP ; batch ไปรายการถัดไป</td>
+          <td>Negative</td><td>VR-05, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+          <td>ข้อผิดพลาดอื่นระหว่างประมวลผลรายการ</td>
+          <td>จำลองข้อผิดพลาด เช่น ปิด network ระหว่างลูป หรือทำให้ <code>updateRow()</code> ล้มเหลว</td>
+          <td>รัน batch แล้วตรวจ log และแถวที่ค้าง</td>
+          <td><code>FOUND='E'</code>, <code>ERRORMSG</code> ขึ้นต้นด้วย <code>Unknown Error[</code> ; batch ไปรายการถัดไป ไม่หยุดทั้งรอบ</td>
+          <td>Negative</td><td>VR-06, BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+          <td>บันทึกสถานะ error ไม่สำเร็จ (error ซ้อน error)</td>
+          <td>ทำให้ข้อความ error ยาวเกิน <code>ERRORMSG VARCHAR2(200)</code> (เช่น SAP ส่งข้อความยาว)</td>
+          <td>รัน batch แล้วตรวจ log และแถวนั้น</td>
+          <td>log มีบรรทัด <code>Error in an error.</code> ; <strong>แถวไม่ถูก mark</strong> (ค่าคงเดิม) และจะถูกเลือกขึ้นมาใหม่ในการรันรอบถัดไป</td>
+          <td>Negative</td><td>VR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+          <td>เชื่อมต่อ SAP หรือฐานข้อมูลไม่ได้</td>
+          <td>ตั้ง <code>connectSap.properties</code> ให้ชี้ IP ที่ไม่มีอยู่ (หรือปิดฐานข้อมูล)</td>
+          <td>รัน batch</td>
+          <td>ไม่มีแถวใดถูกปรับปรุงเลย ; log มี <code>log.error</code> ของ exception ; process จบโดยไม่มีข้อความสรุปและ <strong>exit code ปกติ</strong></td>
+          <td>Negative</td><td>VR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+          <td>ค่า <code>KEYDATE</code> ที่ส่งให้ SAP</td>
+          <td>ตั้งวันที่ระบบเป็น 10/09/2026 และเปิด trace ของ BAPI (หรือดูตาราง log ของ SAP)</td>
+          <td>รัน batch แล้วตรวจ input ที่ส่งไป <code>BAPI_ZGL_I_003</code></td>
+          <td><code>KEYDATE</code> = <code>01/10/2026</code> (วันที่ 1 ของเดือนถัดไป) และ <code>COMPANYCODE=1000</code>, <code>GL_ACCOUNT=0001172009</code> เสมอ</td>
+          <td>Positive</td><td>BR-03, BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+          <td><code>LAST_DATE</code> ของทุกแถวในรอบเดียวกันเท่ากัน</td>
+          <td>มีอย่างน้อย 3 แถวที่ <code>FOUND='Y'</code> และ batch ใช้เวลาประมวลผลเกิน 1 วินาที</td>
+          <td>รัน batch แล้ว query <code>SELECT DISTINCT LAST_DATE</code> ของแถวที่ถูกแตะ</td>
+          <td>ได้ค่า <code>LAST_DATE</code> เพียงค่าเดียว (คำนวณครั้งเดียวก่อนเข้าลูป) และเศษวินาทีเป็น <code>.0</code></td>
+          <td>Positive</td><td>BR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+          <td>แถวที่ถูก mark <code>FLAG='X'</code> ถูกประมวลผลซ้ำในรอบถัดไป</td>
+          <td>ใช้แถวจาก TC-03 (ยังไม่แก้ข้อมูล <code>FIDOC</code>)</td>
+          <td>รัน batch ซ้ำอีกครั้ง</td>
+          <td>แถวเดิมถูกเลือกขึ้นมาอีก (เพราะ <code>FOUND</code> ยังเป็น <code>'Y'</code>) และได้ <code>FLAG='X'</code> กับข้อความเดิมอีกครั้ง โดย <code>LAST_DATE</code> เปลี่ยนเป็นเวลารอบใหม่</td>
+          <td>Negative</td><td>BR-07, VR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+          <td>ไม่มีรายการเข้าเงื่อนไข</td>
+          <td>ไม่มีแถวใดที่ <code>FOUND='Y'</code></td>
+          <td>รัน batch</td>
+          <td>ไม่มีการเรียก SAP รายรายการ, ไม่มี log <code>PM2P030 รายการที่...</code>, ไม่มีข้อความแจ้งเตือน และ batch จบตามปกติ</td>
+          <td>Positive</td><td>BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-14</span></td>
+          <td>Argument ไม่มีผลต่อการทำงาน</td>
+          <td>ข้อมูลชุดเดียวกับ TC-01</td>
+          <td>รัน batch 2 ครั้ง: ครั้งแรกไม่ใส่ argument ครั้งที่สองใส่ <code>1 2 3</code></td>
+          <td>ผลลัพธ์เหมือนกันทุกประการ ไม่มี error เรื่อง argument</td>
+          <td>Positive</td><td>BR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-15</span></td>
+          <td>ไม่มีการบันทึกลง <code>PM_CLEAR_OFFLINE_2_B003</code></td>
+          <td>นับจำนวนแถวของ <code>PM_CLEAR_OFFLINE_2_B003</code> ก่อนรัน</td>
+          <td>รัน batch ให้มีรายการที่ได้ <code>FOUND='Y'</code> อย่างน้อย 1 รายการ แล้วนับใหม่</td>
+          <td>จำนวนแถวเท่าเดิม (โค้ดที่ insert ถูก comment ไว้)</td>
+          <td>Positive</td><td>BR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-16</span></td>
+          <td>Auto-commit: หยุด batch กลางคันแล้วข้อมูลที่ทำไปแล้วยังอยู่</td>
+          <td>มีรายการเข้าเงื่อนไขจำนวนมาก (เช่น 100 รายการ)</td>
+          <td>รัน batch แล้ว kill process ระหว่างประมวลผลรายการที่ ~50</td>
+          <td>รายการที่ประมวลผลไปแล้วมี <code>FOUND</code>/<code>LAST_DATE</code> ใหม่ค้างอยู่ (ไม่ rollback) ; รันใหม่แล้วประมวลผลต่อได้โดยไม่ต้องล้างข้อมูล</td>
+          <td>Positive</td><td>BR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-17</span></td>
+          <td>เงื่อนไขการคัดเลือกข้อมูลถูกต้อง</td>
+          <td>เตรียมแถวที่ <code>FOUND</code> เป็น <code>'N'</code>, <code>'E'</code> และ null อย่างละ 1 แถว</td>
+          <td>รัน batch แล้วตรวจ <code>LAST_DATE</code> ของแถวเหล่านั้น</td>
+          <td>ทั้ง 3 แถวไม่ถูกแตะ (<code>LAST_DATE</code> ค่าเดิม) เพราะ SQL คัดเฉพาะ <code>found='Y'</code></td>
+          <td>Positive</td><td>BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-18</span></td>
+          <td>เชื่อมต่อ SAP ครั้งเดียวต่อการรัน 1 รอบ</td>
+          <td>มีรายการเข้าเงื่อนไขหลายรายการ และเปิด log ของ JCO</td>
+          <td>รัน batch แล้วนับจำนวนครั้งของการ <code>getClient</code>/<code>releaseClient</code></td>
+          <td>เชื่อมต่อ 1 ครั้งก่อนลูป และคืน client 1 ครั้งตอนจบ ไม่ใช่ต่อรายการ</td>
+          <td>Positive</td><td>BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-19</span></td>
+          <td>ค่า <code>AMOUNT</code> ไม่สามารถ <code>setScale(2)</code> ได้</td>
+          <td>ต้องทดสอบระดับ unit test โดย mock <code>rs.getBigDecimal("Amount")</code> ให้คืน <code>null</code> หรือค่าที่มีทศนิยม 3 ตำแหน่ง &mdash; <strong>สร้างจากข้อมูลจริงไม่ได้</strong> เพราะ schema กำหนด <code>AMOUNT NUMBER(14,2) not null</code></td>
+          <td>เรียกตรรกะประมวลผล 1 รายการด้วยค่าที่ mock ไว้</td>
+          <td>เกิด <code>NullPointerException</code> หรือ <code>ArithmeticException</code> &rarr; ถูกจับที่ <code>catch(Exception)</code> &rarr; <code>FOUND='E'</code>, <code>ERRORMSG</code> ขึ้นต้นด้วย <code>Unknown Error[</code> ; ไม่มีการเรียก SAP สำหรับรายการนั้น</td>
+          <td>Negative</td><td>VR-01, BR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-20</span></td>
+          <td>ปิดการเชื่อมต่อ SAP ไม่สำเร็จตอนจบงาน</td>
+          <td>mock ให้ <code>disConnectSap()</code> โยน exception (เช่น SAP ตัด session ระหว่างรัน)</td>
+          <td>รัน batch จนประมวลผลครบทุกรายการ แล้วตรวจ log และข้อมูล</td>
+          <td>ไม่มีข้อความใดใน log (block <code>catch</code> ว่าง) ; batch จบตามปกติ ; ข้อมูลที่ <code>updateRow()</code> ไปแล้วยังอยู่ครบ</td>
+          <td>Negative</td><td>VR-09, BR-09</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+      <p><strong>ประเด็นที่ต้องยืนยันกับผู้ใช้งาน / ฝ่าย IT ก่อนพัฒนาระบบใหม่</strong></p>
+      <ol>
+        <li><strong>ชื่อโปรแกรมภาษาไทย</strong> &mdash; class นี้<strong>ไม่มี comment หัวไฟล์</strong> (ไม่มี Title/Description ต่างจาก <code>AutoProcessDue</code>) ชื่อไทยในเอกสารฉบับนี้ตั้งจากพฤติกรรมของโค้ดและเมนู <code>ล้างบัญชีพัก</code> (<code>PM2P030</code>) ขอให้ยืนยันชื่อที่ต้องการใช้จริง</li>
+        <li><strong>เงื่อนไขการคัดเลือกข้อมูล <code>Where found='Y'</code></strong> &mdash; ในโค้ดมีเงื่อนไข <code>Where</code> อีก 5 บรรทัดที่ถูก comment ไว้ (รวมถึงบรรทัดที่ระบุ <code>bill_no='000000001625'</code> ซึ่งเป็นการทดสอบรายการเดียว) แสดงว่าเงื่อนไขนี้ถูกแก้ไปมาระหว่างการใช้งานจริง <strong>ต้องยืนยันว่าเงื่อนไขที่ต้องการในระบบใหม่คือ <code>found='Y'</code> จริงหรือไม่</strong> (ดู Appendix A.1)</li>
+        <li><strong>ตาราง <code>PM_CLEAR_OFFLINE_2_B003</code></strong> &mdash; โค้ดที่ insert (<code>insertLineItemFrom011ToPmClearOffline</code>) ถูก comment ที่จุดเรียกใช้ และตรวจทั้ง source tree แล้วไม่มี class ใดอ่านหรือเขียนตารางนี้ ต้องยืนยันว่าระบบใหม่<strong>ต้องเก็บ Line Item ที่ได้จาก BAPI หรือไม่</strong> (ถ้าต้อง ให้เปิดใช้ตรรกะตาม Appendix A.3-A.5) <span class="mismatch">ข้อควรระวัง</span>: โค้ดเดิมผูกค่า <code>TERM</code> เป็น String จาก SAP field <code>REF_KEY_1</code> แต่คอลัมน์เป็น <code>NUMBER(4)</code> ถ้าเปิดใช้ต้องแปลง/ตรวจค่าก่อน มิฉะนั้นเกิด <code>ORA-01722</code> หรือ <code>ORA-01438</code></li>
+        <li><strong>ขนาดคอลัมน์ <code>ERRORMSG VARCHAR2(200)</code></strong> <span class="mismatch">(ความเสี่ยงจริง)</span> &mdash; ข้อความ error จาก SAP หรือ <code>Unknown Error[...]</code> อาจยาวเกิน 200 ตัวอักษร ทำให้ <code>updateRow()</code> ล้มเหลว (<code>ORA-12899</code>) และตกไปที่ <code>Error in an error.</code> (VR-07) ซึ่งทำให้แถวไม่ถูก mark เลย &mdash; ระบบใหม่ควรตัดข้อความให้พอดีหรือขยายขนาดคอลัมน์ (ต้องขออนุมัติเปลี่ยน schema)</li>
+        <li><strong>เส้นทาง <code>FLAG='X'</code> ไม่ได้แก้ <code>FOUND</code></strong> &mdash; รายการที่ไม่มี <code>FIDOC</code>/<code>FIYEAR</code> จะถูกเลือกขึ้นมาประมวลผลซ้ำทุกครั้งที่รัน batch (วนซ้ำไม่รู้จบ) ต้องยืนยันว่านี่คือพฤติกรรมที่ต้องการ หรือระบบใหม่ควรตั้งค่าอื่น (เช่น <code>FOUND='X'</code>) เพื่อตัดออกจากรอบถัดไป</li>
+        <li><strong>ตารางเวลาการรัน (Scheduler)</strong> &mdash; ค้นทั้ง reference project แล้ว<strong>ไม่พบไฟล์ script / config ใดอ้างถึง class นี้</strong> (พบเฉพาะไฟล์ source และ class ที่ compile แล้ว) และไม่ปรากฏในไฟล์สรุปการรันจริง <code>CL_AUTO_PROCESS_LOG_Job_Summary.xlsx</code> (มี 18 job) ซึ่งอธิบายได้ด้วย BR-13 คือ batch นี้ไม่เขียน <code>CL_AUTO_PROCESS_LOG</code> จึงไม่มีหลักฐานรอบการรันในฐานข้อมูล &mdash; ต้องขอข้อมูลจากฝ่าย IT ว่ารันด้วยอะไร ความถี่เท่าไร และรันก่อนหรือหลัง <code>AutoProcessPmClearOffline</code></li>
+        <li><strong>ที่มาของข้อมูลในตาราง <code>PM_CLEAR_OFFLINE_2</code></strong> &mdash; ไม่มีคำสั่ง <code>INSERT</code> ลงตารางนี้ในโค้ด Java ทั้งระบบ แสดงว่าข้อมูลถูกนำเข้าจากภายนอก (เช่น script ฝั่ง DB หรือการ import) ต้องยืนยันกระบวนการนำเข้าข้อมูลเพื่อออกแบบระบบใหม่ให้ครบวงจร</li>
+        <li><strong>สถานะการใช้งานของกระบวนการนี้</strong> &mdash; comment ของตารางใน schema ระบุว่า <code>ข้อมูลสำหรับล้างบัญชีพัก กรณีเอื้ออาทรขายใหม่ (ปัจจุบันไม่ได้ใช้งาน)</code> ต้องยืนยันว่ายังต้อง migrate batch นี้หรือไม่ ก่อนเริ่มพัฒนา</li>
+        <li><strong>ไม่มีการรายงานผลรอบการทำงาน</strong> &mdash; batch นี้ไม่เขียนไฟล์ error, ไม่บันทึก <code>CL_AUTO_PROCESS_LOG</code>, ตัวนับ <code>successCount</code> ไม่ถูกนำไปใช้ และเมื่อเกิดข้อผิดพลาดระดับ batch (VR-08) process ยังจบด้วย exit code ปกติ ทำให้ผู้ดูแลไม่ทราบว่ารอบนั้นล้มเหลว &mdash; ต้องยืนยันว่าระบบใหม่ต้องมี log สรุป/การแจ้งเตือนหรือไม่</li>
+        <li><strong>ค่าคงที่ <code>GL_ACCOUNT = 0001172009</code> และ <code>COMPANYCODE = 1000</code></strong> &mdash; กำหนดตายตัวในโค้ด ต้องยืนยันว่ายังใช้เลขบัญชีพักเดิม และควรย้ายไปเป็นค่า config ในระบบใหม่หรือไม่</li>
+        <li><strong>ค่า <code>KEYDATE</code> = วันที่ 1 ของเดือนถัดไป</strong> &mdash; เป็นวันที่ใช้ตัดยอด Line Item ฝั่ง SAP (ตัวแปรในโค้ดชื่อ <code>postingDateForBapiZarI001</code> ซึ่งเป็นชื่อที่ไม่ตรงกับ BAPI ที่เรียกจริง) ต้องยืนยันว่าเจตนาคือ &quot;ดูสถานะ ณ ต้นเดือนถัดไป&quot; จริง</li>
+        <li><strong>ความหมายของ <code>FOUND</code></strong> &mdash; schema อธิบายเพียง <code>Flag บอกว่าตรวจสอบพบข้อมูล</code> ส่วนค่า <code>'Y'</code>/<code>'N'</code>/<code>'E'</code> ถูกกำหนดโดย batch นี้เพียงตัวเดียว ควรยืนยันความหมายและระบุลงเอกสาร data dictionary ของระบบใหม่</li>
+        <li><strong>ตาราง <code>PM_CLEAR_OFFLINE_2_B003</code> ไม่มี comment ในฐานข้อมูล</strong> (ต่างจากตารางฝาแฝด <code>PM_CLEAR_OFFLINE_2_B011</code> ที่มีครบ) &mdash; ถ้าจะใช้งานต่อในระบบใหม่ ควรเพิ่ม comment ให้ตรงกัน</li>
+      </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th style="width:210px">Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>nha/process/auto/AutoProcessCheckFiDocClearOffline.java</code> (<code>main():210-213</code>, <code>autoProcess():88-208</code>)</td><td>class ไม่มี comment หัวไฟล์ &mdash; สรุปจากพฤติกรรมของโค้ด</td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td><td>ไฟล์เดียวกัน + <code>nha/process/utils/ProcessUtils.java</code>, <code>nha/proxy/ProxyProcessSapBean.java</code>, <code>nha/pm/action/query/utils/PMQueryUtils.java</code></td><td>ผู้เกี่ยวข้อง: DB, SAP, log4j, หน้าจอ <code>PM2P030</code></td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>resources/AutoProcess.properties</code>, <code>resources/connectSap.properties</code></td><td>ค่าเชื่อมต่อ DB / SAP</td></tr>
+        <tr><td>4. Input Parameters &amp; Configuration</td><td><code>AutoProcessCheckFiDocClearOffline.java:76-86, 102-115, 140-144</code> ; <code>NhaConstants.java:1069</code> ; <code>NhaDateTimeUtil.java:75</code> ; <code>ProcessUtils.java:80</code> ; <code>../nha-backend/db/existing_schema.sql</code></td><td>ไม่มี argument ; ค่าคงที่ + ค่าคำนวณ + config keys + DB cross-check</td></tr>
+        <tr><td>5. Business Rules</td><td><code>AutoProcessCheckFiDocClearOffline.java:88-208</code> ; <code>ProxyProcessSapBean.java:97, 914, 2672</code> ; <code>ProcessPmClearOfflineNewUtils.java</code>, <code>ProcessPmClearOfflineThread.java</code> (ความหมายของ <code>FLAG</code>)</td><td>BR-01 ถึง BR-14</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td><td><code>AutoProcessCheckFiDocClearOffline.java:115-136, 162-206</code></td><td>ข้อความ verbatim ทั้งหมดมาจากบรรทัดเหล่านี้</td></tr>
+        <tr><td>7. Process Flow / 8. Diagrams</td><td><code>AutoProcessCheckFiDocClearOffline.java:88-208</code> ; <code>bapi/zgl/i/i003/*</code></td><td>flow / validation / sequence สร้างจากลำดับโค้ดจริง</td></tr>
+        <tr><td>9. Test Scenarios</td><td>สรุปจาก Section 5 และ 6</td><td>ทุก TC อ้าง BR-/VR- ที่ครอบคลุม</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>เทียบโค้ดกับ <code>../nha-backend/db/existing_schema.sql</code> และผลการค้นทั้ง reference project</td><td>ประเด็นที่ต้องยืนยันกับผู้ใช้</td></tr>
+        <tr><td>Appendix A</td><td><code>AutoProcessCheckFiDocClearOffline.java:24-26, 76-86</code> ; <code>PMQueryUtils.java</code> ; <code>ProxyBapiZglI003BapiBean.java</code> + <code>bapi/zgl/i/i003/*</code></td><td>SQL verbatim + SAP integration</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดในภาคผนวกนี้คัดลอกแบบ verbatim จาก
+        <code>nhaWEB/src/nha/process/auto/AutoProcessCheckFiDocClearOffline.java</code> (บรรทัด 24-26 และ 76-86) และ
+        <code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code>
+        โดยจัดบรรทัด/ย่อหน้าใหม่เพื่อให้อ่านง่ายเท่านั้น &mdash; ชื่อตาราง ชื่อคอลัมน์ เงื่อนไข <code>WHERE</code> และตำแหน่ง <code>?</code> ไม่มีการเปลี่ยนแปลง
+        ระบบใหม่ยังไม่มี SQL ของตัวเอง เอกสารส่วนนี้จึงใช้เป็นฐานในการ map ไปเป็น MyBatis mapper</p>
+
+      <h3>A.1 SQL_PROCESS_PM_CLEAR_OFFLINE_2 &mdash; SELECT (คัดเลือกรายการที่จะตรวจสอบ)</h3>
+      <pre>Select Fidoc, Fiyear, Amount, Bill_No, Posting_Date, Bp_Code, Flag, Cust_Code, Return_Fidoc, Errormsg,
+       Mat_No, Last_Date, Return_Fiyear, Return_Posting_Date, Return_Doc_Date, Found
+From Pm_Clear_Offline_2 A
+Where found='Y'
+Order By Bill_No</pre>
+      <p class="note">ไม่มี bind parameter (<code>?</code>) &mdash; เป็น SQL คงที่ที่ประกอบจาก String constant
+        ; เปิดผ่าน <code>conn.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_UPDATABLE)</code> จึงใช้แก้ไขข้อมูลได้โดยตรง (ดู A.2)
+        ; alias <code>A</code> ประกาศไว้แต่ไม่ได้ถูกใช้</p>
+      <p class="note"><strong>บรรทัดที่ถูก comment ไว้ในโค้ดต้นฉบับ (verbatim &mdash; แสดงประวัติการแก้เงื่อนไขระหว่างใช้งานจริง):</strong></p>
+      <pre>//		"Where (Flag Is Null Or Flag NOT IN ('Y', 'B', '&gt;')) and bill_no='000000001625' " +
+//    "Where (Flag IN ('B', '&gt;')) " +
+//		"Where Flag IN ('B')  " +
+//    "Where (Flag Is Null Or Flag NOT IN ('Y', 'B', '&gt;')) " +
+//		" and (errormsg is null or errormsg not like '%ไม่ปรากฏเอกสาร%') " +
+//		" and found='Y' " +</pre>
+
+      <h3>A.2 การปรับปรุงข้อมูลรายรายการ &mdash; UPDATE ผ่าน updatable ResultSet (ไม่มีคำสั่ง SQL ในโค้ด)</h3>
+      <p class="note">โปรแกรม<strong>ไม่มีคำสั่ง <code>UPDATE</code> เป็นข้อความ SQL</strong> ทุกการเขียนทำผ่าน API ของ <code>ResultSet</code> แล้ว JDBC driver
+        แปลงเป็น <code>UPDATE ... WHERE ROWID = ?</code> ให้เอง ตัวอย่างโค้ดจริง (บรรทัด 121-124 และ 152-159):</p>
+      <pre>// กรณีข้อมูลไม่สมบูรณ์ (VR-02 / VR-03)
+rs.updateString("Flag", "X");
+rs.updateString("Errormsg", message);
+rs.updateTimestamp("Last_Date", now);
+rs.updateRow();
+
+// กรณีเรียก SAP สำเร็จ (BR-05)
+rs.updateString("Found", "N");   // หรือ "Y"
+rs.updateTimestamp("Last_Date", now);
+rs.updateRow();
+
+// กรณีเรียก SAP ไม่สำเร็จ (VR-04 / VR-05 / VR-06)
+rs.updateString("Found", "E");
+rs.updateString("Errormsg", message);
+rs.updateTimestamp("Last_Date", now);
+rs.updateRow();</pre>
+      <p class="note">เมื่อ migrate เป็น MyBatis ต้องเขียนเป็น <code>UPDATE PM_CLEAR_OFFLINE_2 SET ... WHERE BILL_NO = #{billNo}</code>
+        (<code>BILL_NO</code> เป็น Primary Key ตาม <code>existing_schema.sql.bak-2026-06-22</code>) โดยคอลัมน์ที่ต้องเขียนคือ
+        <code>FOUND</code>, <code>FLAG</code>, <code>ERRORMSG</code>, <code>LAST_DATE</code> เท่านั้น</p>
+
+      <h3>A.3 SQL_DELETE_PM_CLEAR_OFFLINE_2_B003_BY_BILL_NO &mdash; DELETE (ไม่ถูกเรียกใช้งาน)</h3>
+      <pre>Delete From Pm_Clear_Offline_2_B003 Where Bill_No=?</pre>
+      <p class="note">bind: <code>? 1</code> &rarr; <code>billNo</code> (<code>PM_CLEAR_OFFLINE_2.BILL_NO</code>)
+        &mdash; อยู่ใน <code>insertLineItemFrom011ToPmClearOffline()</code> ซึ่ง<strong>จุดเรียกใช้ถูก comment ไว้ (บรรทัด 155) จึงไม่ทำงานจริง</strong> (BR-12)</p>
+
+      <h3>A.4 SQL_SELECT_MAX_FROM_PM_CLEAR_OFFLINE_2_B003 &mdash; SELECT MAX (ไม่ถูกเรียกใช้งาน)</h3>
+      <pre>Select Max(Seq) From Pm_Clear_Offline_2_B003</pre>
+      <p class="note">ไม่มี bind parameter &mdash; ใช้หาเลขลำดับล่าสุดแล้ว <code>seq++</code> ก่อนบันทึกแถวใหม่ (running number ระดับตาราง ไม่ใช่ระดับ <code>Bill_No</code>)
+        ; <strong>ไม่ทำงานจริงด้วยเหตุผลเดียวกับ A.3</strong></p>
+
+      <h3>A.5 SQL_INSERT_PM_CLEAR_OFFLINE_2_B003 &mdash; INSERT (ไม่ถูกเรียกใช้งาน)</h3>
+      <pre>Insert Into Pm_Clear_Offline_2_B003 (Seq, Bill_No, Account_Code, Amount, Term) Values (?, ?, ?, ?, ?)</pre>
+      <p class="note">bind ตามลำดับ: <code>? 1</code> &rarr; <code>seq++</code> (จาก A.4) ; <code>? 2</code> &rarr; <code>billNo</code> ;
+        <code>? 3</code> &rarr; <code>lineitemsRowBean.getHkont()</code> (SAP field <code>HKONT</code> = รหัสบัญชี) ;
+        <code>? 4</code> &rarr; <code>lineitemsRowBean.getLcAmount()</code> (<code>LC_AMOUNT</code> = จำนวนเงินสกุลท้องถิ่น) ;
+        <code>? 5</code> &rarr; <code>lineitemsRowBean.getRefKey1()</code> (<code>REF_KEY_1</code> ถูกใช้เป็นเลขที่งวด <code>Term</code>)
+        &mdash; วนบันทึกทีละแถวของ <code>LINEITEMS</code> ; <strong>ไม่ทำงานจริง</strong> (BR-12)<br><span class="mismatch">mismatch</span> : <code>? 5</code> ผูกด้วย <code>pstmt.setString(...)</code> ขณะที่คอลัมน์ <code>TERM</code> เป็น <code>NUMBER(4)</code> &mdash; ถ้านำโค้ดนี้กลับมาใช้ต้องแปลงค่าก่อน (ดู Section 10 ข้อ 3)</p>
+
+      <h3>A.6 PMQueryUtils.SQL_QUERY_SUM_PM_CLEAR_OFFLINE_2 &mdash; SELECT (หน้าจอ PM2P030 ล้างบัญชีพัก, เพื่อประกอบความเข้าใจ)</h3>
+      <pre>Select Flag, Count(Bill_No) As Num From Pm_Clear_Offline_2 Group By Flag</pre>
+      <p class="note">ไม่มี bind parameter &mdash; ไม่ใช่ SQL ของ batch นี้ แต่เป็นหน้าจอที่ผู้ใช้ใช้ดูผลของข้อมูลชุดเดียวกัน
+        (นับจำนวนใบเสร็จแยกตาม <code>FLAG</code>) ; ปัจจุบันหน้าจอ<strong>ไม่ได้สรุปตามคอลัมน์ <code>FOUND</code></strong> ที่ batch นี้เขียน</p>
+
+      <h3>A.SAP SAP Integration</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>BAPI / RFC</th><th>เรียกเมื่อไร</th><th>Input (SAP field &rarr; ค่า)</th><th>Output ที่ใช้จริง</th><th>Method / Class ที่เรียก</th></tr>
+        <tr>
+          <td><code>BAPI_ZGL_I_003</code><br>(อ่านอย่างเดียว ไม่ post)</td>
+          <td>ทุกรายการที่ผ่าน VR-02 และ VR-03 (มีทั้ง <code>FIDOC</code> และ <code>FIYEAR</code>)</td>
+          <td><code>COMPANYCODE</code> &rarr; <code>"1000"</code> (<code>NhaConstants.NHA_COMPANY_CODE</code>)<br>
+              <code>DOC_NO</code> &rarr; <code>PM_CLEAR_OFFLINE_2.FIDOC</code><br>
+              <code>FISC_YEAR</code> &rarr; <code>PM_CLEAR_OFFLINE_2.FIYEAR</code><br>
+              <code>GL_ACCOUNT</code> &rarr; <code>"0001172009"</code> <code>//H0852 [บัญชีพัก-ลูกหนี้ไม่มีสัญญา]</code><br>
+              <code>KEYDATE</code> &rarr; วันที่ 1 ของเดือนถัดไป</td>
+          <td>ตาราง <code>LINEITEMS</code> &mdash; <strong>ใช้เพียงจำนวนแถว</strong> (<code>getReturnRowList().size()</code>) เพื่อกำหนด <code>FOUND='Y'</code>/<code>'N'</code> (BR-05)<br>
+              ตาราง <code>RETURN</code> (<code>TYPE</code>, <code>MESSAGE</code>) ถูกตรวจภายใน <code>ProxyProcessSapBean.executeSap()</code> &mdash; ถ้า <code>TYPE</code> เป็น <code>E</code>/<code>A</code> จะโยน <code>CallSapException</code> (VR-05)</td>
+          <td><code>AutoProcessCheckFiDocClearOffline.autoProcess():138-156</code><br>
+              ผ่าน <code>ProxyProcessSapBean.executeSap(BapiZglI003BapiBean)</code><br>
+              โครงสร้าง bean: <code>nha/proxy/ProxyBapiZglI003BapiBean.java</code>, package <code>bapi/zgl/i/i003/*</code></td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">โครงสร้างตาราง <code>LINEITEMS</code> ที่ระบบเดิมประกาศไว้ (SAP field): <code>LC_AMOUNT</code>, <code>DOC_DATE</code>, <code>REF_KEY_1</code>,
+        <code>BUS_AREA</code>, <code>TXT20</code>, <code>SP_GL_IND</code>, <code>REF_DOC_NO</code>, <code>FISC_YEAR</code>, <code>DB_CR_IND</code>, <code>DOC_NO</code>,
+        <code>REF_KEY_2</code>, <code>PSTNG_DATE</code>, <code>ITEM_NUM</code>, <code>HKONT</code>, <code>DUEDATE</code>, <code>ALLOC_NMBR</code>
+        &mdash; มีเพียง <code>HKONT</code>, <code>LC_AMOUNT</code>, <code>REF_KEY_1</code> ที่ถูกอ่าน และอ่านเฉพาะในโค้ดที่ถูก comment ไว้ (BR-12)
+        ; การเชื่อมต่อใช้ JCO client pool ตาม <code>connectSap.properties</code> โดยเปิดครั้งเดียวต่อรอบการรัน (BR-10)</p>
+
+      <div class="doc-footer">
+        AutoProcessCheckFiDocClearOffline &mdash; ตรวจสอบรายการค้างในบัญชีพักของใบเสร็จ (Check FI Doc Clear Offline) &middot; SA Document &middot; Version 1.0 &middot; 10/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

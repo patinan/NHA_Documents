@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM2I011 - ประมวลผลบอกเลิกสัญญา (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลบอกเลิกสัญญา</h1>
+      <p class="refid">Ref ID: DM2I011 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM2I011</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลบอกเลิกสัญญา</td></tr>
+        <tr><td>Module</td><td>DM</td></tr>
+        <tr><td>Program ID</td><td>DM2I011</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>21/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>21/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/dm/DM2I011.jsp</code> — entry page (กำหนด programID = DM2I011, popup template)</li>
+        <li><code>nhaWEB/WebContent/nha/dm/DM2I011frm.jsp</code> — body canvas (GUI prototype: ฟอร์มเงื่อนไข + ปุ่ม ประมวลผล/ยกเลิก)</li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> — ตาราง <code>DM_CANCEL_LOG</code> (ผลการประมวลผลบอกเลิก), <code>CL_BUSINESS_PLACE</code>, <code>CL_PROJECT</code></li>
+      </ul></div>
+      <div class="warn-box">
+        <strong>หมายเหตุสำคัญ:</strong> DM2I011 ในระบบเดิมเป็น <strong>หน้าจอ prototype (GUI mockup)</strong> เท่านั้น —
+        <code>DM2I011frm.jsp</code> เป็น HTML form ที่ยังไม่ได้ผูกกับ Struts (<strong>ไม่มี</strong> mapping ใน
+        <code>struts-config-dm.xml</code>, <strong>ไม่มี</strong> <code>DM2I011Action.java</code>, <strong>ไม่มี</strong>
+        QueryUtils ของจอนี้). ค่าในฟอร์มเป็นค่า hardcode ตัวอย่าง. เอกสารนี้บันทึกพฤติกรรมตามที่ปรากฏใน prototype
+        และ <strong>เจตนาเชิงธุรกิจ</strong> ที่อนุมานจาก schema ของตารางผลลัพธ์ <code>DM_CANCEL_LOG</code> — สิ่งที่ยังไม่
+        ปรากฏใน source ถูกบันทึกไว้ใน Section 10 เพื่อยืนยันกับผู้ใช้.
+      </div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>หน้าจอ <strong>DM2I011 "ประมวลผลบอกเลิกสัญญา"</strong> เป็นหน้าจอแบบ popup สำหรับ
+        <strong>สั่งประมวลผลบอกเลิกสัญญา (contract termination) แบบกลุ่ม (batch)</strong> โดยให้ผู้ใช้ระบุขอบเขตการ
+        ประมวลผลเป็น 3 เงื่อนไข ได้แก่ <strong>หน่วยงาน</strong> (สำนักงานเคหะชุมชน), <strong>โครงการ</strong>
+        (เลือกเฉพาะโครงการหรือ "ทุกโครงการ") และ <strong>ประจำเดือน/ปี</strong> ที่ต้องการประมวลผล แล้วกดปุ่ม
+        <strong>"ประมวลผล"</strong> เพื่อให้ระบบทำการบอกเลิกสัญญาทั้งหมดที่เข้าเงื่อนไข และบันทึกผลการประมวลผลลงตาราง
+        <code>DM_CANCEL_LOG</code> (ผลการประมวลผลบอกเลิก).</p>
+      <p>จอนี้อยู่ในกลุ่มงาน <strong>Debt Management (DM) — งานบอกเลิก/อายัดสัญญา</strong> ซึ่งทำงานเป็นรอบประจำเดือน
+        (process MMYYYY). เป็นจุด trigger ของกระบวนการ batch ที่อ่านสัญญาค้างชำระ/เข้าเงื่อนไขบอกเลิก แล้วส่งบอกเลิก
+        ผ่าน BAPI ไปยัง SAP (อ้างอิงจาก comment ของคอลัมน์ <code>DM_CANCEL_LOG.CANCEL_MESSAGE</code> = "message ที่
+        return จาก bapi").</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>ในระบบเดิมไม่มีการกำหนด role/permission เฉพาะของ DM2I011 (ไม่มี mapping ใน struts-config และไม่มี menu entry).
+        สามารถระบุได้เพียงคุณลักษณะของหน้าจอจาก JSP:</p>
+      <table>
+        <tr><th>รายการ</th><th>ค่า (จาก source)</th><th>หมายเหตุ</th></tr>
+        <tr><td>Program ID</td><td><code>DM2I011</code></td><td>กำหนดใน <code>DM2I011.jsp</code></td></tr>
+        <tr><td>Page type</td><td><code>pageType = "q"</code></td><td>หน้าค้นหา/สอบถาม (query) ตาม FWStandard</td></tr>
+        <tr><td>Page program</td><td><code>pageProgram = 1</code></td><td>ค่าจาก FWStandard</td></tr>
+        <tr><td>Template</td><td><code>Template-PopUp.jsp</code></td><td>เปิดเป็นหน้าต่าง popup</td></tr>
+        <tr><td>Actor (อนุมานเชิงธุรกิจ)</td><td>เจ้าหน้าที่บริหารหนี้ / เจ้าหน้าที่สำนักงานเคหะชุมชน</td><td>ผู้สั่งประมวลผลบอกเลิกประจำเดือน — รอยืนยัน (Section 10)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้เข้าสู่ระบบและเปิดหน้าจอ DM2I011 (popup) ได้.</li>
+        <li>ต้องมีข้อมูล <strong>หน่วยงาน</strong> ใน <code>CL_BUSINESS_PLACE</code> และ <strong>โครงการ</strong> ใน
+          <code>CL_PROJECT</code> เพื่อให้ LOV เลือกได้.</li>
+        <li>ต้องมีสัญญาที่เข้าเงื่อนไขบอกเลิกในเดือน/ปีที่ระบุ (จึงจะมีรายการให้ประมวลผล) — เงื่อนไขการเข้าข่ายบอกเลิก
+          ไม่ปรากฏใน source ของจอนี้ (รอยืนยัน Section 10).</li>
+        <li>ระบบต้องเชื่อมต่อ SAP/BAPI ได้ เพื่อส่งบอกเลิกสัญญา (อนุมานจาก <code>DM_CANCEL_LOG.CANCEL_MESSAGE</code>).</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+      <p class="note">ฟิลด์ทั้งหมดมาจาก <code>DM2I011frm.jsp</code> โดยตรง. ค่าในคอลัมน์ "Default" เป็นค่า hardcode ที่
+        ปรากฏใน prototype (mockup) ไม่ใช่ค่าจริงจาก backend. ชื่อ field ในฟอร์มเดิมเป็นชื่อ generic (textfield, textfield2…)
+        จึงระบุชื่อเชิงความหมายในวงเล็บ.</p>
+      <h3>4.1 เงื่อนไขการประมวลผล (Search / Filter)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน :</td><td>textfield (รหัสหน่วยงาน)</td><td>CL_BUSINESS_PLACE.BP_CODE</td><td>text</td>
+          <td>—</td><td>VARCHAR2(5)</td><td><span class="mismatch">mismatch</span></td>
+          <td><span class="required">Yes</span></td><td>LOV (รูป lov.gif)</td><td><code>00000001</code></td>
+          <td>editable</td><td>—</td><td>ค่า default 8 หลักใน mockup เกินขนาด BP_CODE(5) — เป็นค่าตัวอย่างของ prototype</td>
+        </tr>
+        <tr>
+          <td>หน่วยงาน : (ชื่อ)</td><td>textfield4 (ชื่อหน่วยงาน)</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td>
+          <td>—</td><td>VARCHAR2(100)</td><td>OK</td><td>—</td><td>auto จาก LOV</td>
+          <td>สำนักงานเคหะชุมชนร่มเกล้า</td><td>readonly</td><td>—</td><td>พื้นหลังเทา (style background #CCCCCC) — แสดงผลอย่างเดียว</td>
+        </tr>
+        <tr>
+          <td>โครงการ :</td><td>textfield2 (รหัสโครงการ)</td><td>CL_PROJECT.PROJ_ID</td><td>text</td>
+          <td>—</td><td>VARCHAR2(20)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>LOV (รูป lov.gif)</td><td><code>000000</code></td><td>editable</td>
+          <td><code>000000</code> = ทุกโครงการ</td><td>ค่า 000000 หมายถึงเลือกทุกโครงการในหน่วยงาน</td>
+        </tr>
+        <tr>
+          <td>โครงการ : (ชื่อ)</td><td>textfield5 (ชื่อโครงการ)</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td>
+          <td>—</td><td>VARCHAR2(200)</td><td>OK</td><td>—</td><td>auto จาก LOV</td>
+          <td>ทุกโครงการ</td><td>readonly</td><td>—</td><td>พื้นหลังเทา — แสดงผลอย่างเดียว</td>
+        </tr>
+        <tr>
+          <td>ประจำเดือน/ปี :</td><td>textfield3 (ประจำเดือน/ปี)</td><td>DM_CANCEL_LOG.PROCESS_MMYYYY</td><td>text</td>
+          <td>—</td><td>CHAR(6)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>manual</td><td><code>03/2548</code></td><td>editable</td>
+          <td>แสดง <code>MM/yyyy</code> (พ.ศ.) ↔ จัดเก็บ <code>yyyyMM</code> (ค.ศ.) ใน DB</td>
+          <td>รูปแบบหน้าจอ <code>03/2548</code> (พ.ศ.) แต่ DB เก็บ CHAR(6) yyyyMM — ต้องแปลงปี พ.ศ.→ค.ศ.</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">ไม่มีตารางผลลัพธ์ (result grid) ในหน้าจอ prototype — มีเพียงฟอร์มเงื่อนไขและปุ่ม. ผลการประมวลผล
+        จะถูกบันทึกลง <code>DM_CANCEL_LOG</code> ฝั่ง backend (ดู Section 5 / Section 10).</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>ขอบเขตการประมวลผลกำหนดด้วย 3 เงื่อนไข:</strong> หน่วยงาน +
+          โครงการ + ประจำเดือน/ปี. ระบบประมวลผลบอกเลิกเฉพาะสัญญาที่อยู่ในหน่วยงาน/โครงการ และรอบเดือนที่ระบุ.
+          (อ้างอิง <code>DM2I011frm.jsp</code> — ฟอร์มเงื่อนไข)</li>
+        <li><span class="tag tag-br">BR-02</span> <strong>"ทุกโครงการ":</strong> เมื่อรหัสโครงการเป็น <code>000000</code>
+          ระบบประมวลผลทุกโครงการในหน่วยงานที่เลือก (ค่า default ของ prototype = <code>000000</code> / "ทุกโครงการ").</li>
+        <li><span class="tag tag-br">BR-03</span> <strong>ประจำเดือน/ปี เป็น key ของรอบประมวลผล:</strong> ค่า
+          ประจำเดือน/ปี ตรงกับคอลัมน์ <code>PROCESS_MMYYYY</code> (CHAR(6), comment "เดือนปีที่ประมวลผลบอกเลิก")
+          ของตาราง <code>DM_CANCEL_LOG</code>. หน้าจอแสดงเป็น <code>MM/yyyy</code> ปี พ.ศ. ต้องแปลงเป็น <code>yyyyMM</code>
+          ปี ค.ศ. ก่อนบันทึก.</li>
+        <li><span class="tag tag-br">BR-04</span> <strong>บันทึกผลการประมวลผลราย contract ลง DM_CANCEL_LOG:</strong>
+          ตาราง <code>DM_CANCEL_LOG</code> (comment "ผลการประมวลผลเบิกเลิก") มี PK = (<code>PROCESS_DATE</code>,
+          <code>CONTRACT_ID</code>, <code>SEQ_NO</code>) และเก็บ <code>CANCEL_STATUS</code> (CHAR; comment "E=error,
+          S=success"), <code>CANCEL_MESSAGE</code> (VARCHAR2(255); message ที่ return จาก bapi), <code>USER_ID</code>,
+          <code>SEQ_NO</code> (comment "ครั้งที่ประมวลผลบอกเลิก"). กล่าวคือ ผลแต่ละสัญญาถูก log พร้อมสถานะ
+          สำเร็จ/ผิดพลาด และ SEQ_NO เพิ่มขึ้นทุกครั้งที่ประมวลผลซ้ำ. (อ้างอิง schema <code>DM_CANCEL_LOG</code>)</li>
+        <li><span class="tag tag-br">BR-05</span> <strong>สถานะอ่านจากค่า flag ไม่ใช่คอลัมน์ status เดี่ยว
+          (status code-logic):</strong> ระบบเดิมไม่มีคอลัมน์ "สถานะ" รวมของการประมวลผล แต่สะท้อนสถานะจากค่า
+          <code>DM_CANCEL_LOG.CANCEL_STATUS</code> โดยตรง — <code>S</code> = สำเร็จ, <code>E</code> = ผิดพลาด
+          (ดูข้อความใน <code>CANCEL_MESSAGE</code>). การมีแถวใน <code>DM_CANCEL_LOG</code> สำหรับสัญญา+รอบหนึ่ง
+          หมายถึงสัญญานั้นถูกประมวลผลบอกเลิกในรอบนั้นแล้ว.</li>
+        <li><span class="tag tag-br">BR-06</span> <strong>UI control:</strong> ฟิลด์ชื่อหน่วยงาน (textfield4) และชื่อ
+          โครงการ (textfield5) เป็นช่อง readonly พื้นหลังเทา (<code>background-color:#CCCCCC</code>) — แสดงผลที่ได้จาก
+          การเลือก LOV ของรหัสที่คู่กัน ไม่ให้พิมพ์เอง. ส่วนรหัสหน่วยงาน/รหัสโครงการเลือกผ่านปุ่มรูป <code>lov.gif</code>.
+          ปุ่ม <strong>"ยกเลิก"</strong> เรียก <code>closethiswindow()</code> = <code>window.close()</code> เพื่อปิด popup.</li>
+      </ul>
+      <div class="warn-box">
+        <strong>ขอบเขตที่ตรวจสอบได้จาก source:</strong> BR-01, BR-02, BR-06 ตรวจสอบได้จาก <code>DM2I011frm.jsp</code>
+        โดยตรง. BR-03, BR-04, BR-05 อนุมานจาก schema ของ <code>DM_CANCEL_LOG</code> (ตารางผลลัพธ์ที่ชื่อและ comment
+        ตรงกับงาน "ประมวลผลบอกเลิก") — <strong>ตรรกะการประมวลผลจริง (อ่านสัญญาเข้าเงื่อนไข / loop / เรียก BAPI) ไม่มี
+        Action/QueryUtils ในระบบเดิมของจอนี้</strong> จึงต้องยืนยันรายละเอียดกับผู้ใช้ (Section 10).
+      </div>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <p class="note">DM2I011frm.jsp (prototype) <strong>ไม่มี JavaScript validateForm()</strong> และปุ่ม "ประมวลผล"
+        ยังไม่มี onclick handler ที่ผูก validation. กฎด้านล่างเป็นกฎ <strong>ที่จำเป็นเชิงธุรกิจ</strong> (mandatory ของ
+        เงื่อนไขประมวลผล) ที่ต้องมีในระบบใหม่ — ข้อความ error ระบบเดิมไม่ได้ให้ไว้ จึงเสนอข้อความตามมาตรฐานและให้ยืนยัน.</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Rule</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (เสนอ — รอยืนยัน)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td><td>หน่วยงาน</td><td>ต้องระบุ (required)</td>
+          <td><code>กรุณาระบุหน่วยงาน</code></td><td>กดปุ่ม ประมวลผล</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td><td>โครงการ</td><td>ต้องระบุ (required; <code>000000</code> = ทุกโครงการ ถือว่าผ่าน)</td>
+          <td><code>กรุณาระบุโครงการ</code></td><td>กดปุ่ม ประมวลผล</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td><td>ประจำเดือน/ปี</td><td>ต้องระบุ และอยู่ในรูปแบบ <code>MM/yyyy</code> (เดือน 01–12, ปี พ.ศ.)</td>
+          <td><code>กรุณาระบุประจำเดือน/ปี ให้ถูกต้อง</code></td><td>กดปุ่ม ประมวลผล</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้เปิดหน้าจอ DM2I011 (popup) → เลือก <strong>หน่วยงาน</strong> ผ่าน LOV → เลือก <strong>โครงการ</strong>
+        ผ่าน LOV (หรือใช้ <code>000000</code> = ทุกโครงการ) → ระบุ <strong>ประจำเดือน/ปี</strong> → กดปุ่ม
+        <strong>"ประมวลผล"</strong>. ระบบตรวจสอบเงื่อนไขให้ครบ (VR-01..VR-03); หากไม่ครบแสดงข้อความเตือนและหยุด.
+        เมื่อครบ ระบบ (ฝั่ง backend ในระบบใหม่) จะดึงสัญญาที่เข้าเงื่อนไขบอกเลิกในขอบเขตที่ระบุ แล้ว
+        <strong>วนประมวลผลบอกเลิกทีละสัญญา</strong> โดยส่งคำสั่งบอกเลิกผ่าน <strong>BAPI</strong> ไปยัง SAP และบันทึกผล
+        แต่ละสัญญา (สำเร็จ <code>S</code> / ผิดพลาด <code>E</code> + ข้อความ) ลงตาราง <code>DM_CANCEL_LOG</code>
+        พร้อม <code>SEQ_NO</code> (ครั้งที่ประมวลผล) จากนั้นสรุปผลกลับให้ผู้ใช้. ปุ่ม <strong>"ยกเลิก"</strong> ปิดหน้าต่าง
+        ทันที (<code>window.close()</code>).</p>
+      <p class="note">ดูแผนภาพ 8.1 (Process Flow), 8.2 (Validation), 8.3 (Sequence). ขั้นตอน backend (ดึงสัญญา/loop/BAPI/log)
+        อนุมานจาก schema ของ <code>DM_CANCEL_LOG</code> — ยังไม่มี Action/QueryUtils ในระบบเดิมของจอนี้ (Section 10).</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="760" viewBox="0 0 560 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M230,70 L230,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,165 L230,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,260 L230,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,355 L230,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,450 L230,495" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M335,530 L390,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,565 L230,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M330,635 L390,635" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,660 L230,705" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="343" y="520" width="44" height="16" fill="#ffffff"/>
+  <text x="365" y="528" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ครบ</text>
+  <rect x="212" y="578" width="36" height="16" fill="#ffffff"/>
+  <text x="230" y="586" text-anchor="middle" dominant-baseline="central" font-size="11">ครบ</text>
+  <rect x="130" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เปิดหน้าจอ (popup)</text>
+  <rect x="130" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="140" text-anchor="middle" dominant-baseline="central" font-size="13">เลือกหน่วยงาน (LOV)</text>
+  <rect x="130" y="210" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="235" text-anchor="middle" dominant-baseline="central" font-size="13">เลือกโครงการ (LOV)</text>
+  <rect x="130" y="305" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="330" text-anchor="middle" dominant-baseline="central" font-size="13">ระบุประจำเดือน/ปี</text>
+  <rect x="130" y="400" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="425" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่ม ประมวลผล</text>
+  <polygon points="230,495 335,530 230,565 125,530" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="530" text-anchor="middle" dominant-baseline="central" font-size="12">ครบเงื่อนไข? (VR-01)</text>
+  <rect x="390" y="505" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="465" y="530" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงข้อความเตือน</text>
+  <rect x="130" y="610" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="628" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="230" dy="0">ประมวลผลบอกเลิกสัญญา</tspan><tspan x="230" dy="15">(เรียก BAPI ต่อสัญญา)</tspan></text>
+  <polygon points="405,610 540,610 525,660 390,660" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="465" y="635" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึกผล DM_CANCEL_LOG</text>
+  <rect x="130" y="705" width="200" height="40" rx="20" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="725" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="680" viewBox="0 0 560 680"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M220,70 L220,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M220,180 L220,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M220,300 L220,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M220,420 L220,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M330,145 L390,145" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M330,265 L390,265" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M330,385 L390,385" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M220,520 L220,580" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="208" y="187" width="24" height="16" fill="#ffffff"/><text x="220" y="195" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+  <rect x="208" y="307" width="24" height="16" fill="#ffffff"/><text x="220" y="315" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+  <rect x="208" y="427" width="24" height="16" fill="#ffffff"/><text x="220" y="435" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+  <rect x="350" y="137" width="20" height="16" fill="#ffffff"/><text x="360" y="145" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่</text>
+  <rect x="350" y="257" width="20" height="16" fill="#ffffff"/><text x="360" y="265" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่</text>
+  <rect x="350" y="377" width="20" height="16" fill="#ffffff"/><text x="360" y="385" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่</text>
+  <rect x="120" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="220" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่ม ประมวลผล</text>
+  <polygon points="220,110 330,145 220,180 110,145" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="145" text-anchor="middle" dominant-baseline="central" font-size="12">มีหน่วยงาน? (VR-01)</text>
+  <polygon points="220,230 330,265 220,300 110,265" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="265" text-anchor="middle" dominant-baseline="central" font-size="12">มีโครงการ? (VR-02)</text>
+  <polygon points="220,350 330,385 220,420 110,385" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="385" text-anchor="middle" dominant-baseline="central" font-size="11">ประจำเดือน/ปี ถูกต้อง? (VR-03)</text>
+  <rect x="120" y="470" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="220" y="495" text-anchor="middle" dominant-baseline="central" font-size="12">เริ่มประมวลผลบอกเลิกสัญญา</text>
+  <rect x="390" y="120" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="465" y="145" text-anchor="middle" dominant-baseline="central" font-size="12">เตือน: ระบุหน่วยงาน</text>
+  <rect x="390" y="240" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="465" y="265" text-anchor="middle" dominant-baseline="central" font-size="12">เตือน: ระบุโครงการ</text>
+  <rect x="390" y="360" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="465" y="385" text-anchor="middle" dominant-baseline="central" font-size="11">เตือน: ระบุประจำเดือน/ปี</text>
+  <rect x="120" y="580" width="200" height="40" rx="20" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="220" y="600" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User ↔ System)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1040" height="540" viewBox="0 0 1040 540"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <line x1="115" y1="60" x2="115" y2="510" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="335" y1="60" x2="335" y2="510" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="555" y1="60" x2="555" y2="510" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="775" y1="60" x2="775" y2="510" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="965" y1="60" x2="965" y2="510" stroke="#999" stroke-dasharray="4 4"/>
+  <path d="M115,100 L335,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="125" y="92" font-size="12">1. กรอกเงื่อนไข + กดประมวลผล</text>
+  <path d="M335,150 L555,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="345" y="142" font-size="12">2. ตรวจสอบเงื่อนไข (VR-01..03)</text>
+  <path d="M555,200 L965,200" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="565" y="192" font-size="12">3. ดึงสัญญาที่เข้าเงื่อนไขบอกเลิก</text>
+  <path d="M555,250 L775,250" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="565" y="242" font-size="12">4. ส่งบอกเลิกสัญญา (per contract)</text>
+  <path d="M775,300 L555,300" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="565" y="292" font-size="12">5. return status/message</text>
+  <path d="M555,350 L965,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="565" y="342" font-size="12">6. INSERT DM_CANCEL_LOG</text>
+  <path d="M555,400 L335,400" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="345" y="392" font-size="12">7. สรุปผลการประมวลผล</text>
+  <path d="M335,450 L115,450" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="125" y="442" font-size="12">8. แสดงผลสำเร็จ/ผิดพลาด</text>
+  <rect x="40" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="115" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="260" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="335" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">หน้าจอ DM2I011 (Frontend)</text>
+  <rect x="480" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="555" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Backend/Service</text>
+  <rect x="700" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="775" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">SAP (BAPI)</text>
+  <rect x="920" y="20" width="90" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="965" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">DB (Oracle)</text>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th>
+          <th>ชนิด</th><th>Covers</th>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ประมวลผลบอกเลิกสำเร็จ (เลือกโครงการเดียว)</td>
+          <td>มีหน่วยงาน/โครงการ และมีสัญญาเข้าเงื่อนไขบอกเลิกในรอบที่ระบุ</td>
+          <td>เปิดจอ → เลือกหน่วยงาน → เลือกโครงการ → ระบุประจำเดือน/ปี → กด "ประมวลผล"</td>
+          <td>ระบบประมวลผลบอกเลิกทุกสัญญาในขอบเขต และบันทึก <code>DM_CANCEL_LOG</code> (CANCEL_STATUS=S) พร้อมสรุปผลสำเร็จ</td>
+          <td>Positive</td><td>BR-01, BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ประมวลผล "ทุกโครงการ"</td>
+          <td>หน่วยงานมีหลายโครงการที่เข้าเงื่อนไข</td>
+          <td>เลือกหน่วยงาน → ใส่รหัสโครงการ <code>000000</code> (ทุกโครงการ) → ระบุประจำเดือน/ปี → กด "ประมวลผล"</td>
+          <td>ระบบประมวลผลทุกโครงการในหน่วยงาน</td>
+          <td>Positive</td><td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ไม่ระบุหน่วยงาน</td>
+          <td>หน้าจอเปิดอยู่</td>
+          <td>เว้นว่างหน่วยงาน → ระบุโครงการ + ประจำเดือน/ปี → กด "ประมวลผล"</td>
+          <td>แสดงข้อความ <code>กรุณาระบุหน่วยงาน</code> และไม่ประมวลผล</td>
+          <td>Negative</td><td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>ไม่ระบุโครงการ</td>
+          <td>หน้าจอเปิดอยู่</td>
+          <td>เลือกหน่วยงาน → เว้นว่างโครงการ → ระบุประจำเดือน/ปี → กด "ประมวลผล"</td>
+          <td>แสดงข้อความ <code>กรุณาระบุโครงการ</code> และไม่ประมวลผล</td>
+          <td>Negative</td><td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>ประจำเดือน/ปี ผิดรูปแบบ/ไม่ระบุ</td>
+          <td>หน้าจอเปิดอยู่</td>
+          <td>เลือกหน่วยงาน + โครงการ → ใส่ประจำเดือน/ปี เป็นค่าว่างหรือ <code>13/2548</code> → กด "ประมวลผล"</td>
+          <td>แสดงข้อความ <code>กรุณาระบุประจำเดือน/ปี ให้ถูกต้อง</code> และไม่ประมวลผล</td>
+          <td>Negative</td><td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>BAPI return error ระดับสัญญา</td>
+          <td>มีสัญญาที่ BAPI ปฏิเสธการบอกเลิก</td>
+          <td>ประมวลผลรอบที่มีสัญญาผิดพลาด</td>
+          <td>บันทึก <code>DM_CANCEL_LOG.CANCEL_STATUS=E</code> พร้อม <code>CANCEL_MESSAGE</code> จาก BAPI; สัญญาอื่นยังประมวลผลต่อ</td>
+          <td>Negative</td><td>BR-04, BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ประมวลผลซ้ำรอบเดิม (SEQ_NO เพิ่ม)</td>
+          <td>เคยประมวลผลรอบเดียวกันแล้ว</td>
+          <td>ประมวลผลหน่วยงาน/โครงการ/รอบเดิมอีกครั้ง</td>
+          <td>มีแถวใหม่ใน <code>DM_CANCEL_LOG</code> โดย <code>SEQ_NO</code> เพิ่มขึ้น (ครั้งที่ประมวลผลบอกเลิก)</td>
+          <td>Positive</td><td>BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>กดปุ่ม "ยกเลิก"</td>
+          <td>หน้าจอ popup เปิดอยู่</td>
+          <td>กดปุ่ม "ยกเลิก"</td>
+          <td>ปิดหน้าต่าง popup (<code>window.close()</code>) โดยไม่ประมวลผล</td>
+          <td>Positive</td><td>BR-06</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>จอนี้เป็น prototype/mockup ในระบบเดิม:</strong> <code>DM2I011frm.jsp</code> เป็น HTML form ที่ยัง
+            ไม่ได้ผูก Struts — <strong>ไม่มี</strong> mapping ใน <code>struts-config-dm.xml</code>, <strong>ไม่มี</strong>
+            <code>DM2I011Action.java</code> / <code>PrepareDM2I011Action.java</code>, <strong>ไม่มี</strong> QueryUtils
+            ของจอนี้, และ <strong>ไม่มี</strong> menu entry. ต้องยืนยันว่าจอนี้จะถูก implement เต็มรูปแบบในระบบใหม่หรือไม่.</li>
+          <li><strong>ตรรกะการประมวลผลฝั่ง backend ยังไม่ระบุใน source:</strong> เงื่อนไขการคัดสัญญาเข้าข่ายบอกเลิก
+            (query/ตาราง/เกณฑ์ค้างชำระ), ลำดับ loop, และการเรียก BAPI ใด ต้องยืนยันกับผู้ใช้/ทีมระบบเดิม.
+            (เอกสารนี้อนุมานโครงสร้างผลลัพธ์จาก schema <code>DM_CANCEL_LOG</code> เท่านั้น)</li>
+          <li><strong>BAPI/SAP:</strong> comment ของ <code>DM_CANCEL_LOG.CANCEL_MESSAGE</code> ระบุว่าเป็น "message ที่
+            return จาก bapi" → ยืนยันชื่อ BAPI/RFC ที่ใช้บอกเลิกสัญญา, โครงสร้าง input/output, และการ map error.</li>
+          <li><strong>Mismatch ขนาด field (mockup):</strong> ค่า default หน่วยงาน <code>00000001</code> ในฟอร์ม mockup
+            ยาว 8 หลัก แต่ <code>CL_BUSINESS_PLACE.BP_CODE</code> = VARCHAR2(5). เป็นค่าตัวอย่างของ prototype — ระบบใหม่
+            ต้องใช้รหัสตามขนาดจริง (5).</li>
+          <li><strong>ไม่มี client validation ในระบบเดิม:</strong> ปุ่ม "ประมวลผล" ไม่มี onclick handler และไม่มี
+            <code>validateForm()</code>. กฎ VR-01..VR-03 และข้อความ error ในเอกสารนี้เป็นข้อเสนอ — ต้องยืนยันข้อความจริง.</li>
+          <li><strong>การแปลงปี พ.ศ. ↔ ค.ศ.:</strong> หน้าจอแสดง <code>MM/yyyy</code> เป็น พ.ศ. (<code>03/2548</code>)
+            แต่ <code>DM_CANCEL_LOG.PROCESS_MMYYYY</code> เป็น CHAR(6). ยืนยันว่าเก็บเป็น <code>yyyyMM</code> ปี ค.ศ.
+            (เช่น <code>200503</code>) ตามแนวทาง process MMYYYY ของ DM module.</li>
+          <li><strong>สิทธิ์/Role:</strong> ไม่มีการกำหนด role ของ DM2I011 ในระบบเดิม — ต้องยืนยันว่าใครมีสิทธิ์สั่ง
+            ประมวลผลบอกเลิก.</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0, 2 (Program ID, page type, template)</td><td><code>nha/dm/DM2I011.jsp</code></td><td>programID=DM2I011, pageType="q", Template-PopUp</td></tr>
+        <tr><td>1, 4, 5 (BR-01/02/06), 6, 7</td><td><code>nha/dm/DM2I011frm.jsp</code></td><td>ฟอร์มเงื่อนไข + ปุ่ม ประมวลผล/ยกเลิก (GUI prototype)</td></tr>
+        <tr><td>4 (DB cross-check), 5 (BR-03/04/05)</td><td><code>../nha-backend/db/existing_schema.sql</code> → <code>DM_CANCEL_LOG</code>, <code>CL_BUSINESS_PLACE</code>, <code>CL_PROJECT</code></td><td>ตารางผลลัพธ์ + ตารางอ้างอิงของ LOV</td></tr>
+        <tr><td>10 (ไม่มี Action/struts/menu)</td><td><code>struts-config-dm.xml</code>, <code>struts-config-dm-ek.xml</code>, <code>nha/dm/action/</code></td><td>ยืนยันว่าไม่มี mapping/Action/QueryUtils ของ DM2I011</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note"><strong>ไม่มี SQL ในระบบเดิมสำหรับ DM2I011.</strong> หน้าจอนี้เป็น GUI prototype ที่ยังไม่ได้ผูก
+        Action/Struts จึง <strong>ไม่มี</strong> QueryUtils หรือ Bean/EJB ของจอนี้ — ไม่มี statement ใดให้ถอด verbatim.
+        โครงสร้างตารางผลลัพธ์ที่เกี่ยวข้อง (<code>DM_CANCEL_LOG</code>) อ้างอิงจาก
+        <code>../nha-backend/db/existing_schema.sql</code> ดังสรุปด้านล่าง (เพื่อใช้ออกแบบ insert ในระบบใหม่):</p>
+      <pre>-- DM_CANCEL_LOG : 'ผลการประมวลผลเบิกเลิก'  (อ้างอิง schema เท่านั้น — ไม่ใช่ SQL จากระบบเดิม)
+-- PK = (PROCESS_DATE, CONTRACT_ID, SEQ_NO)
+PROCESS_DATE    CHAR(8)        -- วันที่ประมวลผลบอกเลิก
+CONTRACT_ID     NUMBER         -- รหัสสัญญา
+SEQ_NO          NUMBER(3)      -- ครั้งที่ประมวลผลบอกเลิก
+PROCESS_MMYYYY  CHAR(6)        -- เดือนปีที่ประมวลผลบอกเลิก (yyyyMM)
+CANCEL_STATUS   CHAR           -- สถานะการประมวลผล E=error, S=success
+CANCEL_MESSAGE  VARCHAR2(255)  -- message ที่ return จาก bapi
+USER_ID         VARCHAR2(15)   -- รหัสผู้บันทึกข้อมูล
+LAST_DATE       TIMESTAMP(6)</pre>
+      <p class="note">หากในระบบใหม่ผูก Action/Service จริง ให้กลับมาเติม Appendix นี้ด้วย SQL verbatim ของ insert
+        <code>DM_CANCEL_LOG</code> และ query คัดสัญญาเข้าเงื่อนไขบอกเลิก.</p>
+
+      <div class="doc-footer">
+        DM2I011 — ประมวลผลบอกเลิกสัญญา · SA Document · Version 1.0 · 21/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

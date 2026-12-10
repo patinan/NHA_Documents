@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IN7P010 - ประมวลผลประมาณการรายรับและประมาณการรายได้ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลประมาณการรายรับและประมาณการรายได้</h1>
+      <p class="refid">Ref ID: IN7P010 &nbsp;|&nbsp; Module: IN</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>IN7P010</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลประมาณการรายรับและประมาณการรายได้</td></tr>
+        <tr><td>Module</td><td>IN</td></tr>
+        <tr><td>Program ID</td><td>IN7P010 / IN7P010_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>23/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/in/IN7P010frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/in/IN7P010_1frm.jsp</li>
+        <li>nhaWEB/src/nha/in/action/IN7P010Action.java</li>
+        <li>nhaWEB/src/nha/in/action/IN7P010_1Action.java</li>
+        <li>nhaWEB/src/nha/in/action/PrepareIN7P010Action.java</li>
+        <li>nhaWEB/src/nha/in/action/PrepareIN7P010_1Action.java</li>
+        <li>nhaWEB/src/nha/process/utils/ProcessIncomeUtils.java</li>
+        <li>nhaWEB/src/nha/report/excel/ReportCT1.java</li>
+        <li>nhaWEB/src/nha/report/excel/ReportCT2.java</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-in.xml</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ IN7P010 ใช้สำหรับ <strong>ประมวลผลประมาณการรายรับและประมาณการรายได้</strong> โดยอ่านข้อมูลจากตาราง <code>CT_CONTRACT</code> ที่มีสถานะ Active แล้วคำนวณและ INSERT ลงใน <code>CT_ESTIMATION</code> ตามช่วงปีงบประมาณที่กำหนด จากนั้นแสดงรายงานในหน้า IN7P010_1 ซึ่งแบ่งเป็นสองประเภท ได้แก่ ประมาณการรายได้ (CT3R*) และประมาณการรายรับ (CT2R*)</p>
+      <p>อยู่ใน flow: งานประมวลผลด้านรายได้ / รายรับ → ก่อนออกรายงาน CT2R* และ CT3R*</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่การเงิน / ผู้ดูแลระบบ</td><td>ประมวลผล / ดูรายงาน</td><td>programID = IN7P010 / IN7P010_1</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีข้อมูลสัญญาใน <code>CT_CONTRACT</code> ที่ <code>CT_STATUS_CODE IN ('A01','A03','A05')</code> และ <code>DUE_FLAG = 'Y'</code></li>
+        <li>มีข้อมูลรายการบัญชีใน <code>CT_TERM_OF_PAYMENT</code> สำหรับสัญญาที่จะประมวลผล</li>
+        <li>ผู้ใช้ทราบช่วงปีงบประมาณที่ต้องการประมวลผล</li>
+        <li>กรณีรันซ้ำ: หากต้องการลบข้อมูลเดิม ต้องเลือก checkbox ลบข้อมูลเดิม</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 หน้าหลัก IN7P010 (ประมวลผล)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add/Edit</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>รายประจำปีงบประมาณ</td><td>processFrom</td><td>— (param only)</td><td>text</td>
+          <td>4</td><td>—</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>manual</td><td>null (PrepareAction)</td><td>Yes</td><td>ปีงบประมาณ (4 หลัก)</td><td>ส่งต่อให้ IN7P010_1</td>
+        </tr>
+        <tr>
+          <td>ถึงปีงบประมาณ</td><td>processTo</td><td>— (param only)</td><td>text</td>
+          <td>4</td><td>—</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>manual</td><td>null (PrepareAction)</td><td>Yes</td><td>ปีงบประมาณ (4 หลัก)</td><td>ส่งต่อให้ IN7P010_1</td>
+        </tr>
+        <tr>
+          <td>ลบข้อมูลเดิม</td><td>deleteData</td><td>— (param only)</td><td>checkbox</td>
+          <td>—</td><td>—</td><td>OK</td><td>No</td>
+          <td>manual</td><td>false</td><td>Yes</td><td>Boolean</td><td>ถ้า true → TRUNCATE CT_ESTIMATION</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 หน้าแสดงรายการรายงาน IN7P010_1</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add/Edit</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>รายประจำปีงบประมาณ</td><td>processFrom</td><td>— (pass-in)</td><td>text (readonly)</td>
+          <td>4</td><td>—</td><td>OK</td><td>Yes</td>
+          <td>pass from IN7P010</td><td>—</td><td>readonly</td><td>—</td><td>รับมาจากจอแรก</td>
+        </tr>
+        <tr>
+          <td>ถึงปีงบประมาณ</td><td>processTo</td><td>— (pass-in)</td><td>text (readonly)</td>
+          <td>4</td><td>—</td><td>OK</td><td>Yes</td>
+          <td>pass from IN7P010</td><td>—</td><td>readonly</td><td>—</td><td>รับมาจากจอแรก</td>
+        </tr>
+        <tr>
+          <td>ประมาณการรายได้ / ประมาณการรายรับ</td><td>statusOption</td><td>— (UI switch)</td><td>radio</td>
+          <td>—</td><td>—</td><td>OK</td><td>Yes</td>
+          <td>0=ประมาณการรายได้, 1=ประมาณการรายรับ</td><td>"0"</td><td>Yes</td><td>ควบคุม table ที่แสดง</td><td>default=0 (ประมาณการรายได้)</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.3 คอลัมน์ตารางรายการรายงาน (IN7P010_1Table และ IN7P010_2Table)</h3>
+      <table>
+        <tr><th>คอลัมน์</th><th>field</th><th>หมายเหตุ</th></tr>
+        <tr><td>รหัส</td><td>id</td><td>hidden (visible=false)</td></tr>
+        <tr><td>รายการ</td><td>name</td><td>ชื่อรายงาน เช่น [CT3R010] ประมาณการรายได้ค่าเช่า ประจำปี</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>สองจอแยกกัน:</strong> IN7P010 คือจอประมวลผล (input processFrom, processTo, deleteData → กด ประมวลผล) และ IN7P010_1 คือจอรายงาน (เลือกรายงาน → กด ตกลง เพื่อ export Excel) ทั้งสองเชื่อมกันด้วย forward/redirect ผ่าน PrepareIN7P010_1Action ซึ่งส่ง processFrom/processTo ต่อไป (PrepareIN7P010_1Action.execute)</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>ลบข้อมูลเดิม (deleteData):</strong> หากผู้ใช้เลือก checkbox ลบข้อมูลเดิม ระบบจะเรียก <code>truncateCtEstimation()</code> ซึ่งออก <code>TRUNCATE TABLE ct_estimation</code> ก่อนประมวลผล หากไม่เลือก ระบบจะ INSERT เพิ่มเติม (ไม่ซ้ำรายการที่มีอยู่แล้ว เพราะ SQL_QUERY_CT_CONTRACT มีเงื่อนไข <code>NOT EXISTS (SELECT contract_id FROM ct_estimation WHERE a.contract_id = c.contract_id)</code>) (ProcessIncomeUtils.process)</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>ปรับปีงบประมาณ:</strong> ก่อนประมวลผล ระบบจะลด <code>processFrom</code> ลง 1 ปีโดยอัตโนมัติ (<code>int processFromInt = Integer.parseInt(processFrom) - 1</code>) เพื่อให้ครอบคลุมสัญญาที่มีปีเริ่มต้นก่อนหน้าปีที่กำหนด (ProcessIncomeUtils.process บรรทัด 112)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>เงื่อนไขกรองสัญญา (SQL_QUERY_CT_CONTRACT):</strong> สัญญาที่ประมวลผลได้ต้องตรงทุกเงื่อนไขต่อไปนี้จาก CT_CONTRACT:
+        <ul>
+          <li><code>CT_STATUS_CODE IN ('A01','A03','A05')</code></li>
+          <li><code>TERM_OF_PAYMENT IS NOT NULL AND TERM_OF_PAYMENT &gt; 0</code></li>
+          <li><code>LAST_DUE_NO IS NOT NULL AND LAST_DUE_DATE IS NOT NULL</code></li>
+          <li><code>START_DATE IS NOT NULL AND END_DATE IS NOT NULL</code></li>
+          <li><code>TOTAL_TERM IS NOT NULL AND TOTAL_TERM &lt;&gt; 0</code></li>
+          <li><code>CUST_CODE IS NOT NULL AND DUE_FLAG IS NOT NULL AND DUE_FLAG = 'Y'</code></li>
+          <li><code>CUST_STATUS_CODE NOT IN (SELECT cust_status_code FROM ct_pay_fr)</code></li>
+          <li><code>CUST_STATUS_CODE NOT IN ('D07','D15')</code></li>
+          <li><code>NVL(LAST_DUE_NO,0) &lt;&gt; 999</code></li>
+          <li><code>NVL(SR_STATUS_CODE,'BXX') NOT IN ('B01','B02','B03','B04')</code></li>
+          <li><code>NOT EXISTS (SELECT contract_id FROM ct_estimation WHERE a.contract_id = c.contract_id)</code></li>
+        </ul>
+      </p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>สัญญาไม่คิดดอกเบี้ย (processCtContractNotCalIncome):</strong> ประมวลผลสัญญาที่มี <code>CONTRACT_TYPE_CODE IN ('50','60','70','75','80')</code> หรือ <code>CONTRACT_TYPE_CODE = '10' AND SUBSTR(CONTRACT_NO,7,2) &lt;&gt; '05'</code> โดยค้นหา CT_TERM_OF_PAYMENT ด้วย <code>SQL_QUERY_CT_TERM_OF_PAYMENT_NO_CALC</code> (account codes: A0011, A0081, A0231, D0011, A0211, A0221, A0061, A0031, A0051, A0111, A0261, A0151, A0161, A0171, A0181) แล้ว INSERT CT_ESTIMATION</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>สัญญาคิดดอกเบี้ย (processCtContractGroup):</strong> ประมวลผลสัญญาที่มี <code>CONTRACT_TYPE_CODE IN ('21','22','30','40','51','53','71')</code> หรือ <code>CONTRACT_TYPE_CODE = '20' AND SUBSTR(CONTRACT_NO,7,2) &lt;&gt; '06'</code> โดยค้นหา CT_TERM_OF_PAYMENT ด้วย <code>SQL_QUERY_CT_TERM_OF_PAYMENT_CALC</code> (account codes: A0121, C0091, C0101, C0031, A0131, A0021, A0041, A0091, A0141, A0191, A0251, A0151, A0161, A0171, A0181) และใช้ CT_HISTORY_DUE เพื่อคำนวณดอกเบี้ยย้อนหลัง</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>INSERT CT_ESTIMATION:</strong> ทุกสัญญาที่ผ่านการคำนวณจะถูก INSERT เข้า <code>CT_ESTIMATION</code> ด้วย SQL_INSERT_CT_ESTIMATION (38 columns รวม CONTRACT_ID, CONTRACT_TYPE_CODE, TERM_NO, PAYMENT, INCOME, FEE, RENTAL_FEE ฯลฯ) พร้อม USER_ID และ LAST_DATE timestamp ปัจจุบัน</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>รายการรายงาน IN7P010_1:</strong> หน้า IN7P010_1 แสดงรายการรายงานที่ hard-code ใน PrepareIN7P010_1Action:
+        <ul>
+          <li>ตาราง 1 (ประมาณการรายได้): 13 รายการ CT3R010–CT3R130 (ค่าเช่า, ดอกเบี้ยเช่าซื้อ, เอื้ออาทร ฯลฯ)</li>
+          <li>ตาราง 2 (ประมาณการรายรับ): 26 รายการ CT2R010–CT2R260 (ค่าเช่า, เช่าซื้อ, เอื้ออาทร, จัดประโยชน์ ฯลฯ)</li>
+        </ul>
+        ผู้ใช้เลือก radio แล้วระบบสลับ <code>showTable1</code>/<code>showTable2</code> ด้วย JavaScript</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>Export Excel (IN7P010_1Action.fwPrintExcel):</strong>
+        <ul>
+          <li>statusOption=0 (ประมาณการรายได้): ต้องเลือก ≥1 รายการ → สร้างไฟล์ <code>ctEstimationReport1_[from]_[to].xls</code> ด้วย <code>ReportCT1</code></li>
+          <li>statusOption=1 (ประมาณการรายรับ): ต้องเลือก ≥1 รายการ → สร้างไฟล์ <code>ctEstimationReport2_[from]_[to].xls</code> ด้วย <code>ReportCT2</code></li>
+          <li>เมื่อสำเร็จ: แสดง "ประมวลผลเสร็จเรียบร้อย"</li>
+        </ul>
+      </p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>Double-click guard:</strong> ฝั่ง client มีตัวแปร <code>processWork</code> เพิ่มขึ้น 1 ทุกครั้งที่กด ประมวลผล หาก <code>processWork &gt; 1</code> จะ alert "กรุณารอสักครู่... ระบบกำลังประมวลผล" และไม่ส่ง form ซ้ำ (IN7P010frm.jsp function checkProcess)</p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>processFrom, processTo</td>
+          <td>processFrom หรือ processTo ว่าง (removeSpace length = 0)</td>
+          <td><code>กรุณาระบุข้อมูลให้ครบ</code></td>
+          <td>Client — function submitProcess() ก่อน submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>IN7P010_1Table / IN7P010_2Table (checkbox)</td>
+          <td>เลือกน้อยกว่า 1 รายการ (check.size() &lt; 1)</td>
+          <td><code>กรุณาเลือกอย่างน้อย 1 รายการ</code></td>
+          <td>Server — IN7P010_1Action.fwPrintExcel() เมื่อกด ตกลง</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>—</td>
+          <td>processWork &gt; 1 (double click)</td>
+          <td><code>กรุณารอสักครู่... ระบบกำลังประมวลผล</code></td>
+          <td>Client — function checkProcess() ก่อน submit</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>Flow หลักแบ่งเป็น 2 ส่วน:</p>
+      <ol>
+        <li><strong>ประมวลผล (IN7P010):</strong> ผู้ใช้กรอก processFrom/processTo → (VR-01) → เลือก deleteData → (BR-02 TRUNCATE หรือข้าม) → ปรับ processFrom-=1 (BR-03) → ประมวลผลสัญญาไม่คิดดอกเบี้ย (BR-05) → ประมวลผลสัญญาคิดดอกเบี้ย (BR-06) → INSERT CT_ESTIMATION (BR-07) → กลับหน้า IN7P010</li>
+        <li><strong>ดูรายงาน (IN7P010_1):</strong> ผู้ใช้กด รายงาน → PrepareIN7P010_1 โหลดรายการ (BR-08) → ผู้ใช้เลือก radio + checkbox → (VR-02) → Export Excel (BR-09)</li>
+      </ol>
+      <p>ดู diagram ในหัวข้อ 8</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="600" height="780" viewBox="0 0 600 780"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="225" y="20" width="150" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="300" y="45" text-anchor="middle" font-size="13" fill="#1f2d3d">เริ่มต้น</text>
+          <rect x="185" y="90" width="230" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="300" y="111" text-anchor="middle" font-size="12" fill="#1f2d3d">กรอกปีงบประมาณ</text>
+          <text x="300" y="128" text-anchor="middle" font-size="11" fill="#1f2d3d">(processFrom, processTo)</text>
+          <polygon points="300,170 415,205 300,240 185,205" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="200" text-anchor="middle" font-size="11" fill="#1f2d3d">processFrom &amp; processTo</text>
+          <text x="300" y="215" text-anchor="middle" font-size="11" fill="#1f2d3d">ไม่ว่าง? (VR-01)</text>
+          <rect x="440" y="182" width="150" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="515" y="200" text-anchor="middle" font-size="11" fill="#1f2d3d">alert: กรุณาระบุ</text>
+          <text x="515" y="216" text-anchor="middle" font-size="11" fill="#1f2d3d">ข้อมูลให้ครบ</text>
+          <polygon points="300,270 400,300 300,330 200,300" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="296" text-anchor="middle" font-size="11" fill="#1f2d3d">เลือก deleteData?</text>
+          <text x="300" y="311" text-anchor="middle" font-size="10" fill="#1f2d3d">(BR-02)</text>
+          <rect x="420" y="278" width="160" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="500" y="296" text-anchor="middle" font-size="11" fill="#1f2d3d">TRUNCATE</text>
+          <text x="500" y="312" text-anchor="middle" font-size="11" fill="#1f2d3d">CT_ESTIMATION</text>
+          <rect x="185" y="360" width="230" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="300" y="378" text-anchor="middle" font-size="12" fill="#1f2d3d">ปรับ processFrom -= 1</text>
+          <text x="300" y="394" text-anchor="middle" font-size="11" fill="#1f2d3d">(ปีงบประมาณ, BR-03)</text>
+          <rect x="185" y="430" width="230" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="300" y="448" text-anchor="middle" font-size="12" fill="#1f2d3d">ประมวลผลสัญญา</text>
+          <text x="300" y="464" text-anchor="middle" font-size="11" fill="#1f2d3d">ไม่คิดดอกเบี้ย (BR-05)</text>
+          <rect x="185" y="500" width="230" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="300" y="518" text-anchor="middle" font-size="12" fill="#1f2d3d">ประมวลผลสัญญา</text>
+          <text x="300" y="534" text-anchor="middle" font-size="11" fill="#1f2d3d">คิดดอกเบี้ย (BR-06)</text>
+          <polygon points="185,570 415,570 415,614 185,614" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="300" y="588" text-anchor="middle" font-size="12" fill="#1f2d3d">INSERT CT_ESTIMATION</text>
+          <text x="300" y="604" text-anchor="middle" font-size="11" fill="#1f2d3d">(BR-07)</text>
+          <rect x="185" y="640" width="230" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="300" y="658" text-anchor="middle" font-size="12" fill="#1f2d3d">กด รายงาน →</text>
+          <text x="300" y="674" text-anchor="middle" font-size="11" fill="#1f2d3d">แสดงหน้า IN7P010_1</text>
+          <rect x="225" y="710" width="150" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="300" y="735" text-anchor="middle" font-size="13" fill="#1f2d3d">สิ้นสุด</text>
+          <path d="M300,60 L300,90" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <path d="M300,140 L300,170" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <path d="M415,205 L440,205" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <text x="425" y="199" font-size="11" fill="#d00">ไม่</text>
+          <path d="M300,240 L300,270" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <text x="305" y="262" font-size="11" fill="#007">ใช่</text>
+          <path d="M400,300 L420,300" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <text x="402" y="295" font-size="11" fill="#007">ใช่</text>
+          <path d="M300,330 L300,360" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <text x="305" y="348" font-size="11" fill="#d00">ไม่</text>
+          <path d="M500,322 L500,355 L415,355 L415,370 L415,382" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <path d="M300,404 L300,430" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <path d="M300,474 L300,500" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <path d="M300,544 L300,570" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <path d="M300,614 L300,640" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+          <path d="M300,684 L300,710" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowF2)"/>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="600" height="460" viewBox="0 0 600 460"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="30" y="20" width="540" height="30" rx="4" fill="#1f3a5f"/>
+          <text x="300" y="40" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold">IN7P010 — Validation Decision Tree</text>
+          <polygon points="300,70 470,110 300,150 130,110" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="106" text-anchor="middle" font-size="11" fill="#1f2d3d">VR-01: processFrom หรือ processTo</text>
+          <text x="300" y="121" text-anchor="middle" font-size="11" fill="#1f2d3d">ว่างหรือไม่?</text>
+          <rect x="480" y="88" width="110" height="44" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="535" y="106" text-anchor="middle" font-size="10" fill="#1f2d3d">FAIL: alert</text>
+          <text x="535" y="120" text-anchor="middle" font-size="10" fill="#1f2d3d">กรุณาระบุข้อมูล</text>
+          <rect x="200" y="175" width="200" height="44" rx="4" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="300" y="196" text-anchor="middle" font-size="11" fill="#1f2d3d">PASS: ดำเนินการ</text>
+          <text x="300" y="212" text-anchor="middle" font-size="11" fill="#1f2d3d">double-click guard (VR-03)</text>
+          <polygon points="300,245 460,280 300,315 140,280" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="276" text-anchor="middle" font-size="11" fill="#1f2d3d">VR-03: processWork &gt; 1</text>
+          <text x="300" y="291" text-anchor="middle" font-size="11" fill="#1f2d3d">(double click)?</text>
+          <rect x="470" y="258" width="120" height="44" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="530" y="276" text-anchor="middle" font-size="10" fill="#1f2d3d">FAIL: alert</text>
+          <text x="530" y="292" text-anchor="middle" font-size="10" fill="#1f2d3d">กรุณารอสักครู่...</text>
+          <rect x="200" y="340" width="200" height="44" rx="4" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="300" y="361" text-anchor="middle" font-size="11" fill="#1f2d3d">PASS: ส่ง submit process</text>
+          <polygon points="300,410 430,435 300,460 170,435" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="432" text-anchor="middle" font-size="11" fill="#1f2d3d">VR-02 (IN7P010_1): เลือก &lt; 1 รายการ?</text>
+          <path d="M470,110 L480,110" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowV2)"/>
+          <text x="475" y="106" font-size="10" fill="#d00">ว่าง</text>
+          <path d="M300,150 L300,175" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowV2)"/>
+          <text x="305" y="168" font-size="10" fill="#007">ไม่ว่าง</text>
+          <path d="M300,219 L300,245" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowV2)"/>
+          <path d="M460,280 L470,280" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowV2)"/>
+          <text x="460" y="275" font-size="10" fill="#d00">ใช่</text>
+          <path d="M300,315 L300,340" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowV2)"/>
+          <text x="305" y="332" font-size="10" fill="#007">ไม่</text>
+          <path d="M300,384 L300,410" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowV2)"/>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="700" height="600" viewBox="0 0 700 600"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="30" y="20" width="110" height="40" rx="6" fill="#1f3a5f"/>
+          <text x="85" y="45" text-anchor="middle" font-size="12" fill="#fff">ผู้ใช้งาน</text>
+          <rect x="230" y="20" width="140" height="40" rx="6" fill="#1f3a5f"/>
+          <text x="300" y="38" text-anchor="middle" font-size="12" fill="#fff">IN7P010</text>
+          <text x="300" y="53" text-anchor="middle" font-size="11" fill="#ddd">Frontend/Action</text>
+          <rect x="460" y="20" width="200" height="40" rx="6" fill="#1f3a5f"/>
+          <text x="560" y="38" text-anchor="middle" font-size="12" fill="#fff">ProcessIncomeUtils</text>
+          <text x="560" y="53" text-anchor="middle" font-size="11" fill="#ddd">Backend / DB</text>
+          <line x1="85" y1="60" x2="85" y2="580" stroke="#aaa" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="300" y1="60" x2="300" y2="580" stroke="#aaa" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="560" y1="60" x2="560" y2="580" stroke="#aaa" stroke-width="1" stroke-dasharray="5,4"/>
+          <path d="M85,90 L295,90" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowS2)"/>
+          <text x="190" y="84" text-anchor="middle" font-size="11" fill="#1f2d3d">1: กรอก processFrom, processTo, deleteData</text>
+          <path d="M85,120 L295,120" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowS2)"/>
+          <text x="190" y="114" text-anchor="middle" font-size="11" fill="#1f2d3d">2: คลิกปุ่ม ประมวลผล</text>
+          <rect x="260" y="135" width="80" height="28" rx="3" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="300" y="153" text-anchor="middle" font-size="10" fill="#1f2d3d">VR-01 check</text>
+          <path d="M300,170 L555,170" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowS2)"/>
+          <text x="425" y="163" text-anchor="middle" font-size="11" fill="#1f2d3d">3: call ProcessIncomeUtils.process()</text>
+          <rect x="520" y="185" width="80" height="28" rx="3" fill="#f8cecc" stroke="#b85450"/>
+          <text x="560" y="203" text-anchor="middle" font-size="10" fill="#1f2d3d">BR-02: TRUNCATE</text>
+          <rect x="520" y="225" width="80" height="28" rx="3" fill="#fff2cc" stroke="#d6b656"/>
+          <text x="560" y="243" text-anchor="middle" font-size="10" fill="#1f2d3d">SELECT CT_CONTRACT</text>
+          <rect x="490" y="260" width="140" height="50" rx="3" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="560" y="278" text-anchor="middle" font-size="10" fill="#1f2d3d">BR-05: loop สัญญา</text>
+          <text x="560" y="293" text-anchor="middle" font-size="10" fill="#1f2d3d">ไม่คิดดอกเบี้ย</text>
+          <rect x="490" y="325" width="140" height="50" rx="3" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="560" y="343" text-anchor="middle" font-size="10" fill="#1f2d3d">BR-06: loop สัญญา</text>
+          <text x="560" y="358" text-anchor="middle" font-size="10" fill="#1f2d3d">คิดดอกเบี้ย</text>
+          <rect x="520" y="390" width="80" height="28" rx="3" fill="#fff2cc" stroke="#d6b656"/>
+          <text x="560" y="408" text-anchor="middle" font-size="10" fill="#1f2d3d">INSERT CT_ESTIMATION</text>
+          <path d="M555,430 L305,430" stroke="#444" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowS2)"/>
+          <text x="425" y="424" text-anchor="middle" font-size="11" fill="#1f2d3d">4: ประมวลผลเสร็จสิ้น</text>
+          <path d="M300,460 L90,460" stroke="#444" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowS2)"/>
+          <text x="190" y="454" text-anchor="middle" font-size="11" fill="#1f2d3d">5: forward IN7P010.jsp</text>
+          <path d="M85,490 L295,490" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arrowS2)"/>
+          <text x="190" y="484" text-anchor="middle" font-size="11" fill="#1f2d3d">6: คลิกปุ่ม รายงาน</text>
+          <path d="M300,520 L90,520" stroke="#444" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowS2)"/>
+          <text x="190" y="514" text-anchor="middle" font-size="11" fill="#1f2d3d">7: แสดงหน้า IN7P010_1 (BR-08, BR-09)</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ประมวลผลปกติ ไม่ลบข้อมูลเดิม</td>
+          <td>มีสัญญา Active ใน CT_CONTRACT, CT_ESTIMATION ว่างหรือมีข้อมูล</td>
+          <td>กรอก processFrom=2568, processTo=2568 → ไม่เลือก deleteData → กด ประมวลผล</td>
+          <td>INSERT CT_ESTIMATION สำเร็จ (เฉพาะสัญญาที่ยังไม่มีใน CT_ESTIMATION), กลับหน้า IN7P010</td>
+          <td>Positive</td>
+          <td>BR-02, BR-04, BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ประมวลผลพร้อมลบข้อมูลเดิม</td>
+          <td>CT_ESTIMATION มีข้อมูลอยู่แล้ว</td>
+          <td>กรอก processFrom=2568, processTo=2568 → เลือก deleteData → กด ประมวลผล</td>
+          <td>TRUNCATE CT_ESTIMATION แล้ว INSERT ใหม่ทั้งหมด</td>
+          <td>Positive</td>
+          <td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>processFrom ว่าง</td>
+          <td>—</td>
+          <td>ปล่อย processFrom ว่าง, กรอก processTo=2568 → กด ประมวลผล</td>
+          <td>alert "กรุณาระบุข้อมูลให้ครบ", ไม่ส่ง form</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>processTo ว่าง</td>
+          <td>—</td>
+          <td>กรอก processFrom=2568, ปล่อย processTo ว่าง → กด ประมวลผล</td>
+          <td>alert "กรุณาระบุข้อมูลให้ครบ", ไม่ส่ง form</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>กด ประมวลผล ซ้ำระหว่างประมวลผล</td>
+          <td>กำลังประมวลผล (processWork=1)</td>
+          <td>กด ประมวลผล อีกครั้ง</td>
+          <td>alert "กรุณารอสักครู่... ระบบกำลังประมวลผล"</td>
+          <td>Negative</td>
+          <td>VR-03, BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>ดูรายงาน ประมาณการรายได้ (CT3R*)</td>
+          <td>ประมวลผลเสร็จแล้ว, อยู่หน้า IN7P010_1</td>
+          <td>เลือก radio "ประมาณการรายได้" → เลือก 1 รายการ → กด ตกลง</td>
+          <td>ดาวน์โหลด ctEstimationReport1_[from]_[to].xls</td>
+          <td>Positive</td>
+          <td>BR-08, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ดูรายงาน ประมาณการรายรับ (CT2R*)</td>
+          <td>ประมวลผลเสร็จแล้ว, อยู่หน้า IN7P010_1</td>
+          <td>เลือก radio "ประมาณการรายรับ" → เลือก 1 รายการ → กด ตกลง</td>
+          <td>ดาวน์โหลด ctEstimationReport2_[from]_[to].xls</td>
+          <td>Positive</td>
+          <td>BR-08, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>กด ตกลง โดยไม่เลือกรายการ</td>
+          <td>อยู่หน้า IN7P010_1</td>
+          <td>ไม่เลือก checkbox รายการใดเลย → กด ตกลง</td>
+          <td>alert "กรุณาเลือกอย่างน้อย 1 รายการ"</td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>ตรวจสอบการปรับ processFrom -= 1</td>
+          <td>CT_CONTRACT มีสัญญาที่เริ่มปีก่อนหน้า</td>
+          <td>กรอก processFrom=2568, processTo=2568 → ประมวลผล → ตรวจสอบ log</td>
+          <td>ProcessIncomeUtils ใช้ processFrom=2567 ในการ query</td>
+          <td>Positive</td>
+          <td>BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>สัญญาที่มี CT_ESTIMATION อยู่แล้วไม่ถูก INSERT ซ้ำ</td>
+          <td>CT_ESTIMATION มีข้อมูลสัญญา A อยู่แล้ว (ไม่ได้เลือก deleteData)</td>
+          <td>กด ประมวลผล อีกครั้ง</td>
+          <td>สัญญา A ไม่ถูก INSERT ซ้ำ (NOT EXISTS condition ใน BR-04)</td>
+          <td>Positive</td>
+          <td>BR-04</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>ProcessIncomeUtils ขนาดใหญ่มาก (~1400 บรรทัด):</strong> logic การคำนวณดอกเบี้ยสัญญาใน <code>processCtContractGroup</code> ซับซ้อนสูง ต้องยืนยันกับ SME ว่าระบบใหม่จะ port logic นี้มาเองหรือใช้ stored procedure</li>
+          <li><strong>CT_PAY_FR ไม่อยู่ใน existing_schema.sql:</strong> ใช้ใน BR-04 (<code>CUST_STATUS_CODE NOT IN (SELECT cust_status_code FROM ct_pay_fr)</code>) — trust จาก query, schema อาจไม่ครบ</li>
+          <li><strong>CT_HISTORY_DUE, CT_AR_TYPE:</strong> ทั้งสองตารางถูกใช้ใน logic คำนวณดอกเบี้ย — ต้องยืนยันว่ามีใน schema ระบบใหม่</li>
+          <li><strong>ไม่มี rollback UI:</strong> หากประมวลผลผิดพลาดกลางคัน ต้องรัน TRUNCATE แล้วประมวลผลใหม่ทั้งหมด — ต้องยืนยันแนวทาง error handling ในระบบใหม่</li>
+          <li><strong>ReportCT1/ReportCT2 เป็น POI Excel legacy:</strong> ระบบใหม่ต้องตัดสินใจว่าจะ port หรือออกแบบ report ใหม่ด้วย JasperReports หรือ similar</li>
+          <li><strong>showModelessDialog (IE-specific):</strong> IN7P010frm.jsp ใช้ <code>showModelessDialog</code> เพื่อแสดง popupwait.html ระหว่างประมวลผล — browser ใหม่ไม่รองรับ ต้องออกแบบ loading indicator ใหม่</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>Section 1 Purpose</td><td>IN7P010frm.jsp, IN7P010Action.java</td><td>ชื่อจอ, button labels</td></tr>
+        <tr><td>Section 4 Fields (จอหลัก)</td><td>IN7P010frm.jsp, struts-config-in.xml</td><td>form fields, maxlength</td></tr>
+        <tr><td>Section 4 Fields (รายงาน)</td><td>IN7P010_1frm.jsp, struts-config-in.xml</td><td>table columns, radio options</td></tr>
+        <tr><td>Section 5 BR-01..BR-03</td><td>IN7P010Action.java, PrepareIN7P010_1Action.java</td><td>flow logic</td></tr>
+        <tr><td>Section 5 BR-04</td><td>ProcessIncomeUtils.java (SQL_QUERY_CT_CONTRACT)</td><td>WHERE conditions</td></tr>
+        <tr><td>Section 5 BR-05</td><td>ProcessIncomeUtils.java (processCtContractNotCalIncome)</td><td>ไม่คิดดอกเบี้ย</td></tr>
+        <tr><td>Section 5 BR-06</td><td>ProcessIncomeUtils.java (processCtContractGroup)</td><td>คิดดอกเบี้ย</td></tr>
+        <tr><td>Section 5 BR-07</td><td>ProcessIncomeUtils.java (SQL_INSERT_CT_ESTIMATION)</td><td>INSERT logic</td></tr>
+        <tr><td>Section 5 BR-08</td><td>PrepareIN7P010_1Action.java (getReportItem, getReportItem2)</td><td>รายการรายงาน</td></tr>
+        <tr><td>Section 5 BR-09</td><td>IN7P010_1Action.java (fwPrintExcel)</td><td>Export Excel</td></tr>
+        <tr><td>Section 5 BR-10</td><td>IN7P010frm.jsp (checkProcess JS)</td><td>double-click guard</td></tr>
+        <tr><td>Section 6 VR</td><td>IN7P010frm.jsp (submitProcess JS), IN7P010_1Action.java</td><td>validation messages verbatim</td></tr>
+        <tr><td>Appendix A</td><td>ProcessIncomeUtils.java</td><td>SQL verbatim</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดมาจาก <code>nhaWEB/src/nha/process/utils/ProcessIncomeUtils.java</code> verbatim เพื่อให้ทีมพัฒนาสามารถ map ไปยัง MyBatis mapper ได้</p>
+
+      <h3>A.1 SQL_QUERY_CT_CONTRACT — SELECT (ค้นหาสัญญา Active ที่ยังไม่มีใน CT_ESTIMATION)</h3>
+      <pre>SELECT A.CONTRACT_ID, A.CONTRACT_TYPE_CODE, A.CONTRACT_NO, A.CUST_CODE, A.PAY_TYPE,
+       A.CONTRACT_DATE, A.START_DATE, A.END_DATE, A.BP_CODE, B.BA_CODE, A.PROJ_ID,
+       A.MODEL_ID, A.MATERIAL_NUMBER, A.SALE_PRICE, A.PRINCIPLE, A.INTEREST,
+       A.INCOME_FLAG, A.INCOME_OR_FEE, A.RENT_FLAG, A.TOTAL_TERM,
+       A.CT_STATUS_CODE, A.DM_STATUS_CODE, A.SR_STATUS_CODE, A.CUST_STATUS_CODE,
+       A.CT_CHANGE_CODE, A.NPL_FLAG, A.AREA_SIZE, A.LAST_DUE_NO, A.LAST_DUE_DATE,
+       A.DUE_FLAG, A.TERM_OF_PAYMENT, A.ACC_DUE_INCOME_INT, A.ACC_DUE_INTEREST,
+       A.ACC_DUE_INCOME_PRN, A.ACC_DUE_PRINCIPLE, A.ACC_DUE_REMAIN_INT,
+       A.INCOME_INT, A.INCOME_RATE, A.UNPAID_DEBT, A.ACC_DUE_INCOME,
+       SUBSTR(A.CONTRACT_NO,7,2) CONTRACT_TYPE_CODE1, A.MAT_TYPE
+FROM   CT_CONTRACT A
+       LEFT OUTER JOIN CL_BUSINESS_PLACE B ON A.BP_CODE = B.BP_CODE
+WHERE  A.CT_STATUS_CODE IN ('A01', 'A03', 'A05')
+  AND  (A.TERM_OF_PAYMENT IS NOT NULL AND A.TERM_OF_PAYMENT > 0)
+  AND  A.LAST_DUE_NO IS NOT NULL AND A.LAST_DUE_DATE IS NOT NULL
+  AND  A.START_DATE IS NOT NULL AND A.END_DATE IS NOT NULL
+  AND  A.TOTAL_TERM IS NOT NULL AND A.TOTAL_TERM &lt;&gt; 0
+  AND  A.CUST_CODE IS NOT NULL AND A.DUE_FLAG IS NOT NULL AND A.DUE_FLAG = 'Y'
+  AND  A.CUST_STATUS_CODE NOT IN (SELECT cust_status_code FROM ct_pay_fr)
+  AND  A.CUST_STATUS_CODE NOT IN ('D07','D15')
+  AND  NVL(A.last_due_no,0) &lt;&gt; 999
+  AND  NVL(A.sr_status_code,'BXX') NOT IN ('B01','B02','B03','B04')
+  AND  NOT EXISTS (SELECT DISTINCT contract_id FROM ct_estimation c
+                   WHERE a.contract_id = c.contract_id)</pre>
+      <p class="note">ใช้ก่อน filter เพิ่มด้วย SQL_CONDITION_CONTRACT_CALC หรือ SQL_CONDITION_CONTRACT_NO_CALC</p>
+
+      <h3>A.2 SQL_CONDITION_CONTRACT_CALC — เงื่อนไขสัญญาคิดดอกเบี้ย</h3>
+      <pre>AND (   (? BETWEEN A.START_DATE AND A.END_DATE)
+     OR (? BETWEEN A.START_DATE AND A.END_DATE)
+     OR (A.start_date BETWEEN ? AND ?)
+     OR (A.end_date BETWEEN ? AND ?) )
+AND ( A.CONTRACT_TYPE_CODE IN ('21','22','30','40','51','53','71')
+   OR (A.CONTRACT_TYPE_CODE = '20' AND SUBSTR(A.CONTRACT_NO,7,2) &lt;&gt; '06'))</pre>
+      <p class="note">? 1,2 = processFrom yyyymm; ? 3,4,5,6 = processFrom, processTo range</p>
+
+      <h3>A.3 SQL_CONDITION_CONTRACT_NO_CALC — เงื่อนไขสัญญาไม่คิดดอกเบี้ย</h3>
+      <pre>AND ( A.CONTRACT_TYPE_CODE IN ('50','60','70','75','80')
+   OR (A.CONTRACT_TYPE_CODE = '10' AND SUBSTR(A.CONTRACT_NO,7,2) &lt;&gt; '05') )</pre>
+
+      <h3>A.4 SQL_QUERY_CT_TERM_OF_PAYMENT — SELECT รายการบัญชีงวด</h3>
+      <pre>SELECT A.SEQ_NO, A.ACCOUNT_CODE, A.DOC_TYPE, A.DUE_PRICE, A.INTEREST_RATE,
+       A.START_PAY_DATE, A.TERM_OF_PAYMENT, A.ACC_PRICING_ELEMENT, A.MAIN_SEQ_NO,
+       A.PAY_FLAG, A.FINE_FLAG, A.FLAG_ACC, A.PRICE_FLAG, B.ACC_MAP_CODE1,
+       A.TERM_FROM, A.TERM_TO
+FROM   CT_TERM_OF_PAYMENT A, CT_AR_TYPE B
+WHERE  B.doc_type = A.DOC_TYPE
+  AND  (A.delete_flag &lt;&gt; 'Y' OR A.delete_flag IS NULL)
+  AND  A.ACCOUNT_CODE = B.ACC_MAP_CODE
+  AND  A.CONTRACT_ID = ?
+  AND  B.contract_type_code1 = ?
+  AND  B.contract_type_code = ?
+  AND  B.mat_type = ?
+  -- คิดดอกเบี้ย (SQL_QUERY_CT_TERM_OF_PAYMENT_CALC):
+  AND  A.ACCOUNT_CODE IN ('A0121','C0091','C0101','C0031','A0131','A0021','A0041',
+                          'A0091','A0141','A0191','A0251','A0151','A0161','A0171','A0181')
+  ORDER BY a.term_from, a.pay_flag, a.account_code
+  -- ไม่คิดดอกเบี้ย (SQL_QUERY_CT_TERM_OF_PAYMENT_NO_CALC):
+  AND  A.ACCOUNT_CODE IN ('A0011','A0081','A0231','D0011','A0211','A0221','A0061',
+                          'A0031','A0051','A0111','A0261','A0151','A0161','A0171','A0181')
+  ORDER BY a.term_from, a.pay_flag, a.account_code</pre>
+      <p class="note">? 1 = CONTRACT_ID; ? 2 = contract_type_code1 (SUBSTR CONTRACT_NO,7,2); ? 3 = CONTRACT_TYPE_CODE; ? 4 = MAT_TYPE</p>
+
+      <h3>A.5 SQL_QUERY_CT_HISTORY_DUE — SELECT ประวัติ Due</h3>
+      <pre>SELECT CONTRACT_ID, LAST_DUE_NO, LAST_DUE_DATE, ACC_DUE_PRINCIPLE, ACC_DUE_INTEREST,
+       ACC_DUE_REMAIN_INT, ACC_DUE_INCOME_INT, ACC_DUE_INCOME_PRN, ACC_DUE_INCOME,
+       UNPAID_DEBT
+FROM   CT_HISTORY_DUE A
+WHERE  A.CONTRACT_ID = ?
+  AND  A.LAST_DUE_NO = ?</pre>
+      <p class="note">? 1 = CONTRACT_ID; ? 2 = dueNo (งวดที่ต้องการ lookup)</p>
+
+      <h3>A.6 SQL_DELETE_CT_ESTIMATION — DELETE (ลบบางส่วน)</h3>
+      <pre>DELETE FROM ct_estimation</pre>
+      <p class="note">ใช้ใน deleteAllCtEstimation() (ไม่มี WHERE — ลบทั้งหมด); truncateCtEstimation() ใช้ TRUNCATE TABLE ct_estimation แทน</p>
+
+      <h3>A.7 SQL_INSERT_CT_ESTIMATION — INSERT ผลการประมาณการ</h3>
+      <pre>INSERT INTO ct_estimation
+  (CONTRACT_ID, CONTRACT_TYPE_CODE, CONTRACT_NO, CUST_CODE, TERM_NO, PAY_TYPE,
+   CONTRACT_DATE, END_DATE, BA_CODE, BP_CODE, PROJ_ID, MODEL_ID, MATERIAL_NUMBER,
+   SALE_PRICE, PRINCIPLE, INTEREST, PAYMENT, INCOME, FEE, RENTAL_FEE,
+   PRIVILEGE_PRICE, TOTAL_TERM, CT_STATUS_CODE, DM_STATUS_CODE, SR_STATUS_CODE,
+   CUST_STATUS_CODE, CT_CHANGE_CODE, USER_ID, LAST_DATE, HIRE_PURCHASE_PRICE,
+   TERM_NO_CAL, NPL_FLAG, TAX, PREMIUM, COMMUNITY, ADMINISTER, AREA_SIZE, UNDUE_REMAIN)
+VALUES
+  (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+   ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note">38 bind parameters ตามลำดับ columns ข้างบน; LAST_DATE = current timestamp; USER_ID จาก session</p>
+
+      <div class="doc-footer">
+        IN7P010 — ประมวลผลประมาณการรายรับและประมาณการรายได้ · SA Document · Version 1.0 · 23/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

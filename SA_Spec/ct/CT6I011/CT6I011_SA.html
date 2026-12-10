@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CT6I011 - Simulation - ประนอมหนี้ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>Simulation - ประนอมหนี้</h1>
+      <p class="refid">Ref ID: CT6I011 &nbsp;|&nbsp; Module: CT</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>CT6I011</td></tr>
+        <tr><td>ชื่อจอ</td><td>Simulation - ประนอมหนี้</td></tr>
+        <tr><td>Module</td><td>CT</td></tr>
+        <tr><td>Program ID</td><td>CT6I011</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>06/07/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>06/07/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul><li>nhaWEB/WebContent/nha/ct/CT6I011.jsp, CT6I011frm.jsp, includes/CT6I011.js</li>
+<li>nhaWEB/src/nha/ct/action/CT6I011Action.java (full, 1032 บรรทัด)</li>
+<li>nhaWEB/src/nha/ct/action/query/utils/CTQueryUtils.java (queryInPaymentTransByCustCode ~16118-16191, queryCurrentDuePriceByCustCode ~16267-16335, checkEntryFromZarI011 ~16337-16405, queryAreaByContractId ~25510-25545, queryContractIdForPrint ~25627-25666, simulation() ~11216)</li>
+<li>nhaEJB/ejbModule/nha/ct/session/CTCtrlBean.java (saveCompromisedSimulationByStep ~17695-17904, saveCompromisedSimulationByType2, saveCompromisedSimulationBy3Years)</li>
+<li>nhaEJB/ejbModule/nha/ct/bean/CT6I011Bean.java</li>
+<li>Related: CT6I010 (ดู Spec/SA/ct/CT6I010/CT6I010_SA.html)</li>
+<li>../nha-backend/db/existing_schema.sql (CT_CONTRACT, CT_TERM_OF_PAYMENT, CT_SIMULATION, IN_PAYMENT_TRANS, PM_MAPPING, ACTION_GL, CT_CONTRACT_TYPE)</li></ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+<p>จอ <strong>CT6I011</strong> "Simulation - ประนอมหนี้" ใช้คำนวณและบันทึกเงื่อนไขประนอมหนี้ (renegotiated debt
+terms) ของสัญญา โดยรวมยอดหนี้จาก SAP (BAPI ZAR_I_011, ส่งต่อมาจาก CT6I010) เข้ากับค่าปรับที่คำนวณในประเทศ แล้ว
+ให้ผู้ใช้เลือกวิธีประนอมหนี้ 1 ใน 4 แบบ (ขั้นบันได/คงที่/ต่อท้ายสัญญา/พักหนี้ 3 ปี) — เป็นจอที่ซับซ้อนที่สุดในกลุ่ม
+CT6I010/011 ทั้งด้านตรรกะการคำนวณและการเชื่อมต่อระบบภายนอก</p>
+<p>อยู่ใน flow "บริหารการประนอมหนี้" ต่อจาก CT6I010 (ดู Spec/SA/ct/CT6I010/CT6I010_SA.html) — ควรจัด workshop
+ยืนยัน requirement กับผู้ใช้และทีมบัญชีก่อน implement backend ใหม่ เนื่องจากมีสูตรคำนวณทางการเงินที่ซับซ้อนและมี
+ผลกระทบโดยตรงต่อยอดหนี้ลูกค้า</p>
+<hr>
+<h2 id="s2">2. Actors / Roles</h2>
+<table>
+<tr><th>Actor</th><th>สิทธิ์</th></tr>
+<tr><td>เจ้าหน้าที่บริหารหนี้/ประนอมหนี้ (CT)</td><td>คำนวณและบันทึกเงื่อนไขประนอมหนี้</td></tr>
+</table>
+<p>programID = <code>CT6I011</code>; ไม่พบการตรวจสอบ role/permission เฉพาะในโค้ด — เข้าถึงได้เฉพาะผ่านการ
+forward จาก CT6I010 หรือ CT6I012 เท่านั้น (ไม่มี direct entry point)</p>
+<hr>
+<h2 id="s3">3. Pre-conditions</h2>
+<ul>
+<li>ต้องมาจากการ forward ของ CT6I010 หรือ CT6I012 พร้อมข้อมูล <code>zarI011List</code> (ผลลัพธ์ BAPI ZAR_I_011)
+ในเซสชัน</li>
+<li>ต้องมีรายการหนี้ค้างชำระอย่างน้อย 1 รายการ (จากการรวมหนี้ประนอม + ค่าปรับ) จึงจะดำเนินการต่อได้ (VR-01)</li>
+<li>ถ้าเป็นสัญญาเช่าล้วน (<code>masterBean.isHire()</code>) จะถูกบังคับให้ใช้วิธี "คงที่" (compromise type 1)
+เท่านั้น</li>
+</ul>
+<hr>
+<h2 id="s4">4. Field Specification</h2>
+<h3>4.1 ข้อมูลหลัก (readonly, จาก prepareSimulation)</h3>
+<div class="scroll-x"><table>
+<tr><th>Label</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th>
+<th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+<tr><td>โครงการ/แบบบ้าน/ทำเล-ชั้น/บ้านเลขที่</td><td><code>projName/modelName/subModelName/houseNoStd</code></td><td><code>(join, ส่งมาจาก CT6I010)</code></td><td>text readonly</td>
+<td>-</td><td>-</td><td>N/A</td><td>No</td><td>Query</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+<tr><td>อัตราผ่อนเดิม</td><td><code>currentDuePrice</code></td><td><code>CT_TERM_OF_PAYMENT.DUE_PRICE (Price_Flag ตรง, Flag_Acc=Y, Doc_Type=DN)</code></td><td>text readonly</td>
+<td>8</td><td>NUMBER</td><td>OK</td><td>No</td><td>Query: queryCurrentDuePriceByCustCode</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+<tr><td>รหัสลูกค้า/ชื่อ-สกุล/เลขบัตรประชาชน</td><td><code>custCode/personalName/personalId</code></td><td><code>(join)</code></td><td>text readonly</td>
+<td>-</td><td>-</td><td>N/A</td><td>No</td><td>Query</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+<tr><td>ขนาดพื้นที่ตามผัง/ตามรังวัด/ที่ดินขาด-เกิน/ราคาต่อหน่วย/คิดเป็นเงิน</td><td><code>areaSize/actualSize/area/pricePerArea/money</code></td><td><code>CT_CONTRACT.AREA_SIZE/ACTUAL_AREA_SIZE/PRICE_PER_AREA (fallback BAPI YMM_I_002, BR-03)</code></td><td>text readonly</td>
+<td>9</td><td>NUMBER</td><td>OK</td><td>No</td><td>Query/BAPI</td><td>-</td>
+<td>No</td><td>-</td><td>BR-03</td></tr>
+<tr><td>เลือกประเภทการประนอมหนี้</td><td><code>compromise (select)</code></td><td><code>(กำหนดวิธีคำนวณ, BR-01)</code></td><td>webui:select</td>
+<td>-</td><td>-</td><td>N/A</td><td><span class="required">Yes</span></td><td>Manual toggle</td><td>0=ขั้นบันได (บังคับ 1=คงที่ ถ้า isHire)</td>
+<td>Yes</td><td>-</td><td>onBeforeSubmit=selectCompromise</td></tr>
+</table></div>
+
+<h3>4.2 สรุปยอด</h3>
+<div class="scroll-x"><table>
+<tr><th>Label</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th>
+<th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+<tr><td>รวมเป็นเงินประนอมหนี้ทั้งสิ้น/รวมเงินค่าปรับ</td><td><code>totalCompromise/totalFine</code></td><td><code>(SUM จาก simulation table, BR-07/08)</code></td><td>text readonly</td>
+<td>-</td><td>-</td><td>N/A</td><td>No</td><td>คำนวณ</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+<tr><td>ปรับปรุงเงินค่าปรับ/ส่วนลดค่าปรับ</td><td><code>adjustFine/fineDiscount</code></td><td><code>(ส่งเข้า CT_SIMULATION.FINE_ADDED/DISCOUNT ทุกแถว)</code></td><td>text</td>
+<td>-</td><td>-</td><td>N/A</td><td><span class="required">Yes</span></td><td>Manual input</td><td>0.00</td>
+<td>Yes</td><td>-</td><td>VR-02/03 ต้อง parse เป็นตัวเลขได้</td></tr>
+</table></div>
+
+<h3>4.3 การคำนวณแบบขั้นบันได / คงที่ / ต่อท้ายสัญญา (แสดงตามประเภทที่เลือก)</h3>
+<div class="scroll-x"><table>
+<tr><th>Label</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th>
+<th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+<tr><td>ขั้นบันได: ตารางขั้นที่ 1-5 (ตั้งแต่งวด-ถึงงวด-อัตราดอกเบี้ย-ยอดต่องวด)</td><td><code>simulationStepTable</code></td><td><code>(ส่งเข้า CT_SIMULATION ทีละแถว, BR-05)</code></td><td>table (editable)</td>
+<td>5 หลัก/6 หลัก</td><td>-</td><td>N/A</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>-</td><td>บังคับขั้นแรกเสมอ</td></tr>
+<tr><td>คงที่: เงินต้นค้างชำระ/อัตราดอกเบี้ย/จำนวนงวด/จำนวนเงินงวดละ</td><td><code>unPaidPrincipal/interestRateConstant/termsConstant/byTermConstant</code></td><td><code>(ส่งเข้า CT_SIMULATION, BR-06)</code></td><td>text</td>
+<td>7/5</td><td>-</td><td>N/A</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>-</td><td>onblur=reCalculateConstant()</td></tr>
+<tr><td>ต่อท้ายสัญญา: รวมหนี้ค้างชำระ/อัตราดอกเบี้ยรอโอน/จำนวนงวดคงเหลือ</td><td><code>totalUnpaid/interestRateWaitForTransfer/remainTerms</code></td><td><code>(ส่งเข้า CT_SIMULATION account_code=C0081, BR-09)</code></td><td>text</td>
+<td>6/7</td><td>-</td><td>N/A</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>-</td><td>onblur=calculateType2()</td></tr>
+<tr><td>มาตรการเสริม (checkbox)</td><td><code>helpMethod</code></td><td><code>(กำหนดว่าต้องมีข้อมูลค่าปรับแยกต่างหาก)</code></td><td>checkbox</td>
+<td>-</td><td>-</td><td>N/A</td><td>No</td><td>Manual toggle</td><td>-</td>
+<td>Yes</td><td>-</td><td>-</td></tr>
+<tr><td>เงินต้นประนอมหนี้/อัตราดอกเบี้ย/จำนวนงวด (แสดงทุกประเภท)</td><td><code>compromisePrincipal/compromiseInterest/compromiseTerms</code></td><td><code>(ส่งเข้า CT_SIMULATION เสมอ, บังคับ VR-04)</code></td><td>text</td>
+<td>5</td><td>-</td><td>N/A</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>-</td><td>onblur=reCalculateCompromise()</td></tr>
+<tr><td>ค่าปรับ/อัตราดอกเบี้ย/จำนวนงวด</td><td><code>fine/fineInterest/fineTerms</code></td><td><code>(ส่งเข้า CT_SIMULATION account 0004191002)</code></td><td>text</td>
+<td>5/7</td><td>-</td><td>N/A</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>-</td><td>onblur=reCalculateFine()</td></tr>
+</table></div>
+<hr>
+<h2 id="s5">5. Business Rules</h2>
+<p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+<ul>
+<li><span class="tag tag-br">BR-01</span> <strong>4 ประเภทการประนอมหนี้ (compromiseType 0-3)</strong> — 0=ขั้นบันได
+(step ladder, 5 ขั้น) &rarr; <code>fwSaveStep</code>; 1=คงที่ (constant) &rarr; <code>fwSaveConstant</code>;
+2=ต่อท้ายสัญญา (append-to-contract) &rarr; <code>saveType2</code>; 3=พักหนี้ 3 ปี &rarr;
+<code>saveCompromisedSimulationBy3Years</code> — default บนหน้าจอคือ 0 แต่ถ้า <code>masterBean.isHire()</code>
+(สัญญาเช่าล้วน) จะถูกบังคับเป็น 1 (คงที่) เท่านั้น ไฟล์: <code>CT6I011Action.prepareSimulation/fwSave</code></li>
+<li><span class="tag tag-br">BR-02</span> <strong>Income flag (จาก CT_CONTRACT.INCOME_FLAG) — กำหนดว่าจะคิด
+ค่าบริหารชุมชนหรือค่าธรรมเนียมจัดเก็บ</strong> — "0"=ไม่มีทั้งคู่ (ทั้งสองเป็น 0); "1"=คิดค่าบริหารชุมชนจาก
+<code>simulationBean.getIPrincipal()</code> ผ่าน <code>pricePerTerm()</code>; "2"=คิดค่าธรรมเนียมจัดเก็บจาก
+<code>incomeRate</code> — ค่าที่ไม่ตรงกับ 3 แบบนี้จะ log คำเตือนและตั้งทั้งคู่เป็น 0</li>
+<li><span class="tag tag-br">BR-03</span> <strong>Deep-dive: คำนวณพื้นที่ที่ดินขาด-เกิน — fallback ไป BAPI ถ้า
+DB ไม่มีข้อมูล</strong> — <code>area = |areaSize - actualSize|</code>, <code>money = area * pricePerArea</code>
+— ถ้า <code>CT_CONTRACT.AREA_SIZE/ACTUAL_AREA_SIZE</code> เป็น null จะเรียก BAPI <code>YMM_I_002</code>
+(<code>ProxyBapiYmmI002BapiBean</code>) อ่าน <code>PlanSize</code>/<code>ActualSize</code> แล้วบันทึกกลับ DB ผ่าน
+<code>CTCtrlLocal.updateArea(contractId, areaSize, actualAreaSize, userId)</code> — ถ้า parse ค่าจาก BAPI ล้มเหลว
+จะ swallow exception และใช้ 0 แทน (log เท่านั้น)</li>
+<li><span class="tag tag-br">BR-04</span> <strong>isUnmodifyMainContract flag</strong> — true เมื่อ
+<code>allPrincipal==0 AND unpaidPrincipal==0</code> (เงินต้นสัญญาหลักหมดแล้ว) — เมื่อ true จะข้ามการสร้าง
+CT_SIMULATION detail สำหรับสัญญาหลัก บันทึกเฉพาะส่วนประนอมหนี้/ค่าปรับเท่านั้น</li>
+<li><span class="tag tag-br">BR-05</span> <strong>Deep-dive: โครงสร้างขั้นบันได 5 ขั้นคงที่ (compromise type 0)</strong>
+— แบ่งช่วงงวดคงที่ (<code>DEFAULT_STEP_1..5</code>) สูงสุดถึงงวด 360 คำนวณผ่าน
+<code>NhaComputationUtil.pricePerTermByStep</code> — เฉพาะขั้นที่ 5 (ขั้นสุดท้าย) จะมี
+<code>lastCommunityManagement</code>/<code>lastCommunityManagementPrincipal</code> — ถ้า income flag เป็น
+keeping-fee: <code>keepingFeePerTerm = pricePerTerm * rate/100</code> (ปัดเศษขึ้น) พร้อมสูตรพิเศษปรับยอดขั้น
+สุดท้าย (ลบ 1 เท่า แล้วบวกด้วย fraction*rate/100 แทน)</li>
+<li><span class="tag tag-br">BR-06</span> <strong>fwSaveConstant — สร้าง PricePerTermBean สังเคราะห์เฉพาะสัญญา
+เช่าซื้อที่ยังไม่ unmodify</strong> — ถ้า <code>masterBean.isHirePurchase() &amp;&amp; !isUnmodifyMainContract</code>
+จะสร้างรายการหลักเพิ่มก่อนเรียก EJB เดียวกับขั้นบันได (<code>saveCompromisedSimulationByStep</code>) แต่ระบุ
+<code>compromiseType=1</code></li>
+<li><span class="tag tag-br">BR-07</span> <strong>Deep-dive: checkEntryFromZarI011 — สร้างรายการหนี้ประนอมจาก SAP
+line items</strong> — กรองบรรทัดที่ <code>CtUtils.compromiseFilterBapiZarI011SpGlIndOut(spGlInd)</code> คืนค่า
+true และ <code>refKey1</code> ว่างออก แล้วจัดกลุ่มตาม <code>Hkont</code> เป็น <code>CT6I011Bean</code> —
+<code>Bill_Name</code> lookup จาก <code>PM_MAPPING</code> (dr_cr='S', mapping_id ขึ้นต้น A/D/E) — ถ้า
+<code>refKey1</code> ไม่ใช่ตัวเลขและ <code>docType != 'RI'</code> จะ hard error "ไม่สามารถอ่านค่าข้อมูล
+Ref_Key_1[...]"</li>
+<li><span class="tag tag-br">BR-08</span> <strong>queryInPaymentTransByCustCode — รวมรายการค่าปรับเข้ากับรายการ
+ประนอมหนี้</strong> — union ของ <code>IN_PAYMENT_TRANS</code> (account E0422) และสูตรคำนวณค่าปรับสำหรับสัญญาที่
+ชำระครบแล้ว — ทุกแถวถูก tag ด้วย <code>title="ค่าปรับ"</code>, <code>fine=true</code>,
+<code>accountCode="0004191002"</code> (คอมเมนต์ในโค้ด: mapping_id=E0422 ใน PM_MAPPING) — ถ้ารวมกับรายการ
+ประนอมหนี้แล้วยังว่างเปล่า &rarr; hard error "ไม่มีรายการค้างชำระ" (VR-01)</li>
+<li><span class="tag tag-br">BR-09</span> <strong>saveCompromisedSimulationByType2 (ต่อท้ายสัญญา)</strong> —
+สร้างแถว CT_SIMULATION ด้วย account code คงที่ <code>C0081</code> ("ดอกเบี้ยประนอมหนี้รอโอน") จาก
+<code>type2PricePerTerm</code> — แยกเป็นแถวงวดสุดท้ายต่างหากถ้า <code>termAmount != lastTerm</code> และมีมากกว่า
+1 งวด</li>
+</ul>
+<hr>
+<h2 id="s6">6. Validation Rules</h2>
+<p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+<div class="scroll-x"><table>
+<tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>จังหวะ trigger</th></tr>
+<tr><td><span class="tag tag-vr">VR-01</span></td><td>รายการหนี้ (server)</td><td>list.size()==0 (หลังรวมประนอมหนี้+ค่าปรับ)</td>
+<td><code>ไม่มีรายการค้างชำระ</code></td><td>server-side prepareSimulation, ก่อนแสดงฟอร์ม</td></tr>
+<tr><td><span class="tag tag-vr">VR-02</span></td><td>adjustFine (server)</td><td>parse ไม่ได้ หรือ null</td>
+<td><code>ไม่สามารถอ่านค่าปรับปรุงเงินค่าปรับได้\n&lt;ex&gt;</code></td><td>server-side fwSave</td></tr>
+<tr><td><span class="tag tag-vr">VR-03</span></td><td>fineDiscount (server)</td><td>parse ไม่ได้ หรือ null</td>
+<td><code>ไม่สามารถอ่านค่าส่วนลดค่าปรับได้</code></td><td>server-side fwSave, หลัง VR-02</td></tr>
+<tr><td><span class="tag tag-vr">VR-04</span></td><td>compromiseLastTerm (server, ทุกประเภท)</td><td>&lt; 0</td>
+<td><code>เงินงวดสุดท้ายของเงินต้นประนอมหนี้ ติดลบไม่ได้ กรุณาลดงวดผ่อนชำระ</code></td><td>server-side fwSave, หลัง VR-03</td></tr>
+<tr><td><span class="tag tag-vr">VR-05</span></td><td>lastCommunityManagement(Constant) (server, type 0/1)</td><td>&lt; 0</td>
+<td><code>เงินงวดสุดท้ายของเงินต้นคงเหลือ ติดลบไม่ได้ กรุณาลดงวดผ่อนชำระ</code></td><td>server-side fwSave, ตรวจแยกทั้งสองฟิลด์</td></tr>
+<tr><td><span class="tag tag-vr">VR-06</span></td><td>totalUnpaid (server, type 2)</td><td>parse ไม่ได้ หรือ null</td>
+<td><code>ไม่สามารถอ่านค่า "รวมหนี้ค้างชำระสัญญาเช่าซื้อ" ได้</code></td><td>server-side saveType2</td></tr>
+<tr><td><span class="tag tag-vr">VR-07</span></td><td>canSimulate (client, จาก CT6I010)</td><td>false</td>
+<td><code>ไม่สามารถทำ Simulate ได้\nเนื่องจากไม่มีข้อมูลค้างชำระ</code></td><td>client-side validateForm('simulation') ที่ CT6I010</td></tr>
+</table></div>
+<hr>
+<h2 id="s7">7. Process Flow</h2>
+<p>ภาพรวม flow (ดูภาพประกอบใน Section 8.1):</p>
+<ol>
+<li>เปิดจาก CT6I010/CT6I012 (prepareSimulation) &rarr; สร้างรายการหนี้ประนอมจาก SAP (BR-07) + ค่าปรับ (BR-08)
+&rarr; ตรวจสอบไม่ว่างเปล่า (VR-01)</li>
+<li>คำนวณพื้นที่ที่ดิน (fallback BAPI YMM_I_002 ถ้าจำเป็น, BR-03) &rarr; คำนวณ CTSimulationBean +
+isUnmodifyMainContract (BR-04) &rarr; แยก income flag (BR-02) &rarr; สร้างขั้นบันได 5 ขั้น default (BR-05)</li>
+<li>ผู้ใช้เลือกประเภทประนอมหนี้ (บังคับ "คงที่" ถ้าเป็นสัญญาเช่าล้วน) + ปรับอัตราดอกเบี้ย/จำนวนงวด &rarr; กด
+"ตกลง" &rarr; <code>fwSave</code>: ตรวจสอบ adjustFine/fineDiscount (VR-02/03), compromiseLastTerm (VR-04),
+lastCommunityManagement (VR-05, เฉพาะ type 0/1), totalUnpaid (VR-06, เฉพาะ type 2)</li>
+<li>เรียก EJB ตามประเภท (BR-01, BR-06, BR-09) &rarr; บันทึก CT_SIMULATION &rarr; แจ้ง "บันทึกข้อมูลเรียบร้อยแล้ว"</li>
+</ol>
+<hr>
+<h2 id="s8">8. Diagrams</h2>
+<h3>8.1 Business Process Flow</h3>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="740" height="1530" viewBox="0 0 740 1530"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT6I011 Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;740&quot; pageHeight=&quot;1530&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม: เปิดจาก CT6I010 (prepareSimulation)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;checkEntryFromZarI011: สร้างรายการหนี้ประนอม (BR-07)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;130&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;queryAreaByContractId หรือ BAPI YMM_I_002 ถ้าไม่มีข้อมูล (BR-03)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;250&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;queryInPaymentTransByCustCode: เพิ่มรายการค่าปรับ (BR-08)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;370&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;list ว่างเปล่า? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;480&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5e&quot; value=&quot;&amp;quot;ไม่มีรายการค้างชำระ&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;480&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;คำนวณ CTSimulationBean + isUnmodifyMainContract (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;610&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;แยก income flag: nothing/community mgmt/keeping fee (BR-02)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;730&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;สร้างขั้นบันได 5 ขั้น (compromise type 0 default, BR-05)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;850&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;ผู้ใช้เลือกประเภทประนอมหนี้ + ปรับอัตราดอกเบี้ย/งวด&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;970&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;กด &amp;quot;ตกลง&amp;quot; -&amp;gt; fwSave: ตรวจสอบ adjustFine/fineDiscount/compromiseLastTerm&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;1090&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;compromiseType?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;1210&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11a&quot; value=&quot;type0: saveCompromisedSimulationByStep (ขั้นบันได)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;1330&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11b&quot; value=&quot;type1: saveCompromisedSimulationByStep (คงที่) / type2: ByType2 / type3: By3Years&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;1330&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;จบ (&amp;quot;บันทึกข้อมูลเรียบร้อยแล้ว&amp;quot;)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;1450&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;ใช่ (ว่าง)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n5e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;0&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n11a&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;1/2/3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n11b&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11a&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11b&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+<path d="M230.0,70 L230.0,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M230.0,190 L230.0,250" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M230.0,310 L230.0,370" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M230.0,430 L230.0,480" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M360,515.0 L360,497.5 L570.0,497.5 L570.0,480" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="417.0" y="488.5" width="96" height="16" fill="#ffffff" opacity="0.9"/><text x="465.0" y="497.5" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่ (ว่าง)</text>
+<path d="M230.0,550 L230.0,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="195.5" y="571.0" width="69" height="16" fill="#ffffff" opacity="0.9"/><text x="230.0" y="580.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ว่าง</text>
+<path d="M230.0,670 L230.0,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M230.0,790 L230.0,850" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M230.0,910 L230.0,970" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M230.0,1030 L230.0,1090" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M230.0,1150 L230.0,1210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M230.0,1280 L230.0,1330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="222.5" y="1296.0" width="15" height="16" fill="#ffffff" opacity="0.9"/><text x="230.0" y="1305.0" text-anchor="middle" dominant-baseline="central" font-size="11">0</text>
+<path d="M360,1245.0 L360,1287.5 L590.0,1287.5 L590.0,1330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="449.5" y="1278.5" width="51" height="16" fill="#ffffff" opacity="0.9"/><text x="475.0" y="1287.5" text-anchor="middle" dominant-baseline="central" font-size="11">1/2/3</text>
+<path d="M230.0,1390 L230.0,1450" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M590.0,1390 L590.0,1432.5 L360,1432.5 L360,1475.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<rect x="100" y="20" width="260" height="50" rx="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="230.0" y="37.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">เริ่ม: เปิดจาก CT6I010</tspan><tspan x="230.0" dy="16">(prepareSimulation)</tspan></text>
+<polygon points="118,130 360,130 342,190 100,190" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="230.0" y="144.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">checkEntryFromZarI011:</tspan><tspan x="230.0" dy="16">สร้างรายการหนี้ประนอม</tspan><tspan x="230.0" dy="16">(BR-07)</tspan></text>
+<polygon points="118,250 360,250 342,310 100,310" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="230.0" y="264.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">queryAreaByContractId</tspan><tspan x="230.0" dy="16">หรือ BAPI YMM_I_002</tspan><tspan x="230.0" dy="16">ถ้าไม่มีข้อมูล (BR-03)</tspan></text>
+<rect x="100" y="370" width="260" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="230.0" y="384.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">queryInPaymentTransByCustCode:</tspan><tspan x="230.0" dy="16">เพิ่มรายการค่าปรับ</tspan><tspan x="230.0" dy="16">(BR-08)</tspan></text>
+<polygon points="230.0,480 360,515.0 230.0,550 100,515.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="230.0" y="507.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">list ว่างเปล่า?</tspan><tspan x="230.0" dy="16">(VR-01)</tspan></text>
+<rect x="460" y="480" width="220" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="570.0" y="510.0" text-anchor="middle" dominant-baseline="central" font-size="13">"ไม่มีรายการค้างชำระ"</text>
+<rect x="100" y="610" width="260" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="230.0" y="624.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">คำนวณ CTSimulationBean</tspan><tspan x="230.0" dy="16">+</tspan><tspan x="230.0" dy="16">isUnmodifyMainContract</tspan></text>
+<rect x="100" y="730" width="260" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="230.0" y="744.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">แยก income flag:</tspan><tspan x="230.0" dy="16">nothing/community</tspan><tspan x="230.0" dy="16">mgmt/keeping fee</tspan></text>
+<rect x="100" y="850" width="260" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="230.0" y="864.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">สร้างขั้นบันได 5 ขั้น</tspan><tspan x="230.0" dy="16">(compromise type 0</tspan><tspan x="230.0" dy="16">default, BR-05)</tspan></text>
+<rect x="100" y="970" width="260" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="230.0" y="984.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">ผู้ใช้เลือกประเภทประนอมหนี้</tspan><tspan x="230.0" dy="16">+</tspan><tspan x="230.0" dy="16">ปรับอัตราดอกเบี้ย/งวด</tspan></text>
+<rect x="100" y="1090" width="260" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="230.0" y="1104.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">กด "ตกลง" -&gt; fwSave:</tspan><tspan x="230.0" dy="16">ตรวจสอบ</tspan><tspan x="230.0" dy="16">adjustFine/fineDiscount/compromiseLastTerm</tspan></text>
+<polygon points="230.0,1210 360,1245.0 230.0,1280 100,1245.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="230.0" y="1245.0" text-anchor="middle" dominant-baseline="central" font-size="13">compromiseType?</text>
+<rect x="100" y="1330" width="260" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="230.0" y="1344.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">type0:</tspan><tspan x="230.0" dy="16">saveCompromisedSimulationByStep</tspan><tspan x="230.0" dy="16">(ขั้นบันได)</tspan></text>
+<rect x="460" y="1330" width="260" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="590.0" y="1344.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="590.0" dy="0">type1:</tspan><tspan x="590.0" dy="16">saveCompromisedSimulationByStep</tspan><tspan x="590.0" dy="16">(คงที่) / type2:</tspan></text>
+<rect x="100" y="1450" width="260" height="50" rx="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="230.0" y="1467.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">จบ</tspan><tspan x="230.0" dy="16">("บันทึกข้อมูลเรียบร้อยแล้ว")</tspan></text>
+</svg></div>
+<h3>8.2 Validation / Decision Logic</h3>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="980" height="830" viewBox="0 0 980 830"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT6I011 Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;980&quot; pageHeight=&quot;830&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่ม: กด &amp;quot;ตกลง&amp;quot; (fwSave)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;adjustFine/fineDiscount parse ไม่ได้? (VR-02/03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;130&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2e&quot; value=&quot;&amp;quot;ไม่สามารถอ่านค่าปรับปรุงเงินค่าปรับได้&amp;quot; / &amp;quot;...ค่าส่วนลดค่าปรับได้&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;130&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;compromiseLastTerm &amp;amp;lt; 0? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;260&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3e&quot; value=&quot;&amp;quot;เงินงวดสุดท้ายของเงินต้นประนอมหนี้ ติดลบไม่ได้...&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;260&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;type0/1: lastCommunityManagement &amp;amp;lt; 0? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;390&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4e&quot; value=&quot;&amp;quot;เงินงวดสุดท้ายของเงินต้นคงเหลือ ติดลบไม่ได้...&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;390&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;type2: totalUnpaid parse ไม่ได้? (VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5e&quot; value=&quot;&amp;quot;ไม่สามารถอ่านค่า \&amp;quot;รวมหนี้ค้างชำระสัญญาเช่าซื้อ\&amp;quot; ได้&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;520&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;ผ่านการตรวจสอบ -&amp;gt; บันทึก&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;650&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;จบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;750&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v2e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v3e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v4e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v5e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+<path d="M230.0,70 L230.0,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M360,160.0 L360,145.0 L580.0,145.0 L580.0,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="453.5" y="136.0" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="470.0" y="145.0" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M230.0,190 L230.0,260" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="200.0" y="216.0" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="230.0" y="225.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+<path d="M360,295.0 L360,277.5 L580.0,277.5 L580.0,260" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="453.5" y="268.5" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="470.0" y="277.5" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M230.0,330 L230.0,390" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="200.0" y="351.0" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="230.0" y="360.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+<path d="M360,420.0 L360,405.0 L580.0,405.0 L580.0,390" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="453.5" y="396.0" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="470.0" y="405.0" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M230.0,450 L230.0,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="200.0" y="476.0" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="230.0" y="485.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+<path d="M360,550.0 L360,535.0 L580.0,535.0 L580.0,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="453.5" y="526.0" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="470.0" y="535.0" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M230.0,580 L230.0,650" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="200.0" y="606.0" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="230.0" y="615.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+<path d="M230.0,700 L230.0,750" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<rect x="100" y="20" width="260" height="50" rx="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="230.0" y="37.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">เริ่ม: กด "ตกลง"</tspan><tspan x="230.0" dy="16">(fwSave)</tspan></text>
+<polygon points="230.0,130 360,160.0 230.0,190 100,160.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="230.0" y="144.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">adjustFine/fineDiscount</tspan><tspan x="230.0" dy="16">parse ไม่ได้?</tspan><tspan x="230.0" dy="16">(VR-02/03)</tspan></text>
+<rect x="460" y="130" width="240" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="580.0" y="144.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="580.0" dy="0">"ไม่สามารถอ่านค่าปรับปรุงเงินค่าปรับได้"</tspan><tspan x="580.0" dy="16">/</tspan><tspan x="580.0" dy="16">"...ค่าส่วนลดค่าปรับได้"</tspan></text>
+<polygon points="230.0,260 360,295.0 230.0,330 100,295.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="230.0" y="287.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">compromiseLastTerm</tspan><tspan x="230.0" dy="16">&amp;lt; 0? (VR-04)</tspan></text>
+<rect x="460" y="260" width="240" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="580.0" y="282.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="580.0" dy="0">"เงินงวดสุดท้ายของเงินต้นประนอมหนี้</tspan><tspan x="580.0" dy="16">ติดลบไม่ได้..."</tspan></text>
+<polygon points="230.0,390 360,420.0 230.0,450 100,420.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="230.0" y="404.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">type0/1:</tspan><tspan x="230.0" dy="16">lastCommunityManagement</tspan><tspan x="230.0" dy="16">&amp;lt; 0? (VR-05)</tspan></text>
+<rect x="460" y="390" width="240" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="580.0" y="412.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="580.0" dy="0">"เงินงวดสุดท้ายของเงินต้นคงเหลือ</tspan><tspan x="580.0" dy="16">ติดลบไม่ได้..."</tspan></text>
+<polygon points="230.0,520 360,550.0 230.0,580 100,550.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="230.0" y="542.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">type2: totalUnpaid</tspan><tspan x="230.0" dy="16">parse ไม่ได้? (VR-06)</tspan></text>
+<rect x="460" y="520" width="240" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="580.0" y="534.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="580.0" dy="0">"ไม่สามารถอ่านค่า</tspan><tspan x="580.0" dy="16">\"รวมหนี้ค้างชำระสัญญาเช่าซื้อ\"</tspan><tspan x="580.0" dy="16">ได้"</tspan></text>
+<rect x="100" y="650" width="260" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="230.0" y="667.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="230.0" dy="0">ผ่านการตรวจสอบ -&gt;</tspan><tspan x="230.0" dy="16">บันทึก</tspan></text>
+<rect x="100" y="750" width="260" height="50" rx="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="230.0" y="775.0" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+</svg></div>
+<h3>8.3 User &lt;-&gt; System Sequence</h3>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1120" height="640" viewBox="0 0 1120 640"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT6I011 Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1120&quot; pageHeight=&quot;640&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;lu&quot; value=&quot;ผู้ใช้ (User)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;20&quot; y=&quot;20&quot; width=&quot;120&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lf&quot; value=&quot;CT6I011 (JSP)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;190&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;la&quot; value=&quot;CT6I011Action / CTCtrlLocal&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;410&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ld&quot; value=&quot;DB (CT_SIMULATION/CT_CONTRACT)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;630&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ls&quot; value=&quot;SAP BAPI (YMM_I_002)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;830&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+<line x1="80" y1="90" x2="80" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="260" y1="90" x2="260" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="480" y1="90" x2="480" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="700" y1="90" x2="700" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="900" y1="90" x2="900" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+<path d="M80,115 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="76" y="99" width="188" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="170.0" y="110" text-anchor="middle" font-size="10">1. เข้าจอ CT6I011 จาก CT6I010 (prepareSimulation)</text>
+<path d="M260,153 L480,153" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="256" y="137" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="370.0" y="148" text-anchor="middle" font-size="10">2. checkEntryFromZarI011 (จาก session zarI011List)</text>
+<path d="M480,191 L700,191" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="476" y="175" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="590.0" y="186" text-anchor="middle" font-size="10">3. queryAreaByContractId</text>
+<path d="M480,229 L900,229" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="476" y="213" width="428" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="690.0" y="224" text-anchor="middle" font-size="10">4. ถ้าไม่มีข้อมูล: BAPI YMM_I_002 (BR-03)</text>
+<path d="M480,267 L700,267" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="476" y="251" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="590.0" y="262" text-anchor="middle" font-size="10">5. updateArea (บันทึกกลับ)</text>
+<path d="M480,305 L700,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="476" y="289" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="590.0" y="300" text-anchor="middle" font-size="10">6. queryInPaymentTransByCustCode (ค่าปรับ)</text>
+<path d="M480,343 L480,343" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="476" y="327" width="8" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="480.0" y="338" text-anchor="middle" font-size="10">7. คำนวณ CTSimulationBean + income flag branching</text>
+<path d="M480,381 L260,381" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="256" y="365" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="370.0" y="376" text-anchor="middle" font-size="10">8. แสดงฟอร์ม + ตารางขั้นบันได</text>
+<path d="M80,419 L260,419" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="76" y="403" width="188" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="170.0" y="414" text-anchor="middle" font-size="10">9. เลือกประเภทประนอมหนี้ + ปรับค่า -> กด "ตกลง"</text>
+<path d="M260,457 L480,457" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="256" y="441" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="370.0" y="452" text-anchor="middle" font-size="10">10. submit(save) -> fwSave</text>
+<path d="M480,495 L480,495" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="476" y="479" width="8" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="480.0" y="490" text-anchor="middle" font-size="10">11. ตรวจสอบ adjustFine/fineDiscount/compromiseLastTerm</text>
+<path d="M480,533 L700,533" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="476" y="517" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="590.0" y="528" text-anchor="middle" font-size="10">12. ctCtrlLocal.saveCompromisedSimulationByStep/Type2/By3Years</text>
+<path d="M700,571 L480,571" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="476" y="555" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="590.0" y="566" text-anchor="middle" font-size="10">13. INSERT CT_SIMULATION</text>
+<path d="M480,609 L260,609" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="256" y="593" width="228" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="370.0" y="604" text-anchor="middle" font-size="10">14. "บันทึกข้อมูลเรียบร้อยแล้ว"</text>
+<rect x="20" y="20" width="120" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="80.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="13">ผู้ใช้ (User)</text>
+<rect x="190" y="20" width="140" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="260.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="13">CT6I011 (JSP)</text>
+<rect x="410" y="20" width="140" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="480.0" y="37.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="480.0" dy="0">CT6I011Action /</tspan><tspan x="480.0" dy="16">CTCtrlLocal</tspan></text>
+<rect x="630" y="20" width="140" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="700.0" y="37.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="700.0" dy="0">DB</tspan><tspan x="700.0" dy="16">(CT_SIMULATION/CT_CONTRACT)</tspan></text>
+<rect x="830" y="20" width="140" height="40" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="900.0" y="40.0" text-anchor="middle" dominant-baseline="central" font-size="13">SAP BAPI (YMM_I_002)</text>
+</svg></div>
+<hr>
+<h2 id="s9">9. Test Scenarios</h2>
+<p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+<div class="scroll-x"><table>
+<tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+<tr><td><span class="tag tag-tc">TC-01</span></td><td>เข้าจอสำเร็จ (มีข้อมูลหนี้จาก SAP)</td><td>zarI011List ไม่ว่าง</td>
+<td>forward จาก CT6I010</td><td>แสดงฟอร์ม + ขั้นบันได default (BR-05,BR-07)</td><td>Positive</td><td>BR-05,BR-07</td></tr><tr><td><span class="tag tag-tc">TC-02</span></td><td>เข้าจอโดยไม่มีรายการหนี้ค้างชำระ</td><td>zarI011+fine รวมกันว่างเปล่า</td>
+<td>forward จาก CT6I010</td><td>Alert "ไม่มีรายการค้างชำระ"</td><td>Negative</td><td>VR-01</td></tr><tr><td><span class="tag tag-tc">TC-03</span></td><td>สัญญาเช่าล้วน (isHire=true)</td><td>masterBean.isHire()=true</td>
+<td>เข้าจอ</td><td>compromise ถูกบังคับเป็น "คงที่" (type 1, BR-01)</td><td>Positive</td><td>BR-01</td></tr><tr><td><span class="tag tag-tc">TC-04</span></td><td>DB ไม่มีข้อมูลพื้นที่ที่ดิน</td><td>AREA_SIZE/ACTUAL_AREA_SIZE เป็น null</td>
+<td>เข้าจอ</td><td>เรียก BAPI YMM_I_002 + updateArea กลับ DB (BR-03)</td><td>Positive</td><td>BR-03</td></tr><tr><td><span class="tag tag-tc">TC-05</span></td><td>บันทึกโดย adjustFine กรอกค่าที่ parse ไม่ได้</td><td>-</td>
+<td>กรอก adjustFine="abc" &rarr; กด "ตกลง"</td><td>Alert "ไม่สามารถอ่านค่าปรับปรุงเงินค่าปรับได้"</td><td>Negative</td><td>VR-02</td></tr><tr><td><span class="tag tag-tc">TC-06</span></td><td>บันทึกโดย compromiseLastTerm ติดลบ</td><td>-</td>
+<td>ปรับจำนวนงวดจน compromiseLastTerm&lt;0 &rarr; กด "ตกลง"</td><td>Alert "เงินงวดสุดท้ายของเงินต้นประนอมหนี้ ติดลบไม่ได้..."</td><td>Negative</td><td>VR-04</td></tr><tr><td><span class="tag tag-tc">TC-07</span></td><td>บันทึกสำเร็จแบบขั้นบันได (type 0)</td><td>ผ่านเกณฑ์ทั้งหมด</td>
+<td>กด "ตกลง"</td><td>ctCtrlLocal.saveCompromisedSimulationByStep สำเร็จ + "บันทึกข้อมูลเรียบร้อยแล้ว" (BR-01,BR-05)</td><td>Positive</td><td>BR-01,BR-05</td></tr><tr><td><span class="tag tag-tc">TC-08</span></td><td>บันทึกสำเร็จแบบต่อท้ายสัญญา (type 2)</td><td>ผ่านเกณฑ์ทั้งหมด, totalUnpaid parse ได้</td>
+<td>เลือกประเภท 2 &rarr; กด "ตกลง"</td><td>saveCompromisedSimulationByType2 สำเร็จ, account code=C0081 (BR-09)</td><td>Positive</td><td>BR-09</td></tr>
+</table></div>
+<hr>
+<h2 id="s10">10. Remarks & Notes</h2>
+<div class="warn-box">
+<ol>
+<li><strong>ช่องว่างการวิจัย: SimulationQueryUtils.simulation() (คำนวณ CTSimulationBean หลัก) อยู่นอกขอบเขต
+การค้นหาที่ทำได้ในรอบนี้ (BR-04)</strong> — ตรรกะการคำนวณ <code>allPrincipal</code>, <code>unpaidPrincipal</code>,
+<code>iTerm</code>, <code>incomeFlag</code>/<code>incomeRate</code>, <code>interestRate</code> อยู่ในคลาส
+<code>SimulationQueryUtils</code> ที่ไม่พบภายใต้ <code>nha/ct/action/query/utils</code> — ทีม dev ต้องค้นหาและ
+วิเคราะห์ไฟล์นี้เพิ่มเติมก่อน implement เนื่องจากเป็นแกนหลักของการคำนวณทั้งหมดในจอนี้</li>
+<li><strong>BAPI YMM_I_002 เป็น fallback เท่านั้น แต่ผลลัพธ์ parse fail จะถูก swallow เป็น 0 แบบเงียบ ๆ (BR-03)</strong>
+— ทีม dev ควรพิจารณาแจ้งเตือนผู้ใช้เมื่อ BAPI ล้มเหลวจริง แทนที่จะใช้ค่า 0 ซึ่งอาจทำให้คำนวณเงินผิดพลาดโดยผู้ใช้
+ไม่ทราบ</li>
+<li><strong>Logic การซ่อนคอลัมน์ "ค่าบริหารชุมชน" เมื่อ income flag เป็น NOTHING ถูก comment ปิดไว้ (dead code,
+BR-02)</strong> — คอลัมน์นี้จะแสดงเสมอในปัจจุบันแม้ค่าจะเป็น 0 ทีม dev ควรยืนยันกับผู้ใช้ว่าควรซ่อนคอลัมน์นี้ใน
+ระบบใหม่หรือไม่ (ตาม intent เดิมที่ถูก comment ไว้) หรือคงแสดงเสมอตามพฤติกรรมปัจจุบัน</li>
+<li><strong>4 ประเภทการประนอมหนี้มีสูตรคำนวณทางการเงินที่แตกต่างกันมาก ควรมี unit test ครอบคลุมทุกประเภทก่อน
+migrate</strong> — โดยเฉพาะการปัดเศษ (ROUND_CEILING) และการคำนวณงวดสุดท้ายแยกต่างหาก ซึ่งมีผลกระทบโดยตรงต่อยอด
+เงินที่ลูกค้าต้องชำระ</li>
+<li><strong>ตาราง CT_SIMULATION, PM_MAPPING, ACTION_GL พบอยู่ใน schema ปัจจุบันครบทุกคอลัมน์ที่ใช้อ้างอิงในโค้ด
+(เท่าที่ตรวจสอบได้)</strong> — โครงสร้าง composite key ของ CT_SIMULATION (CONTRACT_ID+SEQ_NO+SIMULATION_NO+TYPE)
+อนุมานจาก signature ของ EJB entity create เท่านั้น ควรยืนยันโครงสร้างจริงจาก schema อีกครั้งก่อน migrate</li>
+</ol>
+</div>
+<hr>
+<h2 id="s11">11. Source Traceability</h2>
+<table>
+<tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+<tr><td>1-4 (UI, Fields)</td><td>CT6I011.jsp, CT6I011frm.jsp, includes/CT6I011.js, struts-config-ct.xml</td><td>-</td></tr>
+<tr><td>5 (Business Rules)</td><td>CT6I011Action.java (full, 1032 บรรทัด)</td><td>-</td></tr>
+<tr><td>5 (SQL)</td><td>CTQueryUtils.java (queryInPaymentTransByCustCode ~16118-16191, queryCurrentDuePriceByCustCode ~16267-16335, checkEntryFromZarI011 ~16337-16405, queryAreaByContractId ~25510-25545, queryContractIdForPrint ~25627-25666, simulation() ~11216 delegates to SimulationQueryUtils [ไม่พบไฟล์])</td><td>ดู Remark 1</td></tr>
+<tr><td>5 (EJB)</td><td>CTCtrlBean.java (saveCompromisedSimulationByStep ~17695-17904, saveCompromisedSimulationByType2, saveCompromisedSimulationBy3Years)</td><td>-</td></tr>
+<tr><td>6 (Validation)</td><td>CT6I011.js (client-side JS: validateForm)</td><td>Server-side validation เข้มข้นใน CT6I011Action.fwSave</td></tr>
+<tr><td>SAP Integration</td><td>BAPI YMM_I_002 (ProxyBapiYmmI002BapiBean, ProxyProcessSapBean)</td><td>-</td></tr>
+<tr><td>Related screen</td><td>CT6I010 (ดู Spec/SA/ct/CT6I010/CT6I010_SA.html) — จอต้นทางที่ส่ง zarI011List มาให้</td><td>-</td></tr>
+<tr><td>DB Schema cross-check</td><td>../nha-backend/db/existing_schema.sql (CT_CONTRACT, CT_TERM_OF_PAYMENT, CT_SIMULATION, IN_PAYMENT_TRANS, PM_MAPPING, ACTION_GL, CT_CONTRACT_TYPE)</td><td>-</td></tr>
+</table>
+<hr>
+<h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+<p class="note">SQL ต่อไปนี้ถอดแบบ verbatim จาก <code>CTQueryUtils.java</code>
+(จัดรูปแบบเพื่อความอ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/เงื่อนไข)</p>
+<h3>A.1 queryInPaymentTransByCustCode — SELECT (รวมค่าปรับ, BR-08)</h3>
+<pre>Select Ipt.Contract_Id, Contract_Type, SUM (amount - nvl(ipt.pay_amount,0)) amount , Count(*) Term, m.Acc_Code From
+( select contract_id,cust_code,trans_term,trans_date,account_code,amount,pay_amount,pay_flag from  In_Payment_Trans
+ union select  a.contract_id,a.cust_code,term_from trans_term,start_pay_date trans_date ,'E0422' account_code ,
+  ceil(ceil(months_between(sysdate,to_date(substr(start_pay_date,1,6)||'10','yyyymmdd')))*(0.02*due_price)) amount ,0 pay_amount,'N' pay_flag
+ from ct_contract a,ct_term_of_payment b,action_gl c	where a.contract_id = b.contract_id and b.TERM_FROM = b.TERM_TO
+ and a.total_term = a.last_due_no  and b.TERM_FROM = '999' and b.account_code in ('A0311','A0121','A0491','A0561') and b.account_code = c.mapping_id  and  months_between(sysdate,to_date(substr(start_pay_date,1,6)||'10','yyyymmdd'))&gt;0	and  a.cust_code  = ?
+ and to_number(substr(a.last_due_date,1,6) ) &lt;= to_number(to_char(sysdate,'yyyymm')) and nvl(b.delete_flag,'a') &lt;&gt; 'Y' )  Ipt
+ Join Ct_Contract C On Ipt.Contract_Id=C.Contract_Id  Join Ct_Contract_Type Ct On C.Contract_Type_Code=Ct.Contract_Type_Code
+ Join Pm_Mapping M On Ipt.Account_Code=M.Mapping_Id  Where Ipt.Cust_Code= ? and Ipt.Account_Code='E0422'  and Ipt.PAY_FLAG &lt;&gt; 'Y'
+ Group By Ipt.Contract_Id, Contract_Type,ipt.Account_Code,m.Acc_Code</pre>
+<p class="note">พารามิเตอร์: custCode (bind 2 ครั้ง). ไฟล์: CTQueryUtils.java บรรทัดประมาณ 16118-16191</p><h3>A.2 queryCurrentDuePriceByCustCode — SELECT (อัตราผ่อนเดิม)</h3>
+<pre>Select Top.Due_Price, Price_Flag
+From Ct_Term_Of_Payment Top Join Ct_Contract C On Top.Contract_Id=C.Contract_Id
+Where Flag_Acc='Y' And Doc_Type='DN'
+ And C.Last_Due_No Between Top.Term_From And Top.Term_To
+ And C.Contract_Type_Code=?
+ And C.Cust_Code=?</pre>
+<p class="note">พารามิเตอร์: contractTypeCode, custCode. ไฟล์: CTQueryUtils.java บรรทัดประมาณ 16267-16335</p><h3>A.3 checkEntryFromZarI011 SQL — SELECT (bill name lookup, BR-07)</h3>
+<pre>Select Bill_Name From Pm_Mapping Where Acc_Code = ? And Dr_Cr = 'S' And (Substr(Mapping_Id,1,1) in ('A','D','E'))</pre>
+<p class="note">พารามิเตอร์: lineitemsRowBean.getHkont() (วนต่อบรรทัด BAPI). ไฟล์: CTQueryUtils.java บรรทัดที่ 16337</p><h3>A.4 queryAreaByContractId — SELECT (พื้นที่ที่ดิน, BR-03)</h3>
+<pre>Select Area_Size, Actual_Area_Size, Price_Per_Area
+From Ct_Contract
+Where Contract_Id=?</pre>
+<p class="note">พารามิเตอร์: contractId. ไฟล์: CTQueryUtils.java บรรทัดประมาณ 25510-25545</p><h3>A.5 queryContractIdForPrint — SELECT (ตรวจสอบว่ามีการประนอมหนี้แล้ว)</h3>
+<pre>-- flag == "1":
+select count(a.contract_code) from ct_contract a, ct_simulation b
+where a.contract_id = b.contract_id and a.proj_id = ? and model_id = ? and a.house_no_std = ?
+-- flag != "1":
+select a.contract_id from ct_contract a where substr(contract_code,0,1)='1'
+ and a.proj_id = ? and model_id = ? and a.house_no_std = ?</pre>
+<p class="note">พารามิเตอร์: projId, model, houseNoStd. ไฟล์: CTQueryUtils.java บรรทัดประมาณ 25627-25666</p><h3>A.6 หมายเหตุช่องว่างการวิจัย</h3>
+<p class="note">เมธอด <code>CTQueryUtils.simulation()</code> (บรรทัดประมาณ 11216) เป็นเพียง delegation:
+<code>return SimulationQueryUtils.simulation(sim, nowDate);</code> — โค้ด SQL แบบ inline เดิมที่เคยอยู่ในเมธอด
+นี้ถูก comment ปิดทั้งหมด (คิวรีเดิมอ่านจาก CT_CONTRACT: CONTRACT_ID, PRINCIPLE, INTEREST, INCOME_OR_FEE,
+ACC_DUE_PRINCIPLE, ACC_DUE_INTEREST, ACC_DUE_INCOME, LAST_DUE_NO, INTEREST_RATE, TOTAL_TERM, INCOME_RATE,
+CONTRACT_TYPE_CODE, TERM_OF_PAYMENT, ACC_DUE_INCOME_PRN, ACC_DUE_INCOME_INT, INCOME_FLAG, ACC_DUE_REMAIN_INT,
+LAST_DUE_DATE WHERE CONTRACT_ID = ?) — ตรรกะจริงปัจจุบันอยู่ในคลาส <code>SimulationQueryUtils</code> ซึ่งไม่พบ
+ภายใต้ <code>nha/ct/action/query/utils</code> ทีม dev ต้องค้นหาไฟล์นี้เพิ่มเติม (อาจอยู่ใน package อื่น) ก่อน
+implement backend ใหม่ เนื่องจากเป็นแกนหลักของการคำนวณ CTSimulationBean ทั้งหมด</p>
+
+<h3>A.7 SAP Integration</h3>
+<table>
+<tr><th>BAPI/RFC</th><th>Trigger</th><th>Input</th><th>Output</th><th>ไฟล์/method</th></tr>
+<tr><td>BAPI_YMM_I_002</td><td>เมื่อ queryAreaByContractId คืนค่า null/ไม่ครบ (BR-03)</td><td>materialNumber</td><td>PlanSize, ActualSize</td><td>ProxyBapiYmmI002BapiBean ผ่าน ProxyProcessSapBean.connectSap()/executeSap()</td></tr>
+</table>
+<p class="note">BAPI ZAR_I_011 เองไม่ได้ถูกเรียกในจอนี้โดยตรง — ผลลัพธ์ (<code>zarI011List</code>) ถูกส่งต่อมา
+จาก CT6I010 ผ่าน session/parameter (ดู Spec/SA/ct/CT6I010/CT6I010_SA.html Appendix A.3)</p>
+
+      <div class="doc-footer">
+        CT6I011 — Simulation - ประนอมหนี้ · SA Document · Version 1.0 · 06/07/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

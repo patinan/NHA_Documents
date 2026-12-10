@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RD1P010 - ประมวลผลจับสลาก (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลจับสลาก</h1>
+      <p class="refid">Ref ID: RD1P010 &nbsp;|&nbsp; Module: RD</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>RD1P010</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลจับสลาก</td></tr>
+        <tr><td>Module</td><td>RD</td></tr>
+        <tr><td>Program ID</td><td>RD1P010 / RD1P010_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>10/07/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>10/07/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/rd/RD1P010frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/rd/RD1P010_1frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/rd/RD1P010.jsp</li>
+        <li>nhaWEB/WebContent/nha/rd/RD1P010_1.jsp</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-rd.xml (RD1P010Form / RD1P010_1Form)</li>
+        <li>nhaWEB/src/nha/rd/action/RD1P010Action.java</li>
+        <li>nhaWEB/src/nha/rd/action/RD1P010_1Action.java</li>
+        <li>nhaWEB/src/nha/rd/action/PrepareRD1P010Action.java</li>
+        <li>nhaWEB/src/nha/rd/action/PrepareRD1P010_1Action.java</li>
+        <li>nhaWEB/src/nha/rd/action/query/utils/RDQueryUtils.java (queryRdDetailRD1P010_1, queryReCustBookRD1P010_1, queryReCustBookRD1P010_1And24, queryRandomTypeRdMasterRD1P010_1)</li>
+        <li>nhaEJB/ejbModule/nha/re/session/RECtrlBean.java (updateReCustBookRD1P010_1, updateRightStatus)</li>
+        <li>nhaEJB/ejbModule/nha/rd/session/RDCtrlBean.java (saveRdContractAppointBean, updateRdDateToRdDetail)</li>
+        <li>../nha-backend/db/existing_schema.sql (RD_MASTER, RD_DETAIL, RD_GROUP_TYPE, RD_CONTRACT_APPOINT, RE_CUST_BOOK, CL_PROJECT, CL_MODEL)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <strong>RD1P010 (ประมวลผลจับสลาก)</strong> ใช้สำหรับสุ่มจับสลากผู้จองสิทธิ (ลูกค้าที่จองบ้าน/อาคารในสถานะ "รอสิทธิจับสลาก")
+      ตามโครงการ/แบบบ้าน/กลุ่มผู้จองที่ระบุ โดยระบบจะสุ่มเลือกผู้ได้สิทธิตามจำนวนโควต้าที่กำหนดไว้ใน <code>RD_MASTER.QUOTA_AMOUNT</code>
+      แล้วบันทึกผลกลับไปที่ <code>RE_CUST_BOOK</code> (ตั้งลำดับที่ได้สิทธิ + สถานะสิทธิ) พร้อมยกเลิกสิทธิการจองอื่นของผู้ที่ชนะ
+      และ (เมื่อเลือกโหมด "ทั้งหมด" หรือ "ได้สิทธิ") บันทึกการนัดทำสัญญาลง <code>RD_CONTRACT_APPOINT</code></p>
+      <p>จอนี้เป็น popup-triggered process — ไม่มีหน้าจอค้นหา/แก้ไขข้อมูลปกติ แต่เป็นหน้าจอตั้งเงื่อนไขแล้วกดปุ่ม "ตกลง"
+      เพื่อรันกระบวนการจับสลาก (synchronous, รันทันทีเมื่อ popup เปิดขึ้น) และแสดงผลลัพธ์ในตาราง (RD1P010_1)</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>บทบาท</th></tr>
+        <tr><td>เจ้าหน้าที่ (User)</td><td>เลือกโครงการ/แบบบ้าน/กลุ่มผู้จอง/โหมดประมวลผล แล้วสั่งจับสลาก</td></tr>
+      </table>
+      <p>Program ID: <code>RD1P010</code> (จาก hidden field <code>programID</code>). ไม่พบการกำหนดสิทธิ์ role/permission เฉพาะใน struts-config หรือ JSP
+      (สันนิษฐานว่าควบคุมด้วยสิทธิ์เข้าถึงเมนูตามระบบ role มาตรฐาน)</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีข้อมูล <code>RD_MASTER</code> (โควต้า + ประเภทการสุ่ม) สำหรับ โครงการ+แบบบ้าน+กลุ่มผู้จอง ที่เลือก และ <code>QUOTA_AMOUNT &gt; 0</code></li>
+        <li>ต้องมีข้อมูล <code>RD_DETAIL</code> อย่างน้อย 1 แถวสำหรับกลุ่มนั้น (ใช้กำหนดช่วงเดือนปีที่จอง reserve_mmyy_from/to)</li>
+        <li>ต้องมีผู้จองอยู่ในสถานะ <code>RIGHT_STATUS='21'</code> (รอสิทธิจับสลาก) หรือ <code>'24'</code> (รอสิทธิพิเศษ ถ้า RANDOM_TYPE ≠ '0') ในช่วงเดือนปีที่จองตรงกับ RD_DETAIL</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 RD1P010 — จอหลัก (ตั้งเงื่อนไขจับสลาก)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>โครงการ :</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text (readonly) + LOV</td><td>size=6, maxlength=6</td><td>VARCHAR2(20)</td><td><span class="mismatch">mismatch</span></td><td><span class="required">Yes</span></td><td>LOV (LovType.PROJECT, WHERE PROJ_STATUS='02')</td><td>-</td><td>-</td><td>projId (hidden) เป็นค่าจริงที่ใช้ query; projCode เป็นแค่ค่าที่แสดง</td></tr>
+        <tr><td>(ชื่อโครงการ, readonly)</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td><td>maxlength=200</td><td>VARCHAR2(200)</td><td>OK</td><td><span class="required">Yes</span></td><td>auto-fill จาก LOV</td><td>-</td><td>-</td><td>-</td></tr>
+        <tr><td>แบบบ้าน/อาคาร :</td><td>modelCode</td><td>CL_MODEL.MODEL_CODE</td><td>text (readonly) + LOV</td><td>size=6, maxlength=6</td><td>VARCHAR2(20)</td><td><span class="mismatch">mismatch</span></td><td><span class="required">Yes</span></td><td>LOV (LovType.MODEL, WHERE PROJ_ID=?) — ต้องเลือกโครงการก่อน (VR-02)</td><td>-</td><td>-</td><td>modelId (hidden) เป็นค่าจริงที่ใช้ query</td></tr>
+        <tr><td>(รายละเอียดแบบบ้าน/อาคาร, readonly)</td><td>modelName</td><td>CL_MODEL.MODEL_NAME</td><td>text (readonly)</td><td>maxlength=100</td><td>VARCHAR2(100)</td><td>OK</td><td><span class="required">Yes</span></td><td>auto-fill จาก LOV</td><td>-</td><td>-</td><td>-</td></tr>
+        <tr><td>กลุ่มผู้จอง :</td><td>groupTypeCode</td><td>RD_GROUP_TYPE.GROUP_TYPE_CODE</td><td>text (readonly) + LOV</td><td>size=3, maxlength=2</td><td>VARCHAR2(2)</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV (WHERE PROJ_ID=? AND MODEL_ID=?) — ต้องเลือกโครงการ+แบบบ้านก่อน (VR-03)</td><td>-</td><td>-</td><td>-</td></tr>
+        <tr><td>(รายละเอียดกลุ่มผู้จอง, readonly)</td><td>groupTypeDesc</td><td>RD_GROUP_TYPE.GROUP_TYPE_DESC</td><td>text (readonly)</td><td>maxlength=50</td><td>VARCHAR2(50)</td><td>OK</td><td>-</td><td>auto-fill จาก LOV</td><td>-</td><td>-</td><td>-</td></tr>
+        <tr><td>ประมวลผล :</td><td>processType</td><td>(ไม่ใช่ DB column — เป็น process-mode selector ส่งเป็น parameter เท่านั้น)</td><td>select</td><td>-</td><td>-</td><td>-</td><td><span class="required">Yes</span></td><td>fixed option list</td><td>value="1" (ทั้งหมด)</td><td>1=ทั้งหมด, 2=ได้สิทธิ, 3=สำรองสิทธิ</td><td>ควบคุมสาขาของ BR-02</td></tr>
+      </table>
+      </div>
+      <p class="note"><span class="mismatch">Mismatch</span>: <code>projCode</code>/<code>modelCode</code> ในฟอร์มกำหนด <code>maxlength=6</code> แต่คอลัมน์จริง (<code>PROJ_CODE</code>/<code>MODEL_CODE</code>) เป็น <code>VARCHAR2(20)</code> — ในทางปฏิบัติ ผู้ใช้พิมพ์รหัสเองไม่ได้ (readonly, มาจาก LOV เท่านั้น) จึงไม่กระทบการทำงานจริง แต่ยังคงเป็นความไม่ตรงกันของ metadata ที่ควรบันทึกไว้</p>
+
+      <h3>4.2 RD1P010_1 — popup แสดงผลจับสลาก (header, ทั้งหมด readonly)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>หมายเหตุ</th></tr>
+        <tr><td>โครงการ</td><td>projCode / projName</td><td>CL_PROJECT.PROJ_CODE / PROJ_NAME</td><td>text (readonly)</td><td>-</td><td>VARCHAR2(20) / VARCHAR2(200)</td><td>OK</td><td>-</td><td>รับ query param จาก RD1P010</td><td>-</td></tr>
+        <tr><td>แบบบ้าน/อาคาร</td><td>modelCode / modelName</td><td>CL_MODEL.MODEL_CODE / MODEL_NAME</td><td>text (readonly)</td><td>-</td><td>VARCHAR2(20) / VARCHAR2(100)</td><td>OK</td><td>-</td><td>รับ query param จาก RD1P010</td><td>-</td></tr>
+        <tr><td>กลุ่มผู้จอง</td><td>groupTypeCode</td><td>RD_GROUP_TYPE.GROUP_TYPE_CODE</td><td>text (readonly)</td><td>-</td><td>VARCHAR2(2)</td><td>OK</td><td>-</td><td>รับ query param จาก RD1P010</td><td>-</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 RD1P010_1_Table — ผลลัพธ์จับสลาก (columns)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ลำดับ</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>DB Size</th><th>Display conversion</th></tr>
+        <tr><td>0</td><td>ลำดับที่ได้สิทธิ</td><td>rightNo</td><td>RE_CUST_BOOK.RIGHT_NO</td><td>NUMBER(10)</td><td>right-align</td></tr>
+        <tr><td>1</td><td>ชื่อ นามสกุล</td><td>firstName</td><td>RE_CUST_BOOK.FIRST_NAME (+ LAST_NAME concat)</td><td>VARCHAR2(50) / VARCHAR2(50)</td><td>center-align</td></tr>
+        <tr><td>2</td><td>เลขบัตรประชาชน</td><td>personalId</td><td>RE_CUST_BOOK.PERSONAL_ID</td><td>CHAR(13)</td><td>center-align</td></tr>
+        <tr><td>3</td><td>เล่มที่</td><td>bookId</td><td>RE_CUST_BOOK.BOOK_ID</td><td>VARCHAR2(10)</td><td>right-align</td></tr>
+        <tr><td>4</td><td>เลขที่</td><td>docId</td><td>RE_CUST_BOOK.DOC_ID</td><td>VARCHAR2(10)</td><td>right-align</td></tr>
+        <tr><td>5</td><td>ลำดับที่</td><td>docSeq</td><td>RE_CUST_BOOK.DOC_SEQ</td><td>VARCHAR2(10)</td><td>right-align</td></tr>
+      </table>
+      </div>
+      <p class="note">Table config อ้างอิงจาก struts-config: editMode=manual, pageSize=14, checkColumn=false, disableClickRow=true, ไม่มีปุ่ม เพิ่ม/แก้ไข/ลบ</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>อัลกอริทึมการสุ่มจับสลาก (deep-dive)</strong> — <code>PrepareRD1P010_1Action.execute</code>
+      แยกตาม <code>RD_MASTER.RANDOM_TYPE</code>:</p>
+      <ul>
+        <li><code>RANDOM_TYPE='0'</code> (ปกติ): ดึงรายชื่อผู้จอง <code>list</code> = ทุกคนที่ <code>RIGHT_STATUS='21'</code> ในช่วงวันที่ของกลุ่ม → สุ่มเลือก <code>quotaAmount</code> คนจาก <code>list</code> เท่านั้น</li>
+        <li><code>RANDOM_TYPE='1'</code>: มี <code>list2</code> เพิ่ม = ผู้จอง <code>RIGHT_STATUS='24'</code> (กลุ่มพิเศษ) → สุ่มเลือกจาก <code>list</code> จำนวน <code>(quotaAmount - list2.size())</code> คน แล้วนำ <code>list2</code> มารวมกับผลที่สุ่มได้ จากนั้น <strong>สุ่มลำดับใหม่ทั้งหมด</strong> (รวมกลุ่มพิเศษ) ด้วย <code>randomList(quotaAmount, combined)</code></li>
+        <li><code>RANDOM_TYPE='2'</code>: เหมือน '1' แต่กลุ่มพิเศษ (<code>list2</code>) จะถูกสุ่มลำดับแยกต่างหาก แล้วต่อท้ายหลังกลุ่มปกติเสมอ (ไม่ถูกนำมาสุ่มรวมกับกลุ่มปกติ)</li>
+      </ul>
+      <p>สำหรับ <code>processType=3</code> (สำรองสิทธิ): <code>list</code> = ทุกคนที่ <code>RIGHT_STATUS='21'</code> โดย<strong>ไม่จำกัดจำนวนตามโควต้า</strong> (นำทั้งหมดมาสุ่มลำดับด้วย <code>randomList(list.size(), list)</code>)</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>ประมวลผล (processType) กำหนด pool และ action ต่อเนื่อง</strong> — <code>PrepareRD1P010_1Action</code>:</p>
+      <ul>
+        <li><code>processType=1</code> (ทั้งหมด) และ <code>processType=2</code> (ได้สิทธิ) ใช้อัลกอริทึม BR-01 แบบจำกัดโควต้า ตั้ง <code>RIGHT_STATUS='41'</code> (ได้สิทธิ) ให้ผู้ชนะ</li>
+        <li><code>processType=3</code> (สำรองสิทธิ) สุ่มลำดับทั้งหมดโดยไม่จำกัดโควต้า ตั้ง <code>RIGHT_STATUS='42'</code> (ได้สิทธิสำรอง) ให้ทุกคน</li>
+        <li>เฉพาะ <code>processType=1</code> เท่านั้นที่ปุ่ม "ตกลง" ใน popup จะยิง server call เพิ่ม (BR-06 secondary pass); processType 2/3 ปิด popup เฉยๆ เพราะจับสลากเสร็จสมบูรณ์แล้วตั้งแต่ตอนเปิด popup</li>
+      </ul>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>การกำหนดลำดับ RIGHT_NO</strong> — สำหรับผู้ชนะแต่ละคน ระบบ query <code>MAX(a.RIGHT_NO)</code> จาก <code>RE_CUST_BOOK</code> JOIN <code>RD_DETAIL</code> โดยกรองด้วย <code>PROJ_ID</code>/<code>MODEL_ID</code>/<code>GROUP_TYPE_CODE</code> และ <code>RIGHT_STATUS</code> (='41' สำหรับ branch หลัก, ='42' สำหรับ branch สำรอง) แล้วตั้ง <code>rightNo = max+1</code> ต่อคน (ลำดับต่อเนื่องแยกตามสถานะ ไม่ปนกัน)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>ยกเลิกสิทธิการจองอื่นของผู้ชนะ</strong> — เมื่ออัปเดตผู้ชนะสำเร็จ ระบบเรียก <code>RECtrlBean.updateRightStatus(personalId, "62")</code> ซึ่งจะ<strong>ยกเลิกการจองอื่นทั้งหมดของบุคคลเดียวกัน</strong> (ทุกโครงการ) ที่ยังอยู่ในสถานะ <code>RIGHT_STATUS IN ('11','21','24')</code> ให้เป็น <code>'62'</code> (ยกเลิก) — ทำงาน project-wide ไม่จำกัดเฉพาะโครงการที่กำลังจับสลาก</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>บันทึกนัดทำสัญญา (เฉพาะ processType 1/2)</strong> — หลังจับสลากเสร็จ ระบบเรียก <code>RDCtrlBean.saveRdContractAppointBean</code> (INSERT <code>RD_CONTRACT_APPOINT</code> ด้วย PROJ_ID/MODEL_ID/RD_DATE เท่านั้น — CONTRACT_APPT_DATE/FROM/TO ยังไม่ถูกกำหนดค่าในจุดนี้) และ <code>RDCtrlBean.updateRdDateToRdDetail</code> (stamp <code>RD_DATE</code> ลง <code>RD_DETAIL</code>) — action นี้<strong>ไม่ทำงาน</strong>ใน branch <code>processType=3</code> (สำรองสิทธิ)</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>รอบสอง — จัดสำรองผู้ที่เหลือทั้งหมด (deep-dive)</strong> — <code>RD1P010_1Action.fwOk</code> ทำงานเฉพาะเมื่อ <code>processType='1'</code> และผู้ใช้กดปุ่ม "ตกลง" ใน popup ผลลัพธ์อีกครั้ง (ไม่ทำงานถ้า processType 2/3):</p>
+      <ul>
+        <li>ถ้า <code>RANDOM_TYPE='2'</code>: ดึงรายชื่อ <code>list</code> = ผู้จอง <code>RIGHT_STATUS IN ('21','24')</code> (ที่เหลือทั้งหมด รวมกลุ่มพิเศษที่ยังไม่ถูกจับ)</li>
+        <li>อื่นๆ: <code>list</code> = ผู้จอง <code>RIGHT_STATUS='21'</code> ที่เหลือ</li>
+        <li><strong>ไม่มีการจำกัดโควต้า ไม่มีการสุ่ม</strong> — นำทั้งหมดมาตั้ง <code>rightNo</code> ตามลำดับที่ query คืนมา (0, 1, 2, ...) และตั้ง <code>RIGHT_STATUS='42'</code> (ได้สิทธิสำรอง) ให้ทุกคนที่เหลือ</li>
+        <li>ถ้า list ว่าง → ปิด popup ทันทีโดยไม่ทำอะไร (forward ไป <code>openerReloadAndClosePopupRefresh.jsp</code>)</li>
+      </ul>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>Status code-logic (ไม่มีคอลัมน์ status ที่ระบุความหมายตรงตัว — ระบบอนุมานจาก RE_CUST_BOOK.RIGHT_STATUS)</strong>:</p>
+      <table>
+        <tr><th>RIGHT_STATUS</th><th>ความหมาย</th><th>ตั้งค่าโดย</th></tr>
+        <tr><td>11 / 21 / 24</td><td>รอสิทธิ (11=ทั่วไป, 21=รอจับสลาก, 24=รอสิทธิพิเศษ)</td><td>หน้าจอจองสิทธิอื่น (นอกขอบเขตจอนี้)</td></tr>
+        <tr><td>41</td><td>ได้สิทธิ (ชนะการจับสลาก)</td><td>PrepareRD1P010_1Action (processType 1/2)</td></tr>
+        <tr><td>42</td><td>ได้สิทธิสำรอง</td><td>PrepareRD1P010_1Action (processType 3) และ RD1P010_1Action.fwOk (BR-06)</td></tr>
+        <tr><td>62</td><td>ยกเลิก (การจองอื่นของผู้ชนะ ทุกโครงการ)</td><td>RECtrlBean.updateRightStatus (BR-04)</td></tr>
+      </table>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>UI control</strong> — จอ RD1P010: LOV แบบบ้านต้องเลือกโครงการก่อน, LOV กลุ่มผู้จองต้องเลือกโครงการ+แบบบ้านก่อน (การเปลี่ยนค่า field ต้นทางจะ clear field ปลายทางที่เกี่ยวข้องทั้งหมด — <code>clearField(obj)</code>) ปุ่ม "ตกลง" เปิด popup ขนาด 800x600 ส่ง parameter ทั้งหมดทาง query string ปุ่ม "ตกลง" ใน popup ผลลัพธ์ (<code>okButtonClick()</code>) จะยิง server call ก็ต่อเมื่อ <code>processType=='1'</code> เท่านั้น มิฉะนั้นเป็นเพียง <code>window.close()</code></p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>จังหวะ Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>projId, projName, modelId, modelName, groupTypeCode, processType</td><td>required (ทุก field)</td><td><code>สร้างโดย shared framework <code>validateFormField(field, label, "required")</code> / <code>alertMsg()</code> — ไม่ใช่ข้อความเฉพาะจอนี้ (ดู Remarks)</code></td><td>Client-side, กด "ตกลง"</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>modelId (LOV)</td><td>เปิด LOV แบบบ้านทั้งที่ยังไม่เลือกโครงการ (<code>projId==''</code>)</td><td><code>โครงการกรุณากรอกข้อมูลก่อน</code></td><td>Client-side, คลิกปุ่ม LOV แบบบ้าน</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>groupTypeCode (LOV)</td><td>เปิด LOV กลุ่มผู้จองทั้งที่ยังไม่เลือกโครงการ/แบบบ้าน</td><td><code>โครงการกรุณากรอกข้อมูลก่อน</code> (ถ้า projId ว่าง) หรือ <code>แบบบ้านกรุณากรอกข้อมูลก่อน</code> (ถ้า modelId ว่าง)</td><td>Client-side, คลิกปุ่ม LOV กลุ่มผู้จอง</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>quotaAmount (server)</td><td><code>RD_MASTER.QUOTA_AMOUNT = 0</code></td><td><code>ไม่พบข้อมูล Quota</code></td><td>Server-side, เมื่อ popup เปิด (PrepareRD1P010_1Action)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>rdDetailBean (server)</td><td>ไม่พบข้อมูล <code>RD_DETAIL</code> สำหรับกลุ่มที่เลือก</td><td><code>ไม่พบข้อมูลกลุ่มที่จัดเพื่อจะนำมาจัดสลาก</code></td><td>Server-side, เมื่อ popup เปิด</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>update RE_CUST_BOOK (server)</td><td>อัปเดตสถานะไม่สำเร็จ (เฉพาะ branch processType=3)</td><td><code>ไม่สามารถบันทึกได้ ReCustBook</code></td><td>Server-side, ระหว่างจับสลาก</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้กรอกเงื่อนไข (โครงการ/แบบบ้าน/กลุ่มผู้จอง/โหมดประมวลผล) บนจอ RD1P010 แล้วกด "ตกลง" — ระบบ validate (VR-01) แล้วเปิด popup
+      ซึ่งจะรันกระบวนการจับสลากทันที (ไม่มีขั้นตอน "ค้นหา" แยกต่างหาก) ตรวจ Quota (VR-04) และข้อมูลกลุ่ม (VR-05) ก่อนสุ่ม (BR-01)
+      ตั้งลำดับผู้ได้สิทธิ (BR-03) ยกเลิกสิทธิอื่นของผู้ชนะ (BR-04) และบันทึกนัดทำสัญญา (BR-05 เฉพาะโหมด 1/2) แล้วแสดงผลในตาราง
+      หากเลือกโหมด "ทั้งหมด" การกดปุ่ม "ตกลง" อีกครั้งในหน้าต่างผลลัพธ์จะเรียกกระบวนการรอบสอง (BR-06) เพื่อจัดสรรผู้ที่เหลือทั้งหมดเป็น "ได้สิทธิสำรอง"
+      ดูรายละเอียดที่ผังงาน (8.1), ผังตรวจสอบเงื่อนไข (8.2), และลำดับการทำงาน (8.3)</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="680" height="2155" viewBox="0 0 680 2155"
+     style="background:#ffffff;font-family:&apos;Sarabun&apos;,&apos;Segoe UI&apos;,Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;RD1P010 Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;680&quot; pageHeight=&quot;2155&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n_start&quot; value=&quot;เริ่ม: เปิดจอ RD1P010&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_select&quot; value=&quot;กรอกโครงการ/แบบบ้าน/กลุ่มผู้จอง/ประมวลผล (BR-08)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;115&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_valid&quot; value=&quot;ครบถ้วน? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;210&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_errreq&quot; value=&quot;แสดง error required field&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;225&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_openpopup&quot; value=&quot;เปิด popup prepareRD1P010_1.do (800x600)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;325&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_quota&quot; value=&quot;QUOTA_AMOUNT=0? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_errquota&quot; value=&quot;ไม่พบข้อมูล Quota&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;435&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_rddetail&quot; value=&quot;พบ RD_DETAIL ของกลุ่ม? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;535&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_errrd&quot; value=&quot;ไม่พบข้อมูลกลุ่มที่จัดเพื่อจะนำมาจัดสลาก&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;550&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_ptype&quot; value=&quot;ประมวลผล? (BR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;650&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_draw_main&quot; value=&quot;สุ่มจับสลากตามโควต้า (BR-01)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;765&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_rightno1&quot; value=&quot;กำหนด RIGHT_NO ลำดับถัดไป, ตั้ง RIGHT_STATUS=41 (BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;860&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_cascade&quot; value=&quot;ยกเลิกสิทธิการจองอื่นของผู้ชนะ RIGHT_STATUS=62 (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;955&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_appoint&quot; value=&quot;บันทึก RD_CONTRACT_APPOINT + stamp RD_DATE (BR-05)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;1050&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_showresult&quot; value=&quot;แสดงผลตาราง RD1P010_1&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;1145&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_typecheck&quot; value=&quot;processType=1? (BR-08)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;1240&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_reservepass&quot; value=&quot;กด ตกลง: จัดสำรองผู้ที่เหลือทั้งหมด RIGHT_STATUS=42 (BR-06)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;1355&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_updatefail&quot; value=&quot;update สำเร็จ? (VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;1450&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_errupdate&quot; value=&quot;ไม่สามารถบันทึกได้ ReCustBook&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;1465&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_end2&quot; value=&quot;จบ: จัดสำรองเสร็จสิ้น&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;1565&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_end1&quot; value=&quot;จบ: ปิด popup (ไม่เรียก server)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;1565&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_draw_reserve&quot; value=&quot;สุ่มลำดับทั้งหมด ไม่จำกัดโควต้า, RIGHT_STATUS=42 (BR-01,BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;1720&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_updatefail2&quot; value=&quot;update สำเร็จ? (VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;1815&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_errupdate2&quot; value=&quot;ไม่สามารถบันทึกได้ ReCustBook&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;1830&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_showresult2&quot; value=&quot;แสดงผลตาราง RD1P010_1&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;1930&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_end3&quot; value=&quot;จบ: ปิด popup&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;2025&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_start&quot; target=&quot;n_select&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_select&quot; target=&quot;n_valid&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e2&quot; value=&quot;ไม่ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_valid&quot; target=&quot;n_errreq&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_errreq&quot; target=&quot;n_select&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e4&quot; value=&quot;ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_valid&quot; target=&quot;n_openpopup&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_openpopup&quot; target=&quot;n_quota&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e6&quot; value=&quot;ใช่ (=0)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_quota&quot; target=&quot;n_errquota&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e7&quot; value=&quot;ไม่ (&amp;gt;0)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_quota&quot; target=&quot;n_rddetail&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e8&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_rddetail&quot; target=&quot;n_errrd&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e9&quot; value=&quot;พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_rddetail&quot; target=&quot;n_ptype&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e10&quot; value=&quot;1 หรือ 2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_ptype&quot; target=&quot;n_draw_main&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_draw_main&quot; target=&quot;n_rightno1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_rightno1&quot; target=&quot;n_cascade&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e13&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_cascade&quot; target=&quot;n_appoint&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_appoint&quot; target=&quot;n_showresult&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_showresult&quot; target=&quot;n_typecheck&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e16&quot; value=&quot;ใช่ (=1)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_typecheck&quot; target=&quot;n_reservepass&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e17&quot; value=&quot;ไม่ (=2)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_typecheck&quot; target=&quot;n_end1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e18&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_reservepass&quot; target=&quot;n_updatefail&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e19&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_updatefail&quot; target=&quot;n_errupdate&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e20&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_updatefail&quot; target=&quot;n_end2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e21&quot; value=&quot;3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_ptype&quot; target=&quot;n_draw_reserve&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e22&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_draw_reserve&quot; target=&quot;n_updatefail2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e23&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_updatefail2&quot; target=&quot;n_errupdate2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e24&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_updatefail2&quot; target=&quot;n_showresult2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e25&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_showresult2&quot; target=&quot;n_end3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M240.0,70 L240.0,92.5 L240.0,92.5 L240.0,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M240.0,165 L240.0,187.5 L240.0,187.5 L240.0,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M350,245.0 L385.0,245.0 L385.0,250.0 L420,250.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="359.4" y="238.5" width="51.2" height="16" fill="#ffffff" opacity="0.9"/><text x="385.0" y="250.5" text-anchor="middle" font-size="11" fill="#333">ไม่ครบ</text>
+<path d="M520.0,225 L340,225 L340,140.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M240.0,280 L240.0,302.5 L240.0,302.5 L240.0,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="225.2" y="293.5" width="29.6" height="16" fill="#ffffff" opacity="0.9"/><text x="240.0" y="305.5" text-anchor="middle" font-size="11" fill="#333">ครบ</text>
+<path d="M240.0,375 L240.0,397.5 L240.0,397.5 L240.0,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M350,455.0 L385.0,455.0 L385.0,460.0 L420,460.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="352.2" y="448.5" width="65.6" height="16" fill="#ffffff" opacity="0.9"/><text x="385.0" y="460.5" text-anchor="middle" font-size="11" fill="#333">ใช่ (=0)</text>
+<path d="M240.0,490 L240.0,512.5 L240.0,512.5 L240.0,535" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="207.2" y="503.5" width="65.6" height="16" fill="#ffffff" opacity="0.9"/><text x="240.0" y="515.5" text-anchor="middle" font-size="11" fill="#333">ไม่ (>0)</text>
+<path d="M350,570.0 L385.0,570.0 L385.0,575.0 L420,575.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="363.0" y="563.5" width="44.0" height="16" fill="#ffffff" opacity="0.9"/><text x="385.0" y="575.5" text-anchor="middle" font-size="11" fill="#333">ไม่พบ</text>
+<path d="M240.0,605 L240.0,627.5 L240.0,627.5 L240.0,650" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="228.8" y="618.5" width="22.4" height="16" fill="#ffffff" opacity="0.9"/><text x="240.0" y="630.5" text-anchor="middle" font-size="11" fill="#333">พบ</text>
+<path d="M240.0,720 L240.0,742.5 L240.0,742.5 L240.0,765" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="207.2" y="733.5" width="65.6" height="16" fill="#ffffff" opacity="0.9"/><text x="240.0" y="745.5" text-anchor="middle" font-size="11" fill="#333">1 หรือ 2</text>
+<path d="M240.0,815 L240.0,837.5 L240.0,837.5 L240.0,860" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M240.0,910 L240.0,932.5 L240.0,932.5 L240.0,955" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M240.0,1005 L240.0,1027.5 L240.0,1027.5 L240.0,1050" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M240.0,1100 L240.0,1122.5 L240.0,1122.5 L240.0,1145" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M240.0,1195 L240.0,1217.5 L240.0,1217.5 L240.0,1240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M240.0,1310 L240.0,1332.5 L240.0,1332.5 L240.0,1355" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="207.2" y="1323.5" width="65.6" height="16" fill="#ffffff" opacity="0.9"/><text x="240.0" y="1335.5" text-anchor="middle" font-size="11" fill="#333">ใช่ (=1)</text>
+<path d="M350,1275.0 L435.0,1275.0 L435.0,1565 L520.0,1565" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="402.2" y="1411.0" width="65.6" height="16" fill="#ffffff" opacity="0.9"/><text x="435.0" y="1423.0" text-anchor="middle" font-size="11" fill="#333">ไม่ (=2)</text>
+<path d="M240.0,1405 L240.0,1427.5 L240.0,1427.5 L240.0,1450" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M350,1485.0 L385.0,1485.0 L385.0,1490.0 L420,1490.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="348.6" y="1478.5" width="72.8" height="16" fill="#ffffff" opacity="0.9"/><text x="385.0" y="1490.5" text-anchor="middle" font-size="11" fill="#333">ไม่สำเร็จ</text>
+<path d="M240.0,1520 L240.0,1542.5 L240.0,1542.5 L240.0,1565" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="214.4" y="1533.5" width="51.2" height="16" fill="#ffffff" opacity="0.9"/><text x="240.0" y="1545.5" text-anchor="middle" font-size="11" fill="#333">สำเร็จ</text>
+<path d="M130,685.0 L240.0,685.0 L240.0,1720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="177.4" y="1193.5" width="15.2" height="16" fill="#ffffff" opacity="0.9"/><text x="185.0" y="1205.5" text-anchor="middle" font-size="11" fill="#333">3</text>
+<path d="M240.0,1770 L240.0,1792.5 L240.0,1792.5 L240.0,1815" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M350,1850.0 L385.0,1850.0 L385.0,1855.0 L420,1855.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="348.6" y="1843.5" width="72.8" height="16" fill="#ffffff" opacity="0.9"/><text x="385.0" y="1855.5" text-anchor="middle" font-size="11" fill="#333">ไม่สำเร็จ</text>
+<path d="M240.0,1885 L240.0,1907.5 L240.0,1907.5 L240.0,1930" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="214.4" y="1898.5" width="51.2" height="16" fill="#ffffff" opacity="0.9"/><text x="240.0" y="1910.5" text-anchor="middle" font-size="11" fill="#333">สำเร็จ</text>
+<path d="M240.0,1980 L240.0,2002.5 L240.0,2002.5 L240.0,2025" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+  <rect x="140" y="20" width="200" height="50" rx="25.0" ry="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="240.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดจอ RD1P010</text>
+<rect x="140" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="132.0" text-anchor="middle" dominant-baseline="central" font-size="13">กรอกโครงการ/แบบบ้าน/กลุ่มผู้จอง/ประมวลผล</text>
+<text x="240.0" y="148.0" text-anchor="middle" dominant-baseline="central" font-size="13">(BR-08)</text>
+<polygon points="240.0,210 350,245.0 240.0,280 130,245.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="240.0" y="245.0" text-anchor="middle" dominant-baseline="central" font-size="12">ครบถ้วน? (VR-01)</text>
+<rect x="420" y="225" width="200" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="520.0" y="242.0" text-anchor="middle" dominant-baseline="central" font-size="13">แสดง error required</text>
+<text x="520.0" y="258.0" text-anchor="middle" dominant-baseline="central" font-size="13">field</text>
+<rect x="140" y="325" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="334.0" text-anchor="middle" dominant-baseline="central" font-size="13">เปิด popup</text>
+<text x="240.0" y="350.0" text-anchor="middle" dominant-baseline="central" font-size="13">prepareRD1P010_1.do</text>
+<text x="240.0" y="366.0" text-anchor="middle" dominant-baseline="central" font-size="13">(800x600)</text>
+<polygon points="240.0,420 350,455.0 240.0,490 130,455.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="240.0" y="447.0" text-anchor="middle" dominant-baseline="central" font-size="12">QUOTA_AMOUNT=0?</text>
+<text x="240.0" y="463.0" text-anchor="middle" dominant-baseline="central" font-size="12">(VR-04)</text>
+<rect x="420" y="435" width="200" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="520.0" y="460.0" text-anchor="middle" dominant-baseline="central" font-size="13">ไม่พบข้อมูล Quota</text>
+<polygon points="240.0,535 350,570.0 240.0,605 130,570.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="240.0" y="562.0" text-anchor="middle" dominant-baseline="central" font-size="12">พบ RD_DETAIL ของกลุ่ม?</text>
+<text x="240.0" y="578.0" text-anchor="middle" dominant-baseline="central" font-size="12">(VR-05)</text>
+<rect x="420" y="550" width="200" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="520.0" y="575.0" text-anchor="middle" dominant-baseline="central" font-size="13">ไม่พบข้อมูลกลุ่มที่จัดเพื่อจะนำมาจัดสลาก</text>
+<polygon points="240.0,650 350,685.0 240.0,720 130,685.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="240.0" y="685.0" text-anchor="middle" dominant-baseline="central" font-size="12">ประมวลผล? (BR-02)</text>
+<rect x="140" y="765" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="782.0" text-anchor="middle" dominant-baseline="central" font-size="13">สุ่มจับสลากตามโควต้า</text>
+<text x="240.0" y="798.0" text-anchor="middle" dominant-baseline="central" font-size="13">(BR-01)</text>
+<rect x="140" y="860" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="869.0" text-anchor="middle" dominant-baseline="central" font-size="13">กำหนด RIGHT_NO</text>
+<text x="240.0" y="885.0" text-anchor="middle" dominant-baseline="central" font-size="13">ลำดับถัดไป, ตั้ง</text>
+<text x="240.0" y="901.0" text-anchor="middle" dominant-baseline="central" font-size="13">RIGHT_STATUS=41</text>
+<rect x="140" y="955" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="964.0" text-anchor="middle" dominant-baseline="central" font-size="13">ยกเลิกสิทธิการจองอื่นของผู้ชนะ</text>
+<text x="240.0" y="980.0" text-anchor="middle" dominant-baseline="central" font-size="13">RIGHT_STATUS=62</text>
+<text x="240.0" y="996.0" text-anchor="middle" dominant-baseline="central" font-size="13">(BR-04)</text>
+<polygon points="158,1050 340,1050 322,1100 140,1100" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="240.0" y="1059.0" text-anchor="middle" dominant-baseline="central" font-size="13">บันทึก</text>
+<text x="240.0" y="1075.0" text-anchor="middle" dominant-baseline="central" font-size="13">RD_CONTRACT_APPOINT +</text>
+<text x="240.0" y="1091.0" text-anchor="middle" dominant-baseline="central" font-size="13">stamp RD_DATE (BR-05)</text>
+<rect x="140" y="1145" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="1170.0" text-anchor="middle" dominant-baseline="central" font-size="13">แสดงผลตาราง RD1P010_1</text>
+<polygon points="240.0,1240 350,1275.0 240.0,1310 130,1275.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="240.0" y="1275.0" text-anchor="middle" dominant-baseline="central" font-size="12">processType=1? (BR-08)</text>
+<rect x="140" y="1355" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="1364.0" text-anchor="middle" dominant-baseline="central" font-size="13">กด ตกลง:</text>
+<text x="240.0" y="1380.0" text-anchor="middle" dominant-baseline="central" font-size="13">จัดสำรองผู้ที่เหลือทั้งหมด</text>
+<text x="240.0" y="1396.0" text-anchor="middle" dominant-baseline="central" font-size="13">RIGHT_STATUS=42</text>
+<polygon points="240.0,1450 350,1485.0 240.0,1520 130,1485.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="240.0" y="1485.0" text-anchor="middle" dominant-baseline="central" font-size="12">update สำเร็จ? (VR-06)</text>
+<rect x="420" y="1465" width="200" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="520.0" y="1482.0" text-anchor="middle" dominant-baseline="central" font-size="13">ไม่สามารถบันทึกได้</text>
+<text x="520.0" y="1498.0" text-anchor="middle" dominant-baseline="central" font-size="13">ReCustBook</text>
+<rect x="140" y="1565" width="200" height="50" rx="25.0" ry="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="240.0" y="1590.0" text-anchor="middle" dominant-baseline="central" font-size="13">จบ: จัดสำรองเสร็จสิ้น</text>
+<rect x="420" y="1565" width="200" height="50" rx="25.0" ry="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="520.0" y="1582.0" text-anchor="middle" dominant-baseline="central" font-size="13">จบ: ปิด popup</text>
+<text x="520.0" y="1598.0" text-anchor="middle" dominant-baseline="central" font-size="13">(ไม่เรียก server)</text>
+<rect x="140" y="1720" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="1729.0" text-anchor="middle" dominant-baseline="central" font-size="13">สุ่มลำดับทั้งหมด</text>
+<text x="240.0" y="1745.0" text-anchor="middle" dominant-baseline="central" font-size="13">ไม่จำกัดโควต้า,</text>
+<text x="240.0" y="1761.0" text-anchor="middle" dominant-baseline="central" font-size="13">RIGHT_STATUS=42</text>
+<polygon points="240.0,1815 350,1850.0 240.0,1885 130,1850.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="240.0" y="1850.0" text-anchor="middle" dominant-baseline="central" font-size="12">update สำเร็จ? (VR-06)</text>
+<rect x="420" y="1830" width="200" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="520.0" y="1847.0" text-anchor="middle" dominant-baseline="central" font-size="13">ไม่สามารถบันทึกได้</text>
+<text x="520.0" y="1863.0" text-anchor="middle" dominant-baseline="central" font-size="13">ReCustBook</text>
+<rect x="140" y="1930" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="240.0" y="1955.0" text-anchor="middle" dominant-baseline="central" font-size="13">แสดงผลตาราง RD1P010_1</text>
+<rect x="140" y="2025" width="200" height="50" rx="25.0" ry="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="240.0" y="2050.0" text-anchor="middle" dominant-baseline="central" font-size="13">จบ: ปิด popup</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="720" height="1110" viewBox="0 0 720 1110"
+     style="background:#ffffff;font-family:&apos;Sarabun&apos;,&apos;Segoe UI&apos;,Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;RD1P010 Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;720&quot; pageHeight=&quot;1110&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n_s&quot; value=&quot;เริ่ม: กด ตกลง&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_v1&quot; value=&quot;VR-01: projId/projName/modelId/modelName/groupTypeCode/processType ครบ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;110&quot; width=&quot;240&quot; height=&quot;90&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_e1&quot; value=&quot;แสดง error required (framework)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;130&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_v2&quot; value=&quot;VR-02: เลือกแบบบ้านโดยยังไม่เลือกโครงการ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;240&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_e2&quot; value=&quot;alert('โครงการกรุณากรอกข้อมูลก่อน')&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;255&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_v3&quot; value=&quot;VR-03: เลือกกลุ่มผู้จองโดยยังไม่เลือกโครงการ/แบบบ้าน?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;350&quot; width=&quot;240&quot; height=&quot;80&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_e3&quot; value=&quot;alert เตือนตามลำดับ (โครงการ/แบบบ้าน)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;368&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_open&quot; value=&quot;เปิด popup ประมวลผลจับสลาก&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;470&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_v4&quot; value=&quot;VR-04: QUOTA_AMOUNT=0?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;560&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_e4&quot; value=&quot;ไม่พบข้อมูล Quota&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;575&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_v5&quot; value=&quot;VR-05: พบ RD_DETAIL ของกลุ่ม?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;670&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_e5&quot; value=&quot;ไม่พบข้อมูลกลุ่มที่จัดเพื่อจะนำมาจัดสลาก&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;685&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_draw&quot; value=&quot;ทำการจับสลาก (BR-01/02/03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;780&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_v6&quot; value=&quot;VR-06: update RE_CUST_BOOK สำเร็จ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;870&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_e6&quot; value=&quot;ไม่สามารถบันทึกได้ ReCustBook&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;885&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;n_ok&quot; value=&quot;จบ: จัดสลากสำเร็จ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;980&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_s&quot; target=&quot;n_v1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e1&quot; value=&quot;ไม่ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v1&quot; target=&quot;n_e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_e1&quot; target=&quot;n_s&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e3&quot; value=&quot;ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v1&quot; target=&quot;n_v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e4&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v2&quot; target=&quot;n_e2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_e2&quot; target=&quot;n_v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e6&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v2&quot; target=&quot;n_v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e7&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v3&quot; target=&quot;n_e3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_e3&quot; target=&quot;n_v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e9&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v3&quot; target=&quot;n_open&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_open&quot; target=&quot;n_v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e11&quot; value=&quot;ใช่ (=0)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v4&quot; target=&quot;n_e4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e12&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v4&quot; target=&quot;n_v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e13&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v5&quot; target=&quot;n_e5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e14&quot; value=&quot;พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v5&quot; target=&quot;n_draw&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_draw&quot; target=&quot;n_v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e16&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v6&quot; target=&quot;n_e6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+&lt;mxCell id=&quot;e17&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_v6&quot; target=&quot;n_ok&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M250.0,70 L250.0,90.0 L250.0,90.0 L250.0,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M370,155.0 L405.0,155.0 L405.0,155.0 L440,155.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="379.4" y="146.0" width="51.2" height="16" fill="#ffffff" opacity="0.9"/><text x="405.0" y="158.0" text-anchor="middle" font-size="11" fill="#333">ไม่ครบ</text>
+<path d="M550.0,130 L360,130 L360,45.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M250.0,200 L250.0,220.0 L250.0,220.0 L250.0,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="235.2" y="211.0" width="29.6" height="16" fill="#ffffff" opacity="0.9"/><text x="250.0" y="223.0" text-anchor="middle" font-size="11" fill="#333">ครบ</text>
+<path d="M370,275.0 L405.0,275.0 L405.0,280.0 L440,280.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="390.2" y="268.5" width="29.6" height="16" fill="#ffffff" opacity="0.9"/><text x="405.0" y="280.5" text-anchor="middle" font-size="11" fill="#333">ใช่</text>
+<path d="M550.0,255 L370,255 L370,275.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M250.0,310 L250.0,330.0 L250.0,330.0 L250.0,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="235.2" y="321.0" width="29.6" height="16" fill="#ffffff" opacity="0.9"/><text x="250.0" y="333.0" text-anchor="middle" font-size="11" fill="#333">ไม่</text>
+<path d="M370,390.0 L405.0,390.0 L405.0,393.0 L440,393.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="390.2" y="382.5" width="29.6" height="16" fill="#ffffff" opacity="0.9"/><text x="405.0" y="394.5" text-anchor="middle" font-size="11" fill="#333">ใช่</text>
+<path d="M550.0,368 L370,368 L370,390.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M250.0,430 L250.0,450.0 L250.0,450.0 L250.0,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="235.2" y="441.0" width="29.6" height="16" fill="#ffffff" opacity="0.9"/><text x="250.0" y="453.0" text-anchor="middle" font-size="11" fill="#333">ไม่</text>
+<path d="M250.0,520 L250.0,540.0 L250.0,540.0 L250.0,560" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M370,595.0 L405.0,595.0 L405.0,600.0 L440,600.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="372.2" y="588.5" width="65.6" height="16" fill="#ffffff" opacity="0.9"/><text x="405.0" y="600.5" text-anchor="middle" font-size="11" fill="#333">ใช่ (=0)</text>
+<path d="M250.0,630 L250.0,650.0 L250.0,650.0 L250.0,670" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="235.2" y="641.0" width="29.6" height="16" fill="#ffffff" opacity="0.9"/><text x="250.0" y="653.0" text-anchor="middle" font-size="11" fill="#333">ไม่</text>
+<path d="M370,705.0 L405.0,705.0 L405.0,710.0 L440,710.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="383.0" y="698.5" width="44.0" height="16" fill="#ffffff" opacity="0.9"/><text x="405.0" y="710.5" text-anchor="middle" font-size="11" fill="#333">ไม่พบ</text>
+<path d="M250.0,740 L250.0,760.0 L250.0,760.0 L250.0,780" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="238.8" y="751.0" width="22.4" height="16" fill="#ffffff" opacity="0.9"/><text x="250.0" y="763.0" text-anchor="middle" font-size="11" fill="#333">พบ</text>
+<path d="M250.0,830 L250.0,850.0 L250.0,850.0 L250.0,870" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M370,905.0 L405.0,905.0 L405.0,910.0 L440,910.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="368.6" y="898.5" width="72.8" height="16" fill="#ffffff" opacity="0.9"/><text x="405.0" y="910.5" text-anchor="middle" font-size="11" fill="#333">ไม่สำเร็จ</text>
+<path d="M250.0,940 L250.0,960.0 L250.0,960.0 L250.0,980" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="224.4" y="951.0" width="51.2" height="16" fill="#ffffff" opacity="0.9"/><text x="250.0" y="963.0" text-anchor="middle" font-size="11" fill="#333">สำเร็จ</text>
+  <rect x="140" y="20" width="220" height="50" rx="25.0" ry="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="250.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: กด ตกลง</text>
+<polygon points="250.0,110 370,155.0 250.0,200 130,155.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250.0" y="139.0" text-anchor="middle" dominant-baseline="central" font-size="12">VR-01:</text>
+<text x="250.0" y="155.0" text-anchor="middle" dominant-baseline="central" font-size="12">projId/projName/modelId/modelName/groupTypeCode/processType</text>
+<text x="250.0" y="171.0" text-anchor="middle" dominant-baseline="central" font-size="12">ครบ?</text>
+<rect x="440" y="130" width="220" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="147.0" text-anchor="middle" dominant-baseline="central" font-size="13">แสดง error required</text>
+<text x="550.0" y="163.0" text-anchor="middle" dominant-baseline="central" font-size="13">(framework)</text>
+<polygon points="250.0,240 370,275.0 250.0,310 130,275.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250.0" y="267.0" text-anchor="middle" dominant-baseline="central" font-size="12">VR-02:</text>
+<text x="250.0" y="283.0" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกแบบบ้านโดยยังไม่เลือกโครงการ?</text>
+<rect x="440" y="255" width="220" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="280.0" text-anchor="middle" dominant-baseline="central" font-size="13">alert('โครงการกรุณากรอกข้อมูลก่อน')</text>
+<polygon points="250.0,350 370,390.0 250.0,430 130,390.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250.0" y="382.0" text-anchor="middle" dominant-baseline="central" font-size="12">VR-03:</text>
+<text x="250.0" y="398.0" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกกลุ่มผู้จองโดยยังไม่เลือกโครงการ/แบบบ้าน?</text>
+<rect x="440" y="368" width="220" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="385.0" text-anchor="middle" dominant-baseline="central" font-size="13">alert เตือนตามลำดับ</text>
+<text x="550.0" y="401.0" text-anchor="middle" dominant-baseline="central" font-size="13">(โครงการ/แบบบ้าน)</text>
+<rect x="140" y="470" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250.0" y="487.0" text-anchor="middle" dominant-baseline="central" font-size="13">เปิด popup</text>
+<text x="250.0" y="503.0" text-anchor="middle" dominant-baseline="central" font-size="13">ประมวลผลจับสลาก</text>
+<polygon points="250.0,560 370,595.0 250.0,630 130,595.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250.0" y="595.0" text-anchor="middle" dominant-baseline="central" font-size="12">VR-04: QUOTA_AMOUNT=0?</text>
+<rect x="440" y="575" width="220" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="600.0" text-anchor="middle" dominant-baseline="central" font-size="13">ไม่พบข้อมูล Quota</text>
+<polygon points="250.0,670 370,705.0 250.0,740 130,705.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250.0" y="697.0" text-anchor="middle" dominant-baseline="central" font-size="12">VR-05: พบ RD_DETAIL</text>
+<text x="250.0" y="713.0" text-anchor="middle" dominant-baseline="central" font-size="12">ของกลุ่ม?</text>
+<rect x="440" y="685" width="220" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="710.0" text-anchor="middle" dominant-baseline="central" font-size="13">ไม่พบข้อมูลกลุ่มที่จัดเพื่อจะนำมาจัดสลาก</text>
+<rect x="140" y="780" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250.0" y="797.0" text-anchor="middle" dominant-baseline="central" font-size="13">ทำการจับสลาก</text>
+<text x="250.0" y="813.0" text-anchor="middle" dominant-baseline="central" font-size="13">(BR-01/02/03)</text>
+<polygon points="250.0,870 370,905.0 250.0,940 130,905.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250.0" y="897.0" text-anchor="middle" dominant-baseline="central" font-size="12">VR-06: update</text>
+<text x="250.0" y="913.0" text-anchor="middle" dominant-baseline="central" font-size="12">RE_CUST_BOOK สำเร็จ?</text>
+<rect x="440" y="885" width="220" height="50" rx="8" ry="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="902.0" text-anchor="middle" dominant-baseline="central" font-size="13">ไม่สามารถบันทึกได้</text>
+<text x="550.0" y="918.0" text-anchor="middle" dominant-baseline="central" font-size="13">ReCustBook</text>
+<rect x="140" y="980" width="220" height="50" rx="25.0" ry="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="250.0" y="1005.0" text-anchor="middle" dominant-baseline="central" font-size="13">จบ: จัดสลากสำเร็จ</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1040" height="1264" viewBox="0 0 1040 1264"
+     style="background:#ffffff;font-family:&apos;Sarabun&apos;,&apos;Segoe UI&apos;,Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;RD1P010 Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1040&quot; pageHeight=&quot;1264&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;lane0&quot; value=&quot;ผู้ใช้ (User)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;10&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lane1&quot; value=&quot;หน้าจอ RD1P010&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;220&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lane2&quot; value=&quot;popup RD1P010_1&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lane3&quot; value=&quot;Backend/Action&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;640&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lane4&quot; value=&quot;DB&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;850&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;42&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m0&quot; value=&quot;1. เลือกโครงการ/แบบบ้าน/กลุ่มผู้จอง/ประมวลผล&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane0&quot; target=&quot;lane1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;2. validateForm() VR-01&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane1&quot; target=&quot;lane1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;3. คลิก ตกลง&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane0&quot; target=&quot;lane1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;4. openDGDialog prepareRD1P010_1.do&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane1&quot; target=&quot;lane2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m4&quot; value=&quot;5. PrepareRD1P010_1Action.execute&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane2&quot; target=&quot;lane3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m5&quot; value=&quot;6. SELECT QUOTA_AMOUNT (RD_MASTER)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m6&quot; value=&quot;7. return quotaAmount&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane4&quot; target=&quot;lane3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m7&quot; value=&quot;8. queryRdDetailRD1P010_1 (RD_DETAIL)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m8&quot; value=&quot;9. return rdDetailBean&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane4&quot; target=&quot;lane3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m9&quot; value=&quot;10. queryRandomTypeRdMasterRD1P010_1&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m10&quot; value=&quot;11. return randomType&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane4&quot; target=&quot;lane3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m11&quot; value=&quot;12. queryReCustBookRD1P010_1 (STATUS 21/24)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m12&quot; value=&quot;13. return booker list&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane4&quot; target=&quot;lane3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m13&quot; value=&quot;14. randomList() สุ่มตาม BR-01&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m14&quot; value=&quot;15. MAX(RIGHT_NO) ต่อกลุ่ม&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m15&quot; value=&quot;16. updateReCustBookRD1P010_1 (ตั้ง RIGHT_NO/STATUS)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m16&quot; value=&quot;17. updateRightStatus(personalId,62) BR-04&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m17&quot; value=&quot;18. saveRdContractAppointBean (INSERT) BR-05&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m18&quot; value=&quot;19. updateRdDateToRdDetail (stamp RD_DATE)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m19&quot; value=&quot;20. forward ผลลัพธ์&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m20&quot; value=&quot;21. แสดงตารางผู้ได้สิทธิ&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane2&quot; target=&quot;lane0&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m21&quot; value=&quot;22. คลิก ตกลง (เฉพาะ processType=1)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane0&quot; target=&quot;lane2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m22&quot; value=&quot;23. RD1P010_1Action.fwOk BR-06&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane2&quot; target=&quot;lane3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m23&quot; value=&quot;24. queryReCustBookRD1P010_1(And24)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m24&quot; value=&quot;25. updateReCustBookRD1P010_1 (STATUS=42 ทั้งหมด)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m25&quot; value=&quot;26. forward เสร็จสิ้น&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane3&quot; target=&quot;lane2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m26&quot; value=&quot;27. ปิด popup + แจ้งผล&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;lane2&quot; target=&quot;lane0&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+    <marker id="arrowSOpen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6" fill="none" stroke="#444"/>
+    </marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="90" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text><line x1="90" y1="70" x2="90" y2="1244" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="220" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="300" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ RD1P010</text><line x1="300" y1="70" x2="300" y2="1244" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="430" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="510" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">popup RD1P010_1</text><line x1="510" y1="70" x2="510" y2="1244" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="640" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="720" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">Backend/Action</text><line x1="720" y1="70" x2="720" y2="1244" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="850" y="20" width="160" height="42" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/><text x="930" y="41" text-anchor="middle" dominant-baseline="central" font-size="12">DB</text><line x1="930" y1="70" x2="930" y2="1244" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="90" y1="70" x2="300" y2="70" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="50.19999999999999" y="55" width="289.6" height="15" fill="#ffffff" opacity="0.9"/><text x="195.0" y="63" text-anchor="middle" font-size="11" fill="#333">1. เลือกโครงการ/แบบบ้าน/กลุ่มผู้จอง/ประมวลผล</text><path d="M300,112 C370,112 370,130 300,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="306" y="101" width="155.20000000000002" height="15" fill="#ffffff" opacity="0.9"/><text x="310" y="109" font-size="11" fill="#333">2. validateForm() VR-01</text><line x1="90" y1="154" x2="300" y2="154" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="152.6" y="139" width="84.80000000000001" height="15" fill="#ffffff" opacity="0.9"/><text x="195.0" y="147" text-anchor="middle" font-size="11" fill="#333">3. คลิก ตกลง</text><line x1="300" y1="196" x2="510" y2="196" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="289.0" y="181" width="232.0" height="15" fill="#ffffff" opacity="0.9"/><text x="405.0" y="189" text-anchor="middle" font-size="11" fill="#333">4. openDGDialog prepareRD1P010_1.do</text><line x1="510" y1="238" x2="720" y2="238" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="505.4" y="223" width="219.20000000000002" height="15" fill="#ffffff" opacity="0.9"/><text x="615.0" y="231" text-anchor="middle" font-size="11" fill="#333">5. PrepareRD1P010_1Action.execute</text><line x1="720" y1="280" x2="930" y2="280" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="712.2" y="265" width="225.60000000000002" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="273" text-anchor="middle" font-size="11" fill="#333">6. SELECT QUOTA_AMOUNT (RD_MASTER)</text><line x1="930" y1="322" x2="720" y2="322" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="753.8" y="307" width="142.4" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="315" text-anchor="middle" font-size="11" fill="#333">7. return quotaAmount</text><line x1="720" y1="364" x2="930" y2="364" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="702.6" y="349" width="244.8" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="357" text-anchor="middle" font-size="11" fill="#333">8. queryRdDetailRD1P010_1 (RD_DETAIL)</text><line x1="930" y1="406" x2="720" y2="406" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="750.6" y="391" width="148.8" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="399" text-anchor="middle" font-size="11" fill="#333">9. return rdDetailBean</text><line x1="720" y1="448" x2="930" y2="448" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="705.8" y="433" width="238.4" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="441" text-anchor="middle" font-size="11" fill="#333">10. queryRandomTypeRdMasterRD1P010_1</text><line x1="930" y1="490" x2="720" y2="490" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="753.8" y="475" width="142.4" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="483" text-anchor="middle" font-size="11" fill="#333">11. return randomType</text><line x1="720" y1="532" x2="930" y2="532" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="683.4" y="517" width="283.2" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="525" text-anchor="middle" font-size="11" fill="#333">12. queryReCustBookRD1P010_1 (STATUS 21/24)</text><line x1="930" y1="574" x2="720" y2="574" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="750.6" y="559" width="148.8" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="567" text-anchor="middle" font-size="11" fill="#333">13. return booker list</text><path d="M720,616 C790,616 790,634 720,634" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="726" y="605" width="200.0" height="15" fill="#ffffff" opacity="0.9"/><text x="730" y="613" font-size="11" fill="#333">14. randomList() สุ่มตาม BR-01</text><line x1="720" y1="658" x2="930" y2="658" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="737.8" y="643" width="174.4" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="651" text-anchor="middle" font-size="11" fill="#333">15. MAX(RIGHT_NO) ต่อกลุ่ม</text><line x1="720" y1="700" x2="930" y2="700" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="654.6" y="685" width="340.8" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="693" text-anchor="middle" font-size="11" fill="#333">16. updateReCustBookRD1P010_1 (ตั้ง RIGHT_NO/STATUS)</text><line x1="720" y1="742" x2="930" y2="742" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="686.6" y="727" width="276.8" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="735" text-anchor="middle" font-size="11" fill="#333">17. updateRightStatus(personalId,62) BR-04</text><line x1="720" y1="784" x2="930" y2="784" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="680.2" y="769" width="289.6" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="777" text-anchor="middle" font-size="11" fill="#333">18. saveRdContractAppointBean (INSERT) BR-05</text><line x1="720" y1="826" x2="930" y2="826" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="686.6" y="811" width="276.8" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="819" text-anchor="middle" font-size="11" fill="#333">19. updateRdDateToRdDetail (stamp RD_DATE)</text><line x1="720" y1="868" x2="510" y2="868" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="550.2" y="853" width="129.60000000000002" height="15" fill="#ffffff" opacity="0.9"/><text x="615.0" y="861" text-anchor="middle" font-size="11" fill="#333">20. forward ผลลัพธ์</text><line x1="510" y1="910" x2="90" y2="910" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="219.2" y="895" width="161.60000000000002" height="15" fill="#ffffff" opacity="0.9"/><text x="300.0" y="903" text-anchor="middle" font-size="11" fill="#333">21. แสดงตารางผู้ได้สิทธิ</text><line x1="90" y1="952" x2="510" y2="952" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="184.0" y="937" width="232.0" height="15" fill="#ffffff" opacity="0.9"/><text x="300.0" y="945" text-anchor="middle" font-size="11" fill="#333">22. คลิก ตกลง (เฉพาะ processType=1)</text><line x1="510" y1="994" x2="720" y2="994" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="515.0" y="979" width="200.0" height="15" fill="#ffffff" opacity="0.9"/><text x="615.0" y="987" text-anchor="middle" font-size="11" fill="#333">23. RD1P010_1Action.fwOk BR-06</text><line x1="720" y1="1036" x2="930" y2="1036" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="709.0" y="1021" width="232.0" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="1029" text-anchor="middle" font-size="11" fill="#333">24. queryReCustBookRD1P010_1(And24)</text><line x1="720" y1="1078" x2="930" y2="1078" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/><rect x="664.2" y="1063" width="321.6" height="15" fill="#ffffff" opacity="0.9"/><text x="825.0" y="1071" text-anchor="middle" font-size="11" fill="#333">25. updateReCustBookRD1P010_1 (STATUS=42 ทั้งหมด)</text><line x1="720" y1="1120" x2="510" y2="1120" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="543.8" y="1105" width="142.4" height="15" fill="#ffffff" opacity="0.9"/><text x="615.0" y="1113" text-anchor="middle" font-size="11" fill="#333">26. forward เสร็จสิ้น</text><line x1="510" y1="1162" x2="90" y2="1162" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowSOpen)"/><rect x="225.6" y="1147" width="148.8" height="15" fill="#ffffff" opacity="0.9"/><text x="300.0" y="1155" text-anchor="middle" font-size="11" fill="#333">27. ปิด popup + แจ้งผล</text>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>จับสลากโหมด "ทั้งหมด" (processType=1), RANDOM_TYPE='0'</td><td>มี RD_MASTER (QUOTA_AMOUNT>0, RANDOM_TYPE='0'), มีผู้จอง RIGHT_STATUS=21 มากกว่าโควต้า</td><td>เลือกโครงการ/แบบบ้าน/กลุ่ม/processType=ทั้งหมด → กด ตกลง</td><td>สุ่มผู้ชนะเท่ากับ QUOTA_AMOUNT, ตั้ง RIGHT_STATUS=41, ยกเลิกสิทธิอื่นของผู้ชนะ (=62), บันทึก RD_CONTRACT_APPOINT + RD_DATE, แสดงตารางผู้ชนะ</td><td>Positive</td><td>BR-01, BR-02, BR-03, BR-04, BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>จับสลากโหมด "ได้สิทธิ" (processType=2)</td><td>เหมือน TC-01</td><td>เลือก processType=ได้สิทธิ → กด ตกลง</td><td>ผลลัพธ์เหมือน TC-01 แต่กดปุ่ม ตกลง ในหน้าต่างผลลัพธ์แล้วปิด popup ทันที ไม่มี server call เพิ่ม</td><td>Positive</td><td>BR-02, BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>จับสลากโหมด "สำรองสิทธิ" (processType=3)</td><td>มีผู้จอง RIGHT_STATUS=21 อยู่</td><td>เลือก processType=สำรองสิทธิ → กด ตกลง</td><td>สุ่มลำดับผู้จองทั้งหมด (ไม่จำกัดโควต้า) ตั้ง RIGHT_STATUS=42 ให้ทุกคน ไม่มีการบันทึก RD_CONTRACT_APPOINT/RD_DATE</td><td>Positive</td><td>BR-01, BR-02, BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>สุ่มแบบ RANDOM_TYPE='1' (รวมกลุ่มพิเศษแล้วสุ่มใหม่)</td><td>RD_MASTER.RANDOM_TYPE='1', มีผู้จอง RIGHT_STATUS=21 และ =24</td><td>จับสลากโหมด 1 หรือ 2</td><td>ผู้ชนะรวมทั้งกลุ่มปกติและกลุ่มพิเศษ ถูกสุ่มลำดับใหม่ปะปนกัน (ไม่ fix ลำดับกลุ่มพิเศษไว้ท้ายแถว)</td><td>Positive</td><td>BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>สุ่มแบบ RANDOM_TYPE='2' (กลุ่มพิเศษต่อท้ายเสมอ)</td><td>RD_MASTER.RANDOM_TYPE='2', มีผู้จอง RIGHT_STATUS=21 และ =24</td><td>จับสลากโหมด 1 หรือ 2</td><td>กลุ่มพิเศษ (RIGHT_STATUS=24) ถูกสุ่มลำดับแยก แล้วต่อท้ายกลุ่มปกติเสมอ ไม่ปะปนลำดับ</td><td>Positive</td><td>BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>ผู้ชนะมีการจองในโครงการอื่นค้างอยู่</td><td>บุคคลเดียวกันมีแถวจองอื่น (RIGHT_STATUS 11/21/24) ในโครงการอื่น</td><td>จับสลากจนบุคคลนี้ชนะ</td><td>แถวจองอื่นทั้งหมดของบุคคลนี้ (ทุกโครงการ) ถูกเปลี่ยนเป็น RIGHT_STATUS=62</td><td>Positive</td><td>BR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>จัดสำรองที่เหลือทั้งหมด (โหมด 1, RANDOM_TYPE≠'2')</td><td>จับสลากโหมด 1 เสร็จแล้ว มีผู้จอง RIGHT_STATUS=21 เหลืออยู่</td><td>กด ตกลง ในหน้าต่างผลลัพธ์</td><td>ผู้จองที่เหลือทั้งหมด (RIGHT_STATUS=21) ถูกตั้ง RIGHT_STATUS=42 ตามลำดับที่ query คืนมา ไม่มีการสุ่ม</td><td>Positive</td><td>BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>จัดสำรองที่เหลือทั้งหมด (โหมด 1, RANDOM_TYPE='2')</td><td>เหมือน TC-07 แต่ RANDOM_TYPE='2' และมีผู้จอง RIGHT_STATUS=24 ค้างด้วย</td><td>กด ตกลง ในหน้าต่างผลลัพธ์</td><td>รายชื่อที่นำมาจัดสำรองรวมทั้ง RIGHT_STATUS 21 และ 24</td><td>Positive</td><td>BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>ไม่กรอกข้อมูลให้ครบก่อนกด ตกลง</td><td>-</td><td>เว้นว่างอย่างน้อย 1 field (เช่น กลุ่มผู้จอง) แล้วกด ตกลง</td><td>แสดง error required, ไม่เปิด popup</td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>เปิด LOV แบบบ้านก่อนเลือกโครงการ</td><td>-</td><td>คลิกปุ่ม LOV แบบบ้านโดยยังไม่เลือกโครงการ</td><td>alert("โครงการกรุณากรอกข้อมูลก่อน"), ไม่เปิด LOV</td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>เปิด LOV กลุ่มผู้จองก่อนเลือกแบบบ้าน</td><td>เลือกโครงการแล้ว</td><td>คลิกปุ่ม LOV กลุ่มผู้จองโดยยังไม่เลือกแบบบ้าน</td><td>alert("แบบบ้านกรุณากรอกข้อมูลก่อน"), ไม่เปิด LOV</td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td><td>QUOTA_AMOUNT = 0</td><td>RD_MASTER.QUOTA_AMOUNT=0 สำหรับกลุ่มที่เลือก</td><td>กด ตกลง เปิด popup</td><td>แสดง "ไม่พบข้อมูล Quota", ปิด popup, ไม่จับสลาก</td><td>Negative</td><td>VR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td><td>ไม่มีข้อมูล RD_DETAIL สำหรับกลุ่ม</td><td>ไม่มีแถว RD_DETAIL ตรงกับ PROJ_ID/MODEL_ID/GROUP_TYPE_CODE</td><td>กด ตกลง เปิด popup</td><td>แสดง "ไม่พบข้อมูลกลุ่มที่จัดเพื่อจะนำมาจัดสลาก", ปิด popup</td><td>Negative</td><td>VR-05</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>ข้อความ error validation ของ field required (VR-01) มาจาก shared framework function</strong> (<code>validateFormField()</code>/<code>alertMsg()</code> ใน validate.js กลาง ไม่ใช่โค้ดเฉพาะจอนี้) — ไม่พบ string ข้อความที่ชัดเจนในไฟล์ของจอ RD1P010 เอง ต้องยืนยันกับทีมว่าระบบใหม่จะแสดงข้อความ error รูปแบบใด (เช่น "กรุณาระบุ {label}")</li>
+          <li><strong>Mismatch ขนาดฟิลด์ projCode/modelCode</strong>: ฟอร์มกำหนด maxlength=6 แต่คอลัมน์จริง PROJ_CODE/MODEL_CODE เป็น VARCHAR2(20) — เนื่องจาก field เป็น readonly (ค่ามาจาก LOV เท่านั้น) จึงไม่กระทบการทำงานจริง แต่ยังคงเป็นความไม่ตรงกันที่ควรบันทึกไว้เผื่อกรณีรหัสโครงการ/แบบบ้านยาวเกิน 6 ตัวอักษรในอนาคต</li>
+          <li><strong>RD_CONTRACT_APPOINT.CONTRACT_APPT_DATE/CONTRACT_APPT_FROM/CONTRACT_APPT_TO ไม่ถูกกำหนดค่า</strong> ในจุด INSERT ของจอนี้ (saveRdContractAppointBean ถูกเรียกโดยกำหนดเฉพาะ PROJ_ID/MODEL_ID/RD_DATE) — ต้องยืนยันว่าฟิลด์เหล่านี้ถูกกำหนดค่าที่จอ/กระบวนการอื่นในภายหลัง (นอกขอบเขตจอนี้) หรือควรกำหนดค่าตรงนี้</li>
+          <li><strong>MAX(RIGHT_NO) query (Appendix A.6) มีเงื่อนไข JOIN <code>a.GROUP_NUMBER = b.GROUP_NUMBER</code></strong> ทั้งที่ GROUP_NUMBER ไม่ได้ถูกใช้งานที่อื่นในกระบวนการนี้ (ค่าคงที่/ไม่ผูกกับ parameter ที่ผู้ใช้เลือก) — ควรยืนยันกับทีมธุรกิจว่านี่เป็นเงื่อนไขที่ตั้งใจหรือเป็นโค้ดตกค้างจากฟีเจอร์เดิมที่เลิกใช้ (ทุก field GROUP_NUMBER อื่นในหน้าจอถูก comment-out)</li>
+          <li><strong>queryReCustBookRD1P010_1And24 รับ parameter <code>rightStatus</code> แต่ไม่ได้ใช้งาน</strong> (SQL hardcode <code>RIGHT_STATUS in ('21','24')</code> แทน) — dead parameter ในโค้ดเดิม ไม่กระทบผลลัพธ์ แต่ควรทราบไว้เมื่อ mapping เป็น MyBatis</li>
+          <li><strong>ไม่มีหน้าจอ/ขั้นตอนยกเลิกผลจับสลาก</strong> ภายในขอบเขตจอนี้ — หากจับสลากผิดพลาด (เช่น เลือกโหมด/โควต้าผิด) ต้องยืนยันว่ามีกระบวนการแก้ไข/ล้างผลจากจอ/โปรแกรมอื่นหรือไม่</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>4. Field Specification</td><td>RD1P010frm.jsp, RD1P010_1frm.jsp, struts-config-rd.xml</td><td>field, maxlength, table columns</td></tr>
+        <tr><td>5. Business Rules (BR-01~03, BR-05, BR-06)</td><td>PrepareRD1P010_1Action.java, RD1P010_1Action.java, RDQueryUtils.java</td><td>อัลกอริทึมสุ่ม, ลำดับ RIGHT_NO, การบันทึกนัดสัญญา, รอบสอง</td></tr>
+        <tr><td>5. Business Rules (BR-04)</td><td>RECtrlBean.java (updateRightStatus)</td><td>ยกเลิกสิทธิการจองอื่น</td></tr>
+        <tr><td>5. Business Rules (BR-07)</td><td>สรุปจาก RIGHT_STATUS ทุกจุดที่ตั้งค่าใน PrepareRD1P010_1Action / RD1P010_1Action / RECtrlBean</td><td>Status code-logic</td></tr>
+        <tr><td>5. Business Rules (BR-08)</td><td>RD1P010frm.jsp, RD1P010_1frm.jsp (JS)</td><td>UI control / LOV cascade</td></tr>
+        <tr><td>6. Validation Rules</td><td>RD1P010frm.jsp (validateForm, callmodelId, callgroupTypeCode), PrepareRD1P010_1Action.java, RD1P010_1Action.java</td><td>client + server validation messages</td></tr>
+        <tr><td>Appendix A</td><td>RDQueryUtils.java, PrepareRD1P010_1Action.java, RECtrlBean.java, RDCtrlBean.java</td><td>SQL verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดด้านล่างถอดแบบ verbatim จาก <code>RDQueryUtils.java</code>, <code>PrepareRD1P010_1Action.java</code>, <code>RECtrlBean.java</code>, <code>RDCtrlBean.java</code> — จัด format เพื่อความอ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/เงื่อนไข</p>
+
+      <h3>A.1 qryQuotaAmount — SELECT (ตรวจโควต้า)</h3>
+      <pre>SELECT QUOTA_AMOUNT STR FROM RD_MASTER
+WHERE PROJ_ID='&lt;projId&gt;' AND MODEL_ID='&lt;modelId&gt;' AND GROUP_TYPE_CODE='&lt;groupTypeCode&gt;'</pre>
+      <p class="note">String-concatenated (ไม่ใช่ bind parameter) — PrepareRD1P010_1Action.java. ผลลัพธ์ 0 → VR-04</p>
+
+      <h3>A.2 RDQueryUtils.queryRdDetailRD1P010_1 — SELECT (ช่วงเดือนปีที่จองของกลุ่ม)</h3>
+      <pre>SELECT MIN(to_number(RDD.RESERVE_MMYY_FROM)) RESERVE_MMYY_FROM,
+       MAX(to_number(RDD.RESERVE_MMYY_TO)) RESERVE_MMYY_TO, RDD.GROUP_TYPE_CODE
+FROM RD_DETAIL RDD
+WHERE RDD.PROJ_ID = ? AND RDD.MODEL_ID = ? AND RDD.GROUP_TYPE_CODE = ?
+GROUP BY RDD.GROUP_TYPE_CODE</pre>
+      <p class="note">RDQueryUtils.java (L1600-1648). Bind: 1=projId, 2=modelId, 3=groupTypeCode. ผลลัพธ์ null → VR-05</p>
+
+      <h3>A.3 RDQueryUtils.queryReCustBookRD1P010_1 — SELECT (รายชื่อผู้จองตามสถานะ)</h3>
+      <pre>SELECT a.RE_YEAR, a.RESERVE_ID, a.PERSONAL_ID, a.BOOK_ID, a.DOC_ID, a.DOC_SEQ,
+       a.TITLE_CODE, a.FIRST_NAME, a.LAST_NAME, b.GROUP_TYPE_CODE
+FROM RE_CUST_BOOK a, RD_DETAIL b
+WHERE a.PROJ_ID = b.PROJ_ID
+  AND a.MODEL_ID = b.MODEL_ID
+  AND a.PROJ_ID = ?
+  AND a.MODEL_ID = ?
+  AND a.reserve_doc_type = b.RESERVE_DOC_TYPE
+  AND a.reserve_type = b.TYPE_CODE
+  AND SUBSTR(a.RESERVE_DATE,1,6) BETWEEN ? AND ?
+  AND a.RIGHT_STATUS = ?
+  AND b.GROUP_TYPE_CODE = ?</pre>
+      <p class="note">RDQueryUtils.java (L1657-1731). Bind: 1=projId, 2=modelId, 3=reserveMmyyFrom, 4=reserveMmyyTo, 5=rightStatus ('21' หรือ '24'), 6=groupTypeCode</p>
+
+      <h3>A.4 RDQueryUtils.queryReCustBookRD1P010_1And24 — SELECT (รายชื่อผู้จอง 21+24 รวม)</h3>
+      <pre>SELECT a.RE_YEAR, a.RESERVE_ID, a.PERSONAL_ID, a.BOOK_ID, a.DOC_ID, a.DOC_SEQ,
+       a.TITLE_CODE, a.FIRST_NAME, a.LAST_NAME, b.GROUP_TYPE_CODE
+FROM RE_CUST_BOOK a, RD_DETAIL b
+WHERE a.PROJ_ID = b.PROJ_ID
+  AND a.MODEL_ID = b.MODEL_ID
+  AND a.PROJ_ID = ?
+  AND a.MODEL_ID = ?
+  AND a.reserve_doc_type = b.RESERVE_DOC_TYPE
+  AND a.reserve_type = b.TYPE_CODE
+  AND SUBSTR(a.RESERVE_DATE,1,6) BETWEEN ? AND ?
+  AND a.RIGHT_STATUS in ('21','24')   -- hardcoded, ไม่ใช้ bind param rightStatus ที่รับเข้ามา
+  AND b.GROUP_TYPE_CODE = ?</pre>
+      <p class="note">RDQueryUtils.java (L1784-1858). Bind: 1=projId, 2=modelId, 3=reserveMmyyFrom, 4=reserveMmyyTo, 5=groupTypeCode. ใช้ใน BR-06 เมื่อ RANDOM_TYPE='2'</p>
+
+      <h3>A.5 RDQueryUtils.queryRandomTypeRdMasterRD1P010_1 — SELECT (ประเภทการสุ่ม)</h3>
+      <pre>SELECT RANDOM_TYPE FROM RD_MASTER
+WHERE PROJ_ID='&lt;projId&gt;' AND MODEL_ID='&lt;modelId&gt;' AND GROUP_TYPE_CODE='&lt;groupTypeCode&gt;'</pre>
+      <p class="note">RDQueryUtils.java (L1750-1782). String-concatenated. ผลใช้กำหนด branch ของ BR-01</p>
+
+      <h3>A.6 PrepareRD1P010_1Action (inline) — SELECT MAX(RIGHT_NO) ต่อกลุ่ม (2 จุด: STATUS='41' และ STATUS='42')</h3>
+      <pre>SELECT MAX(a.RIGHT_NO) STR FROM RE_CUST_BOOK a, RD_DETAIL b
+WHERE a.PROJ_ID = b.PROJ_ID AND a.MODEL_ID = b.MODEL_ID AND a.GROUP_NUMBER = b.GROUP_NUMBER
+  AND a.PROJ_ID='&lt;projId&gt;' AND a.MODEL_ID='&lt;modelId&gt;'
+  AND b.GROUP_TYPE_CODE='&lt;groupTypeCode&gt;' AND a.RIGHT_STATUS='41'   -- หรือ '42' ในอีกจุดหนึ่ง</pre>
+      <p class="note">PrepareRD1P010_1Action.java (L137-148 สำหรับ '41', L231-242 สำหรับ '42'). String-concatenated. ดู Remarks ข้อ 4 เรื่อง a.GROUP_NUMBER = b.GROUP_NUMBER</p>
+
+      <h3>A.7 RECtrlBean.updateReCustBookRD1P010_1 — UPDATE (บันทึกผลผู้ชนะ/สำรอง)</h3>
+      <pre>-- ผ่าน CMP entity findByPrimaryKey(RE_YEAR, RESERVE_ID)
+UPDATE RE_CUST_BOOK SET RIGHT_NO=?, RIGHT_STATUS=?, RIGHT_DATE=?, LAST_DATE=SYSDATE
+WHERE RE_YEAR=? AND RESERVE_ID=?
+-- หมายเหตุ: USER_ID ตั้งใจไม่อัปเดต (comment ในโค้ดระบุวันที่ 15/02/2550)</pre>
+      <p class="note">RECtrlBean.java (L2145-2168). CMP entity update, ไม่ใช่ raw SQL string</p>
+
+      <h3>A.8 RECtrlBean.updateRightStatus — UPDATE (ยกเลิกสิทธิการจองอื่นของผู้ชนะ)</h3>
+      <pre>UPDATE RE_CUST_BOOK SET RIGHT_STATUS = ?
+WHERE PERSONAL_ID = ? AND RIGHT_STATUS in ('11','21','24')</pre>
+      <p class="note">RECtrlBean.java (L2886-2905). Bind: 1=rightStatus ('62'), 2=personalId. ใช้ใน BR-04</p>
+
+      <h3>A.9 RDCtrlBean.saveRdContractAppointBean — INSERT (บันทึกวันที่จับสลากเพื่อนัดทำสัญญา)</h3>
+      <pre>-- ผ่าน CMP entity create (saveFlag='I')
+INSERT INTO RD_CONTRACT_APPOINT (MODEL_ID, PROJ_ID, RD_DATE, USER_ID, LAST_DATE)
+VALUES (?, ?, ?, ?, SYSDATE)
+-- CONTRACT_APPT_DATE/CONTRACT_APPT_FROM/CONTRACT_APPT_TO มีในบีน แต่ไม่ได้กำหนดค่าในจุดเรียกนี้ (ดู Remarks ข้อ 3)</pre>
+      <p class="note">RDCtrlBean.java (L44-92). ใช้ใน BR-05</p>
+
+      <h3>A.10 RDCtrlBean.updateRdDateToRdDetail — UPDATE (stamp วันที่จับสลากลง RD_DETAIL)</h3>
+      <pre>UPDATE RD_DETAIL SET RD_DATE = ?, USER_ID = ?, LAST_DATE = SYSDATE
+WHERE PROJ_ID = ? AND MODEL_ID = ?
+  AND GROUP_TYPE_CODE = ?
+  AND RESERVE_MMYY_FROM = ?
+  AND RESERVE_MMYY_TO = ?</pre>
+      <p class="note">RDCtrlBean.java (L101-131). Bind: 1=rdDate, 2=userId, 3=projId, 4=modelId, 5=groupTypeCode, 6=reserveMmyyFrom, 7=reserveMmyyTo. ใช้ใน BR-05</p>
+
+      <div class="doc-footer">
+        RD1P010 — ประมวลผลจับสลาก · SA Document · Version 1.0 · 10/07/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

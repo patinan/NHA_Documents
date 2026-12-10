@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM8I020 - วิเคราะห์ปัญหาการแก้ไขการนำเงินส่งธนาคาร กรณีเช็คธนาคาร</title>
+  <style>
+    :root {
+      --primary: #2c6faa;
+      --primary-dark: #1f5280;
+      --rose: #c2185b;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d9e2ec;
+      --ok: #e8f5e9;
+      --ok-border: #43a047;
+      --wait: #fff8e1;
+      --wait-border: #f9a825;
+      --block: #fbe9e7;
+      --block-border: #ff7043;
+      --text: #263238;
+      --muted: #607d8b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Sarabun", "Tahoma", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    header.doc {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 24px 28px;
+      border-radius: 10px 10px 0 0;
+    }
+    header.doc h1 { margin: 0 0 6px; font-size: 22px; }
+    header.doc .sub { font-size: 15px; opacity: .95; }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      padding: 18px 28px;
+    }
+    .meta div { font-size: 14px; }
+    .meta .k { color: var(--muted); font-size: 12px; display: block; }
+    .verdict {
+      background: #f1f8ff;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: 18px 28px;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    .verdict h3 { margin: 0 0 8px; font-size: 16px; color: var(--primary-dark); }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 28px;
+      margin-bottom: 22px;
+    }
+    section.card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--primary-dark);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+    section.card h3 { font-size: 15px; color: var(--rose); margin: 20px 0 8px; }
+    ol, ul { margin: 8px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--primary); color: #fff; font-weight: 600; }
+    td.c, th.c { text-align: center; }
+    td.r, th.r { text-align: right; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 4px; white-space: nowrap; }
+    .tag.ok { background: var(--ok); border: 1px solid var(--ok-border); color: #1b5e20; }
+    .tag.wait { background: var(--wait); border: 1px solid var(--wait-border); color: #7a5a00; }
+    .tag.block { background: var(--block); border: 1px solid var(--block-border); color: #bf360c; }
+    tr.ok td { background: #f4fbf5; }
+    tr.wait td { background: #fffdf3; }
+    tr.block td { background: #fff6f4; }
+    code { background: #eceff1; color: #0f172a; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+    pre { background: #263238; color: #eceff1; padding: 12px 14px; border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+    pre code { background: none; color: inherit; padding: 0; }
+    .note { background: #f1f8ff; border-left: 4px solid var(--primary); padding: 10px 14px; font-size: 13px; border-radius: 4px; margin: 10px 0; }
+    .warn { background: #fff3e0; border-left: 4px solid #fb8c00; padding: 10px 14px; font-size: 13px; border-radius: 4px; margin: 10px 0; }
+    .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .flow > div { border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+    .flow h4 { margin: 0 0 6px; font-size: 14px; color: var(--primary-dark); }
+    @media (max-width: 760px) { .flow { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="doc">
+      <h1>PM8I020 &mdash; วิเคราะห์ปัญหาการแก้ไขการนำเงินส่งธนาคาร กรณีเช็คธนาคาร</h1>
+      <div class="sub">[PM8I020] แก้ไขนำเงินส่งธนาคาร / [PM8I020_1] รายละเอียดการแก้ไข เทียบกับ [PM8I012] นำส่งเช็คธนาคาร</div>
+    </header>
+
+    <div class="meta">
+      <div><span class="k">หัวข้อ</span>ข้อ 4 การแก้ไขข้อมูลการนำเงินส่งธนาคาร กรณีเช็คธนาคาร</div>
+      <div><span class="k">Ref ID</span>PM8I020 / PM8I020_1 / PM8I012</div>
+      <div><span class="k">โมดูล</span>รับชำระ (Payment)</div>
+      <div><span class="k">SAP BAPI</span>BAPI_ZAR_I_005, BAPI_ZAR_I_016</div>
+      <div><span class="k">ผู้วิเคราะห์</span>Patinan Piriyanont</div>
+      <div><span class="k">วิเคราะห์ ณ</span>03/12/2026</div>
+    </div>
+
+    <div class="verdict">
+      <h3>สรุปผล: การแก้ไขเช็คผิดเพราะ PM8I020 สร้างรายการ Doc ใหม่จากการค้นหาแบบคาดคะเน แทนการใช้รายการเดิมที่ PM8I012 ส่ง SAP</h3>
+      <p>
+        เมื่อนำส่งเช็คผ่าน PM8I012 ระบบส่ง BAPI_ZAR_I_005 หนึ่งครั้งต่อเช็คหนึ่งฉบับ และส่งรายการ Doc
+        <strong>หนึ่งบรรทัดต่อใบเสร็จทุกใบที่ชำระด้วยเช็คฉบับนั้น</strong> พร้อมบันทึกความเชื่อมโยงไว้ในตาราง <code>PM_CHECK_DET</code>
+        แต่เมื่อแก้ไขผ่าน PM8I020 ระบบไม่อ่าน <code>PM_CHECK_DET</code> กลับมา ระบบค้นหาใบเสร็จใหม่จากหน่วยงาน วันที่เอกสาร และยอดเงิน
+        แล้วสร้างรายการ Doc ได้<strong>เพียงบรรทัดเดียว</strong> ด้วยสูตรที่ต่างจาก PM8I012 รายการ Doc หลังแก้ไขจึงไม่ครบหรือชี้ไปผิดใบเสร็จ
+      </p>
+      <p>
+        จากข้อมูลจริงปี 2566&ndash;2568 จำนวน 7,105 ใบนำส่งเช็ค เงื่อนไขการค้นหาของ PM8I020 หาใบเสร็จไม่พบ 21%
+        พบมากกว่าหนึ่งใบ 10% และใบนำส่ง 18% ครอบคลุมใบเสร็จหลายใบซึ่งแก้ไขแล้วรายการ Doc ไม่ครบแน่นอน (รายละเอียดในข้อ 4)
+        แนวทางที่แนะนำคือคงการปิดแก้ไขเช็คไว้ และให้ผู้ใช้ยกเลิกใน PM8I020 แล้วนำส่งใหม่ผ่าน PM8I012 (ข้อ 6 ทางเลือก A)
+      </p>
+    </div>
+
+    <section class="card">
+      <h2>ข้อสรุป</h2>
+      <p>
+        ปัญหานี้เป็น <strong>bug ของระบบเดิม</strong> และ<strong>แก้ไขในระบบใหม่ได้โดยไม่ต้องเปลี่ยนโครงสร้างฐานข้อมูล</strong>
+      </p>
+      <table>
+        <tr><th style="width:28%">ประเด็น</th><th>ข้อสรุป</th></tr>
+        <tr><td>ต้นเหตุ</td><td>โค้ดแก้ไขของระบบเดิม (<code>PMQueryUtils1.queryPM8I020_1Cheque</code>) ค้นหาใบเสร็จจากหน่วยงาน วันที่ และยอดเงิน และสร้าง Doc ได้บรรทัดเดียว โดยไม่อ่าน <code>PM_CHECK_DET</code> ที่ PM8I012 บันทึกไว้ตอนนำส่ง</td></tr>
+        <tr><td>วิธีที่ระบบเดิมใช้</td><td>IT ไม่ได้แก้ต้นเหตุ แต่ปิดการแก้ไขเช็คที่หน้าจอ (<code>PM8I020_1frm.jsp:278</code>)</td></tr>
+        <tr><td>สถานะในระบบใหม่</td><td>ย้ายตรรกะเดิมมาตรงตามระบบเดิม จึงมี bug เดียวกัน และปิดการแก้ไขเช็คที่หน้าจอเหมือนระบบเดิม (รายละเอียดในข้อ 5)</td></tr>
+        <tr><td>แนวทางแก้ไข</td><td>ทางเลือก A (แนะนำ) คงการปิดแก้ไขเช็ค และเพิ่มการตรวจฝั่ง Backend ส่วนทางเลือก B เปิดการแก้ไขเช็คและสร้าง Doc จาก <code>PM_CHECK_DET</code> ด้วยสูตรเดียวกับ PM8I012 ซึ่งต้องให้ BA ยืนยัน (รายละเอียดในข้อ 6)</td></tr>
+        <tr><td>โครงสร้างฐานข้อมูล</td><td>ไม่ต้องเพิ่มหรือแก้ตารางและคอลัมน์ ทั้งสองทางเลือกแก้เฉพาะโค้ด Backend และ SQL ใน mapper (รายละเอียดในข้อ 7)</td></tr>
+        <tr><td>ผลกระทบ</td><td>ต้องมี REF ID ก่อนเริ่มพัฒนา และสถานะของ PM8I020 ใน tracking จะกลับจาก "เสร็จ" เป็น "รอตรวจ" จึงต้องทดสอบใหม่รวมถึงบันทึกจริงกับ SAP QAS</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>1. ปัญหาที่ได้รับแจ้ง</h2>
+      <p>
+        IT แจ้งว่าเมื่อแก้ไขการนำเงินส่งธนาคารที่ชำระด้วยเช็คธนาคาร ระบบแก้ไขข้อมูลไม่ถูกต้อง IT จึงปิดการแก้ไขกรณีเช็คธนาคาร
+        ลูกค้าอธิบายว่าเมื่อนำส่งเช็คผ่านหน้าจอ PM8I012 ระบบส่งค่า Doc และ Action ขึ้น SAP ครบ แต่เมื่อแก้ไขผ่านหน้าจอ PM8I020
+        ระบบส่งค่า Doc และ Action ไม่ครบถ้วน
+      </p>
+      <p>
+        ระบบเดิมปิดการแก้ไขไว้ที่ <code>PM8I020_1frm.jsp:278</code> เมื่อ <code>checkPayType == '2'</code> หน้าจอบังคับเลือก
+        "ยกเลิกการนำส่งธนาคาร" และปิดตัวเลือก "แก้ไขการนำส่งธนาคาร" ระบบใหม่ทำตามแบบเดียวกันที่
+        <code>PM8I020_1.component.ts:159</code> (<code>applyCancelOnlyRule</code>)
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. การนำส่งเช็คผ่าน PM8I012</h2>
+      <p>อ้างอิง <code>PM8I012_1Action.java:720-745</code>, <code>PM8I012_1Action.callBapiZarI005</code> (บรรทัด 1625-1728) และ <code>PMQueryUtils1.queryForPmCheckListDet</code> (บรรทัด 15460)</p>
+      <ol>
+        <li>ผู้ใช้เลือกเช็คที่จะนำส่ง ระบบทำงานทีละเช็ค</li>
+        <li>ระบบค้นหาใบเสร็จทุกใบที่ชำระด้วยเช็คฉบับนั้นจาก <code>PM_BILL_PAY</code> โดยใช้เลขที่เช็ค วันที่เช็ค รหัสธนาคาร และรหัสสาขา (<code>CHK_NO</code>, <code>CHK_DATE</code>, <code>BANK_CODE</code>, <code>BANK_BR_CODE</code>) ร่วมกับ <code>PM_BILL.DR_CHECK = 'Y'</code> และ <code>PM_BILL_ACTION.ACTION = 'D0071'</code></li>
+        <li>ระบบส่ง BAPI_ZAR_I_005 หนึ่งครั้งต่อเช็ค โดยมี Action หนึ่งบรรทัดและ Doc หนึ่งบรรทัดต่อใบเสร็จ (ตารางด้านล่าง)</li>
+        <li>เมื่อ SAP คืนเลขที่เอกสาร ระบบบันทึก <code>PM_DAILY_PAYIN</code> โดย <code>PIN_USER</code> เป็นเลขที่เช็ค และ <code>AMOUNT</code> เป็นยอดรวมของเช็ค</li>
+        <li>ระบบบันทึก <code>PM_CHECK_DET</code> หนึ่งแถวต่อใบเสร็จ พร้อม <code>BILL_NO</code>, <code>CHK_NO</code>, <code>PAYIN_FIDOC</code> และ <code>PAYIN_FIYEAR</code> ซึ่งเป็นตัวเชื่อมระหว่างใบนำส่งกับใบเสร็จ</li>
+      </ol>
+      <table>
+        <tr><th>ส่วน</th><th>Field</th><th>ค่าที่ PM8I012 ส่ง</th></tr>
+        <tr><td rowspan="2">Header</td><td>BLDAT / BUDAT</td><td>วันที่เอกสาร / วันที่นำส่ง</td></tr>
+        <tr><td>XBLNR</td><td><code>"PIN" + bpCode + วันที่นำส่ง</code></td></tr>
+        <tr><td>Action</td><td>Debit (S) บรรทัดเดียว</td><td>mapping ID, บัญชีธนาคาร, ยอดรวมของเช็ค (ไม่มีบรรทัด Credit)</td></tr>
+        <tr><td rowspan="6">Doc<br>(1 บรรทัดต่อใบเสร็จ)</td><td>HKONT / KOART / AGUMS / FLAG</td><td><code>0001131099</code> / <code>D</code> / <code>W</code> / <code>F</code></td></tr>
+        <tr><td>ITEM</td><td><code>001</code> ทุกบรรทัด</td></tr>
+        <tr><td>KUNNR</td><td><code>PM_BILL_ACTION.CUSTOMER_VENDOR</code> ของ action D0071</td></tr>
+        <tr><td>DOCUMENT / FISC_YEAR</td><td><code>PM_BILL.FIDOC</code> / <code>PM_BILL.FIYEAR</code> ของใบเสร็จ</td></tr>
+        <tr><td>TOTAL</td><td>ยอดที่ชำระด้วยเช็คของใบเสร็จนั้น (<code>PM_BILL_PAY.PAY_AMOUNT</code>)</td></tr>
+        <tr><td>PAYMENT</td><td>ยอดรวมของเช็ค</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. การแก้ไขผ่าน PM8I020</h2>
+      <p>อ้างอิง <code>PM8I020_1Action.fwOk</code> (บรรทัด 120-365), <code>PM8I020_1Action.callBapiZarI005</code> (บรรทัด 454-477) และ <code>PMQueryUtils1.queryPM8I020_1Cheque</code> (บรรทัด 2642-2716)</p>
+      <ol>
+        <li>ระบบกลับรายการเอกสารเดิมด้วย BAPI_ZAR_I_016</li>
+        <li>ระบบค้นหาใบเสร็จด้วย <code>queryPM8I020_1Cheque</code> ตามเงื่อนไขด้านล่าง และอ่านเฉพาะแถวแรก (<code>if (rs.next())</code>) โดยไม่มี ORDER BY</li>
+        <li>ระบบส่ง BAPI_ZAR_I_005 ใหม่ โดยมี Action Debit หนึ่งบรรทัดเหมือนเดิม แต่ Doc มีได้<strong>บรรทัดเดียว</strong></li>
+        <li>เมื่อสำเร็จ ระบบอัปเดต <code>PM_DAILY_PAYIN</code> ด้วยเลขที่เอกสารใหม่ แต่ไม่อัปเดต <code>PM_CHECK_DET</code> และไม่ปรับยอดเช็คใน <code>PM_PAYIN</code> (โค้ดปรับยอด <code>PM_PAYIN</code> ทำเฉพาะ <code>payType = '1'</code>)</li>
+      </ol>
+      <pre><code>SELECT ... FROM PM_BILL BILL
+  LEFT JOIN PM_BILL_PAY PAY ON BILL.BILL_NO = PAY.BILL_NO
+  LEFT JOIN PM_BILL_ACTION ACT ON BILL.BILL_NO = ACT.BILL_NO AND ACT.ACTION = 'D0071'
+ WHERE (PAY.PAY_TYPE = 'CK' OR BILL.DR_CHECK = 'Y')
+   AND BILL.BP_CODE      = :bpCode
+   AND BILL.BILL_DATE    = :docDate      -- วันที่เอกสารของใบนำส่ง
+   AND BILL.TOTAL_AMOUNT = :payAmount    -- ยอดนำส่ง (ยอดรวมของเช็ค)</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>4. สาเหตุที่รายการ Doc ไม่ครบหรือผิด</h2>
+      <table>
+        <tr><th class="c">#</th><th>สาเหตุ</th><th>ผล</th></tr>
+        <tr class="block"><td class="c">1</td><td>เช็คหนึ่งฉบับชำระหลายใบเสร็จ แต่ PM8I020 สร้าง Doc ได้บรรทัดเดียว</td><td>รายการ Doc ไม่ครบ ล้างลูกหนี้ได้ไม่ครบทุกใบเสร็จ</td></tr>
+        <tr class="block"><td class="c">2</td><td>ค้นหาด้วย <code>TOTAL_AMOUNT = ยอดนำส่ง</code> แต่ยอดนำส่งคือยอดรวมของเช็ค ไม่ใช่ยอดของใบเสร็จ</td><td>หาใบเสร็จไม่พบเมื่อเช็คครอบหลายใบเสร็จ หรือเมื่อใบเสร็จชำระด้วยเงินสดบางส่วน</td></tr>
+        <tr class="block"><td class="c">3</td><td>ค้นหาด้วย <code>BILL_DATE = DOC_DATE</code></td><td>หาใบเสร็จไม่พบเมื่อรับเช็คไว้ก่อนแล้วนำส่งวันอื่น หรือเมื่อผู้ใช้แก้วันที่เอกสาร</td></tr>
+        <tr class="block"><td class="c">4</td><td>มีหลายใบเสร็จที่วันที่และยอดเท่ากัน และไม่มี ORDER BY</td><td>ระบบเลือกใบแรกที่ฐานข้อมูลคืนมา อาจล้างลูกหนี้ผิดราย</td></tr>
+        <tr class="wait"><td class="c">5</td><td>สูตรของแต่ละ Field ต่างจาก PM8I012 (ตารางถัดไป)</td><td>แม้พบใบเสร็จที่ถูกต้อง ค่าที่ส่ง SAP ก็ไม่ตรงกับตอนนำส่งครั้งแรก</td></tr>
+        <tr class="block"><td class="c">6</td><td>เมื่อหาใบเสร็จไม่พบ ระบบเดิมเกิด NullPointerException ที่ <code>bean.getHkont()</code></td><td>เอกสารเดิมใน SAP ถูกกลับรายการไปแล้วในขั้นตอนที่ 1 แต่ <code>PM_DAILY_PAYIN</code> ยังเก็บเลขที่เอกสารเดิม ข้อมูลสองฝั่งจึงไม่ตรงกัน</td></tr>
+        <tr class="block"><td class="c">7</td><td>หลังแก้ไข ระบบไม่อัปเดต <code>PM_CHECK_DET.PAYIN_FIDOC / PAYIN_FIYEAR</code> และยอดเช็คใน <code>PM_PAYIN</code></td><td>ความเชื่อมโยงยังชี้ไปที่เอกสารที่ถูกกลับรายการแล้ว การแก้ไขหรือยกเลิกครั้งถัดไปจึงผิดต่อเนื่อง</td></tr>
+      </table>
+
+      <h3>4.1 สูตรของ Field ใน Doc ที่ต่างกัน</h3>
+      <table>
+        <tr><th>Field</th><th>PM8I012 (นำส่ง)</th><th>PM8I020 (แก้ไข)</th></tr>
+        <tr><td>ITEM</td><td><code>001</code></td><td><code>decode(ACT.CUSTOMER_VENDOR, '500000037', '00' || ACT.SEQ, '001')</code></td></tr>
+        <tr><td>KUNNR</td><td><code>PM_BILL_ACTION.CUSTOMER_VENDOR</code> (D0071)</td><td><code>nvl(PM_BILL.CUSTOMER_CODE, '500000037')</code></td></tr>
+        <tr><td>TOTAL</td><td>ยอดที่ชำระด้วยเช็คของใบเสร็จนั้น</td><td><code>PM_BILL.TOTAL_AMOUNT</code> ยอดรวมทั้งใบเสร็จ</td></tr>
+        <tr><td>PAYMENT</td><td>ยอดรวมของเช็ค</td><td><code>PM_BILL_PAY.PAY_AMOUNT</code> จากแถวใดก็ได้ของใบเสร็จ เพราะ JOIN ไม่กรอง <code>PAY_TYPE = 'CK'</code> จึงอาจได้แถวเงินสด</td></tr>
+        <tr><td>จำนวนบรรทัด</td><td>เท่ากับจำนวนใบเสร็จที่ชำระด้วยเช็ค</td><td>สูงสุด 1 บรรทัด</td></tr>
+      </table>
+
+      <h3>4.2 ผลทดสอบเงื่อนไขการค้นหากับข้อมูลจริง</h3>
+      <p>
+        ทดสอบกับใบนำส่งเช็คใน <code>PM_DAILY_PAYIN</code> (<code>PAY_TYPE = '2'</code>, มี <code>FIDOC</code>, <code>PIN_DATE</code> 01/01/2566&ndash;31/12/2568)
+        จำนวน 7,105 รายการ โดยใช้เงื่อนไขเดียวกับ <code>queryPM8I020_1Cheque</code> และนับจำนวนใบเสร็จจริงของแต่ละใบนำส่งจาก
+        <code>PM_CHECK_DET.PAYIN_FIDOC / PAYIN_FIYEAR</code>
+      </p>
+      <table>
+        <tr><th>ผลการค้นหาของ PM8I020</th><th class="r">จำนวน</th><th class="r">สัดส่วน</th><th>ผลเมื่อแก้ไข</th></tr>
+        <tr class="block"><td>หาใบเสร็จไม่พบ</td><td class="r">1,498</td><td class="r">21%</td><td>ระบบเดิมเกิด NullPointerException (ข้อ 4 #6)</td></tr>
+        <tr class="block"><td>พบมากกว่าหนึ่งใบ</td><td class="r">696</td><td class="r">10%</td><td>เลือกใบแรก อาจผิดราย</td></tr>
+        <tr class="wait"><td>พบหนึ่งใบ</td><td class="r">4,911</td><td class="r">69%</td><td>ยังมีสูตรต่างกันตามข้อ 4.1</td></tr>
+      </table>
+      <table>
+        <tr><th>จำนวนใบเสร็จจริงต่อใบนำส่ง (จาก <code>PM_CHECK_DET</code>)</th><th class="r">จำนวน</th><th class="r">สัดส่วน</th></tr>
+        <tr><td>ไม่มีข้อมูลใน <code>PM_CHECK_DET</code></td><td class="r">2</td><td class="r">0%</td></tr>
+        <tr><td>1 ใบเสร็จ</td><td class="r">5,834</td><td class="r">82%</td></tr>
+        <tr class="block"><td>มากกว่า 1 ใบเสร็จ (แก้ไขแล้ว Doc ไม่ครบแน่นอน)</td><td class="r">1,269</td><td class="r">18%</td></tr>
+      </table>
+      <div class="warn">
+        <strong>ยังไม่ยืนยัน:</strong> ใน 4,911 รายการที่ค้นหาพบหนึ่งใบ ยังไม่ได้ตรวจว่าเป็นใบเสร็จเดียวกับที่บันทึกใน <code>PM_CHECK_DET</code> หรือไม่
+        และยังไม่ได้ตรวจผลฝั่ง SAP เมื่อส่ง Doc ไม่ครบ (คาดว่ารายการค้างในบัญชี <code>0001131099</code> ของใบเสร็จที่ขาดไปจะไม่ถูกล้าง) ต้องตรวจข้อมูลเพิ่มและสอบถามทีม SAP
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. สถานะในระบบใหม่</h2>
+      <p>
+        ระบบใหม่ย้ายตรรกะเดิมมาตรงตามระบบเดิม และปิดการแก้ไขเช็คที่ฝั่ง Frontend เหมือนระบบเดิม ปัญหาจึงยังไม่เกิดในการใช้งาน
+        แต่หากเปิดการแก้ไขเช็คโดยไม่แก้โค้ด จะพบปัญหาเพิ่มเติมดังนี้
+      </p>
+      <ul>
+        <li><code>PM8I020ServiceImpl.java:383</code> อ่าน <code>getChequeDoc</code> ด้วย <code>selectOne</code> เมื่อพบหลายแถวจะเกิด <code>TooManyResultsException</code> แทนการเลือกแถวแรกแบบระบบเดิม</li>
+        <li>เมื่อหาใบเสร็จไม่พบ (<code>cheque == null</code>) ระบบยังส่ง BAPI_ZAR_I_005 โดยมีเพียง Action Debit ไม่มี Doc ยอดเดบิตและเครดิตจึงไม่เท่ากัน</li>
+        <li>Backend ไม่ได้ปฏิเสธการแก้ไขเมื่อ <code>payType = '2'</code> การป้องกันมีเฉพาะฝั่ง Frontend</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>6. แนวทางแก้ไข</h2>
+      <table>
+        <tr><th>ทางเลือก</th><th>วิธีการ</th><th>ข้อดี</th><th>ข้อเสีย</th></tr>
+        <tr class="ok">
+          <td><span class="tag ok">แนะนำ</span><br><strong>A</strong> ยกเลิกแล้วนำส่งใหม่</td>
+          <td>คงการปิดแก้ไขเช็คไว้ ผู้ใช้ยกเลิกการนำส่งใน PM8I020 แล้วนำส่งใหม่ผ่าน PM8I012 และเพิ่มการตรวจฝั่ง Backend ให้ปฏิเสธการแก้ไขเมื่อ <code>payType = '2'</code></td>
+          <td>ใช้ตรรกะสร้าง Doc ของ PM8I012 ซึ่งถูกต้องอยู่แล้ว ตรงกับวิธีที่ใช้งานอยู่ในปัจจุบัน และไม่เปลี่ยนพฤติกรรมเดิม</td>
+          <td>ผู้ใช้ต้องทำสองขั้นตอน</td>
+        </tr>
+        <tr class="wait">
+          <td><strong>B</strong> เปิดการแก้ไขเช็คและสร้าง Doc ใหม่ให้ถูกต้อง</td>
+          <td>สร้าง Doc จาก <code>PM_CHECK_DET</code> ที่ <code>PAYIN_FIDOC / PAYIN_FIYEAR</code> เท่ากับเอกสารเดิม ร่วมกับ <code>PM_BILL</code> และ <code>PM_BILL_ACTION</code> (D0071) โดยใช้สูตรเดียวกับ PM8I012 (แยกเป็น method ที่ใช้ร่วมกัน)</td>
+          <td>ผู้ใช้แก้ไขได้ในขั้นตอนเดียว</td>
+          <td>เป็นพฤติกรรมใหม่ที่ต่างจากระบบเดิม ต้องให้ BA ยืนยัน และหน้าจอ PM8I020 ต้องทดสอบใหม่รวมถึงบันทึกจริงกับ SAP QAS</td>
+        </tr>
+      </table>
+
+      <h3>6.1 เงื่อนไขเพิ่มเติมของทางเลือก B</h3>
+      <ol>
+        <li>หน้าจอล็อกช่อง "จำนวนเงิน" ไม่ให้แก้ เพราะยอดนำส่งต้องเท่ากับยอดของเช็ค ผู้ใช้แก้ได้เฉพาะบัญชีธนาคาร วันที่ และรหัสบัญชี (mapping)</li>
+        <li>ระบบกลับรายการเอกสารเดิมด้วย BAPI_ZAR_I_016</li>
+        <li>ระบบอ่านรายการใบเสร็จจาก <code>PM_CHECK_DET</code> ของเอกสารเดิม หากไม่พบ ระบบแจ้งข้อผิดพลาดและไม่ส่ง SAP</li>
+        <li>ระบบส่ง BAPI_ZAR_I_005 โดยมี Doc หนึ่งบรรทัดต่อใบเสร็จตามสูตรในข้อ 2</li>
+        <li>เมื่อได้เลขที่เอกสารใหม่ ระบบอัปเดต <code>PM_DAILY_PAYIN</code>, <code>PM_CHECK_DET.PAYIN_FIDOC / PAYIN_FIYEAR</code> และ <code>PM_PAYIN</code> ใน transaction เดียวกัน</li>
+        <li>หากขั้นตอนฝั่งฐานข้อมูลล้มเหลว ระบบกลับรายการเอกสารใหม่ใน SAP (ระบบใหม่มี <code>reverseNewPosting</code> อยู่แล้ว)</li>
+      </ol>
+
+      <div class="note">
+        ทั้งสองทางเลือกต้องมี REF ID ก่อนเริ่มพัฒนา และเมื่อแก้โค้ด สถานะของ PM8I020 ใน tracking จะกลับจาก "เสร็จ" เป็น "รอตรวจ"
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>7. ผลกระทบต่อโครงสร้างฐานข้อมูล</h2>
+      <p>
+        ทั้งสองทางเลือกไม่ต้องเปลี่ยนโครงสร้างฐานข้อมูล เนื่องจากตารางและคอลัมน์ที่ต้องใช้มีอยู่แล้ว และ PM8I012 บันทึกข้อมูลความเชื่อมโยงไว้ครบตั้งแต่ตอนนำส่ง
+      </p>
+      <table>
+        <tr><th>ตาราง</th><th>คอลัมน์ที่ใช้</th><th>การใช้งาน</th></tr>
+        <tr><td><code>PM_CHECK_DET</code></td><td><code>PAYIN_FIDOC</code>, <code>PAYIN_FIYEAR</code>, <code>BILL_NO</code>, <code>CHK_NO</code>, <code>PAY_AMOUNT</code></td><td>หาใบเสร็จทุกใบของใบนำส่งเดิม และอัปเดตเลขที่เอกสารใหม่หลังแก้ไข</td></tr>
+        <tr><td><code>PM_BILL</code></td><td><code>FIDOC</code>, <code>FIYEAR</code>, <code>DR_CHECK</code></td><td>DOCUMENT และ FISC_YEAR ของแต่ละบรรทัด Doc</td></tr>
+        <tr><td><code>PM_BILL_ACTION</code></td><td><code>CUSTOMER_VENDOR</code> (action D0071)</td><td>KUNNR ของแต่ละบรรทัด Doc</td></tr>
+        <tr><td><code>PM_BILL_PAY</code></td><td><code>PAY_AMOUNT</code>, <code>CHK_NO</code></td><td>TOTAL ของแต่ละบรรทัด Doc</td></tr>
+        <tr><td><code>PM_DAILY_PAYIN</code>, <code>PM_PAYIN</code></td><td>คอลัมน์เดิม</td><td>อัปเดตเลขที่เอกสารและยอดเช็คหลังแก้ไข</td></tr>
+      </table>
+      <ul>
+        <li>ทางเลือก A แก้เฉพาะ <code>PM8I020ServiceImpl</code> ให้ปฏิเสธการแก้ไขเมื่อ <code>payType = '2'</code></li>
+        <li>ทางเลือก B แก้ <code>PM8I020ServiceImpl</code> และ SQL <code>getChequeDoc</code> ใน <code>pm8i020-mapper.xml</code> และเพิ่ม SQL อัปเดต <code>PM_CHECK_DET</code></li>
+      </ul>
+      <div class="warn">
+        <strong>ข้อมูลที่ต้องระวัง:</strong> จากข้อ 4.2 มีใบนำส่งเช็ค 2 รายการที่ไม่มีแถวใน <code>PM_CHECK_DET</code> ทางเลือก B จะแก้ไขใบนำส่งเหล่านี้ไม่ได้
+        และต้องแจ้งข้อผิดพลาดแทนการส่ง SAP ข้อนี้เป็นปัญหาของข้อมูล ไม่ใช่โครงสร้างตาราง
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

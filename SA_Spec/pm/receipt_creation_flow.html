@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>receipt_creation_flow</title>
+<style>
+  :root { --accent:#1565c0; --accent-2:#0d47a1; --border:#e0e0e0; --bg:#f5f6fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#2b2f38;
+    font-family:'Sarabun','Prompt','Segoe UI',Tahoma,'Leelawadee UI',sans-serif;
+    line-height:1.7; font-size:15px; }
+  .wrap { max-width:1080px; margin:32px auto; background:#fff;
+    border-radius:10px; overflow:hidden;
+    box-shadow:0 6px 28px rgba(0,0,0,.08); }
+  header.doc { background:linear-gradient(120deg,var(--accent-2),var(--accent));
+    color:#fff; padding:28px 40px; }
+  header.doc h1 { margin:0; font-size:24px; font-weight:600; color:#fff;
+    border:0; padding:0; }
+  .content { padding:24px 40px 48px; }
+  h1,h2,h3,h4,h5,h6 { color:#0d47a1; line-height:1.35; font-weight:600;
+    margin:1.6em 0 .6em; }
+  h1 { font-size:24px; border-bottom:2px solid var(--accent); padding-bottom:.25em; }
+  h2 { font-size:21px; border-bottom:1px solid var(--border); padding-bottom:.25em; }
+  h3 { font-size:18px; } h4 { font-size:16px; } h5,h6 { font-size:15px; }
+  p { margin:.7em 0; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  hr { border:0; border-top:1px solid var(--border); margin:2em 0; }
+  ul,ol { margin:.6em 0; padding-left:1.6em; }
+  li { margin:.25em 0; }
+  blockquote { margin:1em 0; padding:.6em 1.1em; background:#eef4fc;
+    border-left:4px solid var(--accent); color:#37475a; border-radius:0 6px 6px 0; }
+  code { font-family:'JetBrains Mono','Fira Code',Consolas,monospace;
+    background:#eef0f4; color:#b5285f; padding:.12em .4em;
+    border-radius:4px; font-size:.88em; }
+  pre.code-block { background:#1e2430; color:#e6e6e6; padding:16px 18px;
+    border-radius:8px; overflow:auto; margin:1em 0; position:relative; }
+  pre.code-block code { background:none; color:inherit; padding:0;
+    font-size:.86em; white-space:pre; }
+  pre.code-block[data-lang]:before { content:attr(data-lang);
+    position:absolute; top:0; right:0; background:#33425b; color:#cdd6e6;
+    font-size:11px; padding:2px 10px; border-radius:0 8px 0 8px;
+    text-transform:uppercase; letter-spacing:.5px; }
+  table { border-collapse:collapse; width:100%; margin:1.1em 0;
+    font-size:14px; }
+  th,td { border:1px solid var(--border); padding:8px 12px;
+    vertical-align:top; }
+  th { background:#1565c0; color:#fff; font-weight:600; text-align:center; }
+  tbody tr:nth-child(even) { background:#f6f8fb; }
+  tbody tr:hover { background:#eef4fc; }
+  img { max-width:100%; }
+  footer.doc { padding:16px 40px 28px; color:#8a93a2; font-size:12px;
+    border-top:1px solid var(--border); }
+  @media print { body{background:#fff;} .wrap{box-shadow:none;margin:0;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="doc"><h1>receipt_creation_flow</h1></header>
+  <div class="content">
+<h1>Flow การสร้างใบเสร็จ (ใบเสร็จรับเงิน) — Module PM</h1>
+<p>สรุปการทำงานจาก reference project (<code>SourceCode/DmEX/workspace</code>)</p>
+<h2>1. ภาพรวม</h2>
+<p>ใบเสร็จเก็บในตาราง <code>PM_BILL</code> ("ใบเสร็จรับชำระ") แยกประเภทตามคอลัมน์ <code>BILL_TYPE</code>:</p>
+<table>
+<thead><tr><th style="text-align:center">BILL_TYPE</th><th>ความหมาย</th></tr></thead>
+<tbody>
+<tr><td style="text-align:center">1</td><td>ใบเสร็จหน้างาน</td></tr>
+<tr><td style="text-align:center">2</td><td>ใบเสร็จเขียน</td></tr>
+<tr><td style="text-align:center">3</td><td>ใบเสร็จชำระผ่านธนาคาร</td></tr>
+<tr><td style="text-align:center">4</td><td>ใบเสร็จของระบบเก่า</td></tr>
+<tr><td style="text-align:center">5</td><td>คืนเงินบัตรเอื้ออาทร</td></tr>
+<tr><td style="text-align:center">6</td><td>รับชำระล่วงหน้า</td></tr>
+<tr><td style="text-align:center">9</td><td>Off-line</td></tr>
+</tbody></table>
+<p>สถานะใบเสร็จ (<code>PM_BILL.STATUS</code>): 1-ใช้งาน, 20-ยกเลิกไม่ได้ใช้งาน, 21-ยกเลิกในวันเดียวกัน, 23-ยกเลิกข้ามวันปกติ, 24-ยกเลิกข้ามวันกรณีพิเศษ, 31-คืนเงินบน FE, 32-คืนเงินบน SAP, 4-โอนเงิน, 5-ทวงถามใบเสร็จ</p>
+<h3>จอที่เกี่ยวข้อง</h3>
+<table>
+<thead><tr><th>จอ</th><th>หน้าที่</th></tr></thead>
+<tbody>
+<tr><td>PM0I020</td><td>เบิก/คืนเล่มใบเสร็จ และจองช่วงเลขให้ counter</td></tr>
+<tr><td>PM2I060NEW</td><td>รับชำระ<strong>ลูกหนี้</strong>หน้างาน (จอแคชเชียร์หลัก)</td></tr>
+<tr><td>PM2I010</td><td>ออกใบเสร็จสำหรับ<strong>เจ้าหนี้/GL</strong> แทน สช.</td></tr>
+<tr><td>PM2I070 / PM2I011</td><td>ใบเสร็จเขียน / กรณีอื่น (ใช้ตาราง <code>*_BATCH</code>)</td></tr>
+</tbody></table>
+<h2>2. การเตรียมเลขใบเสร็จ (ก่อนออกใบเสร็จได้)</h2>
+<ol>
+<li><strong>เบิกเล่มใบเสร็จ</strong> (จอ PM0I020) — บันทึกลง <code>PM_BILL_TRAN</code> ("ตารางเบิกจ่ายใบเสร็จ")
+<ul>
+<li><code>DR_CR = 'CR'</code> = เบิก, <code>DR_CR = 'DR'</code> = คืน</li>
+</ul>
+</li>
+<li><strong>จองช่วงเลขให้ช่องรับชำระ</strong> — บันทึกลง <code>PM_FEBILL</code> ("จองช่วงใบเสร็จสำหรับ counter รับเงิน")
+<ul>
+<li>key: <code>BP_CODE</code> (หน่วยงานรับชำระ) + <code>CASHIER_ID</code> (ช่องรับชำระ) + ช่วงเลข <code>NO_START</code> – <code>NO_END</code></li>
+</ul>
+</li>
+</ol>
+<h2>3. Flow การออกใบเสร็จ (PM2I060NEW / PM2I010 pattern เดียวกัน)</h2>
+<h3>Step 1: ค้นหาผู้ชำระ + รายการหนี้ (ดึงจาก SAP)</h3>
+<ul>
+<li><strong>ลูกหนี้</strong> (PM2I060NEW): ค้นหาด้วย <code>BAPI_ZAR_I_027</code> → เก็บ temp ที่ <code>PM_AR_TEMP</code> → เลือกรายแล้วดึง open items ด้วย <code>BAPI_ZAR_I_011</code> มาแสดงเป็นรายการที่ต้องชำระ (<code>PM2I060NEWAction.queryAr</code> / <code>fwQuery</code>)</li>
+<li><strong>เจ้าหนี้</strong> (PM2I010): ค้น vendor จาก SAP ด้วย <code>BAPI_ZAP_I_002</code> (ตาราง LFA1) → เก็บ temp ที่ <code>PM_AP_TEMP</code></li>
+<li><strong>รายการ GL / รายการอื่น ๆ</strong>: ดึง config จาก <code>PM_MAPPING</code> (mapping id → รหัสบัญชี เช่น <code>H0261</code> เงินสด, <code>D0071</code> เช็ค)</li>
+</ul>
+<h3>Step 2: เลือกรายการ + กำหนดเลขที่ใบเสร็จ</h3>
+<ul>
+<li>เลือกรายการที่จะชำระ (รวมถึง ส่วนลด / บัญชีพัก / รับชำระล่วงหน้า / ลด-ยกเว้นค่าปรับ)</li>
+<li>กดปุ่ม <strong>"กำหนดเลขที่ใบเสร็จ"</strong> → อ่าน <code>NO_START</code> จาก <code>PM_FEBILL</code> ของ counter นั้นมาใส่เป็น <code>billNo</code></li>
+</ul>
+<h3>Step 3: เลือกวิธีชำระ (= กด Save)</h3>
+<p>เงินสด / เช็ค / Pay-in / แคชเชียร์เช็ค / ดราฟท์ / บัตรเดบิต / บัตรเครดิต / QR Code (<code>PM2I010Action.java:106</code>)</p>
+<h3>Step 4: Validation ก่อนบันทึก</h3>
+<table>
+<thead><tr><th>ตรวจสอบ</th><th>วิธี</th></tr></thead>
+<tbody>
+<tr><td>เลขใบเสร็จซ้ำหรือไม่</td><td><code>pmCheckBillNo</code> — select จาก <code>PM_BILL</code></td></tr>
+<tr><td>เลขอยู่ในช่วงที่เบิกแล้วหรือไม่</td><td><code>pmCheckBillDrCr</code> — เช็ค <code>PM_BILL_TRAN</code> รายการล่าสุดที่ <code>DR_CR='CR'</code> ครอบเลขนั้น (ถ้าไม่เจอ = "ยังไม่มีการเบิกใบเสร็จ")</td></tr>
+<tr><td>เลขถัดไปเกินช่วงที่จองหรือไม่</td><td>คำนวณ billNo + 1 ถ้าชน <code>NO_END</code> → บังคับระบุเลขใหม่</td></tr>
+<tr><td>ยอดเงิน</td><td>ยอดรับชำระต้องตรงกับยอดเงินสด/เช็คที่ระบุ</td></tr>
+</tbody></table>
+<h3>Step 5: บันทึกลง DB (transaction เดียว)</h3>
+<p>ผ่าน session EJB <code>PMCtrlBean.PM2I010Save</code> (CMP entity beans):</p>
+<table>
+<thead><tr><th>ตาราง</th><th>เก็บอะไร</th></tr></thead>
+<tbody>
+<tr><td><code>PM_BILL</code></td><td>header ใบเสร็จ (BILL<em>NO, BILL</em>DATE, BP<em>CODE, CASHIER</em>ID, ยอดรวม, STATUS=1)</td></tr>
+<tr><td><code>PM_BILL_ITEM</code></td><td>รายการรับชำระแต่ละบรรทัด</td></tr>
+<tr><td><code>PM_BILL_PAY</code></td><td>วิธีชำระ (CH/CK/PI/CC/DF/DR/CR/QR + ข้อมูลเช็ค/ธนาคาร)</td></tr>
+<tr><td><code>PM_BILL_POST</code></td><td>header สำหรับส่ง SAP (BAPI<em>ZAR</em>I_005)</td></tr>
+<tr><td><code>PM_BILL_ACTION</code></td><td>บรรทัด action ฝั่ง SAP (เดบิตเงินสด H0261 ฯลฯ)</td></tr>
+<tr><td><code>PM_BILL_DOC</code></td><td>เอกสารเคลียร์ open item (FIDOC/FISCYEAR/ITEM, flag F=เต็มจำนวน, P=บางส่วน)</td></tr>
+</tbody></table>
+<h3>Step 6: เลื่อนเลขใบเสร็จ</h3>
+<p><code>update PM_FEBILL set NO_START = &lt;เลขถัดไป&gt;</code> ของ BP<em>CODE + CASHIER</em>ID นั้น (<code>PM2I010Action.java:876</code>)</p>
+<h3>Step 7: ส่งเข้า SAP (realtime)</h3>
+<ol>
+<li>เรียก <code>BAPI_ZAR_I_005</code> (post การรับชำระ: header + action + doc)</li>
+<li>ได้ <code>FIDOC</code> + <code>FIYEAR</code> กลับมา → <code>update PM_BILL set FIDOC, FIYEAR</code></li>
+<li>กรณีกลับมารับรู้รายได้ ใช้ <code>BAPI_ZAR_I_024</code></li>
+<li><strong>ถ้า SAP fail</strong>: insert <code>PM_BILL_LOG</code> — ใบเสร็จยังถือว่าออกแล้ว (มีผลใน DB) แล้วไล่ post ซ้ำภายหลังเป็น batch (<code>PM_BATCH_GRP</code> = บันทึกการ posting ของใบเสร็จ)</li>
+</ol>
+<h3>Step 8: พิมพ์ใบเสร็จ</h3>
+<p>เก็บ <code>printBillBean</code> / <code>printBillList</code> ใน session → gen Excel ผ่าน <code>nha/report/excel/ReportBillPM2I010.java</code> / <code>ReportBillPMBeforeINetClear.java</code> → สั่งพิมพ์</p>
+<h2>4. ไฟล์อ้างอิงหลัก</h2>
+<table>
+<thead><tr><th>ไฟล์</th><th>เนื้อหา</th></tr></thead>
+<tbody>
+<tr><td><code>nhaWEB/src/nha/pm/action/PM2I010Action.java</code></td><td>Save ครบทุก step (~1,200 บรรทัด อ่านง่ายสุด)</td></tr>
+<tr><td><code>nhaWEB/src/nha/pm/action/PM2I060NEWAction.java</code></td><td>จอรับชำระลูกหนี้ (~3,800 บรรทัด)</td></tr>
+<tr><td><code>nhaEJB/ejbModule/nha/pm/session/PMCtrlBean.java:289</code></td><td><code>PM2I010Save</code> — บันทึกทุกตารางใน tx เดียว</td></tr>
+<tr><td><code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code></td><td><code>pmCheckBillNo:1000</code>, <code>pmCheckBillDrCr:1090</code></td></tr>
+</tbody></table>
+<blockquote>หมายเหตุ: ไฟล์ reference บางไฟล์มี NUL bytes — grep ตรง ๆ ไม่เจอ ต้องใช้ <code>grep -a</code> หรือ <code>tr -d '\000'</code> ก่อน</blockquote>
+  </div>
+  <footer class="doc">Generated from receipt_creation_flow.md &middot; 2026-08-03</footer>
+</div>
+</body>
+</html>

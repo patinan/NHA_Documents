@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM - ข้อเสนอ DB Design ใหม่: ควบคุมเลขที่ใบเสร็จ (ไม่ใช้ PM_BILL_TRAN)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Sarabun", "Tahoma", "Segoe UI", sans-serif;
+    margin: 0; padding: 0; background: #f4f6f9; color: #222; line-height: 1.6;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  header.doc {
+    background: linear-gradient(135deg, #1565c0, #0288d1);
+    color: #fff; padding: 24px 28px; border-radius: 10px; margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  header.doc h1 { margin: 0 0 6px; font-size: 22px; }
+  header.doc .sub { font-size: 15px; opacity: .95; }
+  header.doc code { background: rgba(255,255,255,.2); color: #fff; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 14px; }
+  .meta span { background: rgba(255,255,255,.18); padding: 4px 12px; border-radius: 20px; }
+  section {
+    background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  h2 {
+    font-size: 18px; color: #1565c0; border-bottom: 2px solid #e3f2fd;
+    padding-bottom: 8px; margin-top: 0;
+  }
+  h3 { font-size: 16px; color: #37474f; margin: 22px 0 8px; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid #dce3ec; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #1565c0; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfd; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px;
+    border-radius: 10px; margin-left: 6px; vertical-align: middle;
+  }
+  .tag-keep   { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+  .tag-ro     { background: #fffde7; color: #f9a825; border: 1px solid #fff59d; }
+  .tag-retire { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+  .tag-new    { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+  .tag-ask    { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+  code {
+    background: #eef1f5; padding: 1px 6px; border-radius: 4px;
+    font-family: "Consolas", monospace; font-size: 13px;
+  }
+  pre {
+    background: #263238; color: #eceff1; padding: 14px 16px; border-radius: 8px;
+    overflow-x: auto; font-size: 13px; line-height: 1.5;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  .callout {
+    border-left: 4px solid #ffa726; background: #fff8e1; padding: 10px 16px;
+    border-radius: 0 6px 6px 0; margin: 12px 0; font-size: 14px;
+  }
+  .callout-ok {
+    border-left: 4px solid #43a047; background: #e8f5e9; padding: 10px 16px;
+    border-radius: 0 6px 6px 0; margin: 12px 0; font-size: 14px;
+  }
+  .callout-danger {
+    border-left: 4px solid #e53935; background: #ffebee; padding: 10px 16px;
+    border-radius: 0 6px 6px 0; margin: 12px 0; font-size: 14px;
+  }
+  .ref { font-size: 12px; color: #78909c; font-family: "Consolas", monospace; }
+  .fmt { font-family: "Consolas", monospace; font-size: 15px; letter-spacing: 1px; }
+  .fmt b { color: #1565c0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <h1>ข้อเสนอ DB Design ใหม่: ควบคุมเลขที่ใบเสร็จ (Module PM)</h1>
+  <div class="sub">ใบเสร็จ Format ใหม่ 13 หลัก ที่ไม่ลงทะเบียนควบคุมใบเสร็จ ย้ายไปตารางใหม่ ไม่ใช้
+    <code>PM_BILL_TRAN</code> / <code>PM_BILL_TOTAL</code> / <code>PM_FEBILL</code> อีก
+    ส่วนใบเสร็จระบุราคา (คูปอง) คงใช้ตารางเดิม</div>
+  <div class="meta">
+    <span>Module: รับชำระ (PM)</span>
+    <span>วันที่: 14/10/2026</span>
+    <span>สถานะ: Proposal รอยืนยันกับ BA / ลูกค้า</span>
+    <span>อ้างอิง: PM_ER_Diagram.drawio, PM_Data_dict.xlsx, NHADEV-25/139/140/141/147</span>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2>1. Requirement ที่ใช้ตั้งต้น</h2>
+<table>
+  <tr><th style="width:26%">ประเภทใบเสร็จ</th><th style="width:34%">Requirement ระบบใหม่</th><th>แนวทาง</th></tr>
+  <tr>
+    <td>ใบเสร็จหน้างาน (Type 1)</td>
+    <td>ไม่มีลงทะเบียนแล้ว ออกเลขที่ใบเสร็จตอนชำระเงินสำเร็จ</td>
+    <td>เลขออกจากตัวนับ <code>PM_BILL_RUNNING</code> ใน transaction เดียวกับ INSERT <code>PM_BILL</code></td>
+  </tr>
+  <tr>
+    <td>ใบเสร็จเขียน (Type 2)</td>
+    <td>เบิกใช้ (จองเลข) ผ่านหน้าจอใหม่ PM1I021 ไม่ต้องลงทะเบียน</td>
+    <td>จองเลขลงตารางใหม่ <code>PM_BILL_WRITE_RESERVE_LOT</code> + <code>PM_BILL_WRITE_RESERVE</code> ไม่ pre-insert <code>PM_BILL</code></td>
+  </tr>
+  <tr>
+    <td>ใบเสร็จระบุราคา (คูปอง)</td>
+    <td>ประเภทเดียวที่ยังลงทะเบียนและเบิกผ่านหน้าจอเดิม</td>
+    <td>คงเดิม 100%: <code>PM_REG_DET</code> (BILL_TYPE=2) + <code>PM_COUPON_TOTAL</code> + <code>PM_COUPON_TRAN</code></td>
+  </tr>
+</table>
+
+<h3>Format เลขที่ใบเสร็จ 13 หลัก (จาก spec NHADEV-139 / 141 / 147 ชีต "สรุปประเภทใบเสร็จ")</h3>
+<table>
+  <tr><th style="width:8%">หลักแรก</th><th style="width:22%">ประเภท</th><th style="width:40%">โครงสร้าง</th><th>Running ภายใต้</th><th>หน้าจอที่ออก</th></tr>
+  <tr><td><b>1</b></td><td>ใบเสร็จหน้างาน</td><td class="fmt"><b>1</b> + BP_CODE(5) + ปี พ.ศ.(2) + Running(5)</td><td>หน่วยงาน + ปี</td><td>PM2I010 / PM2I011 / PM2I020 / PM2I110</td></tr>
+  <tr><td><b>2</b></td><td>ใบเสร็จเขียน</td><td class="fmt"><b>2</b> + BP_CODE(5) + ปี พ.ศ.(2) + Running(5)</td><td>หน่วยงาน + ปี</td><td>PM1I021 (จอง) → PM2I060 / 070 / 080 (ใช้)</td></tr>
+  <tr><td><b>C</b></td><td>Counter Service</td><td class="fmt"><b>C</b> + ปี พ.ศ.(2) + Running(10)</td><td>ปี</td><td>PM2P090 / PM2P100</td></tr>
+  <tr><td><b>B</b></td><td>หักบัญชีธนาคาร</td><td class="fmt"><b>B</b> + BU(1) + ปี พ.ศ.(2) + Running(9)</td><td>BU + ปี</td><td>PM2I030</td></tr>
+  <tr><td><b>S</b></td><td>หักเงินเดือน</td><td class="fmt"><b>S</b> + ปี พ.ศ.(2) + Running(10)</td><td>ปี</td><td>PM2P091</td></tr>
+</table>
+<div class="callout">ทั้ง 5 format คือ "prefix คงที่ + scope + ปี + running" เหมือนกันหมด จึงใช้ตัวนับตารางเดียวได้ทุกประเภท
+  ลูกค้าระบุเฉพาะ Type 1 / 2 / คูปอง ส่วน C / B / S เป็น scope ที่ต้องยืนยัน (ดูข้อ 8)</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2>2. หลักการออกแบบ</h2>
+<ol>
+  <li><b>เลข 13 หลักทุกประเภทออกจากตัวนับตารางเดียว</b> <code>PM_BILL_RUNNING</code>
+    ล็อก row ด้วย <code>SELECT ... FOR UPDATE</code> ใน transaction เดียวกับ INSERT ใบเสร็จ
+    ไม่มีเลขรู ไม่มีเลขซ้ำ เลิกสแกน <code>MAX(SUBSTR(BILL_NO))</code> และ <code>BETWEEN + LENGTH()</code> ทั้งหมด
+    (แบบแผนเดียวกับ <code>PM_SPV_NO.LAST_NO</code> ที่มีอยู่แล้วในระบบ)</li>
+  <li><b>ใบเสร็จเขียน (Type 2) เป็นประเภทเดียวที่จองเลขก่อนใช้</b> จึงมีตารางจอง 2 ตาราง (lot + รายเลข) แยกจาก <code>PM_BILL</code>
+    ไม่ pre-insert <code>PM_BILL</code> แบบ PM1I021 ปัจจุบัน ตัดปัญหาที่เอกสาร impact analysis C ชี้ไว้:
+    phantom row ในรายงาน, PM2I090 ชน PK, PM5I050 ต้อง dual-mode, สูตรคงค้าง X-Y-Z ที่ต้องเดาจาก NAME ว่าง</li>
+  <li><b>ใบเสร็จหน้างาน (Type 1) ไม่ลงทะเบียน ไม่จอง</b> เลขเกิดตอน save รับชำระสำเร็จเท่านั้น
+    <code>PM_FEBILL</code> / <code>PM_BILL_TRAN</code> / <code>PM_BILL_TOTAL</code> / <code>PM_REG_DET</code> (BILL_TYPE=1) ไม่ถูกใช้กับเลขใหม่</li>
+  <li><b>คูปองคงเดิมทั้งหมด</b> ผ่าน PM1I010_2 / PM1I020_2 / PM1I030_2
+    <span class="callout" style="display:inline-block;padding:2px 8px;margin:0">ระวัง: BILL_TYPE=2 ใน <code>PM_REG_DET</code> หมายถึงคูปอง ไม่ใช่ใบเสร็จเขียน</span></li>
+  <li><b>ตารางเดิมไม่ drop เป็น read-only history ของเลข 12 หลัก</b> โค้ดแยกทางด้วย
+    <code>LENGTH(BILL_NO) = 13 AND SUBSTR(BILL_NO,1,1) IN ('1','2','C','B','S')</code>
+    ยืนยันแล้วว่า legacy Type 1 / Type 2 / Bank (bill_type 3) เป็น 12 หลัก
+    (<span class="ref">pm1i070-mapper countValidBillRange: LENGTH(NO_START)=12</span>,
+    <span class="ref">pm2i030_6-mapper findSuitableBillNo: length(bill_no)=12</span>)
+    ส่วนเลข prefix <code>R</code> ของการจองออนไลน์ (PM2P100_3) ยังไม่ได้ยืนยันความยาว</li>
+</ol>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2>3. ตารางใหม่ (DDL Oracle)</h2>
+<div class="callout">ทุก PM mapper มีทั้ง <code>oracle/</code> และ <code>mysql/</code> และ profile dev ชี้ MySQL
+  ต้องมี DDL MySQL คู่กัน (SEQUENCE → AUTO_INCREMENT, VARCHAR2 → VARCHAR, TIMESTAMP(6) → DATETIME(6))</div>
+
+<h3>3.1 <code>PM_BILL_RUNNING</code> ตัวนับเลขที่ใบเสร็จ 13 หลัก ทุกประเภท <span class="tag tag-new">NEW</span></h3>
+<pre><code>CREATE TABLE PM_BILL_RUNNING (
+    BILL_TYPE  VARCHAR2(1)  NOT NULL,            -- หลักแรกของเลขที่: 1 หน้างาน, 2 เขียน, C Counter Service, B Bank, S Salary
+    SCOPE_KEY  VARCHAR2(5)  NOT NULL,            -- 1/2 = BP_CODE(5), B = รหัส BU 1 หลัก, C/S = '-'
+    YEAR_BE    VARCHAR2(2)  NOT NULL,            -- ปี พ.ศ. 2 หลักท้าย
+    LAST_NO    NUMBER(10)   DEFAULT 0 NOT NULL,  -- เลข running ล่าสุดที่ออกไปแล้ว
+    MAX_NO     NUMBER(10)   NOT NULL,            -- 99999 (1/2), 9999999999 (C/S), 999999999 (B)
+    USER_ID    VARCHAR2(15),
+    LAST_DATE  TIMESTAMP(6),
+    CONSTRAINT PK_PM_BILL_RUNNING PRIMARY KEY (BILL_TYPE, SCOPE_KEY, YEAR_BE)
+);</code></pre>
+<table>
+  <tr><th style="width:18%">Column</th><th>ความหมาย / กติกา</th></tr>
+  <tr><td>BILL_TYPE</td><td>ตัวอักษรหลักแรกของเลขที่ใบเสร็จ ใช้เป็นทั้ง discriminator และ prefix</td></tr>
+  <tr><td>SCOPE_KEY</td><td>ขอบเขตการ run: Type 1/2 = BP_CODE ของหน่วยงาน, B = ตัวเลข BU 1 หลัก (1001 → 1 ... 1007 → 7), C/S = '-'</td></tr>
+  <tr><td>YEAR_BE</td><td>2 หลักท้ายของปี พ.ศ. (ปีไหนใช้ ดูคำถามเปิดข้อ 1)</td></tr>
+  <tr><td>LAST_NO</td><td>เลขล่าสุดที่ออกไปแล้ว อ่าน/เขียนภายใต้ <code>FOR UPDATE</code> เสมอ ไม่ถอยหลังหลัง commit</td></tr>
+  <tr><td>MAX_NO</td><td>ความจุตาม format เกินแล้ว fail "เลขที่ใบเสร็จเต็ม" (ดูคำถามเปิดข้อ 3)</td></tr>
+</table>
+
+<h3>3.2 <code>PM_BILL_WRITE_RESERVE_LOT</code> รายการสั่งพิมพ์ / จองเลขใบเสร็จเขียน <span class="tag tag-new">NEW</span></h3>
+<p>1 row = กดสั่งพิมพ์ 1 ครั้งใน PM1I021 (แทน group by BP_CODE + BILL_DATE + USER_ID บน PM_BILL ที่ใช้อยู่)</p>
+<pre><code>CREATE TABLE PM_BILL_WRITE_RESERVE_LOT (
+    LOT_ID        NUMBER       NOT NULL,         -- SEQUENCE PM_BILL_WRITE_RESERVE_LOT_SEQ
+    BILL_TYPE     VARCHAR2(1)  DEFAULT '2' NOT NULL,
+    BP_CODE       VARCHAR2(5)  NOT NULL,         -- หน่วยงานที่สั่งพิมพ์
+    YEAR_BE       VARCHAR2(2)  NOT NULL,
+    BILL_NO_START VARCHAR2(25) NOT NULL,
+    BILL_NO_END   VARCHAR2(25) NOT NULL,
+    QTY           NUMBER(5)    NOT NULL,         -- 1 - 9,999
+    PRINT_DATE    VARCHAR2(8)  NOT NULL,         -- YYYYMMDD ค.ศ. ตาม convention PM_BILL.BILL_DATE
+    PRINT_USER    VARCHAR2(15) NOT NULL,         -- ผู้สั่งพิมพ์
+    CREATE_BY     VARCHAR2(15),
+    CREATE_DATE   TIMESTAMP(6),
+    USER_ID       VARCHAR2(15),
+    LAST_DATE     TIMESTAMP(6),
+    CONSTRAINT PK_PM_BILL_WRITE_RESERVE_LOT    PRIMARY KEY (LOT_ID),
+    CONSTRAINT UK_PM_BILL_WRITE_RESERVE_LOT    UNIQUE (BILL_NO_START),
+    CONSTRAINT FK_PM_BILL_WRITE_RES_LOT_BP FOREIGN KEY (BP_CODE)    REFERENCES CL_BUSINESS_PLACE (BP_CODE),
+    CONSTRAINT FK_PM_BILL_WRITE_RES_LOT_US FOREIGN KEY (PRINT_USER) REFERENCES FW_USER (USERID)
+);
+CREATE INDEX IDX_PM_BILL_WRITE_RES_LOT_01 ON PM_BILL_WRITE_RESERVE_LOT (BP_CODE, PRINT_DATE);</code></pre>
+<div class="callout-ok">ไม่มีคอลัมน์ <code>PRINT_STATUS</code> (S/F) เพราะเลือกแนว single transaction (ข้อ 4.2) สถานะ "พิมพ์ไม่สำเร็จ" จึงเกิดไม่ได้</div>
+
+<h3>3.3 <code>PM_BILL_WRITE_RESERVE</code> เลขที่ใบเสร็จเขียนที่จองไว้ (1 row = 1 เลข) <span class="tag tag-new">NEW</span></h3>
+<pre><code>CREATE TABLE PM_BILL_WRITE_RESERVE (
+    BILL_NO       VARCHAR2(25) NOT NULL,
+    LOT_ID        NUMBER       NOT NULL,
+    BILL_TYPE     VARCHAR2(1)  NOT NULL,
+    BP_CODE       VARCHAR2(5)  NOT NULL,
+    STATUS        VARCHAR2(1)  DEFAULT 'R' NOT NULL,  -- R จองแล้วยังไม่ใช้, U ใช้แล้ว, C ยกเลิก
+    USED_DATE     VARCHAR2(8),
+    USED_PROGRAM  VARCHAR2(10),                       -- PM2I060 / PM2I070 / PM2I080
+    USED_BY       VARCHAR2(15),
+    CANCEL_DATE   VARCHAR2(8),
+    CANCEL_BY     VARCHAR2(15),
+    CANCEL_REMARK VARCHAR2(200),
+    USER_ID       VARCHAR2(15),
+    LAST_DATE     TIMESTAMP(6),
+    CONSTRAINT PK_PM_BILL_WRITE_RESERVE     PRIMARY KEY (BILL_NO),
+    CONSTRAINT FK_PM_BILL_WRITE_RESERVE_LOT FOREIGN KEY (LOT_ID) REFERENCES PM_BILL_WRITE_RESERVE_LOT (LOT_ID)
+);
+CREATE INDEX IDX_PM_BILL_WRITE_RESERVE_01 ON PM_BILL_WRITE_RESERVE (BP_CODE, STATUS);
+CREATE INDEX IDX_PM_BILL_WRITE_RESERVE_02 ON PM_BILL_WRITE_RESERVE (LOT_ID);</code></pre>
+<table>
+  <tr><th style="width:9%">STATUS</th><th style="width:22%">ความหมาย</th><th style="width:27%">เกิดจาก</th><th>คอลัมน์ที่เขียน / กติกา</th></tr>
+  <tr><td><code>R</code></td><td>Reserved: จองแล้ว (สั่งพิมพ์แบบฟอร์มแล้ว) ยังไม่ได้ใช้</td>
+    <td>PM1I021 สั่งพิมพ์ (4.2) INSERT พร้อม lot</td>
+    <td>USED_* / CANCEL_* ว่าง สถานะเดียวที่นับเป็นจำนวนคงค้าง และเป็นสถานะเดียวที่ปุ่ม "ตรวจสอบ" ของ PM2I060 / 070 / 080 ให้ผ่าน</td></tr>
+  <tr><td><code>U</code></td><td>Used: ใช้ออกใบเสร็จแล้ว</td>
+    <td>PM2I060 / PM2I070 / PM2I080 ตอน save (4.3) <code>WHERE STATUS='R'</code></td>
+    <td><code>USED_DATE</code>, <code>USED_PROGRAM</code>, <code>USED_BY</code> ใบเสร็จจริงอยู่ที่ <code>PM_BILL</code> / <code>PM_BILL_BATCH</code> (BILL_NO เดียวกัน)
+      ปุ่ม "ตรวจสอบ" แสดง Error popup 3</td></tr>
+  <tr><td><code>C</code></td><td>Cancelled: ยกเลิก ไม่ได้ใช้</td>
+    <td>PM5I050 ยกเลิกใบเสร็จที่ไม่ได้ใช้ (4.4) <code>WHERE STATUS='R'</code></td>
+    <td><code>CANCEL_DATE</code>, <code>CANCEL_BY</code>, <code>CANCEL_REMARK</code> เลขนี้ไม่ถูกออกซ้ำ (เลขเป็นรูได้แต่มีประวัติ)
+      ปุ่ม "ตรวจสอบ" แสดง Error popup 2</td></tr>
+</table>
+<p>เปลี่ยนสถานะได้ทางเดียว: <code>R → U</code> หรือ <code>R → C</code> ไม่มีการกลับเป็น R
+  (ยกเว้นคำตอบคำถามเปิดข้อ 7 เรื่อง PM5I140 จะกำหนดให้ <code>U → R</code>)
+  ถ้าไม่พบ row ของเลขนั้นเลย ปุ่ม "ตรวจสอบ" แสดง Error popup 1 (ไม่ได้เบิกผ่าน PM1I021)</p>
+<p>ทำไมต้องรายเลข ไม่ใช่ช่วง: ช่วงเลข (NO_START - NO_END) คือสิ่งที่ทำให้ต้อง query แบบ
+  <code>BETWEEN + LENGTH() + MAX(last_date)</code> ใน <code>PM_BILL_TRAN</code> ทุกวันนี้ row รายเลขทำให้ปุ่ม "ตรวจสอบ" ของ PM2I060,
+  PM5I050 และจำนวนคงค้าง กลายเป็น lookup ด้วย PK / index ตรง ๆ</p>
+
+<h3>3.4 ER ส่วนที่เปลี่ยน</h3>
+<pre><code>CL_BUSINESS_PLACE 1 ──&lt; PM_BILL_WRITE_RESERVE_LOT 1 ──&lt; PM_BILL_WRITE_RESERVE
+                                                      │ (BILL_NO เดียวกัน, ไม่มี FK จริง
+                                                      │  เพราะ PM_BILL ยังเก็บเลข 12 หลักด้วย)
+                                                      └──── PM_BILL / PM_BILL_BATCH (เมื่อ STATUS = 'U')
+
+PM_BILL_RUNNING   (ตัวนับ ไม่มีความสัมพันธ์ FK กับใคร)
+
+คงเดิม:  PM_REG_DET(BILL_TYPE=2) 1 ──&lt; PM_COUPON_TOTAL / PM_COUPON_TRAN</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2>4. Flow ต่อประเภทใบเสร็จ</h2>
+
+<h3>4.1 Type 1 ใบเสร็จหน้างาน (PM2I010 / PM2I011 / PM2I020 / PM2I110)</h3>
+<p>ทำทั้งหมดใน save transaction เดียว:</p>
+<ol>
+  <li><code>SELECT LAST_NO FROM PM_BILL_RUNNING WHERE BILL_TYPE='1' AND SCOPE_KEY=:bpCode AND YEAR_BE=:yy FOR UPDATE</code><br>
+    ไม่มี row → INSERT row <code>LAST_NO=0</code> ก่อน ชน ORA-00001 (2 cashier ออกใบแรกของปีพร้อมกัน) → catch แล้ว SELECT FOR UPDATE ซ้ำ</li>
+  <li><code>next = LAST_NO + 1</code> เกิน <code>MAX_NO</code> → fail "เลขที่ใบเสร็จเต็ม"</li>
+  <li><code>BILL_NO = '1' || bpCode || yy || LPAD(next, 5, '0')</code> → INSERT <code>PM_BILL</code> + ITEM + PAY + POST / DOC / ACTION</li>
+  <li><code>UPDATE PM_BILL_RUNNING SET LAST_NO = next</code></li>
+  <li>commit แล้วจึงเรียก SAP (BAPI_ZAR_I_005) เหมือนปัจจุบัน</li>
+</ol>
+<div class="callout-ok">rollback ที่ข้อ 3 = เลขไม่ถูกเผา เพราะ LAST_NO ยังไม่เลื่อน จึงไม่มี "ใบเสร็จข้าม" สำหรับ Type 1 อีก
+  และไม่ต้องมี popup กำหนดช่วงเลข (PM2I010_1 / PM2I011_1) ซึ่ง spec ซ่อนไปแล้ว</div>
+
+<h3>4.2 Type 2 ใบเสร็จเขียน: PM1I021 สั่งพิมพ์</h3>
+<p>ทำใน transaction เดียว:</p>
+<ol>
+  <li>ล็อก <code>PM_BILL_RUNNING ('2', bpCode, yy)</code> → <code>start = LAST_NO + 1</code>, <code>end = start + qty - 1</code> (เกิน MAX_NO → fail)</li>
+  <li>INSERT <code>PM_BILL_WRITE_RESERVE_LOT</code> 1 row + <code>PM_BILL_WRITE_RESERVE</code> qty rows (STATUS <code>R</code>) → <code>UPDATE LAST_NO = end</code></li>
+  <li>สร้าง PDF (stamp เลขที่ลงแบบฟอร์ม) ภายใน transaction เดียวกัน PDF ล้มเหลว → rollback → เลขถอยกลับเอง
+    ตรง requirement NHADEV-25 ข้อ 5 "ยกเลิกการจองและถอยเลขกลับ" โดยไม่ต้องมี logic ถอยเลข</li>
+  <li>commit แล้วส่ง lot + PDF กลับหน้าจอ</li>
+</ol>
+<table>
+  <tr><th style="width:30%">ผลต่อ PM1I021 ปัจจุบัน</th><th>รายละเอียด</th></tr>
+  <tr><td>API <code>print</code> + <code>print-document</code></td><td>รวมเป็น call เดียว (จอง + สร้าง PDF ใน transaction เดียว) ส่วน "พิมพ์ใบเสร็จ" ซ้ำในหน้า view ยังใช้ <code>print-document</code> ตาม range เดิมได้</td></tr>
+  <tr><td>ปุ่มลบ lot (เฉพาะ printStatus = F)</td><td>หายไป เพราะสถานะ F เกิดไม่ได้ การยกเลิกเลขที่ยังไม่ใช้ไปทาง PM5I050 (STATUS → C)</td></tr>
+  <tr><td><code>getMaxRunningNo</code> (MAX(SUBSTR) บน PM_BILL)</td><td>หายไป ใช้ LAST_NO ของตัวนับ</td></tr>
+  <tr><td>จำนวนคงค้าง (X - Y - Z)</td><td><code>SELECT COUNT(*) FROM PM_BILL_WRITE_RESERVE WHERE BP_CODE = :bp AND STATUS = 'R'</code></td></tr>
+  <tr><td>หน้าค้นหา</td><td>อ่าน <code>PM_BILL_WRITE_RESERVE_LOT</code> ตรง (join CL_BUSINESS_PLACE + FW_USER) ไม่ต้อง aggregate PM_BILL</td></tr>
+</table>
+<div class="callout">หลัง commit แล้ว <b>ไม่ถอย counter ทุกกรณี</b> เลขที่ไม่ได้ใช้ถูก mark <code>C</code> พร้อมผู้ยกเลิก / วันที่ / เหตุผล
+  เลขเป็นรูได้แต่มีประวัติตรวจสอบได้เสมอ (เหมือนกระดาษใบเสร็จที่ขีดฆ่า)</div>
+
+<h3>4.3 Type 2 ใบเสร็จเขียน: ใช้งานที่ PM2I060 / PM2I070 / PM2I080</h3>
+<p>ปุ่ม "ตรวจสอบ" (NHADEV-147 ข้อ 1-2) อ่าน <code>STATUS</code> จาก <code>PM_BILL_WRITE_RESERVE</code> ด้วย PK:</p>
+<table>
+  <tr><th style="width:22%">ผลลัพธ์</th><th style="width:38%">แสดง</th><th>เทียบเงื่อนไขใน spec</th></tr>
+  <tr><td>ไม่พบ row</td><td>Error popup 1 "ไม่พบการเบิกใช้งานเลขที่ใบเสร็จเขียนดังกล่าว กรุณาตรวจสอบ"</td><td>เงื่อนไข 1: ไม่มีข้อมูลเบิกใช้งานผ่าน PM1I021</td></tr>
+  <tr><td>STATUS = <code>C</code></td><td>Error popup 2 "เลขที่ใบเสร็จเขียนดังกล่าวถูกยกเลิกใช้งานแล้ว กรุณาตรวจสอบ"</td><td>เงื่อนไข 2: ยกเลิกจาก PM5I050</td></tr>
+  <tr><td>STATUS = <code>U</code></td><td>Error popup 3 "เลขที่ใบเสร็จเขียนดังกล่าวถูกใช้งานแล้ว กรุณาตรวจสอบ"</td><td>เงื่อนไข 3: บันทึกรับชำระแล้วจาก PM2I060 / 070 / 080</td></tr>
+  <tr><td>STATUS = <code>R</code></td><td>ผ่าน เปิด section ข้อมูลผู้ชำระเงิน</td><td>ผ่านครบ 3 เงื่อนไข</td></tr>
+</table>
+<p>ตอน save: <code>UPDATE PM_BILL_WRITE_RESERVE SET STATUS='U', USED_DATE, USED_PROGRAM, USED_BY WHERE BILL_NO=:no AND STATUS='R'</code>
+  rowcount ไม่เท่ากับ 1 = มีคนใช้เลขนี้ตัดหน้า → fail ทั้ง transaction จากนั้น INSERT <code>PM_BILL</code> / <code>PM_BILL_BATCH</code> ตามเดิม
+  <code>pmCheckBillDrCr</code> ที่อ่าน PM_BILL_TRAN ไม่ใช้กับเลข 13 หลัก</p>
+
+<h3>4.4 PM5I050 ยกเลิกใบเสร็จที่ไม่ได้ใช้</h3>
+<ul>
+  <li>เลข 13 หลัก Type 2: <code>UPDATE PM_BILL_WRITE_RESERVE SET STATUS='C', CANCEL_* WHERE BILL_NO BETWEEN :from AND :to AND BP_CODE=:bp AND STATUS='R'</code>
+    ไม่ต้อง INSERT <code>PM_BILL</code> STATUS 20 อีก <code>isOwnerReceipt</code> ตรวจจาก BP_CODE ใน RESERVE แทน PM_BILL_TRAN</li>
+  <li>เลข 13 หลัก Type 1: ไม่มีกรณี "ไม่ได้ใช้" เพราะเลขเกิดพร้อมใบเสร็จ</li>
+  <li>เลข 12 หลัก: flow เดิมทั้งหมด</li>
+</ul>
+
+<h3>4.5 คูปอง (ใบเสร็จระบุราคา)</h3>
+<p>ไม่เปลี่ยน: PM1I010_2 ลงทะเบียน lot ลง <code>PM_REG_DET</code> (BILL_TYPE=2, PRICE) + <code>PM_COUPON_TOTAL</code>,
+  PM1I020_2 เบิก / PM1I030_2 คืน ลง <code>PM_COUPON_TRAN</code>, LOV ราคาคูปอง / เล่มที่ (lov-mapper) และ PM2I040 / PM5I040 อ่านตารางเดิม</p>
+
+<h3>4.6 C / B / S <span class="tag tag-ask">ยืนยัน scope</span></h3>
+<p>ใช้ตัวนับเดียวกัน (<code>SCOPE_KEY</code> = <code>-</code> / BU / <code>-</code>) แทน <code>findMinMaxBillNo</code> จาก PM_BILL_TRAN
+  และการแบ่งชุด (suit) ใน <code>PM_CSP_BILL_RESERVED</code> / <code>PM_BILL_RESERVED</code> ซึ่งมีไว้เพราะหลายเครื่องแย่งช่วงเลขกระดาษเดียวกัน
+  เมื่อเลขออกจาก row ที่ล็อกแล้ว การแบ่งชุดไม่จำเป็นอีก</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2>5. ชะตากรรมตารางเดิม</h2>
+<table>
+  <tr><th style="width:38%">ตาราง</th><th style="width:14%">สถานะ</th><th>หมายเหตุ</th></tr>
+  <tr><td><code>PM_REG_DET</code> (BILL_TYPE=2), <code>PM_COUPON_TOTAL</code>, <code>PM_COUPON_TRAN</code></td><td><span class="tag tag-keep">ใช้ต่อ</span></td><td>คูปอง เหมือนเดิมทุกประการ</td></tr>
+  <tr><td><code>PM_REG_DET</code> (BILL_TYPE=1), <code>PM_BILL_TOTAL</code>, <code>PM_BILL_TRAN</code></td><td><span class="tag tag-ro">read-only</span></td><td>ประวัติใบเสร็จ 12 หลัก ไม่มี write path ใหม่ รายงานเก่ายังอ่านได้</td></tr>
+  <tr><td><code>PM_FEBILL</code></td><td><span class="tag tag-retire">retire</span></td><td>เลข Type 1 มาจาก PM_BILL_RUNNING popup กำหนดช่วงเลขถูกซ่อนตาม spec อยู่แล้ว</td></tr>
+  <tr><td><code>PM_CSP_BILL_RESERVED</code>, <code>PM_BILL_RESERVED</code></td><td><span class="tag tag-retire">retire</span></td><td>เมื่อ C / B ย้ายมาตัวนับ (ยืนยัน scope)</td></tr>
+  <tr><td><code>PM_BILL</code>, <code>PM_BILL_BATCH</code> และตระกูล _ITEM / _PAY / _DOC / _ACTION</td><td><span class="tag tag-keep">ไม่แตะ</span></td><td>การรวม PM_BILL_BATCH เข้า PM_BILL เป็น phase แยก ถ้าลูกค้าต้องการลดความซับซ้อนต่อ</td></tr>
+  <tr><td><code>PM_BILL</code> placeholder rows ที่ PM1I021 ปัจจุบัน insert</td><td><span class="tag tag-retire">ย้ายออก</span></td><td>ดู cutover ข้อ 6</td></tr>
+</table>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2>6. Cutover (ทำครั้งเดียวตอน deploy)</h2>
+<ol>
+  <li>สร้าง 3 ตารางใหม่ + sequence (Oracle) และ DDL MySQL สำหรับ dev</li>
+  <li>ย้าย placeholder ที่ PM1I021 ปัจจุบัน pre-insert ไว้ใน <code>PM_BILL</code> ไป <code>PM_BILL_WRITE_RESERVE_LOT</code> + <code>PM_BILL_WRITE_RESERVE</code>
+    (รายละเอียด 6.2.1 - 6.2.6 ด้านล่าง)</li>
+  <li>seed <code>PM_BILL_RUNNING</code> <strong>หลังข้อ 2 เท่านั้น</strong>:
+    Type 2 = <code>MAX(TO_NUMBER(SUBSTR(BILL_NO,9,5)))</code> ต่อ (BP_CODE, <code>SUBSTR(BILL_NO,7,2)</code>) อ่านจาก <code>PM_BILL_WRITE_RESERVE</code> ทุกสถานะ (script ขั้น 5 ใน 6.2.6);
+    Type 1 / C / B / S เริ่ม 0 ที่ปี พ.ศ. go-live
+    <div class="callout-danger">ห้าม seed จาก <code>PM_BILL</code> เพราะข้อ 6.2.5 ลบ placeholder ที่ NAME ว่างออกไปแล้ว MAX จะได้ค่าต่ำเกินจริง
+      แล้วตัวนับออกเลขที่จองไว้ (R) หรือยกเลิกไปแล้ว (C) ซ้ำ ซึ่งจะชน PK ของ <code>PM_BILL_WRITE_RESERVE</code> ตอนสั่งพิมพ์</div></li>
+  <li>เปิดใช้โค้ดใหม่พร้อมกันทุกหน้าจอใน section 7 (แยกทางด้วย LENGTH + หลักแรก จึง deploy ก่อนมีข้อมูล 13 หลักจริงได้)</li>
+</ol>
+
+<h3>6.2.1 ขอบเขต: environment ใด และ row ใด</h3>
+<ul>
+  <li>รัน pre-flight (a) ใน <strong>ทุก environment</strong> แล้วทำ 6.2.3 - 6.2.6 เฉพาะ environment ที่ (a) คืนแถว
+    คาดว่าเป็น Oracle (dev-oracle / SIT / UAT) เพราะ <code>pm1i021/mapper</code> มีแค่ <code>oracle/</code>
+    และ <code>app.database.engine</code> เป็นตัวเลือกโฟลเดอร์ mapper (<code>application-oracle.properties</code>: "oracle = load mapper/oracle/ XMLs")
+    ตัว loader อยู่ใน <code>jlo-common-lib</code> ซึ่งยังไม่ได้ตรวจ ถ้า MySQL dev คืนแถว ต้องแปลง 6.2.6 เป็น MySQL
+    (<code>NVL2</code> → <code>IF</code>, <code>SYSTIMESTAMP</code> → <code>NOW(6)</code>, sequence → <code>AUTO_INCREMENT</code>)</li>
+  <li>เลือก row ด้วยเงื่อนไขเดียวกับตัวแยกทางใน section 2:
+    <code>BILL_TYPE = '2' AND LENGTH(BILL_NO) = 13 AND SUBSTR(BILL_NO,1,1) = '2'</code></li>
+</ul>
+<div class="callout">ตามโค้ดปัจจุบัน placeholder <strong>ควรเป็น STATUS '1' + NAME ว่างทั้งหมด</strong> (คือ R ล้วน) เพราะ:
+  <ul>
+    <li><code>pm1i021.insertBill</code> เขียน STATUS = '1' ตายตัว ไม่มีโค้ดใดเขียน STATUS '9' (มีแค่ฝั่งอ่าน <code>print_status</code> และฝั่งลบ <code>deleteRange</code>)</li>
+    <li>ใช้ไม่ได้: <code>PM2I060ServiceImpl.checkBill</code> ปฏิเสธเลขนี้สองชั้น คือไม่มีช่วง CR ใน <code>PM_BILL_TRAN</code> ("ไม่มีในรายการเบิกใบเสร็จ")
+      และพบ row ใน <code>PM_BILL</code> แล้ว ("มีการใช้งานไปแล้ว") ส่วนการใช้งานจริงลง <code>PM_BILL_BATCH</code> ไม่ได้เขียน NAME ลง placeholder</li>
+    <li>ยกเลิกไม่ได้: <code>pm5i050.cancelReceipt</code> แตะเฉพาะ <code>(STATUS='1' AND FIDOC IS NOT NULL) OR STATUS IN ('20','21')</code>
+      ซึ่ง placeholder มี FIDOC ว่าง และ <code>isOwnerReceipt</code> อ่าน <code>PM_BILL_TRAN</code> ที่ PM1I021 ไม่ได้เขียน</li>
+  </ul>
+  กฎ U / C / '9' ใน 6.2.3 จึงเป็นกฎกันพลาด เผื่อมีการแก้ข้อมูลด้วยมือ หรือ deploy โค้ดแนวทาง C (NHADEV-25 impact analysis C) ไปบาง environment
+</div>
+
+<h3>6.2.2 Pre-flight (รันก่อน แล้วตัดสินใจ)</h3>
+<pre><code>-- (a) การกระจายสถานะ: คาดว่าได้แถวเดียว STATUS='1', HAS_NAME='N'
+SELECT STATUS, NVL2(NAME, 'Y', 'N') AS HAS_NAME, COUNT(*) AS CNT
+FROM   PM_BILL
+WHERE  BILL_TYPE = '2' AND LENGTH(BILL_NO) = 13 AND SUBSTR(BILL_NO,1,1) = '2'
+GROUP  BY STATUS, NVL2(NAME, 'Y', 'N');
+
+-- (b) placeholder ที่ NAME ว่างต้องไม่มี row ลูก: คาดว่า 0
+SELECT COUNT(*)
+FROM   PM_BILL b
+WHERE  b.BILL_TYPE = '2' AND LENGTH(b.BILL_NO) = 13 AND SUBSTR(b.BILL_NO,1,1) = '2'
+  AND  b.NAME IS NULL
+  AND (   EXISTS (SELECT 1 FROM PM_BILL_ITEM        x WHERE x.BILL_NO = b.BILL_NO)
+       OR EXISTS (SELECT 1 FROM PM_BILL_PAY         x WHERE x.BILL_NO = b.BILL_NO)
+       OR EXISTS (SELECT 1 FROM PM_BILL_POST        x WHERE x.BILL_NO = b.BILL_NO)
+       OR EXISTS (SELECT 1 FROM PM_BILL_DOC         x WHERE x.BILL_NO = b.BILL_NO)
+       OR EXISTS (SELECT 1 FROM PM_BILL_ACTION      x WHERE x.BILL_NO = b.BILL_NO)
+       OR EXISTS (SELECT 1 FROM PM_BILL_TRANSFERED  x WHERE x.BILL_NO = b.BILL_NO));
+
+-- (c) เลขที่ถูกใช้ผ่าน PM_BILL_BATCH แต่ยังไม่ post เข้า PM_BILL: คาดว่า 0
+SELECT COUNT(*)
+FROM   PM_BILL_BATCH t
+WHERE  LENGTH(t.BILL_NO) = 13 AND SUBSTR(t.BILL_NO,1,1) = '2';
+
+-- (d) ผู้สั่งพิมพ์ต้องมีใน FW_USER (FK ของ PM_BILL_WRITE_RESERVE_LOT.PRINT_USER): คาดว่า 0
+SELECT DISTINCT NVL(b.CREATE_BY, b.USER_ID) AS PRINTER
+FROM   PM_BILL b
+WHERE  b.BILL_TYPE = '2' AND LENGTH(b.BILL_NO) = 13 AND SUBSTR(b.BILL_NO,1,1) = '2'
+  AND  NOT EXISTS (SELECT 1 FROM FW_USER u WHERE u.USERID = NVL(b.CREATE_BY, b.USER_ID));</code></pre>
+<div class="callout-danger"><strong>หยุดและตรวจด้วยมือ</strong> ถ้าเจออย่างใดอย่างหนึ่ง:
+  <ul>
+    <li>(a) มี STATUS นอกชุด <code>'1','9','20','21','23','24'</code> (เช่น 31 / 32 / 4 / 5 คืนเงิน โอน ทวงถาม) ไม่มี mapping ที่ถูกต้องให้</li>
+    <li>(b) มากกว่า 0 แปลว่า placeholder ที่ NAME ว่างมีธุรกรรมผูกอยู่ ห้ามลบตาม 6.2.5</li>
+    <li>(c) มากกว่า 0 ให้นับเลขเหล่านั้นเป็น U ด้วย (ใช้แล้ว อยู่ระหว่างรอ PM2I090) ต้องเพิ่มเงื่อนไขใน 6.2.3 ก่อนรัน</li>
+    <li>(d) มีแถว แปลว่า INSERT LOT จะล้มด้วย FK กลาง transaction ต้องตกลงรหัสผู้สั่งพิมพ์ทดแทนก่อน</li>
+  </ul>
+</div>
+
+<h3>6.2.3 Mapping สถานะ (ใช้กฎแรกที่ตรง ตามลำดับ)</h3>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:28%">เงื่อนไขใน PM_BILL</th><th style="width:10%">RESERVE.STATUS</th><th>คอลัมน์อื่นใน PM_BILL_WRITE_RESERVE</th></tr>
+  <tr><td>1</td><td>NAME มีค่า (STATUS ใดก็ได้)</td><td><code>U</code></td>
+    <td><code>USED_DATE = BILL_DATE</code>, <code>USED_BY = USER_ID</code>, <code>USED_PROGRAM = NULL</code> (ระบุจากข้อมูลเดิมไม่ได้)<br>
+      ถ้า STATUS เป็นสถานะยกเลิก (20 / 21 / 23 / 24) ยังคงเป็น U เพราะเลขถูกใช้ออกใบเสร็จจริงแล้ว
+      ประวัติการยกเลิกอยู่ที่ <code>PM_BILL</code> ซึ่งคงไว้ (สอดคล้องกับคำถามเปิดข้อ 7 เรื่อง PM5I140)<br>
+      หมายเหตุ: <code>BILL_DATE</code> ของ placeholder คือวันสั่งพิมพ์ จะเป็นวันใช้จริงก็ต่อเมื่อการใช้งานเขียนทับ BILL_DATE</td></tr>
+  <tr><td>2</td><td>NAME ว่าง + STATUS IN ('20','21','23','24')</td><td><code>C</code></td>
+    <td><code>CANCEL_DATE = CANCEL_DATE</code>, <code>CANCEL_REMARK = CANCEL_REMARK</code>,
+      <code>CANCEL_BY = USER_ID</code> (<code>pm5i050.cancelReceipt</code> เขียน USER_ID = ผู้ยกเลิก)</td></tr>
+  <tr><td>3</td><td>NAME ว่าง + STATUS '9'</td><td><code>C</code></td>
+    <td><code>CANCEL_DATE = BILL_DATE</code>, <code>CANCEL_BY = USER_ID</code>,
+      <code>CANCEL_REMARK = 'พิมพ์ไม่สำเร็จ (cutover)'</code><br>
+      เลือก C แทนการลบ (แบบ <code>deleteRange</code> เดิม) ตามหลักใน 4.2 "เลขเป็นรูได้แต่มีประวัติตรวจสอบได้เสมอ"
+      และกันไม่ให้ตัวนับนำเลขที่อาจพิมพ์ลงกระดาษไปแล้วกลับมาออกซ้ำ</td></tr>
+  <tr><td>4</td><td>NAME ว่าง + STATUS '1'</td><td><code>R</code></td>
+    <td>คอลัมน์ USED_* / CANCEL_* ว่าง</td></tr>
+</table>
+<p>ทุก row: <code>BILL_TYPE = '2'</code>, <code>BP_CODE = PM_BILL.BP_CODE</code>, <code>USER_ID = 'cutover'</code>, <code>LAST_DATE = SYSTIMESTAMP</code></p>
+
+<h3>6.2.4 สร้าง PM_BILL_WRITE_RESERVE_LOT</h3>
+<ul>
+  <li>group key: <code>(BP_CODE, BILL_DATE, NVL(CREATE_BY, USER_ID))</code> ไม่ใช่ USER_ID
+    เพราะ <code>PM_BILL.USER_ID</code> คือ "ผู้ปรับปรุงข้อมูล" ซึ่งถูกเขียนทับเมื่อมีการยกเลิกหรือใช้งาน จะทำให้ lot เดียวแตกเป็นหลาย lot
+    ส่วน <code>insertBill</code> เขียน <code>CREATE_BY = USER_ID</code> ตอนพิมพ์ จึงเป็นรหัสผู้สั่งพิมพ์ที่ไม่เปลี่ยน
+    (สำหรับ row ที่ยังไม่ถูกแตะ ได้ผลเท่ากับการ group ของหน้าจอเดิม)</li>
+  <li>คอลัมน์: <code>YEAR_BE = SUBSTR(BILL_NO,7,2)</code>, <code>BILL_NO_START = MIN(BILL_NO)</code>, <code>BILL_NO_END = MAX(BILL_NO)</code>,
+    <code>QTY = COUNT(*)</code>, <code>PRINT_DATE = BILL_DATE</code>, <code>PRINT_USER = CREATE_BY</code>, <code>CREATE_BY = 'cutover'</code></li>
+  <li><code>QTY</code> ต้องใช้ <code>COUNT(*)</code> ไม่ใช่ <code>END - START + 1</code> เพราะ 2 คนใน สช. เดียวกันสั่งพิมพ์วันเดียวกันได้ ช่วงเลขจึงอาจสลับกัน</li>
+  <li>ถ้า lot ใดมี YEAR_BE มากกว่า 1 ค่า (สั่งพิมพ์ช่วงข้ามปี ซึ่งโค้ดเดิมไม่น่าเกิด) ให้แยก lot ตามปี แล้วรายงานไว้</li>
+</ul>
+
+<h3>6.2.5 ลบ placeholder ออกจาก PM_BILL</h3>
+<ul>
+  <li>ลบ <strong>ทุก row ที่ NAME ว่าง</strong> ในขอบเขต 6.2.1 ไม่ว่าจะ map เป็น R, C หรือมาจาก STATUS '9' เพราะไม่มี row ใดเป็นใบเสร็จจริง
+    และสถานะของมันย้ายไปอยู่ใน <code>PM_BILL_WRITE_RESERVE</code> ครบแล้ว</li>
+  <li>row ที่ NAME มีค่า (U) คงไว้ใน <code>PM_BILL</code> เพราะเป็นใบเสร็จจริง</li>
+  <li>ลบได้ก็ต่อเมื่อ pre-flight (b) เป็น 0</li>
+</ul>
+
+<h3>6.2.6 Script (Oracle, transaction เดียว, รันซ้ำได้)</h3>
+<pre><code>-- 1) LOT  (นับเฉพาะเลขที่ยังไม่อยู่ใน RESERVE จึงไม่สร้าง lot ซ้ำให้ U ที่ค้างใน PM_BILL ตอนรันซ้ำ)
+INSERT INTO PM_BILL_WRITE_RESERVE_LOT
+      (LOT_ID, BILL_TYPE, BP_CODE, YEAR_BE, BILL_NO_START, BILL_NO_END, QTY,
+       PRINT_DATE, PRINT_USER, CREATE_BY, CREATE_DATE, USER_ID, LAST_DATE)
+SELECT PM_BILL_WRITE_RESERVE_LOT_SEQ.NEXTVAL, '2', g.BP_CODE, g.YEAR_BE, g.NO_START, g.NO_END, g.QTY,
+       g.BILL_DATE, g.PRINTER, 'cutover', SYSTIMESTAMP, 'cutover', SYSTIMESTAMP
+FROM  (SELECT b.BP_CODE, b.BILL_DATE, NVL(b.CREATE_BY, b.USER_ID) AS PRINTER,
+              SUBSTR(b.BILL_NO,7,2) AS YEAR_BE,
+              MIN(b.BILL_NO) AS NO_START, MAX(b.BILL_NO) AS NO_END, COUNT(*) AS QTY
+       FROM   PM_BILL b
+       WHERE  b.BILL_TYPE = '2' AND LENGTH(b.BILL_NO) = 13 AND SUBSTR(b.BILL_NO,1,1) = '2'
+         AND  b.STATUS IN ('1','9','20','21','23','24')
+         AND  NOT EXISTS (SELECT 1 FROM PM_BILL_WRITE_RESERVE r WHERE r.BILL_NO = b.BILL_NO)
+       GROUP  BY b.BP_CODE, b.BILL_DATE, NVL(b.CREATE_BY, b.USER_ID), SUBSTR(b.BILL_NO,7,2)) g
+WHERE NOT EXISTS (SELECT 1 FROM PM_BILL_WRITE_RESERVE_LOT l WHERE l.BILL_NO_START = g.NO_START);
+
+-- 2) RESERVE รายเลข ตาม mapping 6.2.3
+INSERT INTO PM_BILL_WRITE_RESERVE
+      (BILL_NO, LOT_ID, BILL_TYPE, BP_CODE, STATUS,
+       USED_DATE, USED_PROGRAM, USED_BY, CANCEL_DATE, CANCEL_BY, CANCEL_REMARK, USER_ID, LAST_DATE)
+SELECT b.BILL_NO, l.LOT_ID, '2', b.BP_CODE,
+       CASE WHEN b.NAME IS NOT NULL                          THEN 'U'
+            WHEN b.STATUS IN ('20','21','23','24','9')       THEN 'C'
+            ELSE 'R' END,
+       CASE WHEN b.NAME IS NOT NULL THEN b.BILL_DATE END,
+       NULL,
+       CASE WHEN b.NAME IS NOT NULL THEN b.USER_ID END,
+       CASE WHEN b.NAME IS NULL AND b.STATUS IN ('20','21','23','24') THEN b.CANCEL_DATE
+            WHEN b.NAME IS NULL AND b.STATUS = '9'                    THEN b.BILL_DATE END,
+       CASE WHEN b.NAME IS NULL AND b.STATUS IN ('20','21','23','24','9') THEN b.USER_ID END,
+       CASE WHEN b.NAME IS NULL AND b.STATUS IN ('20','21','23','24') THEN b.CANCEL_REMARK
+            WHEN b.NAME IS NULL AND b.STATUS = '9'                    THEN 'พิมพ์ไม่สำเร็จ (cutover)' END,
+       'cutover', SYSTIMESTAMP
+FROM   PM_BILL b
+JOIN   PM_BILL_WRITE_RESERVE_LOT l
+       ON  l.BP_CODE    = b.BP_CODE
+       AND l.PRINT_DATE = b.BILL_DATE
+       AND l.PRINT_USER = NVL(b.CREATE_BY, b.USER_ID)
+       AND l.YEAR_BE    = SUBSTR(b.BILL_NO,7,2)
+       AND b.BILL_NO BETWEEN l.BILL_NO_START AND l.BILL_NO_END
+WHERE  b.BILL_TYPE = '2' AND LENGTH(b.BILL_NO) = 13 AND SUBSTR(b.BILL_NO,1,1) = '2'
+  AND  b.STATUS IN ('1','9','20','21','23','24')
+  AND  NOT EXISTS (SELECT 1 FROM PM_BILL_WRITE_RESERVE r WHERE r.BILL_NO = b.BILL_NO);
+
+-- 3) post-check ก่อนลบ (รอบแรก ที่ RESERVE / LOT ยังว่าง): ทั้งสองค่าต้องตรงกับ pre-flight
+--    COUNT(PM_BILL_WRITE_RESERVE)     = ผลรวม CNT ใน (a)
+--    COUNT(PM_BILL_WRITE_RESERVE_LOT) = จำนวน group ใน 6.2.4
+--    ไม่ตรง -> ROLLBACK
+
+-- 4) ลบ placeholder ที่ NAME ว่าง (ต่อเมื่อ pre-flight (b) = 0)
+DELETE FROM PM_BILL b
+WHERE  b.BILL_TYPE = '2' AND LENGTH(b.BILL_NO) = 13 AND SUBSTR(b.BILL_NO,1,1) = '2'
+  AND  b.NAME IS NULL
+  AND  EXISTS (SELECT 1 FROM PM_BILL_WRITE_RESERVE r WHERE r.BILL_NO = b.BILL_NO);
+
+-- 5) seed ตัวนับ Type 2 จาก RESERVE (ไม่ใช่ PM_BILL ที่เพิ่งลบ placeholder ไป)
+INSERT INTO PM_BILL_RUNNING (BILL_TYPE, SCOPE_KEY, YEAR_BE, LAST_NO, MAX_NO, USER_ID, LAST_DATE)
+SELECT '2', g.BP_CODE, g.YEAR_BE, g.LAST_NO, 99999, 'cutover', SYSTIMESTAMP
+FROM  (SELECT r.BP_CODE, SUBSTR(r.BILL_NO,7,2) AS YEAR_BE,
+              MAX(TO_NUMBER(SUBSTR(r.BILL_NO,9,5))) AS LAST_NO
+       FROM   PM_BILL_WRITE_RESERVE r
+       WHERE  r.BILL_TYPE = '2'
+       GROUP  BY r.BP_CODE, SUBSTR(r.BILL_NO,7,2)) g
+WHERE NOT EXISTS (SELECT 1 FROM PM_BILL_RUNNING x
+                  WHERE x.BILL_TYPE = '2' AND x.SCOPE_KEY = g.BP_CODE AND x.YEAR_BE = g.YEAR_BE);
+
+COMMIT;</code></pre>
+<div class="callout">รันซ้ำได้: LOT และ RESERVE หยิบเฉพาะเลขที่ยังไม่อยู่ใน <code>PM_BILL_WRITE_RESERVE</code> (UK <code>BILL_NO_START</code> และ PK <code>BILL_NO</code> เป็นด่านสุดท้าย)
+  DELETE ลบเฉพาะเลขที่ย้ายเข้า RESERVE แล้ว การรันซ้ำจึงไม่สร้าง lot ใหม่ให้ใบเสร็จ U ที่ยังคงอยู่ใน <code>PM_BILL</code></div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2>7. ผลกระทบหน้าจอ</h2>
+<table>
+  <tr><th style="width:26%">หน้าจอ</th><th>เปลี่ยน</th><th style="width:30%">โค้ดปัจจุบันที่เกี่ยว</th></tr>
+  <tr><td>PM1I010 ลงทะเบียนควบคุมใบเสร็จ</td><td>เหลือเฉพาะส่วนคูปอง (PM1I010_2) ส่วนใบเสร็จหน้างาน (PM1I010_1) ปิด หรือเปิด read-only ดูประวัติ 12 หลัก</td><td class="ref">pm1i010-mapper.xml</td></tr>
+  <tr><td>PM1I020 เบิกใบเสร็จ / PM1I030 คืนใบเสร็จ</td><td>เหลือเฉพาะ tab คูปอง tab ใบเสร็จหน้างานปิดหรือ read-only</td><td class="ref">billprintconfig-mapper.xml, pm1i030-mapper.xml</td></tr>
+  <tr><td>PM1I021 พิมพ์แบบฟอร์มใบเสร็จเขียน</td><td>เขียนใหม่จาก pre-insert PM_BILL เป็น LOT + RESERVE, print + PDF รวม transaction, ปุ่มลบ / printStatus หายไป</td><td class="ref">pm1i021-mapper.xml, Pm1i021ServiceImpl.java</td></tr>
+  <tr><td>PM2I010 / PM2I011 / PM2I020 / PM2I110 รับชำระ</td><td>ตัด PM_FEBILL (getCurrentBill / advanceFeBill) และ checkBillDrCr ออกเลขจากตัวนับตอน save</td><td class="ref">pm2i010 / pm2i011 / pm2i020 mapper + SaveTxnService</td></tr>
+  <tr><td>PM2I060 / PM2I070 / PM2I080 ออกใบเสร็จเขียน</td><td>pmCheckBillDrCr → PM_BILL_WRITE_RESERVE.STATUS ตอน save mark U</td><td class="ref">pm2i060 / pm2i070 / pm2i080 mapper</td></tr>
+  <tr><td>PM2I090 บันทึกบัญชีใบเสร็จเขียน</td><td>ไม่เปลี่ยน (อ่าน PM_BILL_BATCH ที่ถูกสร้างตอนใช้เลขเท่านั้น ไม่มี placeholder ให้ชน PK)</td><td class="ref">pm2i090-mapper.xml</td></tr>
+  <tr><td>PM5I050 ยกเลิกใบเสร็จที่ไม่ได้ใช้</td><td>13 หลัก → RESERVE C; isOwnerReceipt อ่าน BP_CODE ใน RESERVE; 12 หลัก flow เดิม</td><td class="ref">pm5i050-mapper.xml isOwnerReceipt</td></tr>
+  <tr><td>PM1I040 ตรวจสอบการใช้ใบเสร็จ</td><td>13 หลัก: อ่าน PM_BILL ตรง (ไม่มี lot / tran) 12 หลัก: join PM_REG_DET + PM_BILL_TRAN เดิม</td><td class="ref">pm1i040-mapper.xml search / detail</td></tr>
+  <tr><td>PM1I070 ทวงถามใบเสร็จ</td><td>countValidBillRange: Type 2 ช่วงต้องอยู่ใน lot เดียว Type 1 ต้องมีใน PM_BILL</td><td class="ref">pm1i070-mapper.xml countValidBillRange</td></tr>
+  <tr><td>PM2I030_6, PM2P090_3, PM2P100_3</td><td>เลข B / C จากตัวนับ แทน findMinMaxBillNo + suit (ยืนยัน scope)</td><td class="ref">PM2I030_6BillNoService, PM2P100_3ServiceImpl</td></tr>
+  <tr><td>รายงาน PM1R010 / PM1R011 / PM1R040 / PM1R050</td><td>ทบทวนแหล่งข้อมูล: ใบเสร็จ 13 หลัก Type 1 ไม่มีการเบิกและไม่มีคงเหลือ Type 2 อ่าน RESERVE</td><td class="ref">ยังไม่พบ reference PM_BILL_TRAN ใน backend ใหม่</td></tr>
+  <tr><td>LOV คูปอง (ราคา / เล่มที่)</td><td>ไม่เปลี่ยน</td><td class="ref">lov-mapper.xml</td></tr>
+</table>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2>8. คำถามเปิด ต้องยืนยันกับ BA / ลูกค้า</h2>
+<ol>
+  <li><b>ปี พ.ศ. ในเลข Type 1</b>: ปีของวันที่รับชำระ (BILL_DATE) หรือวันที่ระบบ กรณีบันทึกย้อนวันข้ามปี (spec NHADEV-139 flag ไว้ว่า Excel น่าจะคัดลอกผิดแถว)</li>
+  <li><b>รหัสหน่วยงานในเลข Type 1</b>: สช. ของเจ้าหน้าที่ที่ login หรือ สช. ของโครงการ (spec NHADEV-140 flag ไว้ เพราะ PM2I011 โครงการไม่บังคับ)</li>
+  <li><b>ความจุ 99,999 ใบ ต่อ สช. ต่อปี</b> ของ Type 1 / 2 พอหรือไม่ และ overflow ให้ทำอย่างไร (fail / เปลี่ยน format)</li>
+  <li><b>C / B / S</b> อยู่ใน scope รอบนี้หรือไม่ ถ้าไม่ ยังต้องคง PM_BILL_TRAN / PM_CSP_BILL_RESERVED เป็น write path ของ 3 ประเภทนี้ต่อ</li>
+  <li><b>PM5I070 / PM5I100 / PM5I110 / PM5I120 / PM5I130</b> (นำใบเสร็จกลับมาใช้ใหม่, แก้เลขบน-ล่าง, ไขว้ใบเสร็จ) ตั้งอยู่บนสมมติฐาน "กระดาษใบเสร็จมีเลขอยู่ก่อน"
+    ซึ่งหมดไปสำหรับ Type 1 ที่ระบบออกเลขเอง ให้เป็น legacy เฉพาะ 12 หลัก หรือ redefine ใหม่</li>
+  <li><b>PM1I070 REQUIRE_TYPE 2 / 3</b> (ใบเสร็จข้าม / หาย) เกิดไม่ได้กับ Type 1 ใต้ตัวนับที่ล็อก คงไว้เฉพาะ Type 2 หรือไม่</li>
+  <li><b>PM5I140</b> (ยกเลิกใบเสร็จเขียนกรณีบันทึกผิด) หลังยกเลิกแล้ว เลขนั้นนำกลับมาใช้ใหม่ได้หรือไม่ ถ้าได้ RESERVE กลับเป็น <code>R</code> ถ้าไม่ได้ คง <code>U</code> และดูสถานะที่ PM_BILL</li>
+</ol>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2>9. แหล่งข้อมูลที่ใช้วิเคราะห์</h2>
+<ul>
+  <li><span class="ref">NHA_Documents/Summary/ER_Diagram_Data_Dict/ER_Diagram/PM_ER_Diagram.drawio</span> (61 ตาราง / 70 ความสัมพันธ์)</li>
+  <li><span class="ref">NHA_Documents/Summary/ER_Diagram_Data_Dict/Data_Dict/PM_Data_dict.xlsx</span> ชีต PM_BILL, PM_BILL_BATCH, PM_BILL_TRAN, PM_BILL_TOTAL, PM_REG_DET, PM_COUPON_TOTAL, PM_COUPON_TRAN, PM_FEBILL, PM_SPV_NO, PM_BILL_REQUIRE(_TRAN), PM_MODIFY_BILL_LOG</li>
+  <li><span class="ref">nha-backend/db/existing_schema.sql</span> DDL PM_FEBILL, PM_BILL_TRAN</li>
+  <li><span class="ref">Spec/jira/NHADEV-25_PM1I021_requirement.html, _impact_analysis_C.html, _implement_D.html</span></li>
+  <li><span class="ref">Spec/jira/NHADEV-139 / 140 / 141 / 147 requirement</span> (format เลขที่ใบเสร็จ 13 หลัก, ปุ่มตรวจสอบ PM2I060)</li>
+  <li><span class="ref">nha-backend pm/pm1i021, pm1i010, pm1i030, pm1i040, pm1i070, pm2i010, pm2i011, pm2i020, pm2i060, pm2i070, pm2i030_6, pm2p100_3, pm5i050, billprintconfig, common/lov</span> (ทุกจุดที่อ้าง PM_BILL_TRAN / PM_FEBILL / PM_REG_DET / PM_COUPON_*)</li>
+</ul>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM1I010 - ประมวลผลริบเงินมัดจำ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลริบเงินมัดจำ</h1>
+      <p class="refid">Ref ID: DM1I010 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM1I010 (รายการ) / DM1I010_1 (จอประมวลผล) / DM1I010_2 (popup แสดงเลขที่บ้าน)</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลริบเงินมัดจำ</td></tr>
+        <tr><td>Module</td><td>DM (Debt Management / ติดตามหนี้)</td></tr>
+        <tr><td>Program ID</td><td>DM1I010 / DM1I010_1 / DM1I010_2</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>20/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>20/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/dm/DM1I010.jsp, DM1I010frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/dm/DM1I010_1.jsp, DM1I010_1frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/dm/DM1I010_2.jsp, DM1I010_2frm.jsp</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-dm.xml (form-bean DM1I010Form / DM1I010_1Form / DM1I010_2Form)</li>
+        <li>nhaWEB/src/nha/dm/action/DM1I010Action.java, PrepareDM1I010Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/DM1I010_1Action.java, PrepareDM1I010_1Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/DM1I010_2Action.java, PrepareDM1I010_2Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</li>
+        <li>nhaEJB/ejbModule/nha/dm/session/DMCtrlBean.java (getDM1I010BeanList)</li>
+        <li>nhaEJB/ejbModule/nha/dm/bean/DM1I010Bean.java</li>
+        <li>nhaWEB/src/nha/dm/form/I_DM1I010Form.java</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>DM1I010</code> เป็นจอในระบบติดตามหนี้ (DM) สำหรับ <strong>ประมวลผลริบเงินมัดจำ</strong> ของลูกค้าที่ผิดสัญญา/ค้างชำระ
+      โดยทำงานเป็น 3 ส่วนต่อเนื่อง:</p>
+      <ul>
+        <li><strong>DM1I010 (จอรายการ)</strong> — ค้นหาด้วยหน่วยงาน (BP) และโครงการ แล้วแสดงตารางสรุปสถานะการประมวลผลข้อมูลแยกตามโครงการ/เดือนที่ประมวลผล
+          (จาก <code>getDM1I010BeanList</code>); มีปุ่ม <code>ประมวลผลติดตามทวงถาม</code> (เปิดจอ DM1I011) และปุ่มเข้าสู่จอประมวลผลริบเงินมัดจำ</li>
+        <li><strong>DM1I010_1 (จอประมวลผลริบเงินมัดจำ)</strong> — ผู้ใช้เลือกหน่วยงาน/โครงการ/แบบบ้าน เลือกประเภทการริบ (ระบุบ้านเลขที่ หรือ บ้านที่ต้องริบเงินมัดจำ)
+          ใส่วันที่ประมวลผล แล้วกดปุ่ม <code>ประมวลผลริบเงินมัดจำ</code> เพื่อสั่งให้ระบบดำเนินการริบเงินมัดจำตามสัญญา</li>
+        <li><strong>DM1I010_2 (popup)</strong> — เปิดเมื่อคลิกแถวในตารางของจอรายการ เพื่อ <code>แสดงเลขที่บ้าน</code> (บ้านเลขที่จริง/ตามผัง) ที่อยู่ในสถานะนั้น ๆ</li>
+      </ul>
+      <p class="note">หมายเหตุ: หัวคอมเมนต์ใน <code>DM1I010Action.java</code> ระบุชื่อโปรแกรม "ประมวลผลบอกเลิก" และปุ่มในจอรายการเขียนว่า "ประมวลผลติดตามทวงถาม"
+      ขณะที่หัวจอ DM1I010_1 และตรรกะหลัก (fwProcess) เป็น "ประมวลผลริบเงินมัดจำ" — ดูข้อ 10 (ต้องยืนยันชื่อจอที่ถูกต้อง)</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>เจ้าหน้าที่ฝ่ายติดตามหนี้/นิติกรรม ที่ได้รับสิทธิเข้าถึงเมนู DM1I010 ผ่านระบบสิทธิมาตรฐาน (FWStandard)</p>
+      <table>
+        <tr><th>Program</th><th>pageType</th><th>ความหมาย</th><th>การทำงานหลัก</th></tr>
+        <tr><td>DM1I010</td><td><code>q</code></td><td>Query/รายการ</td><td>ค้นหาและแสดงตารางสรุปสถานะ (อ่านอย่างเดียว)</td></tr>
+        <tr><td>DM1I010_1</td><td><code>u</code></td><td>Update/ประมวลผล</td><td>สั่งประมวลผลริบเงินมัดจำ (เขียน DM_NOTICE / DM_NOTICE_STATUS)</td></tr>
+        <tr><td>DM1I010_2</td><td><code>u</code></td><td>Popup</td><td>แสดงรายการบ้านเลขที่ (อ่านอย่างเดียว)</td></tr>
+      </table>
+      <p class="note">สิทธิ add/edit/delete ควบคุมโดยกรอบมาตรฐาน FWStandard ตาม programID; struts-config ไม่ได้กำหนด role เฉพาะของจอนี้ (ดูข้อ 10)</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีข้อมูลหลัก: หน่วยงาน (<code>BUSINESS_PLACE</code> ผ่าน LOV <code>businessPlaceLov</code>), โครงการ (<code>CL_PROJECT</code> ผ่าน <code>projLov</code>),
+          แบบบ้าน (<code>CL_MODEL</code> ผ่าน <code>model2_2Lov</code>)</li>
+        <li>ต้องมีสัญญา (<code>CT_CONTRACT</code>) ที่อยู่ในสถานะที่ริบได้: <code>CT_STATUS_CODE in ('A01','A03','A05')</code>, <code>DM_STATUS_CODE = 'C01'</code>,
+          <code>CONTRACT_TYPE_CODE = '10'</code>, <code>CUST_CODE like '01%'</code> และมีข้อมูลใน <code>DM_NOTICE</code> (งวดคงค้าง)</li>
+        <li>กรณีโครงการเอื้ออาทร (<code>PROJ_TYPE='01'</code> หรือ <code>SUB_PROJ_TYPE in ('02','03','04')</code>): ต้องแนบไฟล์เอกสาร PO_DOCUMENT แล้วก่อนริบ (BR-08)</li>
+        <li>ต้องระบุเหตุผล/สถานะ (reason) และผ่านขั้นตอนก่อนหน้า เช่น บันทึกผลสินเชื่อ CT4I020, Upload จดหมายแจ้งลูกค้า CT5I012 ตามสถานะ (BR-04..BR-07)</li>
+        <li>เงื่อนไขเวลา: ตามข้อความบนจอ "ลูกค้าหักผ่านธนาคารประมวลผลได้ วันที่ 21 ของเดือน"</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 จอรายการ DM1I010 — เงื่อนไขค้นหา</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>หน่วยงาน :</td><td>bpCode</td><td>CT_CONTRACT.BP_CODE</td><td>text + LOV</td><td>6</td><td>VARCHAR2(5)</td><td><span class="mismatch">mismatch</span></td><td>-</td><td>LOV businessPlaceLov</td><td>-</td><td>editable</td><td>upperCase()</td><td>form maxlength=6, DB BP_CODE=5 (ดูข้อ 10)</td></tr>
+        <tr><td>ชื่อหน่วยงาน :</td><td>bpName</td><td>(BUSINESS_PLACE.BP_NAME)</td><td>text readonly</td><td>-</td><td>-</td><td>OK</td><td>-</td><td>LOV (เติมอัตโนมัติ)</td><td>-</td><td>readonly</td><td>-</td><td>มาจาก LOV หน่วยงาน</td></tr>
+        <tr><td>รหัสโครงการ :</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text + LOV</td><td>6</td><td>VARCHAR2(20)</td><td>OK</td><td>-</td><td>LOV projLov</td><td>-</td><td>editable</td><td>upperCase()</td><td>ต้องเลือกหน่วยงานก่อน</td></tr>
+        <tr><td>ชื่อโครงการ :</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text readonly</td><td>-</td><td>VARCHAR2(200)</td><td>OK</td><td>-</td><td>LOV (เติมอัตโนมัติ)</td><td>-</td><td>readonly</td><td>-</td><td>+ hidden projId (CL_PROJECT.PROJ_ID)</td></tr>
+      </table>
+      </div>
+
+      <h3>4.2 จอประมวลผล DM1I010_1 — ข้อมูลนำเข้า</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>หน่วยงาน :*</td><td>bpCode</td><td>CT_CONTRACT.BP_CODE</td><td>text + LOV</td><td>6</td><td>VARCHAR2(5)</td><td><span class="mismatch">mismatch</span></td><td><span class="required">Yes</span></td><td>LOV businessPlaceLov</td><td>-</td><td>editable</td><td>-</td><td>VR-01</td></tr>
+        <tr><td>ชื่อหน่วยงาน (ไม่มี label)</td><td>bpName</td><td>(BUSINESS_PLACE.BP_NAME)</td><td>text readonly</td><td>-</td><td>-</td><td>OK</td><td>-</td><td>LOV</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>โครงการ* :</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text + LOV</td><td>6</td><td>VARCHAR2(20)</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV projLov</td><td>-</td><td>editable</td><td>-</td><td>VR-02 (validate ที่ projId)</td></tr>
+        <tr><td>ชื่อโครงการ (ไม่มี label)</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text readonly</td><td>-</td><td>VARCHAR2(200)</td><td>OK</td><td>-</td><td>LOV</td><td>-</td><td>readonly</td><td>-</td><td>+ hidden projId</td></tr>
+        <tr><td>แบบบ้าน/อาคาร :</td><td>modelCode</td><td>CL_MODEL.MODEL_CODE</td><td>text + LOV</td><td>6</td><td>VARCHAR2(20)</td><td>OK</td><td>-</td><td>LOV model2_2Lov</td><td>-</td><td>editable</td><td>upperCase()</td><td>ต้องเลือกโครงการก่อน</td></tr>
+        <tr><td>(ชื่อแบบบ้าน)</td><td>modelName</td><td>CL_MODEL.MODEL_NAME</td><td>text readonly</td><td>-</td><td>VARCHAR2(100)</td><td>OK</td><td>-</td><td>LOV</td><td>-</td><td>readonly</td><td>-</td><td>+ hidden modelId</td></tr>
+        <tr><td>เลขที่บ้าน* :</td><td>stHouseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text + LOV</td><td>8</td><td>VARCHAR2(12)</td><td>OK</td><td><span class="required">Yes</span> (เมื่อเลือกระบุบ้าน)</td><td>LOV houseNoSTDAndCustCode1Lov</td><td>-</td><td>editable</td><td>-</td><td>VR-04; แสดงเฉพาะตัวเลือก "ระบุบ้านเลขที่"</td></tr>
+        <tr><td>(รหัสลูกค้า)</td><td>custCode</td><td>CT_CONTRACT.CUST_CODE</td><td>text readonly</td><td>-</td><td>VARCHAR2(20)</td><td>OK</td><td>-</td><td>LOV (เติมอัตโนมัติ)</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>(ชื่อลูกค้า)</td><td>custName</td><td>(NAME_DISPLAY)</td><td>text readonly</td><td>-</td><td>-</td><td>OK</td><td>-</td><td>LOV</td><td>-</td><td>readonly</td><td>-</td><td>มาจาก LOV บ้าน</td></tr>
+        <tr><td>(เหตุผล/สถานะ)</td><td>reasonDesc</td><td>(REASON.REASON_DESC)</td><td>text readonly</td><td>-</td><td>-</td><td>OK</td><td>-</td><td>LOV</td><td>-</td><td>readonly</td><td>-</td><td>+ hidden reasonCode, proceedStatus, closeFlag, contractNo, contractId</td></tr>
+        <tr><td>วันที่ประมวลผล :*</td><td>processDateNew</td><td>(DM_NOTICE.PROCESS_MMYYYY/PROCESS_DATE)</td><td>date picker</td><td>-</td><td>CHAR(6)/CHAR(8)</td><td>OK</td><td><span class="required">Yes</span></td><td>manual (DatePicker)</td><td>-</td><td>editable</td><td>แปลงเป็น yyyyMM (getDateEnglishFormatyyyyMM)</td><td>VR-04; กรณีบ้านที่ต้องริบใช้วันที่ปัจจุบัน</td></tr>
+        <tr><td>ระบุบ้านเลขที่ / บ้านที่ต้องริบเงินมัดจำ</td><td>houseSelect</td><td>(ไม่ลงตาราง)</td><td>radio (1/2)</td><td>-</td><td>-</td><td>OK</td><td><span class="required">Yes</span></td><td>manual</td><td>-</td><td>editable</td><td>1=ระบุบ้าน, 2=บ้านที่ต้องริบ</td><td>VR-03; ควบคุมการแสดง field (BR-10)</td></tr>
+        <tr><td>เหตุผล* :</td><td>reasonName</td><td>(REASON.REASON_DESC)</td><td>text + LOV</td><td>30</td><td>-</td><td>OK</td><td>เงื่อนไข</td><td>LOV poReasonDescLov</td><td>-</td><td>editable</td><td>-</td><td>แถวซ่อน (showStatus1) — ตามโค้ดถูกซ่อน</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 Table columns — DM1I010_Table (จอรายการ)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>รหัสโครงการ</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>-</td></tr>
+        <tr><td>1</td><td>ชื่อโครงการ</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>-</td></tr>
+        <tr><td>2</td><td>ข้อมูลเดือน</td><td>monthYear</td><td>DM_NOTICE.PROCESS_MMYYYY</td><td>-</td></tr>
+        <tr><td>3</td><td>วันที่ประมวลผล</td><td>processDate</td><td>DM_NOTICE.PROCESS_DATE</td><td>yyyyMMdd</td></tr>
+        <tr><td>4</td><td>จำนวน</td><td>countItem</td><td>count(*)</td><td>นับสัญญาในกลุ่ม</td></tr>
+        <tr><td>5</td><td>สถานะ</td><td>statusName</td><td>DM_STATUS.DM_STATUS_NAME</td><td>+ statusCode (DM_STATUS_CODE) ใช้ส่งไป popup</td></tr>
+        <tr><td>6</td><td>(hidden)</td><td>yearMonth</td><td>DM_NOTICE.PROCESS_MMYYYY</td><td>hidden; ส่งไป queryHouseNoStd</td></tr>
+      </table>
+      </div>
+
+      <h3>4.4 Table columns — debtTable (DM1I010_1) / DM1I010_2Table (popup)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Table</th><th>#</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th></tr>
+        <tr><td>debtTable</td><td>0</td><td>บ้านเลขที่ตามผัง</td><td>houseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td></tr>
+        <tr><td>debtTable</td><td>1</td><td>ชื่อลูกค้า</td><td>custName</td><td>CT_CONTRACT.CUST_FIRST_NAME1 || CUST_LAST_NAME1</td></tr>
+        <tr><td>debtTable</td><td>2</td><td>จำนวนงวดคงค้าง</td><td>pendingTerm</td><td>DM_NOTICE.CURRENT_TERM - START_TERM + 1</td></tr>
+        <tr><td>DM1I010_2Table</td><td>0</td><td>รหัสโครงการ</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td></tr>
+        <tr><td>DM1I010_2Table</td><td>1</td><td>ชื่อโครงการ</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td></tr>
+        <tr><td>DM1I010_2Table</td><td>2</td><td>บ้านเลขที่จริง</td><td>houseNoAct</td><td>CT_CONTRACT.HOUSE_NO_ACT</td></tr>
+        <tr><td>DM1I010_2Table</td><td>3</td><td>บ้านเลขที่ตามผัง</td><td>houseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> การค้นหารายการ (จอ DM1I010) เรียก <code>DMCtrlBean.getDM1I010BeanList(bpCode, projId)</code> ซึ่ง JOIN
+          <code>CT_CONTRACT</code> + <code>CL_PROJECT</code> + <code>DM_STATUS</code> + <code>DM_NOTICE</code> แล้ว <code>group by</code> ตามโครงการ/สถานะ/เดือนที่ประมวลผล
+          ได้ผลเป็นจำนวนสัญญา (count) ต่อกลุ่ม (เงื่อนไข bpCode/projId เป็น optional).</li>
+        <li><span class="tag tag-br">BR-02</span> เมื่อคลิกแถวในตาราง ระบบเปิด popup DM1I010_2 และเรียก
+          <code>DMQueryUtils.queryHouseNoStd(projCode, yearMonth, statusCode)</code> เพื่อแสดงบ้านเลขที่จริง/ตามผังของกลุ่มนั้น
+          (อ้างอิง <code>PrepareDM1I010_2Action</code> ที่ดึงค่า projCode/yearMonth/statusCode จาก bean ของแถวที่คลิก).</li>
+        <li><span class="tag tag-br">BR-03</span> รายการบ้านที่ต้องริบ (debtTable เมื่อเลือกแบบ "บ้านที่ต้องริบเงินมัดจำ") มาจาก
+          <code>DMQueryUtils.queryDM1I010_1HouseNoStd(bpCode, projId, modelId)</code> ซึ่งคัดสัญญาที่
+          <code>CT_STATUS_CODE in ('A01','A03','A05')</code>, <code>DM_STATUS_CODE='C01'</code>, <code>CONTRACT_TYPE_CODE='10'</code>,
+          <code>CUST_CODE like '01%'</code> และเลือกเฉพาะ DM_NOTICE งวดล่าสุด (max PROCESS_DATE), งวดคงค้าง = CURRENT_TERM - START_TERM + 1.</li>
+        <li><span class="tag tag-br">BR-04</span> ก่อนริบ ถ้าสัญญาประเภท (substr(contractNo,7,2)) เป็น '07' หรือ '01' และ <code>closeFlag='C'</code> -&gt;
+          แจ้ง <code>"ไม่สามารถริบเงินมัดจำได้ สถานะ&lt;reasonDesc&gt; ต้องปิดสัญญาเท่านั้น"</code> และหยุด (DM1I010_1Action.fwProcess).</li>
+        <li><span class="tag tag-br">BR-05</span> ถ้า <code>closeFlag</code> ว่าง ระบบตรวจ <code>proceedStatus</code> ตามลำดับ และแจ้ง error ที่ต่างกัน:
+          <code>'B'</code> = ต้องบันทึกผลสินเชื่อ CT4I020 ก่อน, <code>'N'</code> = ต้อง Upload จดหมายแจ้งลูกค้า CT5I012,
+          <code>'A'</code> = ต้องเปลี่ยนเป็นไม่อนุมัติเงินกู้ เลือกสถานะลูกค้าขอยกเลิก CT4I020,
+          <code>'X'</code> = ต้องแนบเอกสารลูกค้ายินยอมให้ริบเงินมัดจำ CT5I012,
+          <code>'P'</code>/ว่าง = ต้องแก้สถานะยื่นสินเชื่อและแนบเอกสาร (บข.&gt;CT4I000, สคล./สคจ.&gt;CT4I010).</li>
+        <li><span class="tag tag-br">BR-06</span> ถ้าไม่เข้าเงื่อนไข BR-05 ระบบเช็ค <code>CTQueryUtils1.checkMaxPoDoc(custCode, reasonCode)</code>:
+          ถ้า proceedStatus='N' หรือ reasonCode ขึ้นต้น 'P6' -&gt; "ต้อง Upload จดหมายแจ้งลูกค้าก่อน CT5I012";
+          มิฉะนั้น -&gt; "ต้อง Upload จดหมายแจ้งลูกค้าก่อน ... บข.&gt;CT4I000 สคล./สคจ.&gt;CT4I010".</li>
+        <li><span class="tag tag-br">BR-07</span> ระบุประเภทโครงการด้วย <code>DMQueryUtils.checkProjectType(projId)</code> (<code>CL_PROJECT.PROJ_TYPE</code>)
+          และ <code>checkSubProjectType(projId)</code> (<code>CL_PROJECT.SUB_PROJ_TYPE</code>). ถ้าเป็นเอื้ออาทร
+          (<code>PROJ_TYPE='01'</code> หรือ <code>SUB_PROJ_TYPE in ('02','03','04')</code>) ใช้เส้นทาง
+          <code>ProcessCancelAidandBuying.ProcessCancelAidByCust(...)</code>; มิฉะนั้นใช้เส้นทาง "จะซื้อจะขาย"
+          (<code>checkCustCodeBuying</code> + <code>processBuying</code>).</li>
+        <li><span class="tag tag-br">BR-08</span> เฉพาะเส้นทางเอื้ออาทร: ถ้ามี reasonCode ระบบหา <code>CTQueryUtils1.checkPoDoc(contractId, reasonCode)</code>
+          แล้วดึงไฟล์แนบ (<code>getPdfListById</code>, referenceName='PO_DOCUMENT'); ถ้าไม่มีไฟล์ -&gt;
+          <code>"กรุณาแนบไฟล์เอกสารก่อนปิดริบเงินมัดจำ "</code> และหยุด.</li>
+        <li><span class="tag tag-br">BR-09</span> <strong>Deep-dive การประมวลผลริบเงินมัดจำ</strong> (DM1I010_1Action.fwProcess):
+          <ol>
+            <li>เปิด JDBC connection (<code>ProcessUtils.getJDBCConnection</code>) และดึง userId จาก session.</li>
+            <li>กำหนดวันที่: ถ้า houseSelect='1' (ระบุบ้าน) แปลง processDateNew เป็น yyyyMM; ถ้า houseSelect='2' (บ้านที่ต้องริบ)
+              ใช้วันที่ปัจจุบัน และดึงรายการบ้านที่ติ๊กเลือกจาก debtTable (getCheckedObjects).</li>
+            <li>ตรวจสถานะก่อนริบตาม BR-04..BR-06.</li>
+            <li>แยกเส้นทางตามประเภทโครงการ (BR-07):
+              <ul>
+                <li><em>เอื้ออาทร</em>: เช็คไฟล์แนบ (BR-08) แล้วเรียก <code>ProcessCancelAidByCust(conn, bpCode, projId, modelId, processDateNew, progId, stHouseNoStd, custCode, reasonCode, null, ip, userId, houseList, checkHouse)</code>.</li>
+                <li><em>จะซื้อจะขาย</em>: เรียก <code>checkCustCodeBuying(...)</code> เพื่อหา custCode; ถ้าได้ 0 -&gt; "ไม่มี customer", ถ้า &gt;1 -&gt; "มี custCode มากกว่า1 ... active เท่านั้น";
+                  ถ้า subCtr='01' เรียก <code>processBuying(...)</code>.</li>
+              </ul>
+            </li>
+            <li>ผลลัพธ์: ถ้า error list ว่าง -&gt; <code>reset(form)</code> + แจ้ง "ประมวลผลเรียบร้อย" (หรือ "...สำหรับโครงการที่ไม่ใช่ ประเภทจะซื้อจะขาย หรือ สัญญาจอง");
+              ถ้ามี custCode error -&gt; รวมรายการ custCode แล้วแจ้ง "ประมวลผลไม่สำเร็จใน cust_code--&gt;..." และเขียน log ไฟล์ (<code>c:/temp/logErrorDM1I010_1/</code>).</li>
+            <li>ปิด connection ใน finally (<code>AbstractNhaQueryUtils.closeResources</code>).</li>
+          </ol>
+          <span class="note">หมายเหตุ: ตรรกะ INSERT/UPDATE ระดับเรคคอร์ดอยู่ในคลาส util ภายนอก
+          <code>nha.process.utils.ProcessCancelAidandBuying</code> (ProcessCancelAidByCust/checkCustCodeBuying/processBuying) — เป็นกระบวนการ batch ภายนอกจอ ดูข้อ 10.</span>
+        </li>
+        <li><span class="tag tag-br">BR-10</span> <strong>UI control logic</strong> (DM1I010_1frm.jsp + DM1I010_1Action):
+          radio <code>houseSelect</code> ควบคุมการแสดง field โดย JS <code>chooseForm()</code>: ค่า '1' -&gt; แสดงแถว <code>housNo</code> (stHouseNoStd) ซ่อน <code>houseList</code>;
+          ค่า '2' -&gt; ซ่อน housNo แสดง houseList และ submit <code>setHouseNoStd</code> ให้ action โหลด debtTable ผ่าน <code>queryDM1I010_1HouseNoStd</code>.
+          ปุ่ม "บ้านเลขที่" (openLovStHouse) เปิด LOV โดยใส่ addWhere เฉพาะสัญญา active
+          (<code>ct_status_code in ('A01','A03','A05','A04')</code>, <code>last_due_no not in ('999')</code>,
+          <code>substr(contract_no,7,2) in ('01','07')</code>, <code>cust_status_code not in ('D15')</code>).</li>
+        <li><span class="tag tag-br">BR-11</span> <strong>Status / state จากค่าในข้อมูล (ไม่มีคอลัมน์ status เดียว)</strong>:
+          ระบบไม่มีคอลัมน์ "สถานะ" เดี่ยว แต่อ่านสถานะจากหลายคอลัมน์: <code>CT_CONTRACT.CT_STATUS_CODE</code> (A01/A03/A05 = active),
+          <code>CT_CONTRACT.DM_STATUS_CODE</code> (C01 = อยู่ในขั้นริบ), <code>DM_NOTICE</code> (มี/ไม่มีงวดคงค้าง), <code>closeFlag</code>/<code>proceedStatus</code>/<code>reasonCode</code> (สถานะเอกสาร/เหตุผล).
+          การมีเรคคอร์ดใน <code>DM_NOTICE</code> (PROCESS_MMYYYY) หมายถึงเคยถูกประมวลผลในเดือนนั้นแล้ว
+          (<code>checkDmNoticeDM1I010</code> ใช้กันไม่ให้ insert ซ้ำ unique constraint), และ <code>DM_NOTICE_STATUS.DM_STATUS_CODE='C08'</code> ใช้เช็คสถานะปิด (<code>checkDmNoticeC08</code>).</li>
+        <li><span class="tag tag-br">BR-12</span> ปุ่ม "ประมวลผลติดตามทวงถาม" บนจอรายการเปิดจอ DM1I011 (<code>prepareDM1I011.do</code>) เป็นกระบวนการแยก (นอกขอบเขตเอกสารนี้)
+          และมีหมายเหตุบนจอ "ลูกค้าหักผ่านธนาคารประมวลผลได้ วันที่ 21 ของเดือน".</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>bpCode (หน่วยงาน)</td><td>required</td><td><code>หน่วยงาน</code> (validateFormField ... "required")</td><td>กดปุ่มประมวลผล (validateForm, DM1I010_1)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>projId (โครงการ)</td><td>required</td><td><code>โครงการ</code> (validateFormField ... "required")</td><td>กดปุ่มประมวลผล (validateForm)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>houseSelect (ประเภทการริบ)</td><td>ต้องเลือก radio (1 หรือ 2)</td><td><code>กรุณาระบุประเภทการริบเงิน</code></td><td>กดปุ่มประมวลผล (valSelect ว่าง)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>stHouseNoStd + processDateNew</td><td>เมื่อ houseSelect='1' (ระบุบ้าน): บ้านเลขที่ + วันที่ประมวลผล required; เมื่อ='2': วันที่ประมวลผล required</td><td><code>บ้านเลขที่</code> / <code>วันที่ประมวลผล</code> (validateFormField ... "required")</td><td>กดปุ่มประมวลผล (validateForm)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>bpCode/bpName (ตอนเลือกโครงการ)</td><td>ต้องระบุหน่วยงานก่อนเลือกโครงการ</td><td><code>กรุณาระบุหน่วยงาน</code></td><td>checkChangeValueLov2() เมื่อ projCode/projName ว่าง</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>projId (ตอนเลือกแบบบ้าน)</td><td>ต้องระบุโครงการก่อนเลือกแบบบ้าน</td><td><code>กรุณาระบุโครงการ</code></td><td>checkChangeValueLov3() เมื่อ projId ว่าง</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>projCode (ตอนเปิด LOV บ้าน)</td><td>ต้องระบุโครงการก่อนเปิด LOV บ้านเลขที่</td><td><code>กรุณาระบุข้อมูล โครงการ</code></td><td>openLovStHouse() เมื่อ projCode ว่าง</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td><td>bpCode (ตอนกด showHouse/showHouseList)</td><td>ต้องป้อนโครงการก่อน</td><td><code>กรุณาป้อนข้อมูลโครงการก่อน</code></td><td>showHouse()/showHouseList() เมื่อ bpCode ว่าง</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td><td>processDateNew (server)</td><td>กรณี houseSelect='1' วันที่ประมวลผลต้องไม่ว่าง (server-side ใน fwProcess)</td><td><code>กรุณาใส่วันที่ประมวลผล</code></td><td>fwProcess (server) เมื่อ processDateNew.getDate()==null</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักของจอ DM1I010 (ดู diagram ในข้อ 8):</p>
+      <ol>
+        <li>เปิดจอ DM1I010 -&gt; <code>PrepareDM1I010Action</code> map LOV หน่วยงาน/โครงการ และ reset form.</li>
+        <li>ผู้ใช้กรอกหน่วยงาน/โครงการ (ผ่าน LOV) แล้วกด <code>ค้นหา</code> (CheckQuery -&gt; submitForm('query')) -&gt; <code>DM1I010Action.fwQuery</code> -&gt;
+          <code>getDM1I010BeanList</code> -&gt; แสดงตาราง <code>DM1I010_Table</code> (สรุปต่อโครงการ/เดือน/สถานะ).</li>
+        <li>ปุ่ม <code>ยกเลิก</code> (fwCancel) เคลียร์เงื่อนไขและตาราง.</li>
+        <li>คลิกแถวในตาราง -&gt; เปิด popup <code>prepareDM1I010_2.do</code> -&gt; <code>queryHouseNoStd</code> แสดงบ้านเลขที่ (popup, อ่านอย่างเดียว).</li>
+        <li>เข้าจอประมวลผล DM1I010_1 -&gt; <code>PrepareDM1I010_1Action</code> map LOV (หน่วยงาน/โครงการ/แบบบ้าน/บ้าน/เหตุผล).</li>
+        <li>ผู้ใช้เลือกหน่วยงาน/โครงการ/แบบบ้าน, เลือกประเภทการริบ (radio), ใส่บ้านเลขที่ (กรณีระบุบ้าน) และวันที่ประมวลผล.</li>
+        <li>กด <code>ประมวลผลริบเงินมัดจำ</code> -&gt; validateForm (VR-01..VR-04) -&gt; <code>DM1I010_1Action.fwProcess</code>
+          -&gt; ตรวจสถานะ (BR-04..BR-08) -&gt; เรียกกระบวนการริบ (BR-09) -&gt; แจ้งผล.</li>
+        <li>กด <code>ยกเลิก</code> (fwCancel) เคลียร์ฟอร์ม.</li>
+      </ol>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="900" viewBox="0 0 560 900"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; page=&quot;1&quot; pageWidth=&quot;560&quot; pageHeight=&quot;900&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n_start&quot; value=&quot;เริ่ม: เปิดจอ DM1I010&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;160&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_run&quot; value=&quot;ประมวลผลริบเงินมัดจำ&quot; style=&quot;shape=parallelogram;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;290&quot; y=&quot;725&quot; width=&quot;230&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,165 L260,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,260 L260,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M210,355 L130,355 L130,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M340,355 L405,355 L405,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M405,450 L405,495" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M290,535 L170,535" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M405,575 L405,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M290,650 L170,650" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M405,690 L405,725" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M405,785 L405,825" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <g font-size="11" fill="#333"><rect x="150" y="370" width="48" height="14" fill="#fff"/><text x="174" y="381" text-anchor="middle">คลิกแถว</text></g>
+  <g font-size="11" fill="#333"><rect x="350" y="370" width="78" height="14" fill="#fff"/><text x="389" y="381" text-anchor="middle">ปุ่มประมวลผล</text></g>
+  <g font-size="11" fill="#333"><rect x="180" y="528" width="40" height="14" fill="#fff"/><text x="200" y="539" text-anchor="middle">ไม่ครบ</text></g>
+  <g font-size="11" fill="#333"><rect x="410" y="585" width="30" height="14" fill="#fff"/><text x="425" y="596" text-anchor="middle">ครบ</text></g>
+  <g font-size="11" fill="#333"><rect x="180" y="643" width="40" height="14" fill="#fff"/><text x="200" y="654" text-anchor="middle">ไม่ผ่าน</text></g>
+  <g font-size="11" fill="#333"><rect x="410" y="700" width="34" height="14" fill="#fff"/><text x="427" y="711" text-anchor="middle">ผ่าน</text></g>
+  <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดจอ DM1I010</text>
+  <rect x="160" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกหน่วยงาน / โครงการ (LOV)</text>
+  <polygon points="160,210 360,210 340,260 180,260" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="260" y="235" text-anchor="middle" dominant-baseline="central" font-size="12">กดค้นหา: getDM1I010BeanList</text>
+  <rect x="160" y="305" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="325" text-anchor="middle" dominant-baseline="central" font-size="11">แสดงตารางสถานะ</text>
+  <text x="260" y="340" text-anchor="middle" dominant-baseline="central" font-size="11">การประมวลผล (DM1I010_Table)</text>
+  <rect x="30" y="400" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="130" y="418" text-anchor="middle" dominant-baseline="central" font-size="11">คลิกแถว -&gt; popup DM1I010_2</text>
+  <text x="130" y="433" text-anchor="middle" dominant-baseline="central" font-size="11">(queryHouseNoStd)</text>
+  <rect x="290" y="400" width="230" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="405" y="418" text-anchor="middle" dominant-baseline="central" font-size="11">กด ประมวลผลริบเงินมัดจำ</text>
+  <text x="405" y="433" text-anchor="middle" dominant-baseline="central" font-size="11">-&gt; เปิด DM1I010_1</text>
+  <polygon points="405,495 520,535 405,575 290,535" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="405" y="528" text-anchor="middle" dominant-baseline="central" font-size="11">กรอกครบ?</text>
+  <text x="405" y="543" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-01..VR-04)</text>
+  <rect x="30" y="510" width="140" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="100" y="535" text-anchor="middle" dominant-baseline="central" font-size="12">แจ้ง error</text>
+  <polygon points="405,610 520,650 405,690 290,650" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="405" y="643" text-anchor="middle" dominant-baseline="central" font-size="11">ตรวจสถานะก่อนริบ ผ่าน?</text>
+  <text x="405" y="658" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-04..BR-07)</text>
+  <rect x="30" y="625" width="140" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="100" y="650" text-anchor="middle" dominant-baseline="central" font-size="12">แจ้ง error ตามสถานะ</text>
+  <rect x="290" y="725" width="230" height="60" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="405" y="743" text-anchor="middle" dominant-baseline="central" font-size="10">ประมวลผลริบเงินมัดจำ (ProcessCancelAidandBuying)</text>
+  <text x="405" y="757" text-anchor="middle" dominant-baseline="central" font-size="10">อัปเดต DM_NOTICE / DM_NOTICE_STATUS</text>
+  <text x="405" y="771" text-anchor="middle" dominant-baseline="central" font-size="10">(BR-09)</text>
+  <rect x="305" y="825" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="405" y="850" text-anchor="middle" dominant-baseline="central" font-size="13">แจ้งผล / จบ</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="780" viewBox="0 0 560 780"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Validation&quot; id=&quot;d2&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; page=&quot;1&quot; pageWidth=&quot;560&quot; pageHeight=&quot;780&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v_start&quot; value=&quot;กด ประมวลผลริบเงินมัดจำ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;180&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M280,70 L280,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M280,180 L280,215" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M280,285 L280,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M280,390 L280,425" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M280,505 L280,540" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M280,620 L280,655" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M370,145 L480,145 L480,330" fill="none" stroke="#b85450" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowV)"/>
+  <path d="M370,250 L480,250 L480,330" fill="none" stroke="#b85450" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowV)"/>
+  <path d="M370,355 L420,360" fill="none" stroke="#b85450" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowV)"/>
+  <path d="M370,465 L480,465 L480,390" fill="none" stroke="#b85450" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowV)"/>
+  <path d="M370,580 L480,580 L480,390" fill="none" stroke="#b85450" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowV)"/>
+  <g font-size="11" fill="#333"><rect x="270" y="188" width="20" height="14" fill="#fff"/><text x="280" y="199" text-anchor="middle">มี</text></g>
+  <g font-size="11" fill="#333"><rect x="270" y="293" width="20" height="14" fill="#fff"/><text x="280" y="304" text-anchor="middle">มี</text></g>
+  <g font-size="11" fill="#333"><rect x="262" y="398" width="36" height="14" fill="#fff"/><text x="280" y="409" text-anchor="middle">เลือก</text></g>
+  <g font-size="11" fill="#333"><rect x="266" y="513" width="28" height="14" fill="#fff"/><text x="280" y="524" text-anchor="middle">ครบ</text></g>
+  <g font-size="11" fill="#333"><rect x="264" y="628" width="32" height="14" fill="#fff"/><text x="280" y="639" text-anchor="middle">ผ่าน</text></g>
+  <rect x="180" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="280" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">กด ประมวลผลริบเงินมัดจำ</text>
+  <polygon points="280,110 370,145 280,180 190,145" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="145" text-anchor="middle" dominant-baseline="central" font-size="12">VR-01 หน่วยงาน?</text>
+  <polygon points="280,215 370,250 280,285 190,250" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="250" text-anchor="middle" dominant-baseline="central" font-size="12">VR-02 โครงการ?</text>
+  <polygon points="280,320 370,355 280,390 190,355" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="355" text-anchor="middle" dominant-baseline="central" font-size="11">VR-03 เลือกประเภทริบ?</text>
+  <polygon points="280,425 370,465 280,505 190,465" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="458" text-anchor="middle" dominant-baseline="central" font-size="11">VR-04 บ้านเลขที่ +</text>
+  <text x="280" y="472" text-anchor="middle" dominant-baseline="central" font-size="11">วันที่ประมวลผล?</text>
+  <polygon points="280,540 370,580 280,620 190,580" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="573" text-anchor="middle" dominant-baseline="central" font-size="11">BR-04..BR-07</text>
+  <text x="280" y="587" text-anchor="middle" dominant-baseline="central" font-size="11">ตรวจสถานะก่อนริบ?</text>
+  <rect x="180" y="655" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="280" y="680" text-anchor="middle" dominant-baseline="central" font-size="12">ดำเนินการริบเงินมัดจำ</text>
+  <rect x="420" y="330" width="120" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="480" y="353" text-anchor="middle" dominant-baseline="central" font-size="11">แสดงข้อความ</text>
+  <text x="480" y="367" text-anchor="middle" dominant-baseline="central" font-size="11">error + หยุด</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User ↔ System)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="860" height="620" viewBox="0 0 860 620"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Sequence&quot; id=&quot;d3&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; page=&quot;1&quot; pageWidth=&quot;860&quot; pageHeight=&quot;620&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l_user&quot; value=&quot;ผู้ใช้ (User)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="40" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="110" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="240" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="320" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ DM1I010/_1/_2</text>
+  <rect x="460" y="20" width="180" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="550" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">Action / DMCtrl / DMQueryUtils</text>
+  <rect x="700" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="760" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">DB (Oracle)</text>
+  <line x1="110" y1="60" x2="110" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="320" y1="60" x2="320" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="550" y1="60" x2="550" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="760" y1="60" x2="760" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <text x="115" y="92" font-size="11" fill="#333">1. ค้นหา (หน่วยงาน/โครงการ)</text>
+  <path d="M110,98 L320,98" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="124" font-size="11" fill="#333">2. getDM1I010BeanList(bpCode, projId)</text>
+  <path d="M320,130 L550,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="555" y="156" font-size="11" fill="#333">3. SELECT CT_CONTRACT+DM_NOTICE+DM_STATUS</text>
+  <path d="M550,162 L760,162" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="555" y="188" font-size="11" fill="#333">4. rows (สรุปต่อโครงการ/เดือน)</text>
+  <path d="M760,194 L550,194" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="325" y="220" font-size="11" fill="#333">5. แสดงตาราง DM1I010_Table</text>
+  <path d="M550,226 L320,226" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="252" font-size="11" fill="#333">6. คลิกแถว -&gt; popup DM1I010_2</text>
+  <path d="M110,258 L320,258" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="278" font-size="11" fill="#333">7. queryHouseNoStd(projCode, mmyyyy, statusCode)</text>
+  <path d="M320,284 L760,284" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="310" font-size="11" fill="#333">8. แสดงบ้านเลขที่ (popup)</text>
+  <path d="M760,316 L320,316" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="342" font-size="11" fill="#333">9. กด ประมวลผลริบเงินมัดจำ (DM1I010_1)</text>
+  <path d="M110,348 L320,348" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="368" font-size="11" fill="#333">10. validateForm() + fwProcess()</text>
+  <path d="M320,374 L550,374" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="555" y="400" font-size="11" fill="#333">11. ตรวจ proceedStatus/closeFlag (CT5I012/CT4I020)</text>
+  <path d="M550,406 L760,406" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="555" y="432" font-size="11" fill="#333">12. ProcessCancelAidandBuying: UPDATE DM_NOTICE/STATUS</text>
+  <path d="M550,438 L760,438" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="464" font-size="11" fill="#333">13. ผลการประมวลผล / error custCode</text>
+  <path d="M550,470 L320,470" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="496" font-size="11" fill="#333">14. แจ้งผล (alert) "ประมวลผลเรียบร้อย"</text>
+  <path d="M320,502 L110,502" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหารายการสรุปสถานะ</td><td>มีสัญญา+DM_NOTICE ในหน่วยงาน/โครงการ</td><td>เลือกหน่วยงาน+โครงการ -&gt; กดค้นหา</td><td>แสดงตาราง DM1I010_Table สรุปต่อโครงการ/เดือน/สถานะ พร้อมจำนวน (count)</td><td>Positive</td><td>BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>คลิกแถวเปิด popup บ้านเลขที่</td><td>มีแถวในตาราง</td><td>คลิกแถว</td><td>เปิด popup DM1I010_2 แสดงบ้านเลขที่จริง/ตามผังของกลุ่ม</td><td>Positive</td><td>BR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>ประมวลผลริบเงินมัดจำ (ระบุบ้าน) สำเร็จ</td><td>สัญญาผ่านเงื่อนไขสถานะ + แนบไฟล์แล้ว (เอื้ออาทร)</td><td>เลือกหน่วยงาน/โครงการ/แบบบ้าน, เลือก "ระบุบ้านเลขที่", เลือกบ้าน, ใส่วันที่ -&gt; กดประมวลผล</td><td>ระบบประมวลผลและแจ้ง "ประมวลผลเรียบร้อย"; ปรับปรุง DM_NOTICE/DM_NOTICE_STATUS</td><td>Positive</td><td>BR-07, BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>ประมวลผลแบบ "บ้านที่ต้องริบ" (หลายหลัง)</td><td>มีบ้านในรายการ debtTable</td><td>เลือก radio "บ้านที่ต้องริบเงินมัดจำ" -&gt; ติ๊กเลือกบ้าน -&gt; กดประมวลผล</td><td>ระบบใช้วันที่ปัจจุบัน ประมวลผลบ้านที่เลือก แจ้งผลสำเร็จ/error custCode</td><td>Positive</td><td>BR-03, BR-09, BR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>ไม่กรอกหน่วยงาน</td><td>-</td><td>เว้นหน่วยงาน -&gt; กดประมวลผล</td><td>แจ้ง required ที่ field "หน่วยงาน" และหยุด</td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>ไม่กรอกโครงการ</td><td>มีหน่วยงาน</td><td>เว้นโครงการ -&gt; กดประมวลผล</td><td>แจ้ง required ที่ field "โครงการ" และหยุด</td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>ไม่เลือกประเภทการริบ</td><td>มีหน่วยงาน+โครงการ</td><td>ไม่เลือก radio -&gt; กดประมวลผล</td><td>แจ้ง <code>กรุณาระบุประเภทการริบเงิน</code></td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>ระบุบ้านแต่ไม่ใส่บ้านเลขที่/วันที่</td><td>เลือก "ระบุบ้านเลขที่"</td><td>เว้นบ้านเลขที่/วันที่ -&gt; กดประมวลผล</td><td>แจ้ง required ที่ "บ้านเลขที่"/"วันที่ประมวลผล"</td><td>Negative</td><td>VR-04, VR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>เลือกโครงการก่อนเลือกหน่วยงาน</td><td>หน่วยงานว่าง</td><td>กดปุ่ม LOV โครงการ</td><td>แจ้ง <code>กรุณาระบุหน่วยงาน</code></td><td>Negative</td><td>VR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>เลือกแบบบ้านก่อนเลือกโครงการ</td><td>โครงการว่าง</td><td>กดปุ่ม LOV แบบบ้าน</td><td>แจ้ง <code>กรุณาระบุโครงการ</code></td><td>Negative</td><td>VR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>เปิด LOV บ้านก่อนระบุโครงการ</td><td>projCode ว่าง</td><td>กดปุ่มบ้านเลขที่</td><td>แจ้ง <code>กรุณาระบุข้อมูล โครงการ</code></td><td>Negative</td><td>VR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td><td>สถานะยังไม่พร้อมริบ (closeFlag ว่าง, proceedStatus='B')</td><td>สัญญา proceedStatus='B'</td><td>กดประมวลผล</td><td>แจ้ง <code>ก่อนริบเงินมัดจำ ต้องบันทึกผลสินเชื่อ CT4I020 ก่อน </code></td><td>Negative</td><td>BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td><td>ต้อง Upload จดหมายแจ้งลูกค้า (proceedStatus='N')</td><td>สัญญา proceedStatus='N'</td><td>กดประมวลผล</td><td>แจ้ง <code>ก่อนริบเงินมัดจำ ต้อง Upload จดหมายแจ้งลูกค้าก่อน CT5I012</code></td><td>Negative</td><td>BR-05, BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-14</span></td><td>closeFlag='C' ต้องปิดสัญญา</td><td>contractNo type '01'/'07', closeFlag='C'</td><td>กดประมวลผล</td><td>แจ้ง <code>ไม่สามารถริบเงินมัดจำได้ สถานะ... ต้องปิดสัญญาเท่านั้น</code></td><td>Negative</td><td>BR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-15</span></td><td>เอื้ออาทรแต่ไม่แนบไฟล์</td><td>PROJ_TYPE='01', มี reasonCode, ไม่มีไฟล์ PO_DOCUMENT</td><td>กดประมวลผล</td><td>แจ้ง <code>กรุณาแนบไฟล์เอกสารก่อนปิดริบเงินมัดจำ </code></td><td>Negative</td><td>BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-16</span></td><td>จะซื้อจะขายพบ custCode &gt; 1</td><td>โครงการไม่ใช่เอื้ออาทร, มี custCode active หลายตัว</td><td>กดประมวลผล</td><td>แจ้ง <code>ประมวลผลไม่สำเร็จ เพราะมี custCode มากกว่า1 โปรดตรวจสอบในสัญญาที่เป็น active เท่านั้น</code></td><td>Negative</td><td>BR-07, BR-09</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>ชื่อจอไม่ตรงกันในระบบเดิม</strong> — หัวจอ DM1I010_1 = "ประมวลผลริบเงินมัดจำ", ปุ่มจอรายการ = "ประมวลผลติดตามทวงถาม",
+            คอมเมนต์ใน DM1I010Action.java = "ประมวลผลบอกเลิก", และ DM1I010_2Action.java มีคอมเมนต์ "DM1I030_1 / ออกหนังสือบอกเลิก".
+            <strong>ต้องยืนยันชื่อจอที่ถูกต้องกับ user.</strong></li>
+          <li><strong>maxlength mismatch — bpCode</strong>: form กำหนด <code>maxlength="6"</code> แต่ <code>CT_CONTRACT.BP_CODE</code> = VARCHAR2(5) (และ <code>CL_PROJECT.BP_CODE</code> = VARCHAR2(5)).
+            ควรยืนยันความยาวหน่วยงานที่ถูกต้อง (5 หรือ 6).</li>
+          <li><strong>ตรรกะการริบจริงอยู่ใน util ภายนอกจอ</strong> — INSERT/UPDATE ระดับเรคคอร์ดของ DM_NOTICE/DM_NOTICE_STATUS อยู่ในคลาส
+            <code>nha.process.utils.ProcessCancelAidandBuying</code> (ProcessCancelAidByCust / checkCustCodeBuying / processBuying) ซึ่งไม่ได้อ่านในเอกสารนี้.
+            ต้องยืนยันรายละเอียด INSERT/UPDATE/SAP กับทีมพัฒนา หากต้องการ migrate ครบ.</li>
+          <li><strong>การเขียน log ไฟล์ลงดิสก์</strong> — ระบบเดิมเขียน error log ลง <code>c:/temp/logErrorDM1I010_1/</code> (path Windows ฝั่ง server). ต้องกำหนดแนวทางใหม่ในระบบ Angular/Spring.</li>
+          <li><strong>คอลัมน์ proceedStatus / reasonDesc / closeFlag / contractNo / contractId</strong> — มาจาก LOV <code>houseNoSTDAndCustCode1Lov</code> (field NAME_DISPLAY/PROCEED_STATUS/REASON_DESC...)
+            ซึ่งคำนวณใน SQL ของ LOV (ไม่ได้อ่านในเอกสารนี้). ต้องยืนยันที่มา/นิยามของ proceedStatus กับ user.</li>
+          <li><strong>ปุ่ม "ประมวลผลติดตามทวงถาม"</strong> เปิดจอ DM1I011 (กระบวนการแยก) และมีหมายเหตุ "ลูกค้าหักผ่านธนาคารประมวลผลได้ วันที่ 21 ของเดือน" — ต้องยืนยันเงื่อนไขเวลานี้.</li>
+          <li><strong>ไม่มี role เฉพาะใน struts-config</strong> — สิทธิ add/edit/delete ใช้กรอบ FWStandard ตาม programID; ต้องยืนยัน role/permission matrix ของจอนี้กับ user.</li>
+          <li><strong>BUSINESS_PLACE (หน่วยงาน)</strong> — bpName มาจาก LOV businessPlaceLov; ตาราง BUSINESS_PLACE ไม่ได้อยู่ในชุด schema ที่ตรวจ (trust จาก LOV/query เดิม).</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>DM1I010frm.jsp, DM1I010_1frm.jsp, DM1I010Action.java (header)</td><td>หัวจอ + ปุ่ม</td></tr>
+        <tr><td>2 Actors</td><td>DM1I010.jsp / _1.jsp / _2.jsp (pageType), struts-config-dm.xml</td><td>FWStandard programID</td></tr>
+        <tr><td>3 Pre-conditions</td><td>DMQueryUtils.queryDM1I010_1HouseNoStd, fwProcess (DM1I010_1Action)</td><td>เงื่อนไขสัญญา/สถานะ</td></tr>
+        <tr><td>4 Field Spec</td><td>DM1I010frm.jsp, DM1I010_1frm.jsp, struts-config-dm.xml (form-bean), existing_schema.sql</td><td>field + DB cross-check</td></tr>
+        <tr><td>5 Business Rules</td><td>DM1I010_1Action.fwProcess, PrepareDM1I010_2Action, DMQueryUtils (checkProjectType/checkSubProjectType/queryDM1I010_1HouseNoStd/checkDmNotice*)</td><td>ตรรกะ server</td></tr>
+        <tr><td>6 Validation</td><td>DM1I010_1frm.jsp (validateForm/checkChangeValueLov*/openLovStHouse/showHouse), fwProcess</td><td>JS + server</td></tr>
+        <tr><td>7 Process Flow</td><td>struts-config-dm.xml (action mapping), Action ทั้งหมด</td><td>-</td></tr>
+        <tr><td>8 Diagrams</td><td>synthesized จาก Section 5/6/7</td><td>-</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Section 5 + 6</td><td>-</td></tr>
+        <tr><td>Appendix SQL</td><td>DMCtrlBean.getDM1I010BeanList, DMQueryUtils.queryHouseNoStd/queryDM1I010_1HouseNoStd/checkProjectType/checkSubProjectType/checkDmNoticeDM1I010/checkDmNoticeC08</td><td>verbatim SQL</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ด้านล่างถอดมา verbatim จาก <code>nhaEJB/.../DMCtrlBean.java</code> และ <code>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</code>
+      (จัดรูปแบบเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/JOIN/เงื่อนไข).</p>
+
+      <h3>A.1 getDM1I010BeanList — SELECT (สรุปสถานะการประมวลผลต่อโครงการ/เดือน)</h3>
+      <pre>select
+  A.PROJ_ID, B.PROJ_CODE, B.PROJ_NAME, A.DM_STATUS_CODE,
+  C.DM_STATUS_NAME, count(*) COUNT_ITEM, D.PROCESS_MMYYYY, D.PROCESS_DATE
+from CT_CONTRACT A, CL_PROJECT B, DM_STATUS C, DM_NOTICE D
+where 1=1
+  and A.BP_CODE='&lt;bpCode&gt;'      -- ถ้า bpCode ไม่ว่าง
+  and A.PROJ_ID='&lt;projId&gt;'      -- ถ้า projId ไม่ว่าง
+  and A.PROJ_ID=B.PROJ_ID
+  and A.CONTRACT_ID = D.CONTRACT_ID
+  and A.DM_STATUS_CODE = C.DM_STATUS_CODE
+group by A.PROJ_ID, B.PROJ_CODE, B.PROJ_NAME, A.DM_STATUS_CODE,
+  C.DM_STATUS_NAME, D.PROCESS_MMYYYY, D.PROCESS_DATE
+order by D.PROCESS_MMYYYY, D.PROCESS_DATE, A.PROJ_ID, B.PROJ_CODE, A.DM_STATUS_CODE</pre>
+      <p class="note">หมายเหตุ: ระบบเดิมต่อ string ค่า bpCode/projId เข้า SQL โดยตรง (ไม่ใช่ bind ?) — เมื่อ migrate ควรใช้ parameter binding. เงื่อนไข BP_CODE/PROJ_ID เป็น dynamic (เพิ่มเฉพาะเมื่อมีค่า).</p>
+
+      <h3>A.2 queryHouseNoStd — SELECT (popup DM1I010_2 แสดงเลขที่บ้าน)</h3>
+      <pre>select c.proj_code, c.proj_name, a.house_no_act, a.house_no_std
+FROM ct_contract a, dm_notice b, CL_PROJECT c
+where a.contract_id = b.contract_id
+  and a.proj_id = c.proj_id
+  AND c.proj_code = '&lt;projCode&gt;'              -- ถ้า projCode ไม่ว่าง
+  AND b.process_mmyyyy = '&lt;processDateMmYyyy&gt;' -- ถ้า processDateMmYyyy ไม่ว่าง
+  AND a.dm_status_code = '&lt;dmStatusCode&gt;'      -- ถ้า dmStatusCode ไม่ว่าง
+ORDER BY a.house_no_act</pre>
+      <p class="note">bind/concat: projCode, processDateMmYyyy, dmStatusCode ส่งมาจาก bean ของแถวที่คลิก (projCode, yearMonth, statusCode). ระบบเดิม concat ค่าเข้า SQL โดยตรง.</p>
+
+      <h3>A.3 queryDM1I010_1HouseNoStd — SELECT (รายการบ้านที่ต้องริบ debtTable)</h3>
+      <pre>select t1.CONTRACT_ID, t1.CUST_CODE, t1.HOUSE_NO_STD,
+  t1.CUST_FIRST_NAME1 ||'  '|| t1.CUST_LAST_NAME1 cust_name,
+  (t2.CURRENT_TERM - t2.START_TERM + 1) pending_term
+from ct_contract t1, dm_notice t2
+where t1.CT_STATUS_CODE in ('A01','A03','A05')
+  and t1.DM_STATUS_CODE = 'C01'
+  and t1.CONTRACT_TYPE_CODE = '10'
+  and t1.CUST_CODE like '01%'
+  and t1.CONTRACT_ID = t2.CONTRACT_ID
+  and t2.PROCESS_DATE = (select max(t3.PROCESS_DATE) from dm_notice t3
+       where t2.CONTRACT_ID = t1.CONTRACT_ID)
+  and t1.BP_CODE = ?     -- ถ้า bpCode ไม่ว่าง
+  and t1.PROJ_ID = ?     -- ถ้า projId ไม่ว่าง
+  and t1.MODEL_ID = ?    -- ถ้า modelId ไม่ว่าง
+order by t1.HOUSE_NO_STD</pre>
+      <p class="note">bind params (ตามลำดับที่เพิ่ม): ? 1 -&gt; bpCode (ถ้ามี), ? 2 -&gt; projId (ถ้ามี), ? 3 -&gt; modelId (ถ้ามี).</p>
+
+      <h3>A.4 checkProjectType — SELECT (ประเภทโครงการ)</h3>
+      <pre>select PROJ_TYPE from CL_PROJECT where PROJ_ID = ?</pre>
+      <p class="note">bind: ? 1 -&gt; projId. ใช้ตัดสินเส้นทางเอื้ออาทร (PROJ_TYPE='01').</p>
+
+      <h3>A.5 checkSubProjectType — SELECT (ประเภทย่อยโครงการ)</h3>
+      <pre>select SUB_PROJ_TYPE from CL_PROJECT where PROJ_ID = ?</pre>
+      <p class="note">bind: ? 1 -&gt; projId. ใช้ตัดสินเส้นทาง (SUB_PROJ_TYPE in '02','03','04').</p>
+
+      <h3>A.6 checkDmNoticeDM1I010 — SELECT (กันการ insert ซ้ำใน DM_NOTICE)</h3>
+      <pre>select contract_id from dm_notice
+where contract_id = ?
+  and process_mmyyyy = ?</pre>
+      <p class="note">bind: ? 1 -&gt; contractId, ? 2 -&gt; processMonth. true = เคย insert แล้ว (กัน unique constraint จาก Autoprocess).</p>
+
+      <h3>A.7 checkDmNoticeC08 — SELECT (ตรวจสถานะ C08 ใน DM_NOTICE_STATUS)</h3>
+      <pre>select contract_id from dm_notice_status
+where contract_id = ?
+  and process_mmyyyy = ?
+  and dm_status_code = 'C08'</pre>
+      <p class="note">bind: ? 1 -&gt; contractId, ? 2 -&gt; processMonth. true = dm_status_code = 'C08'.</p>
+
+      <h3>A.8 checkCaseBuying — SELECT (ตรวจกรณีจะซื้อจะขาย)</h3>
+      <pre>select contract_id, cust_code, contract_type_code from ct_contract
+where cust_code like '02%'
+  and contract_type_code = '10'
+  and contract_id = ?</pre>
+      <p class="note">bind: ? 1 -&gt; contractId. true = เป็นโครงการจะซื้อจะขาย (cust_code ขึ้นต้น '02', contract_type_code='10').</p>
+
+      <div class="doc-footer">
+        DM1I010 — ประมวลผลริบเงินมัดจำ · SA Document · Version 1.0 · 20/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

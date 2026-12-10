@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NP2P010 - ประมวลผลสถิติหนี้ค้างชำระ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลสถิติหนี้ค้างชำระ</h1>
+      <p class="refid">Ref ID: NP2P010 &nbsp;|&nbsp; Module: NP</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0 -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>NP2P010</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลสถิติหนี้ค้างชำระ</td></tr>
+        <tr><td>Module</td><td>NP (NPL / หนี้ค้างชำระ)</td></tr>
+        <tr><td>Program ID</td><td>NP2P010</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>23/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/np/NP2P010.jsp</li>
+        <li>nhaWEB/WebContent/nha/np/NP2P010Frm.jsp</li>
+        <li>nhaWEB/src/nha/np/action/NP2P010Action.java</li>
+        <li>nhaWEB/src/nha/np/action/PrepareNP2P010Action.java</li>
+        <li>nhaWEB/src/nha/process/auto/AutoProcessNplStatUtils.java</li>
+        <li>nhaWEB/src/nha/process/utils/AbstractProcessNplStatUtils.java</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-npl.xml (lines 629–651, 2163–2169)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 -->
+      <h2 id="s1">1. Purpose</h2>
+      <p>
+        จอ NP2P010 ใช้สำหรับ <strong>ประมวลผลสถิติหนี้ค้างชำระ</strong> (จัดกลุ่มข้อมูลหนี้ค้างชำระ)
+        ประจำเดือนที่ผู้ใช้เลือก โดยดึงข้อมูลจากตาราง <code>NP_SAP</code> (Open Item จาก SAP)
+        แล้ว insert สรุปสถิติลงตาราง <code>NP_HOUSING_ARREARS</code> / <code>NP_HOUSING_ARREARS_DET</code>
+        (โครงการเคหะชุมชน) และ <code>NP_EUAAT_ARREARS</code> / <code>NP_EUAAT_ARREARS_DET</code>
+        (โครงการเอื้ออาทร)
+      </p>
+      <p>
+        จอนี้อยู่ใน flow การประมวลผลหนี้ค้างชำระประจำเดือน (Batch NPL Statistics) โดยปกติ
+        ระบบมี Auto batch (<code>AutoProcessNplStatUtils.process()</code>) ที่รันอัตโนมัติตามกำหนด
+        แต่จอนี้รองรับการ re-process เดือนย้อนหลังด้วยมือผ่าน UI
+      </p>
+
+      <hr>
+      <!-- SECTION 2 -->
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td>เจ้าหน้าที่ระบบ / Admin NP</td>
+          <td>ประมวลผล (Process) ได้เพียงอย่างเดียว</td>
+          <td>Program ID: NP2P010 (pageType="u" — update class)</td>
+        </tr>
+      </table>
+      <p class="note">ไม่พบ role/group control ชัดเจนใน reference; ควรยืนยันกับทีม Security ว่า menu NP2P010 จำกัดกลุ่มผู้ใช้ใด</p>
+
+      <hr>
+      <!-- SECTION 3 -->
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีข้อมูลใน <code>NP_SAP</code> (Open Item ที่ดึงมาจาก SAP แล้ว) สำหรับเดือนที่ต้องการประมวลผล — หากไม่มีข้อมูล dropdown เดือนจะว่าง</li>
+        <li>ผู้ใช้ login และมีสิทธิ์เข้าถึง menu NP2P010</li>
+        <li>ระบบ backend สามารถเชื่อมต่อฐานข้อมูลได้ปกติ (ใช้ JDBC Connection โดยตรงผ่าน <code>ProcessUtils.getJDBCConnection()</code>)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 -->
+      <h2 id="s4">4. Field Specification</h2>
+      <p>จอนี้มีเพียงฟอร์มประมวลผล ไม่มี search/list table แยก</p>
+      <h3>4.1 ฟอร์มประมวลผล</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th>
+          <th>Field</th>
+          <th>DB Column</th>
+          <th>Type</th>
+          <th>MaxLen (form)</th>
+          <th>DB Size</th>
+          <th>Match?</th>
+          <th>Required</th>
+          <th>Source</th>
+          <th>Default</th>
+          <th>Add/Edit Editable</th>
+          <th>Display Conversion</th>
+          <th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>ประมวลผลสถิติหนี้ค้างชำระ ณ วันที่</td>
+          <td><code>curDate</code></td>
+          <td>—</td>
+          <td>text (readonly)</td>
+          <td>—</td>
+          <td>—</td>
+          <td>OK</td>
+          <td>—</td>
+          <td>System Date</td>
+          <td>วันที่ปัจจุบัน</td>
+          <td>Readonly เสมอ</td>
+          <td>SimpleDateFormat "d MMMMM yyyy" (th_TH) เช่น "23 มิถุนายน 2569"</td>
+          <td>แสดงในหัวจอ ไม่ใช้เป็น input</td>
+        </tr>
+        <tr>
+          <td>ประจำเดือน :</td>
+          <td><code>monthSelect</code></td>
+          <td>NP_SAP.KEY_YYYYMM</td>
+          <td>Select (dropdown)</td>
+          <td>—</td>
+          <td>VARCHAR2(6)</td>
+          <td>OK</td>
+          <td><span class="required">Yes</span></td>
+          <td>Query <code>NP_SAP</code></td>
+          <td>เดือนล่าสุด (index 0)</td>
+          <td>เลือกได้เสมอ</td>
+          <td>key=yyyymm, value=ชื่อเดือน+ปี (th_TH) เช่น "มิถุนายน 2569"</td>
+          <td>Populated จาก <code>sqlListKeyYyyymmNpSap</code>; แสดงเรียงจากใหม่ไปเก่า</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 ปุ่ม</h3>
+      <table>
+        <tr><th>ปุ่ม</th><th>Action</th><th>หมายเหตุ</th></tr>
+        <tr><td><strong>ประมวลผล</strong></td><td><code>clickProcess()</code> → <code>fwProcess</code></td><td>แสดง confirm dialog ก่อน</td></tr>
+        <tr><td><strong>ออก</strong></td><td><code>window.close()</code></td><td>ปิดหน้าต่าง</td></tr>
+        <tr><td><strong>ยกเลิก</strong></td><td><code>clickCancel()</code> → <code>fwCancel</code></td><td>reset form (โหลด dropdown ใหม่)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 5 -->
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>การโหลด dropdown เดือน</strong><br>
+      เมื่อเปิดจอ (<code>PrepareNP2P010Action.execute()</code> → <code>NP2P010Action.resetForm()</code>)
+      ระบบ query <code>NP_SAP</code> ด้วย SQL: <code>select distinct a.key_yyyymm from np_sap a order by a.key_yyyymm desc</code>
+      แล้วแปลงค่า yyyymm เป็นชื่อเดือนภาษาไทย (SimpleDateFormat "MMMMM yyyy" locale th_TH) เพื่อแสดงใน dropdown
+      ค่า default = ตัวแรกของ list (เดือนล่าสุด)
+      หากไม่มีข้อมูลใน NP_SAP dropdown จะว่าง</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>Confirmation dialog ก่อนประมวลผล</strong><br>
+      ฟังก์ชัน <code>clickProcess()</code> แสดง <code>confirm("ต้องการประมวลผลหรือไม่")</code>
+      หากผู้ใช้กด OK เท่านั้นจึง submit form ไปยัง <code>fwProcess</code>
+      หากกด Cancel จะไม่มีการส่งข้อมูล</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>ป้องกัน double-click (processWork counter)</strong><br>
+      ตัวแปร <code>processWork</code> เพิ่มค่าทุกครั้งที่กด ประมวลผล
+      หาก <code>processWork > 1</code> ระบบแสดง alert <code>"กรุณารอสักครู่... ระบบกำลังประมวลผล"</code>
+      และ return false ทันที — ไม่ส่ง form ซ้ำ (ป้องกัน concurrent process ของเดือนเดียวกัน)
+      (Source: <code>NP2P010Frm.jsp</code> function <code>checkProcess()</code>)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>Deep-dive: singleProcess2 — Clear ก่อน Insert</strong><br>
+      เมื่อ <code>NP2P010Action.fwProcess()</code> ได้รับ key (yyyymm) จาก monthSelect
+      จะเรียก <code>AutoProcessNplStatUtils.singleProcess2(key)</code> ซึ่งดำเนินการตามลำดับ:<br>
+      1. <code>clearArrears(con, keyDate)</code> — ลบข้อมูลเดิมของเดือนนั้นออกก่อน (delete 4 ตาราง)<br>
+      &nbsp;&nbsp;&nbsp;• DELETE <code>NP_HOUSING_ARREARS_DET</code> WHERE housing_yyyymm = yyyymm (via sub-select housing_serial)<br>
+      &nbsp;&nbsp;&nbsp;• DELETE <code>NP_HOUSING_ARREARS</code> WHERE housing_yyyymm = yyyymm<br>
+      &nbsp;&nbsp;&nbsp;• DELETE <code>NP_EUAAT_ARREARS_DET</code> WHERE euaat_yyyymm = yyyymm AND np_euaat_status NOT IN ('1','3')<br>
+      &nbsp;&nbsp;&nbsp;• DELETE <code>NP_EUAAT_ARREARS</code> WHERE euaat_yyyymm = yyyymm AND np_euaat_status NOT IN ('1','3')<br>
+      2. <code>process2(con, keyDate)</code> — insert ข้อมูลใหม่ (ดู BR-05, BR-06)<br>
+      3. <code>backupArrears(con, keyYyyymm)</code> — backup ข้อมูล (ดู BR-07)<br>
+      (Source: <code>AutoProcessNplStatUtils.singleProcess2()</code>, <code>AbstractProcessNplStatUtils.clearArrears()</code>)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>Deep-dive: process2 — Euaat (เอื้ออาทร) — nplFlag='A' เท่านั้น</strong><br>
+      <code>process2()</code> เรียก <code>queryInsertNpEuaatArrears()</code> ด้วย nplFlag='A' เพียงครั้งเดียว
+      (nplFlag 'S' และ 'F' ถูก comment out ในโค้ด — เอื้ออาทรไม่แยก S/F)<br>
+      Algorithm:<br>
+      1. <code>getProjOfEuaat(con, keyYyyymm, 'A')</code> — หา list project ที่มีหนี้ค้าง<br>
+      2. <code>getNpEuaatArrears(con, keyYyyymm, 'A')</code> — query master ที่มีอยู่แล้ว<br>
+      3. <code>getNpEuaatArrearsDet(con, keyYyyymm, 'A')</code> — query detail ที่มีอยู่แล้ว<br>
+      4. Loop project: หาก project ไม่มีใน master → สร้าง <code>NpArrearsMasBean</code> ใหม่ (sumamt=0, allCust=0)<br>
+      5. ได้ serial จาก sequence <code>NP_EUAAT_SEQ</code><br>
+      6. INSERT <code>NP_EUAAT_ARREARS</code> (master)<br>
+      7. Loop detail ที่ projId+status ตรงกัน → INSERT <code>NP_EUAAT_ARREARS_DET</code><br>
+      (Source: <code>AutoProcessNplStatUtils.queryInsertNpEuaatArrears()</code>)</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>Deep-dive: process2 — Housing (เคหะชุมชน) — nplFlag A/S/F</strong><br>
+      <code>process2()</code> เรียก <code>queryInsertNpHousingArrears()</code> สามครั้ง: nplFlag='A', 'S', 'F'<br>
+      Algorithm เหมือน BR-05 แต่:<br>
+      • ใช้ sequence <code>NP_HOUSING_SEQ</code><br>
+      • INSERT <code>NP_HOUSING_ARREARS</code> และ <code>NP_HOUSING_ARREARS_DET</code><br>
+      • หาก project ไม่อยู่ใน master → query <code>getHousingRemainDebt()</code> เพื่อหายอดหนี้คงเหลือ<br>
+      • เงื่อนไข match detail: ใช้ <code>projId</code> + <code>contractTypeCode</code> (ไม่ใช่ status เหมือน euaat)<br>
+      (Source: <code>AutoProcessNplStatUtils.queryInsertNpHousingArrears()</code>)</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>Deep-dive: backupArrears — conditional backup</strong><br>
+      หลัง process2 เสร็จ เรียก <code>backupArrears(con, keyYyyymm)</code><br>
+      ระบบ query <code>select arrears_ctrl from np_npl_control</code><br>
+      หาก <code>arrears_ctrl = '1'</code> เท่านั้น จึงทำ backup:<br>
+      • UPDATE <code>NP_HOUSING_ARREARS</code> SET housing_bck_remaindebt = housing_remaindebt, housing_bck_allamt = housing_allamt WHERE housing_yyyymm = ?<br>
+      • UPDATE <code>NP_HOUSING_ARREARS</code> SET housing_remaindebt = housing_lastremaindebt, housing_allamt = housing_thisamt WHERE housing_yyyymm = ?<br>
+      • UPDATE <code>NP_EUAAT_ARREARS</code> SET euaat_bck_remaindebt = euaat_remaindebt, euaat_bck_allamt = euaat_allamt WHERE euaat_yyyymm = ?<br>
+      • UPDATE <code>NP_EUAAT_ARREARS</code> SET euaat_remaindebt = euaat_lastremaindebt, euaat_allamt = euaat_thisamt WHERE euaat_yyyymm = ?<br>
+      หาก <code>arrears_ctrl</code> ≠ '1' จะข้ามขั้นตอน backup ทั้งหมด<br>
+      (Source: <code>AbstractProcessNplStatUtils.backupArrears()</code>)</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ข้อความแจ้งผลสำเร็จ</strong><br>
+      หลังประมวลผลสำเร็จ <code>fwProcess</code> เรียก <code>alertMessage(request, "ประมวลผลจัดกลุ่มข้อมูลหนี้ค้างชำระ เดือน" + value + " เรียบร้อย")</code>
+      โดย <code>value</code> = ชื่อเดือน+ปีภาษาไทย ที่ผู้ใช้เลือก
+      (Source: <code>NP2P010Action.fwProcess()</code>)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>ปุ่มยกเลิก — reset form</strong><br>
+      <code>fwCancel</code> เรียก <code>NP2P010Action.resetForm(form)</code> ซึ่ง clear form แล้วโหลด dropdown ใหม่
+      (เหมือนกับ PrepareNP2P010Action)
+      (Source: <code>NP2P010Action.fwCancel()</code>)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>UI Control — จอเปิดด้วย popupwait dialog</strong><br>
+      ขณะประมวลผล ระบบเปิด <code>showModelessDialog("popupwait.html")</code> เพื่อแสดง loading dialog
+      ป้องกันผู้ใช้กดซ้ำระหว่างรอผล
+      (Source: <code>NP2P010Frm.jsp</code> function <code>clickProcess()</code>)</p>
+
+      <hr>
+      <!-- SECTION 6 -->
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>ทั้งหมด (double-click)</td>
+          <td>กด ประมวลผล ซ้ำในขณะที่กำลัง process อยู่ (processWork &gt; 1)</td>
+          <td><code>กรุณารอสักครู่... ระบบกำลังประมวลผล</code></td>
+          <td>Client-side (<code>clickProcess()</code> → <code>checkProcess()</code>)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>ประจำเดือน</td>
+          <td>ผู้ใช้กด ประมวลผล แต่ไม่ยืนยันใน confirm dialog</td>
+          <td>— (ไม่มี error message; ไม่ดำเนินการใดๆ)</td>
+          <td>Client-side (<code>clickProcess()</code> → <code>confirm()</code>)</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">ไม่พบ server-side validation ใน <code>NP2P010Action.fwProcess()</code> นอกจากการ catch Exception ใน singleProcess2</p>
+
+      <hr>
+      <!-- SECTION 7 -->
+      <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักของจอนี้มีขั้นตอนดังนี้:</p>
+      <ol>
+        <li><strong>เปิดจอ</strong> — PrepareNP2P010Action โหลด dropdown เดือนจาก NP_SAP (BR-01) และแสดงวันที่ปัจจุบัน</li>
+        <li><strong>เลือกเดือน</strong> — ผู้ใช้เลือกเดือนที่ต้องการประมวลผลจาก dropdown</li>
+        <li><strong>กดประมวลผล</strong> — แสดง confirmation dialog (BR-02); ตรวจสอบ double-click (BR-03, VR-01)</li>
+        <li><strong>ยืนยัน</strong> — submit fwProcess; เปิด popupwait dialog (BR-10)</li>
+        <li><strong>clearArrears</strong> — ลบข้อมูลสถิติเดิมของเดือนนั้น (BR-04)</li>
+        <li><strong>process2</strong> — insert สถิติใหม่: Euaat (BR-05) และ Housing A/S/F (BR-06)</li>
+        <li><strong>backupArrears</strong> — backup ตามค่า arrears_ctrl (BR-07)</li>
+        <li><strong>แสดงผล</strong> — alertMessage สำเร็จ (BR-08); reload หน้าจอ</li>
+      </ol>
+      <p>ดูรายละเอียดใน Diagrams (Section 8)</p>
+
+      <hr>
+      <!-- SECTION 8 -->
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="480" height="720" viewBox="0 0 480 720"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M240,70 L240,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M240,165 L240,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M240,260 L240,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M240,355 L240,395" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M350,430 L370,430" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="330" y="418" width="40" height="14" fill="#fff" opacity="0.8"/>
+          <text x="350" y="428" text-anchor="middle" font-size="10" fill="#666">ไม่ยืนยัน</text>
+          <path d="M240,465 L240,510" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="195" y="480" width="50" height="14" fill="#fff" opacity="0.8"/>
+          <text x="220" y="490" text-anchor="middle" font-size="10" fill="#666">ยืนยัน OK</text>
+          <path d="M240,560 L240,605" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="140" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="240" y="45" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1f2d3d">เริ่ม</text>
+          <rect x="140" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="240" y="140" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">เปิดจอ NP2P010</text>
+          <polygon points="140,235 240,210 340,235 240,260" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="240" y="235" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1f2d3d">โหลดเดือน (BR-01)</text>
+          <rect x="140" y="305" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="240" y="325" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ผู้ใช้เลือกเดือน</text>
+          <text x="240" y="343" text-anchor="middle" font-size="10" fill="#555">แล้วกด ประมวลผล</text>
+          <polygon points="130,430 240,395 350,430 240,465" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="240" y="425" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1f2d3d">ต้องการประมวลผล?</text>
+          <text x="240" y="443" text-anchor="middle" font-size="10" fill="#555">(BR-02, BR-03)</text>
+          <rect x="370" y="405" width="90" height="40" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="415" y="425" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1f2d3d">ยกเลิก/ออก</text>
+          <rect x="140" y="510" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="240" y="530" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1f2d3d">clearArrears (BR-04)</text>
+          <text x="240" y="548" text-anchor="middle" font-size="10" fill="#555">ลบข้อมูลเดิมของเดือนนั้น</text>
+          <rect x="140" y="605" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="240" y="622" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#1f2d3d">process2: Insert Euaat &amp; Housing</text>
+          <text x="240" y="640" text-anchor="middle" font-size="10" fill="#555">(BR-05, BR-06, BR-07)</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="460" height="480" viewBox="0 0 460 480"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M230,70 L230,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M350,150 L360,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="340" y="138" width="20" height="14" fill="#fff" opacity="0.8"/>
+          <text x="350" y="148" text-anchor="middle" font-size="10" fill="#666">Yes</text>
+          <path d="M230,185 L230,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="205" y="200" width="25" height="14" fill="#fff" opacity="0.8"/>
+          <text x="218" y="210" text-anchor="middle" font-size="10" fill="#666">No</text>
+          <path d="M350,265 L360,265" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="340" y="253" width="20" height="14" fill="#fff" opacity="0.8"/>
+          <text x="350" y="263" text-anchor="middle" font-size="10" fill="#666">ไม่</text>
+          <path d="M230,300 L230,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="205" y="318" width="25" height="14" fill="#fff" opacity="0.8"/>
+          <text x="218" y="328" text-anchor="middle" font-size="10" fill="#666">OK</text>
+          <path d="M230,400 L230,430" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="130" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="230" y="45" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1f2d3d">กด ประมวลผล</text>
+          <polygon points="110,150 230,115 350,150 230,185" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="230" y="142" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1f2d3d">processWork &gt; 1?</text>
+          <text x="230" y="160" text-anchor="middle" font-size="10" fill="#555">(VR-01, BR-03)</text>
+          <rect x="360" y="128" width="90" height="44" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="405" y="143" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#1f2d3d">alert: กรุณารอสักครู่...</text>
+          <text x="405" y="160" text-anchor="middle" font-size="9" fill="#555">ระบบกำลังประมวลผล</text>
+          <polygon points="110,265 230,230 350,265 230,300" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="230" y="258" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1f2d3d">ต้องการประมวลผล?</text>
+          <text x="230" y="276" text-anchor="middle" font-size="10" fill="#555">(VR-02, BR-02)</text>
+          <rect x="360" y="245" width="90" height="40" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="405" y="265" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1f2d3d">ยกเลิก</text>
+          <rect x="130" y="350" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="230" y="370" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1f2d3d">ดำเนินการประมวลผล</text>
+          <text x="230" y="388" text-anchor="middle" font-size="10" fill="#555">(BR-04..BR-07)</text>
+          <rect x="130" y="430" width="200" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="230" y="450" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">แสดงข้อความสำเร็จ</text>
+        </svg>
+      </div>
+
+      <h3>8.3 User–System Sequence</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="700" height="560" viewBox="0 0 700 560"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSR" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#999"/>
+            </marker>
+          </defs>
+          <rect x="30" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="90" y="40" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">ผู้ใช้ (User)</text>
+          <rect x="240" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="310" y="40" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">หน้าจอ (NP2P010)</text>
+          <rect x="470" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="540" y="40" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1f2d3d">Backend / Service</text>
+          <line x1="90" y1="60" x2="90" y2="540" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="310" y1="60" x2="310" y2="540" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="540" y1="60" x2="540" y2="540" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+          <path d="M90,100 L305,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="200" y="93" text-anchor="middle" font-size="11" fill="#1f2d3d">1. เปิดจอ NP2P010</text>
+          <path d="M315,135 L535,135" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="425" y="128" text-anchor="middle" font-size="10" fill="#1f2d3d">2. getListKeyYyyymmNpSap() → SELECT KEY_YYYYMM FROM NP_SAP</text>
+          <path d="M535,168 L315,168" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <text x="425" y="161" text-anchor="middle" font-size="10" fill="#555">3. return list เดือน (yyyymm)</text>
+          <path d="M305,200 L95,200" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <text x="200" y="193" text-anchor="middle" font-size="11" fill="#555">4. แสดง dropdown เดือน + วันที่ปัจจุบัน</text>
+          <path d="M90,240 L305,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="200" y="233" text-anchor="middle" font-size="11" fill="#1f2d3d">5. เลือกเดือน + กด ประมวลผล</text>
+          <path d="M305,275 L95,275" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <text x="200" y="268" text-anchor="middle" font-size="10" fill="#555">6. confirm "ต้องการประมวลผลหรือไม่"</text>
+          <path d="M90,310 L305,310" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="200" y="303" text-anchor="middle" font-size="11" fill="#1f2d3d">7. OK (confirm)</text>
+          <path d="M315,345 L535,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="425" y="338" text-anchor="middle" font-size="11" fill="#1f2d3d">8. fwProcess(key=yyyymm)</text>
+          <rect x="490" y="360" width="100" height="60" rx="4" fill="#fff2cc" stroke="#d6b656" stroke-width="1"/>
+          <text x="540" y="375" text-anchor="middle" font-size="10" fill="#1f2d3d">clearArrears()</text>
+          <text x="540" y="392" text-anchor="middle" font-size="10" fill="#555">+ process2()</text>
+          <text x="540" y="408" text-anchor="middle" font-size="10" fill="#555">+ backupArrears()</text>
+          <path d="M535,432 L315,432" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <text x="425" y="425" text-anchor="middle" font-size="11" fill="#555">9. return success</text>
+          <path d="M305,468 L95,468" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <text x="200" y="461" text-anchor="middle" font-size="10" fill="#555">10. alertMessage "ประมวลผล...เดือน [value] เรียบร้อย" (BR-08)</text>
+        </svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 -->
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>TC-id</th>
+          <th>คำอธิบาย</th>
+          <th>Pre-condition</th>
+          <th>Steps</th>
+          <th>Expected result</th>
+          <th>ชนิด</th>
+          <th>Covers</th>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ประมวลผลสำเร็จ — เดือนที่มีข้อมูลใน NP_SAP</td>
+          <td>มีข้อมูลใน NP_SAP สำหรับเดือนที่เลือก</td>
+          <td>1. เปิดจอ NP2P010<br>2. เลือกเดือนจาก dropdown<br>3. กด ประมวลผล<br>4. กด OK ใน confirm dialog</td>
+          <td>แสดง alert "ประมวลผลจัดกลุ่มข้อมูลหนี้ค้างชำระ เดือน[ชื่อเดือน] เรียบร้อย"; มีข้อมูลใน NP_HOUSING_ARREARS และ NP_EUAAT_ARREARS สำหรับเดือนนั้น</td>
+          <td>Positive</td>
+          <td>BR-01, BR-02, BR-04, BR-05, BR-06, BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ยกเลิก confirm dialog — ไม่ประมวลผล</td>
+          <td>มีข้อมูลใน NP_SAP</td>
+          <td>1. เปิดจอ<br>2. เลือกเดือน<br>3. กด ประมวลผล<br>4. กด Cancel ใน confirm dialog</td>
+          <td>ไม่มีการ submit form; ข้อมูลในฐานข้อมูลไม่เปลี่ยนแปลง</td>
+          <td>Negative</td>
+          <td>BR-02, VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ป้องกัน double-click — VR-01</td>
+          <td>กำลังประมวลผลอยู่ (processWork = 1)</td>
+          <td>1. กด ประมวลผล ครั้งแรก<br>2. ก่อนประมวลผลเสร็จ กด ประมวลผล ครั้งที่ 2</td>
+          <td>แสดง alert "กรุณารอสักครู่... ระบบกำลังประมวลผล"; ไม่ submit ซ้ำ</td>
+          <td>Negative</td>
+          <td>VR-01, BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>dropdown ว่างเปล่าเมื่อ NP_SAP ไม่มีข้อมูล</td>
+          <td>NP_SAP ไม่มีข้อมูล (empty)</td>
+          <td>1. เปิดจอ NP2P010</td>
+          <td>dropdown ประจำเดือนว่าง; ไม่มีตัวเลือก</td>
+          <td>Negative</td>
+          <td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>ปุ่มยกเลิก — reset form</td>
+          <td>ผู้ใช้เลือกเดือนแล้ว</td>
+          <td>1. เลือกเดือนจาก dropdown<br>2. กด ยกเลิก</td>
+          <td>form ถูก reset; dropdown โหลดใหม่; วันที่ปัจจุบันอัปเดต</td>
+          <td>Positive</td>
+          <td>BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>ตรวจสอบ backupArrears เมื่อ arrears_ctrl = '1'</td>
+          <td>NP_NPL_CONTROL.arrears_ctrl = '1'</td>
+          <td>1. ประมวลผลสำเร็จ<br>2. ตรวจสอบ NP_HOUSING_ARREARS.housing_bck_remaindebt</td>
+          <td>housing_bck_remaindebt ถูก update เป็นค่า housing_remaindebt ก่อน process</td>
+          <td>Positive</td>
+          <td>BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ตรวจสอบ backupArrears ไม่ทำงานเมื่อ arrears_ctrl ≠ '1'</td>
+          <td>NP_NPL_CONTROL.arrears_ctrl = '0' หรือ null</td>
+          <td>1. ประมวลผลสำเร็จ<br>2. ตรวจสอบ NP_HOUSING_ARREARS.housing_bck_remaindebt</td>
+          <td>housing_bck_remaindebt ไม่เปลี่ยนแปลง</td>
+          <td>Negative</td>
+          <td>BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>ตรวจสอบ clearArrears ก่อน insert ใหม่</td>
+          <td>มีข้อมูลเดิมใน NP_HOUSING_ARREARS สำหรับเดือนที่เลือก</td>
+          <td>1. ประมวลผลเดือนเดิมซ้ำ<br>2. ตรวจสอบ row count ใน NP_HOUSING_ARREARS</td>
+          <td>ข้อมูลเดิมถูกลบก่อน; ข้อมูลใหม่ถูก insert; ไม่มี duplicate</td>
+          <td>Positive</td>
+          <td>BR-04</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 -->
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>NP_NPL_CONTROL ไม่มี column ARREARS_CTRL ตาม schema ที่ให้</strong> — schema มี <code>ARREARS_CTRL VARCHAR2(1)</code> จริง (ยืนยันแล้วจาก existing_schema.sql บรรทัด NP_NPL_CONTROL); ไม่มี mismatch</li>
+          <li><strong>NP_EUAAT_ARREARS_DET: ไม่มี column HOUSING_SERIAL</strong> — ถูกต้องแล้ว; Euaat ใช้ EUAAT_SERIAL แยกกับ Housing ที่ใช้ HOUSING_SERIAL</li>
+          <li><strong>ตาราง NP_EUAAT_ARREARS — column NP_EUAAT_STATUS type:</strong> DB เป็น <code>NUMBER(2)</code> แต่ Java bean set ค่าเป็น String เช่น 'A' — ควรยืนยันว่า insert ค่า numeric หรือ string จริง (ดู INSERT SQL ใน Appendix A)</li>
+          <li><strong>Auto Process vs Manual Process:</strong> Auto batch (<code>AutoProcessNplStatUtils.process()</code>) รัน step1 (ดึง SAP) ก่อน แล้วจึง singleProcess2 — จอ NP2P010 ข้าม step1 ทำเฉพาะ singleProcess2 เท่านั้น ควรยืนยันว่า manual process ต้องมีข้อมูลใน NP_SAP พร้อมแล้วก่อนเสมอ</li>
+          <li><strong>บางเดือนประมวลผลไม่ผ่านเพราะสัญญาหาโครงการไม่เจอ (ORA-01400)</strong>
+<p>คิวรี <code>getProjOfEuaat</code> เชื่อมโครงการด้วย outer join สองชั้น:</p>
+<pre>ct1.proj_id = cl6.proj_id(+)                                  -- ชั้นใน
+LEFT OUTER JOIN v_cl_project cl6 ON (v.proj_code = cl6.proj_code)  -- ชั้นนอก</pre>
+<p>ถ้าสัญญามี <code>proj_id</code> ที่ไม่มีอยู่ใน <code>v_cl_project</code> ผลลัพธ์จะได้
+<code>proj_code</code> เป็น NULL แล้วต่อเนื่องให้ <code>ba_code</code> เป็น NULL ด้วย
+เมื่อนำไป insert ลง <code>NP_EUAAT_ARREARS.BA_CODE</code> ซึ่งเป็น NOT NULL จึงเกิด
+<code>ORA-01400</code> และ<strong>ล้มทั้ง batch</strong> (ทั้งกระบวนการอยู่ใน transaction เดียว จึง rollback หมด)</p>
+<p><strong>ผลตรวจจากฐานข้อมูลจริง — เดือน 200910:</strong> <code>getProjOfEuaat</code> คืน
+<strong>460 แถว</strong> ในนั้นมี <code>proj_code</code> และ <code>ba_code</code> เป็น NULL อยู่ <strong>1 แถว</strong>
+แถวเดียวนี้ทำให้ประมวลผลทั้งเดือนไม่ผ่าน</p>
+<p><strong>ไม่ใช่ปัญหาเฉพาะเดือนเดียว:</strong> ทดลองประมวลผลจริงผ่าน integration test ไปแล้ว 3 เดือน
+พบว่า <strong>ล้ม 2 เดือน</strong> — <code>200910</code> และ <code>201606</code> ต่างก็ได้ <code>ORA-01400</code>
+ที่ <code>insertEuaatArrearsMas</code> ส่วน <code>202501</code> ประมวลผลผ่าน
+แสดงว่าสัญญาที่หาโครงการไม่เจอกระจายอยู่ในหลายเดือน ไม่ใช่ข้อมูลเสียเฉพาะจุด</p>
+<p><strong>ข้อสังเกตเพิ่มเติม — การจัดการไม่สอดคล้องกันสองฝั่ง:</strong> ฝั่ง housing
+(<code>queryInsertNpHousingArrears</code>) ข้ามแถวที่ข้อมูลโครงการไม่ครบแล้วประมวลผลต่อ:</p>
+<pre>if (pc.getBaCode() == null || pc.getProjId() == null) {
+    log.warn("Skipping housing record - missing baCode or projId: ...");
+    continue;
+}</pre>
+<p>แต่ฝั่ง euaat (<code>queryInsertNpEuaatArrears</code>) <strong>ไม่มีการตรวจแบบเดียวกัน</strong>
+จึงล้มด้วย ORA-01400 ทั้ง batch ผลตรวจจาก log การรันจริงเดือน 202501 พบว่าฝั่ง housing
+ข้ามไปเพียง <strong>2 แถว</strong> แล้ว insert สำเร็จ <strong>6,454 แถว</strong>
+แสดงว่าแนวทาง "ข้ามแถวที่ข้อมูลไม่ครบ" ใช้งานได้จริงและกระทบข้อมูลน้อยมาก
+<strong>ควรทำให้ฝั่ง euaat สอดคล้องกัน</strong> ซึ่งจะแก้ปัญหา ORA-01400 ไปพร้อมกัน</p>
+<p><strong>ตรวจสอบกับระบบเดิมแล้ว:</strong> ระบบเดิมใช้
+<code>left outer join v_cl_project cl6 on (v.proj_code = cl6.proj_code)</code> เหมือนกัน
+และโค้ด insert ก็ไม่มีการตรวจ null ก่อนเช่นกัน (<code>AutoProcessNplStatUtils.queryInsertNpEuaatArrears</code>)
+จึง<strong>ไม่ใช่ข้อผิดพลาดจากการ migrate</strong> — ระบบเดิมก็จะล้มกับเดือนนี้เหมือนกัน</p>
+<p><strong>สิ่งที่ต้องให้ผู้ใช้ยืนยัน:</strong> เมื่อเจอสัญญาที่หาโครงการไม่เจอ ระบบควรทำอย่างไร —
+ข้ามแถวนั้นแล้วประมวลผลต่อ, ใส่ค่าแทน (เช่น <code>ALL</code> หรือรหัสเริ่มต้น),
+หรือคงพฤติกรรมเดิมคือหยุดทั้ง batch เพื่อให้ผู้ดูแลไปแก้ข้อมูลต้นทางก่อน
+พร้อมทั้งควรพิจารณาให้ข้อความแจ้งเตือนบอกได้ว่าเป็นสัญญาใดที่มีปัญหา แทนที่จะโชว์ ORA-01400 ดิบ ๆ</p></li>
+<li><strong>เงื่อนไขของขั้นลบกับขั้น backup ไม่ตรงกัน — รันเดือนเดิมซ้ำแล้วค่าเดิมหายถาวร</strong>
+<p>ขั้นตอน <code>clearArrears</code> กับ <code>backupArrears</code> ใช้เงื่อนไขต่างกัน:</p>
+<table>
+<tr><th>ขั้นตอน</th><th>เงื่อนไข (verbatim จากระบบเดิม)</th></tr>
+<tr><td><code>sqlDelEuaatArrears</code> (ลบ)</td><td><code>where euaat_yyyymm = ? and np_euaat_status not in ('1','3')</code></td></tr>
+<tr><td><code>sqlUpdateEuaatArrear1</code> / <code>2</code> (backup)</td><td><code>where euaat_yyyymm = ?</code> — <strong>ไม่มีเงื่อนไขสถานะ</strong></td></tr>
+</table>
+<p>แถวสถานะ <code>1</code> (กลุ่มลูกหนี้ค้างชำระที่อยู่ระหว่างผ่อนชำระเงินกู้กับธนาคาร) และ <code>3</code> (กลุ่มลูกหนี้ซื้อคืนจากธนาคาร)
+จึง<strong>รอดจากการลบ แต่ยังโดนอัปเดตจากขั้น backup</strong> ผลคือเมื่อประมวลผลเดือนเดิมซ้ำ:</p>
+<ul>
+<li>รอบแรก: <code>EUAAT_BCK_REMAINDEBT = ค่าที่คำนวณได้</code> จากนั้น <code>EUAAT_REMAINDEBT = EUAAT_LASTREMAINDEBT</code></li>
+<li>รอบสอง: <code>EUAAT_BCK_REMAINDEBT = EUAAT_REMAINDEBT</code> ซึ่งตอนนี้เป็นค่าของ <code>LASTREMAINDEBT</code> ไปแล้ว
+→ <strong>ค่าที่คำนวณได้จากรอบแรกหายถาวร</strong> โดยไม่มี error หรือ log เตือน</li>
+</ul>
+<p><strong>ผลตรวจจากฐานข้อมูลจริง (ณ วันที่จัดทำเอกสาร):</strong> มีแถวสถานะ 1/3 อยู่ <strong>11,897 แถว</strong>
+(สถานะ 1 = 11,888 แถว, สถานะ 3 = 9 แถว) แต่<strong>ยังไม่เกิดความเสียหาย</strong> เพราะ
+<code>EUAAT_BCK_REMAINDEBT</code> ยังเป็น NULL อยู่ 11,895 แถว แสดงว่าเดือนที่มีแถวเหล่านี้ยังไม่เคยถูกประมวลผลผ่านจอนี้
+(เดือนที่ประมวลผลแล้วคือ 202512 และ 202601 ซึ่งมีแต่แถวสถานะ 2)</p>
+<p><strong>ตรวจสอบกับระบบเดิมแล้ว:</strong> ความไม่สมมาตรนี้<strong>มีอยู่ในระบบเดิม</strong>
+(<code>AbstractProcessNplStatUtils</code> — <code>sqlDelEuaatArrears</code> มีเงื่อนไขสถานะ ส่วน
+<code>sqlUpdateEuaatArrear1/2</code> ไม่มี) ระบบใหม่ migrate มาตรงทุกตัวอักษร จึง<strong>ไม่ใช่ข้อผิดพลาดจากการ migrate</strong></p>
+<p><strong>สิ่งที่ต้องให้ผู้ใช้ยืนยัน</strong> — ตีความได้สองทาง:</p>
+<ol>
+<li><em>backup ผูกกับแถวที่เพิ่งคำนวณใหม่</em> → ควรเติม <code>AND NP_EUAAT_STATUS NOT IN ('1','3')</code> ให้ขั้น backup
+ให้ตรงกับขั้นลบ ผลพลอยได้คือประมวลผลซ้ำได้อย่างปลอดภัย</li>
+<li><em>backup เป็นการปิดงวดทั้งเดือน</em> → เงื่อนไขปัจจุบันถูกต้องแล้ว แต่แปลว่าระบบตั้งสมมติฐานว่า
+<strong>แต่ละเดือนประมวลผลเพียงครั้งเดียว</strong> ซึ่งควรระบุเป็นข้อกำหนดการใช้งานให้ชัด</li>
+</ol></li>
+<li><strong>ไม่มีปุ่มย้อนกลับในหน้าจอ — กลไกกู้คืนคือการประมวลผลซ้ำ</strong>
+<p>batch ทำงานแบบลบข้อมูลของเดือนนั้นทิ้งแล้วสร้างใหม่จากต้นทาง (<code>NP_SAP</code> และตารางสัญญา)
+การประมวลผลเดือนเดิมซ้ำจึงเป็นกลไกแก้ไขในตัว ไม่จำเป็นต้องมีปุ่ม undo
+ส่วนการกู้คืนระดับฐานข้อมูล (Oracle Flashback / restore จาก backup) เป็นงานของผู้ดูแลฐานข้อมูล
+<strong>แต่ต้องอ่านข้อก่อนหน้าประกอบ</strong> เพราะการประมวลผลซ้ำยังไม่ปลอดภัยกับแถวสถานะ 1/3</p></li>
+
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 -->
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0 Document Info</td><td>struts-config-npl.xml</td><td>programID, form-bean, action path</td></tr>
+        <tr><td>1 Purpose</td><td>NP2P010Frm.jsp, NP2P010Action.java</td><td>Title แสดงในหัวจอ, fwProcess logic</td></tr>
+        <tr><td>2 Actors</td><td>NP2P010.jsp (pageType="u")</td><td>pageType กำหนด class สิทธิ์</td></tr>
+        <tr><td>3 Pre-conditions</td><td>AbstractProcessNplStatUtils.java</td><td>sqlListKeyYyyymmNpSap</td></tr>
+        <tr><td>4 Field Spec</td><td>NP2P010Frm.jsp, struts-config-npl.xml</td><td>form-property, column[i].field, Select config</td></tr>
+        <tr><td>5 Business Rules</td><td>AutoProcessNplStatUtils.java, AbstractProcessNplStatUtils.java, NP2P010Action.java</td><td>singleProcess2, clearArrears, process2, backupArrears</td></tr>
+        <tr><td>6 Validation</td><td>NP2P010Frm.jsp</td><td>checkProcess(), clickProcess()</td></tr>
+        <tr><td>7 Process Flow</td><td>NP2P010Action.java, PrepareNP2P010Action.java</td><td>fwProcess, fwCancel, resetForm</td></tr>
+        <tr><td>8 Diagrams</td><td>สังเคราะห์จาก Sections 5+6</td><td>—</td></tr>
+        <tr><td>9 Test Scenarios</td><td>สังเคราะห์จาก BR-/VR-</td><td>—</td></tr>
+        <tr><td>A Appendix SQL</td><td>AbstractProcessNplStatUtils.java</td><td>SQL strings verbatim จาก static fields</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX -->
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดมาจาก <code>nhaWEB/src/nha/process/utils/AbstractProcessNplStatUtils.java</code>
+      และ <code>nhaWEB/src/nha/process/auto/AutoProcessNplStatUtils.java</code> แบบ verbatim
+      เพื่อใช้เป็นอ้างอิงในการ implement MyBatis mapper ระบบใหม่</p>
+
+      <h3>A.1 getListKeyYyyymmNpSap — SELECT (ดึงรายการเดือนที่มีข้อมูลใน NP_SAP)</h3>
+      <pre>select distinct a.key_yyyymm
+from   np_sap a
+order  by a.key_yyyymm desc</pre>
+      <p class="note">Bind parameters: ไม่มี | ใช้ใน: resetForm() เพื่อโหลด dropdown เดือน</p>
+
+      <h3>A.2 clearArrears (1) — DELETE NP_HOUSING_ARREARS_DET</h3>
+      <pre>delete from np_housing_arrears_det
+where  housing_serial in (
+    select housing_serial
+    from   np_housing_arrears
+    where  housing_yyyymm = ?           -- ? 1: keyYyyymm (6 หลัก)
+)</pre>
+      <p class="note">Bind: ?1 = keyYyyymm (yyyymm) | ใช้ใน: clearArrears()</p>
+
+      <h3>A.3 clearArrears (2) — DELETE NP_HOUSING_ARREARS</h3>
+      <pre>delete from np_housing_arrears
+where  housing_yyyymm = ?               -- ? 1: keyYyyymm</pre>
+      <p class="note">Bind: ?1 = keyYyyymm | ใช้ใน: clearArrears()</p>
+
+      <h3>A.4 clearArrears (3) — DELETE NP_EUAAT_ARREARS_DET</h3>
+      <pre>delete from np_euaat_arrears_det
+where  euaat_serial in (
+    select euaat_serial
+    from   np_euaat_arrears
+    where  euaat_yyyymm = ?             -- ? 1: keyYyyymm
+    and    np_euaat_status not in ('1','3')
+)</pre>
+      <p class="note">Bind: ?1 = keyYyyymm | หมายเหตุ: ไม่ลบ status '1' และ '3' | ใช้ใน: clearArrears()</p>
+
+      <h3>A.5 clearArrears (4) — DELETE NP_EUAAT_ARREARS</h3>
+      <pre>delete from np_euaat_arrears
+where  euaat_yyyymm = ?                 -- ? 1: keyYyyymm
+and    np_euaat_status not in ('1','3')</pre>
+      <p class="note">Bind: ?1 = keyYyyymm | ใช้ใน: clearArrears()</p>
+
+      <h3>A.6 insertNpHousingArrearsMas — INSERT NP_HOUSING_ARREARS (master)</h3>
+      <pre>INSERT INTO NP_HOUSING_ARREARS (
+    HOUSING_SERIAL, BA_CODE, HOUSING_YYYYMM,
+    CONTRACT_TYPE_CODE1, HOUSING_SUMAMT, USER_ID,
+    LAST_DATE, NPL_FLAG, HOUSING_REMAINDEBT,
+    BP_CODE, PROJ_ID, HOUSING_ALLCUST,
+    HOUSING_ALLAMT, CLOSE_STATUS, PROJ_CODE,
+    HOUSING_LASTREMAINDEBT, HOUSING_THISAMT,
+    HOUSING_BCK_REMAINDEBT, HOUSING_BCK_ALLAMT
+) VALUES (
+    ?,  -- ?1  HOUSING_SERIAL (from NP_HOUSING_SEQ)
+    ?,  -- ?2  BA_CODE
+    ?,  -- ?3  HOUSING_YYYYMM (keyYyyymm)
+    ?,  -- ?4  CONTRACT_TYPE_CODE1 (status)
+    ?,  -- ?5  HOUSING_SUMAMT
+    ?,  -- ?6  USER_ID
+    ?,  -- ?7  LAST_DATE (Timestamp)
+    ?,  -- ?8  NPL_FLAG ('A'|'S'|'F')
+    ?,  -- ?9  HOUSING_REMAINDEBT
+    ?,  -- ?10 BP_CODE
+    ?,  -- ?11 PROJ_ID
+    ?,  -- ?12 HOUSING_ALLCUST
+    ?,  -- ?13 HOUSING_ALLAMT
+    ?,  -- ?14 CLOSE_STATUS
+    ?,  -- ?15 PROJ_CODE
+    ?,  -- ?16 HOUSING_LASTREMAINDEBT
+    ?,  -- ?17 HOUSING_THISAMT
+    ?,  -- ?18 HOUSING_BCK_REMAINDEBT
+    ?   -- ?19 HOUSING_BCK_ALLAMT
+)</pre>
+      <p class="note">ใช้ใน: insertNpHousingArrearsMas() (AbstractProcessNplStatUtils)</p>
+
+      <h3>A.7 insertNpEuaatArrearsMas — INSERT NP_EUAAT_ARREARS (master)</h3>
+      <pre>INSERT INTO NP_EUAAT_ARREARS (
+    EUAAT_SERIAL, BA_CODE, EUAAT_YYYYMM,
+    NP_EUAAT_STATUS, EUAAT_SUMAMT, USER_ID,
+    LAST_DATE, NPL_FLAG, EUAAT_REMAINDEBT,
+    BP_CODE, PROJ_ID, EUAAT_ALLCUST,
+    EUAAT_ALLAMT, CLOSE_STATUS, PROJ_CODE,
+    EUAAT_LASTREMAINDEBT, EUAAT_THISAMT,
+    EUAAT_BCK_REMAINDEBT, EUAAT_BCK_ALLAMT
+) VALUES (
+    ?,  -- ?1  EUAAT_SERIAL (from NP_EUAAT_SEQ)
+    ?,  -- ?2  BA_CODE
+    ?,  -- ?3  EUAAT_YYYYMM
+    ?,  -- ?4  NP_EUAAT_STATUS
+    ?,  -- ?5  EUAAT_SUMAMT
+    ?,  -- ?6  USER_ID (hardcoded 'AutoStat')
+    ?,  -- ?7  LAST_DATE
+    ?,  -- ?8  NPL_FLAG (always 'A' for Euaat)
+    ?,  -- ?9  EUAAT_REMAINDEBT
+    ?,  -- ?10 BP_CODE
+    ?,  -- ?11 PROJ_ID
+    ?,  -- ?12 EUAAT_ALLCUST
+    ?,  -- ?13 EUAAT_ALLAMT
+    ?,  -- ?14 CLOSE_STATUS
+    ?,  -- ?15 PROJ_CODE
+    ?,  -- ?16 EUAAT_LASTREMAINDEBT
+    ?,  -- ?17 EUAAT_THISAMT
+    ?,  -- ?18 EUAAT_BCK_REMAINDEBT
+    ?   -- ?19 EUAAT_BCK_ALLAMT
+)</pre>
+      <p class="note">ใช้ใน: insertNpEuaatArrearsMas() (AbstractProcessNplStatUtils)</p>
+
+      <h3>A.8 insertNpHousingArrearsDet — INSERT NP_HOUSING_ARREARS_DET</h3>
+      <pre>INSERT INTO NP_HOUSING_ARREARS_DET (
+    HOUSING_SERIAL, HOUSING_COND_NO, DM_STATUS_CODE,
+    HOUSING_SUMCUST, HOUSING_SUMARREARS, USER_ID,
+    LAST_DATE
+) VALUES (
+    ?,  -- ?1  HOUSING_SERIAL
+    ?,  -- ?2  HOUSING_COND_NO
+    ?,  -- ?3  DM_STATUS_CODE
+    ?,  -- ?4  HOUSING_SUMCUST
+    ?,  -- ?5  HOUSING_SUMARREARS
+    ?,  -- ?6  USER_ID
+    ?   -- ?7  LAST_DATE
+)</pre>
+      <p class="note">ใช้ใน: insertNpHousingArrearsDet() (AbstractProcessNplStatUtils)</p>
+
+      <h3>A.9 insertNpEuaatArrearsDet — INSERT NP_EUAAT_ARREARS_DET</h3>
+      <pre>INSERT INTO NP_EUAAT_ARREARS_DET (
+    EUAAT_SERIAL, EUAAT_COND_NO, EUAAT_SUMCUST,
+    EUAAT_SUMARREARS, EUAAT_SUMINTEREST, USER_ID,
+    LAST_DATE
+) VALUES (
+    ?,  -- ?1  EUAAT_SERIAL
+    ?,  -- ?2  EUAAT_COND_NO
+    ?,  -- ?3  EUAAT_SUMCUST
+    ?,  -- ?4  EUAAT_SUMARREARS
+    ?,  -- ?5  EUAAT_SUMINTEREST
+    ?,  -- ?6  USER_ID
+    ?   -- ?7  LAST_DATE
+)</pre>
+      <p class="note">ใช้ใน: insertNpEuaatArrearsDet() (AbstractProcessNplStatUtils)</p>
+
+      <h3>A.10 backupArrears — UPDATE NP_HOUSING_ARREARS (backup step 1)</h3>
+      <pre>update np_housing_arrears
+set    housing_bck_remaindebt = housing_remaindebt,
+       housing_bck_allamt = housing_allamt
+where  housing_yyyymm = ?               -- ?1: keyYyyymm</pre>
+      <p class="note">Bind: ?1 = keyYyyymm | เงื่อนไข: ทำเฉพาะ arrears_ctrl='1' | ใช้ใน: backupArrears()</p>
+
+      <h3>A.11 backupArrears — UPDATE NP_HOUSING_ARREARS (backup step 2)</h3>
+      <pre>update np_housing_arrears
+set    housing_remaindebt = housing_lastremaindebt,
+       housing_allamt = housing_thisamt
+where  housing_yyyymm = ?               -- ?1: keyYyyymm</pre>
+      <p class="note">Bind: ?1 = keyYyyymm | ใช้ใน: backupArrears()</p>
+
+      <h3>A.12 backupArrears — UPDATE NP_EUAAT_ARREARS (backup step 1)</h3>
+      <pre>update np_euaat_arrears
+set    euaat_bck_remaindebt = euaat_remaindebt,
+       euaat_bck_allamt = euaat_allamt
+where  euaat_yyyymm = ?                 -- ?1: keyYyyymm</pre>
+      <p class="note">Bind: ?1 = keyYyyymm | ใช้ใน: backupArrears()</p>
+
+      <h3>A.13 backupArrears — UPDATE NP_EUAAT_ARREARS (backup step 2)</h3>
+      <pre>update np_euaat_arrears
+set    euaat_remaindebt = euaat_lastremaindebt,
+       euaat_allamt = euaat_thisamt
+where  euaat_yyyymm = ?                 -- ?1: keyYyyymm</pre>
+      <p class="note">Bind: ?1 = keyYyyymm | ใช้ใน: backupArrears()</p>
+
+      <div class="doc-footer">
+        NP2P010 — ประมวลผลสถิติหนี้ค้างชำระ · SA Document · Version 1.0 · 23/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

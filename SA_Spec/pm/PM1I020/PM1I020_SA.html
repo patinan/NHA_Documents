@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM1I020 - เบิก-คืนใบเสร็จ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>เบิก-คืนใบเสร็จ</h1>
+      <p class="refid">Ref ID: PM1I020 &nbsp;|&nbsp; Module: PM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>PM1I020 (จอเบิก PM1I020_1 = หน้างาน, PM1I020_2 = ระบุราคา)</td></tr>
+        <tr><td>ชื่อจอ</td><td>เบิก-คืนใบเสร็จ (เพิ่มข้อมูลการเบิกใบเสร็จ)</td></tr>
+        <tr><td>Module</td><td>PM</td></tr>
+        <tr><td>Program ID</td><td>PM1I020 / PM1I020_1 / PM1I020_2</td></tr>
+        <tr><td>Version</td><td>1.1</td></tr>
+        <tr><td>วันที่</td><td>18/08/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>22/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+        <tr><td>1.1</td><td>18/08/2026</td><td>Conan</td><td>เจาะลึกฝั่งคูปอง (billType=2) เพิ่มเติม: ข้อความ backdate เฉพาะคูปอง (BR-09), การจัดการ concurrent-edit exception (BR-07), พบ copy-paste bug ใน PM1I020_2frm.jsp (label "ประเภทใบเสร็จ" โหมด update), เพิ่ม Appendix SQL ฝั่งคูปอง A.13–A.16 ที่ยังขาด (แก้ remark เดิมข้อ 6) — ไม่มีการเปลี่ยนเลข BR-/VR-/TC- เดิม</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/pm/PM1I020.jsp, PM1I020frm.jsp (จอค้นหา)</li>
+        <li>nhaWEB/WebContent/nha/pm/PM1I020_1frm.jsp (จอเบิกหน้างาน), PM1I020_2frm.jsp (จอเบิกระบุราคา)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-pm.xml (form-bean PM1I020Form / PM1I020_1Form / PM1I020_2Form, action mapping)</li>
+        <li>nhaWEB/src/nha/pm/action/PM1I020Action.java, PreparePM1I020Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/PM1I020_1Action.java, PreparePM1I020_1Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java, PMQueryUtils1.java</li>
+        <li>nhaEJB/ejbModule/nha/pm/session/PMCtrlBean.java</li>
+        <li>nhaWEB/src/nha/pm/action/PM1I020_2Action.java, PreparePM1I020_2Action.java (v1.1 — เจาะลึกฝั่งคูปอง)</li>
+        <li>nhaEJB/ejbModule/nha/pm/bean/PM1I020Bean.java, PM1I020_1PmBillTotalBean.java, PM1I020_1PmBillTranBean.java, PM1I020_2PmCouponTotalBean.java, PM1I020_2PmCouponTranBean.java (v1.1)</li>
+        <li>../nha-backend/db/existing_schema.sql</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>PM1I020</code> ใช้สำหรับงาน <strong>เบิก-คืนใบเสร็จ</strong> ของหน่วยควบคุมใบเสร็จ (การเคหะแห่งชาติ) โดยรองรับใบเสร็จ 2 ประเภท ตามเรดิโอ <strong>ประเภทใบเสร็จ</strong>:</p>
+      <ul>
+        <li><strong>หน้างาน (billType=1)</strong> — ใบเสร็จแบบลำดับเลขที่ ทำงานบนตาราง <code>PM_BILL_TOTAL</code> (คงเหลือ) และ <code>PM_BILL_TRAN</code> (รายการเบิก) ผ่านจอ <code>PM1I020_1</code></li>
+        <li><strong>ระบุราคา (billType=2)</strong> — คูปองที่มีราคาหน้า ทำงานบนตาราง <code>PM_COUPON_TOTAL</code> และ <code>PM_COUPON_TRAN</code> ผ่านจอ <code>PM1I020_2</code></li>
+      </ul>
+      <p>จอแรก (PM1I020) เป็นจอค้นหารายการที่เคยเบิก/คืน เมื่อกด <strong>เพิ่ม</strong> หรือคลิกแถว ระบบจะเปิดจอเบิก (PM1I020_1 หรือ _2) ซึ่งเป็นจอ master-detail แบบ 2 ตาราง (ตารางซ้าย = ใบเสร็จคงเหลือ, ตารางขวา = รายการที่เบิก) ให้ผู้ใช้ย้ายล็อตด้วยปุ่ม <code>&gt;</code> (เบิก) / <code>&lt;</code> (คืน) แล้วกด <strong>ตกลง</strong> เพื่อบันทึก
+      อยู่ใน flow งานบริหาร Stock ใบเสร็จ: รับใบเสร็จเข้า Stock (<code>PM_REG_DET</code>) → เบิกจ่ายให้หน่วยงาน (จอนี้) → นำไปใช้ออกใบเสร็จจริง</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>เป็นจอประเภท Update (<code>pageType="u"</code>, <code>pageProgram=1</code>) ใช้โดยเจ้าหน้าที่หน่วยควบคุมใบเสร็จ โค้ดอ้างอิงสิทธิ์ผู้ใช้ผ่าน <code>NhaUser</code> / <code>NhaOrg</code> (userID, org.bpCode, org.orgName) และล็อกการทำงานพร้อมกัน (ดู BR-10).</p>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่หน่วยควบคุมใบเสร็จ</td><td>ค้นหา / เพิ่ม (เบิก) / แก้ไข (คลิกแถว) / คืน</td><td>programID = <code>PM1I020</code>; ไม่มีปุ่มลบในจอ — การลบทำผ่าน logic เปรียบเทียบกับข้อมูลเดิม (ดู BR-07)</td></tr>
+      </table>
+      <p class="note">หมายเหตุ: struts-config ไม่ได้ระบุ role/permission ระดับเมนู — สิทธิ์ที่แท้จริงควบคุมนอกจอ (ดู Section 10)</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีข้อมูล Stock ใบเสร็จคงเหลือในตาราง <code>PM_BILL_TOTAL</code> (หน้างาน) หรือ <code>PM_COUPON_TOTAL</code> (ระบุราคา) จึงจะมีล็อตให้เบิก (โหลดเข้าตารางซ้ายด้วย <code>queryPM1I020_1Table1</code> / <code>queryPM1I020_2Table1</code>)</li>
+        <li>ผู้ใช้ต้องระบุ <strong>หน่วยงานผู้เบิก</strong> (bpCode/bpName จาก LOV businessPlaceLov → <code>CL_BUSINESS_PLACE</code>) และ <strong>ชื่อผู้เบิก</strong> ก่อนบันทึก (VR-02, VR-03)</li>
+        <li>การเบิก (จอ _1/_2) ต้องได้สิทธิ์ควบคุมการทำงานพร้อมกัน — ค่า config <code>PmTransferBillControl</code> ใน <code>INITIAL_PROGRAM_CONFIG</code> ต้องว่าง ('N') หรือหมดเวลา lock จึงจะจองสิทธิ์ให้ผู้ใช้รายนี้ได้ (ดู BR-10)</li>
+        <li>วันที่เบิกต้องไม่เป็นอนาคต (VR-05) และต้องไม่ย้อนหลังก่อนวันที่เบิกล่าสุดในระบบ (BR-09)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 จอค้นหา (PM1I020frm.jsp / PM1I020Form)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>วันที่เบิก :</td><td>sDate</td><td>PM_BILL_TRAN.TRAN_DATE</td><td>date</td><td>-</td><td>VARCHAR2(10)</td><td>OK</td><td>No</td><td>DatePicker</td><td>ว่าง</td><td>editable</td><td>เก็บ yyyyMMdd, แสดง dd/MM/yyyy (พ.ศ.)</td><td>ช่วงเริ่มต้น (between ใน WHERE)</td></tr>
+        <tr><td>ถึง :</td><td>eDate</td><td>PM_BILL_TRAN.TRAN_DATE</td><td>date</td><td>-</td><td>VARCHAR2(10)</td><td>OK</td><td>No</td><td>DatePicker</td><td>ว่าง</td><td>editable</td><td>เก็บ yyyyMMdd, แสดง dd/MM/yyyy (พ.ศ.)</td><td>ช่วงสิ้นสุด; ต้องระบุคู่กับ sDate (VR-01)</td></tr>
+        <tr><td>หน่วยงานผู้เบิก :</td><td>lbpCode</td><td>PM_BILL_TRAN.BP_CODE / CL_BUSINESS_PLACE.BP_CODE</td><td>lov (text+ปุ่ม)</td><td>8</td><td>VARCHAR2(5)</td><td><span class="mismatch">mismatch</span></td><td>No</td><td>LOV businessPlaceLov</td><td>ว่าง</td><td>editable</td><td>-</td><td>form maxlength=8 แต่ BP_CODE = 5; ใช้ <code>like '%'+lbpCode+'%'</code></td></tr>
+        <tr><td>(ชื่อหน่วยงาน)</td><td>lbpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>100</td><td>VARCHAR2(100)</td><td>OK</td><td>No</td><td>LOV (เติมอัตโนมัติ)</td><td>ว่าง</td><td>readonly</td><td>-</td><td>เติมจาก LOV</td></tr>
+        <tr><td>ชื่อผู้เบิก :</td><td>lActionName</td><td>PM_BILL_TRAN.ACTION_NAME</td><td>text</td><td>20</td><td>VARCHAR2(200)</td><td>OK</td><td>No</td><td>manual</td><td>ว่าง</td><td>editable</td><td>-</td><td>ใช้ <code>like '%'+lActionName+'%'</code></td></tr>
+        <tr><td>ประเภทใบเสร็จ (หน้างาน / ระบุราคา)</td><td>billType</td><td>PM_REG_DET.BILL_TYPE</td><td>radio</td><td>-</td><td>VARCHAR2(1)</td><td>OK</td><td>Yes</td><td>radio (1/2)</td><td>1</td><td>editable</td><td>1→หน้างาน, 2→ระบุราคา</td><td>onclick submitForm('refresh') สลับตารางผล</td></tr>
+        <tr><td>เลขที่ : / ถึง : (billType=1)</td><td>noStart / noEnd</td><td>PM_BILL_TRAN.NO_START / NO_END</td><td>text</td><td>12</td><td>VARCHAR2(20)</td><td>OK</td><td>No</td><td>manual</td><td>ว่าง</td><td>editable</td><td>-</td><td>ช่วงเลขที่ใบเสร็จ (between)</td></tr>
+        <tr><td>ราคา : (billType=2)</td><td>price</td><td>PM_COUPON_TRAN.PRICE</td><td>text (Double)</td><td>20</td><td>NUMBER(5,2)</td><td>OK</td><td>No</td><td>manual</td><td>ว่าง</td><td>editable</td><td>addCommas() เมื่อแสดง</td><td>เงื่อนไขราคาคูปอง</td></tr>
+        <tr><td>เล่มที่ : (billType=2)</td><td>bookStart / bookEnd</td><td>PM_COUPON_TRAN.BOOK_START / BOOK_END</td><td>text (Integer)</td><td>8</td><td>NUMBER</td><td>OK</td><td>No</td><td>manual</td><td>ว่าง</td><td>editable</td><td>-</td><td>ช่วงเล่มที่ (between)</td></tr>
+        <tr><td>เลขที่ : (billType=2)</td><td>noStart / noEnd</td><td>PM_COUPON_TRAN.NO_START / NO_END</td><td>text</td><td>8</td><td>VARCHAR2(20)</td><td>OK</td><td>No</td><td>manual</td><td>ว่าง</td><td>editable</td><td>-</td><td>ช่วงเลขที่ (between)</td></tr>
+      </table>
+      </div>
+
+      <h3>4.2 จอเบิก — หัวฟอร์ม (PM1I020_1frm.jsp / PM1I020_2frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>หน่วยงาน* :</td><td>bpCode</td><td>PM_BILL_TRAN.BP_CODE</td><td>text+lov</td><td>5</td><td>VARCHAR2(5)</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV businessPlaceLov</td><td>ว่าง</td><td>add: editable / update: readonly</td><td>-</td><td>onchange เรียก LOV</td></tr>
+        <tr><td>(ชื่อหน่วยงาน)</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>100</td><td>VARCHAR2(100)</td><td>OK</td><td>Yes</td><td>LOV</td><td>ว่าง</td><td>readonly</td><td>-</td><td>เติมจาก LOV</td></tr>
+        <tr><td>ชื่อ* :</td><td>actionName</td><td>PM_BILL_TRAN.ACTION_NAME (_1) / PM_COUPON_TRAN.ACTION_NAME (_2)</td><td>text+lov</td><td>100 (add) / 25 (update _2)</td><td>200 (_1) / 50 (_2)</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV Lov_Pm_Privilege</td><td>ว่าง</td><td>add: editable / update: readonly</td><td>-</td><td>ปุ่ม "ชื่อผู้เบิก" เปิด LOV (pm1i020_12Lov)</td></tr>
+        <tr><td>วันที่ :</td><td>tranDate</td><td>PM_BILL_TRAN.TRAN_DATE</td><td>date</td><td>-</td><td>VARCHAR2(10)</td><td>OK</td><td><span class="required">Yes</span></td><td>DatePicker</td><td>วันที่ปัจจุบัน</td><td>add: readonly (ตั้งเป็นวันนี้)</td><td>เก็บ yyyyMMdd, แสดง dd/MM/yyyy (พ.ศ.)</td><td>add mode: disabled+readonly ผ่าน onLoad()</td></tr>
+        <tr><td>วันที่ : (update)</td><td>tranDateD</td><td>PM_BILL_TRAN.TRAN_DATE</td><td>text (readonly)</td><td>10</td><td>VARCHAR2(10)</td><td>OK</td><td>Yes</td><td>โหลดจากแถวที่คลิก</td><td>-</td><td>readonly</td><td>-</td><td>update mode</td></tr>
+        <tr><td>ประเภทใบเสร็จ :</td><td>billType</td><td>-</td><td>text (readonly)</td><td>20</td><td>-</td><td>n/a</td><td>No</td><td>คงที่</td><td>"หน้างาน"(_1) / "ระบุราคา"(_2)</td><td>readonly</td><td>-</td><td>ค่าแสดงเท่านั้น; <strong>พบ copy-paste bug</strong> ใน <code>PM1I020_2frm.jsp</code> โหมด update — label แสดง literal "หน้างาน" ทั้งที่เป็นจอ "ระบุราคา" (ดู Section 10 ข้อ 6)</td></tr>
+        <tr><td>คงเหลือรวม :</td><td>totalAmount</td><td>(คำนวณ)</td><td>text (readonly)</td><td>20</td><td>-</td><td>n/a</td><td>No</td><td>คำนวณจากตารางซ้าย</td><td>0</td><td>readonly</td><td>addMyComma()</td><td>ผลรวม total ของตารางซ้าย</td></tr>
+        <tr><td>เบิกรวม :</td><td>totalDraw</td><td>(คำนวณ)</td><td>text (readonly)</td><td>20</td><td>-</td><td>n/a</td><td>No</td><td>คำนวณจากตารางขวา</td><td>0</td><td>readonly</td><td>addMyComma()</td><td>ผลรวม total ของตารางขวา</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 Table Columns (struts-config)</h3>
+      <p><strong>PM1I020_Table1</strong> (ผลค้นหา หน้างาน): วันที่ (tranDate) | หน่วยงาน (bpName) | ชื่อ (actionName) | เลขที่ - เลขที่ (noStartEnd)</p>
+      <p><strong>PM1I020_Table2</strong> (ผลค้นหา ระบุราคา): วันที่ (tranDate) | หน่วยงาน (bpName) | ชื่อ (actionName) | ราคา (priceString) | เล่มที่ - เล่มที่ (bookStartEnd) | เลขที่ - เลขที่ (noStartEnd) | [volumn ซ่อน]</p>
+      <p><strong>PM1I020_1_Table1</strong> (คงเหลือ หน้างาน): REG_ID (regId) | เลขที่ (noStartEnd) | จำนวน (totalString) | [noStart, noEnd, total ซ่อน]</p>
+      <p><strong>PM1I020_1_Table2</strong> (เบิก หน้างาน): REG_ID (regId) | เลขที่ (noStart) | ถึงเลขที่ (noEnd, แก้ไขได้) | จำนวน (total, แก้ไขได้) | [total, minTmp, maxTmp ซ่อน]</p>
+      <p><strong>PM1I020_2_Table1</strong> (คงเหลือ ระบุราคา): Lot ที่ (regId) | ราคา (priceString) | เลขที่ - เลขที่ (noStartEnd) | เล่มที่ - เล่มที่ (bookStartEnd) | จำนวนเล่ม (totalString) | [noStart, noEnd, bookStart, bookEnd ซ่อน]</p>
+      <p><strong>PM1I020_2_Table2</strong> (เบิก ระบุราคา): Lot ที่ (regId) | ราคา (priceString) | เลขที่ (noStart) | ถึงเลขที่ (noEnd) | เล่มที่ (bookStart) | ถึงเล่มที่ (bookEnd, แก้ไขได้) | จำนวนเล่ม (total, แก้ไขได้) | [total, minTmp, maxTmp ซ่อน]</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>เลือกประเภทใบเสร็จกำหนดตารางและตารางฐานข้อมูล</strong> — billType=1 (หน้างาน) ค้นหา/บันทึกบน <code>PM_BILL_TRAN</code>/<code>PM_BILL_TOTAL</code> ผ่านจอ PM1I020_1; billType=2 (ระบุราคา) บน <code>PM_COUPON_TRAN</code>/<code>PM_COUPON_TOTAL</code> ผ่าน PM1I020_2 (ที่ <code>PM1I020Action.fwQuery / executeTable1 / executeTable2</code>)</li>
+        <li><span class="tag tag-br">BR-02</span> <strong>ค้นหาเฉพาะรายการเบิกจริง</strong> — query ทั้งสองประเภทกรอง <code>DR_CR='CR'</code> และ <code>report_flag='Y'</code> เท่านั้น (<code>PMQueryUtils.queryPM1I020Table1 / queryPM1I020Table2</code>)</li>
+        <li><span class="tag tag-br">BR-03</span> <strong>เงื่อนไขช่วงค้นหาเป็นแบบ overlap</strong> — เมื่อระบุทั้ง noStart และ noEnd ระบบค้นหาแบบทับซ้อน: <code>NO_START between</code> หรือ <code>NO_END between</code> หรือ <code>noStart between NO_START and NO_END</code> (และทำนองเดียวกันกับ bookStart/bookEnd ของคูปอง)</li>
+        <li><span class="tag tag-br">BR-04</span> <strong>คำนวณยอดรวม</strong> — <code>totalAmount</code> = ผลรวม <code>total</code> ของทุกแถวตารางซ้าย (คงเหลือ), <code>totalDraw</code> = ผลรวม <code>total</code> ของทุกแถวตารางขวา (เบิก) คำนวณใหม่ทุกครั้งที่ย้ายล็อต (<code>PM1I020_1Action.calculate</code>)</li>
+        <li><span class="tag tag-br">BR-05</span> <strong>เบิก/คืน = ย้ายล็อตและรวม-ตัดช่วงเลขที่</strong> — ปุ่ม <code>&gt;</code> (tranRight) ย้ายล็อตที่ติ๊กจากตารางซ้ายไปขวา, ปุ่ม <code>&lt;</code> (tranLeft) ย้ายกลับ; ก่อนย้ายระบบเช็คว่าล็อตต่อเนื่องกันหรือไม่ (<code>isJoinLeft/isJoinRight</code>) ถ้าต่อกันจะรวมช่วงเลขที่ (<code>doJoinRL/doJoinLR</code>) โดยเทียบ regId เท่ากันและเลขท้ายต่อเนื่อง (start_ถัดไป = end_ก่อนหน้า+1)</li>
+        <li><span class="tag tag-br">BR-06</span> <strong>ตัดบางส่วนของล็อต (addRowCutTable / addRowCutTable2)</strong> — เมื่อผู้ใช้พิมพ์ "ถึงเลขที่" หรือ "จำนวน" ในตารางขวา ระบบจะตัดล็อตเป็นช่วงย่อย: คำนวณช่วงที่เหลือ ส่งกลับเข้าตารางซ้าย และ validate ไม่ให้เกินจำนวนใน Lot ("มีใบเสร็จใน Lot นี้เพียง N ใบ") — JS <code>onChangeSubmit1/2/3</code></li>
+        <li><span class="tag tag-br">BR-07</span> <strong>บันทึกเป็น I/U/Delete แบบเทียบกับ snapshot เดิม</strong> — ขณะเปิดจอ ระบบเก็บ snapshot ตารางลง session (<code>tmpCollectionPM1I020_1Total/Tran</code>); ตอนบันทึก (<code>PM1I020_1Action.save</code> → <code>checkDuplicate</code>) แต่ละแถว: ถ้า regId+seqNo ตรง snapshot → Update (<code>saveFlag='U'</code>), ถ้าไม่มี → Insert (<code>saveFlag='I'</code>); แถวที่อยู่ใน snapshot แต่ไม่อยู่ในตารางปัจจุบัน → Delete (<code>objDeleteTable1/2</code> + <code>deletePM1I020_1Table1/Table2</code>). ตอน Insert แถวขวาตั้ง <code>DISPLAY_FLAG='Y'</code>, <code>REPORT_FLAG='Y'</code>. หากมีผู้อื่นแก้ไข/ลบแถวเดียวกันไปก่อนระหว่างที่เปิดจอ (concurrent edit) การ Update จะโยน <code>RowWasUpdatedException</code> (framework error code <code>00009</code>) และการ Insert ที่ชนคีย์ซ้ำจะโยน <code>CreateException</code> (framework error code <code>00010</code>) — ทั้งสองกรณีข้อความที่แสดงมาจาก framework message-code lookup ไม่ใช่ literal Thai ใน Action นี้โดยตรง</li>
+        <li><span class="tag tag-br">BR-08</span> <strong>ห้ามแก้ไขล็อตที่ใช้ใบเสร็จไปแล้วบางส่วน</strong> — เมื่อคลิกแถวเพื่อแก้ไข (หน้างาน) ระบบ query <code>PM_BILL</code> ด้วยช่วง billNo (<code>queryPM1I020PmBill</code>) ถ้ามี billNo อยู่ระหว่าง noStart..noEnd → แสดง <em>"ไม่สามารถทำการแก้ไขได้ เนื่องจากใบเสร็จมีการใช้งานไปแล้วบางส่วน"</em> และกลับจอค้นหา (PM1I020Action.executeTable1 / clickRow1); สำหรับคูปอง ใช้ <code>queryPM1I020CouponUsed</code> บน <code>PM_COUPON_USE</code> ตามช่วง bookStart..bookEnd + price</li>
+        <li><span class="tag tag-br">BR-09</span> <strong>ห้ามเบิกย้อนหลังก่อนวันที่เบิกล่าสุด</strong> — ก่อนบันทึก ระบบเรียก <code>queryPM1I020VerifiedDate(transferDate, billType)</code> หา <code>max(tran_date)</code> จาก <code>pm_bill_tran</code> (เงื่อนไข <code>decode(dr_cr,'CR','Y','N')=report_flag</code> และ <code>no_start like '00%' and length=12</code> สำหรับหน้างาน) ถ้า transferDate &lt; max → แสดง <em>"ไม่สามารถเบิกใบเสร็จย้อนหลังได้ กรุณาตรวจสอบวันที่ในการเบิกอีกครั้ง"</em> (หน้างาน billType=1); ฝั่งคูปอง (billType=2) ใช้เงื่อนไขเดียวกันบน <code>pm_coupon_tran</code> (ไม่มี filter <code>no_start like '00%'</code>) แต่ข้อความต่างกัน: <em>"ไม่สามารถเบิกคูปองย้อนหลังได้ กรุณาตรวจสอบวันที่ในการเบิกอีกครั้ง"</em></li>
+        <li><span class="tag tag-br">BR-10</span> <strong>ควบคุมการทำงานพร้อมกัน (single-user lock)</strong> — ใช้ค่า config <code>PmTransferBillControl</code> ใน <code>INITIAL_PROGRAM_CONFIG</code> เก็บ "timestamp;IP;userID;userName;bpCode;bpName". เปิดจอเบิก: ถ้าค่าเป็น 'N' หรือ lock หมดเวลา (<code>qryVerifyLastTimeControlBillTransfer</code> เทียบกับ <code>PmTransferBillControlTime</code>) → จองสิทธิ์ให้ผู้ใช้รายนี้ (<code>updateBillTransferControl</code>); ถ้ายังมีผู้อื่นถือสิทธิ์ → แสดง <em>"กำลังมีผู้ใช้งานโปรแกรม การเบิกและคืนใบเสร็จ\nดังนั้น ในเวลานี้ท่านจะไม่สามารถกระทำการโยกย้ายข้อมูลใดๆได้"</em> และปิด checkColumn. ก่อนเขียน DB จริงตอนกด "ตกลง" ระบบ re-verify ซ้ำอีกครั้งว่า IP+userID ที่ถือ lock ยังตรงกับ session ปัจจุบันหรือไม่ — ถ้าไม่ตรง (เช่น session เปิดค้างนานจน timeout แล้วมีคนอื่นจองสิทธิ์ไปก่อนกดตกลง) จะ<strong>ไม่บันทึก</strong>และแสดง <em>"ไม่สามารถบันทึกรายการที่ต้องการได้ \nเนื่องจากท่านได้เปิดหน้าจอนานเกินกว่าเวลาที่ได้กำหนด และได้มีผู้ใช้งานคนใหม่กำลังดำเนินการอยู่ในขณะนี้"</em> (มีอีก variant ข้อความเดียวกันแต่ต่างคำลงท้ายเล็กน้อยในโค้ดอีกจุดหนึ่ง). ตอนบันทึกสำเร็จ/ออก (backPage) ถ้า IP+userID ตรงกับผู้ถือสิทธิ์ → ปลด lock (set 'N')</li>
+        <li><span class="tag tag-br">BR-11</span> <strong>(Status code-logic) ระบบไม่มีคอลัมน์ status สำหรับสถานะการเบิก</strong> — สถานะการเบิกถูก derive จากค่าคอลัมน์ดังนี้: <code>PM_BILL_TRAN.DR_CR='CR'</code> = เบิก, <code>'DR'</code> = คืน; <code>REPORT_FLAG='Y'</code> = นับเป็นใบเสร็จจริง (ใช้กรองรายการในจอ); <code>DISPLAY_FLAG='Y'</code> = แสดง/พร้อมเบิกในจอเบิก; การคงเหลือดูจากการมี/ไม่มีแถวใน <code>PM_BILL_TOTAL</code> (ถ้าเบิกหมด แถวคงเหลือถูกลบ); การถูกใช้แล้วดูจากการมี billNo ใน <code>PM_BILL</code> หรือ book_no ใน <code>PM_COUPON_USE</code> (BR-08)</li>
+        <li><span class="tag tag-br">BR-12</span> <strong>(UI control) จอแสดงผลตาม billType และ mode</strong> — JSP จอค้นหาใช้ <code>&lt;%if(billType.equals("1"))%&gt;</code> สลับฟิลด์ (เลขที่/ถึง vs ราคา/เล่มที่/เลขที่) และสลับตารางผล (Table1 vs Table2); จอเบิก ใช้ <code>mode</code> (add/update): mode=add → bpCode/actionName แก้ไขได้, tranDate ตั้งเป็นวันนี้+lock (onLoad), ปุ่ม "ตกลง" เรียก <code>checkValue('ok')</code>; mode=update → ทุกฟิลด์หัวฟอร์ม readonly, tranDateD โหลดจากแถวที่คลิก</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>sDate / eDate</td><td>ถ้าระบุด้านใดด้านหนึ่งของช่วงวันที่ ต้องระบุให้ครบทั้งคู่</td><td><code>กรุณาใส่ช่วงวันที่ที่ต้องการหาให้ครบ</code></td><td>กดค้นหา (checkNullValue) — จอค้นหา</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>bpCode / bpName</td><td>ต้องมีหน่วยงาน (ทั้ง code และ name)</td><td><code>กรุณาใส่ข้อมูลหน่วยงาน</code></td><td>กดตกลง / กดเบิก(&gt;) (isCheckNullValue) — จอเบิก</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>actionName</td><td>ต้องระบุชื่อผู้เบิก</td><td><code>กรุณาใส่ชื่อผู้เบิก</code></td><td>กดตกลง / กดเบิก — จอเบิก</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>tranDate / tranDateD</td><td>ต้องระบุวันที่ (add: webuitranDate, update: tranDateD)</td><td><code>กรุณาใส่วันที่</code></td><td>กดตกลง — จอเบิก</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>tranDate</td><td>วันที่เบิกต้องไม่เป็นอนาคต (checkFutureDate)</td><td>หน้างาน: <code>ไม่สามารถบันทึกการเบิกใบเสร็จในวันอนาคตได้\nกรุณาตรวจสอบวันที่ในการเบิกใบเสร็จอีกครั้ง</code><br>ระบุราคา: <code>ไม่สามารถบันทึกการเบิกใบเสร็จระบุราคาในวันอนาคตได้\nกรุณาตรวจสอบวันที่ในการเบิกใบเสร็จอีกครั้ง</code></td><td>กดตกลง — จอเบิก (client JS)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>tranDate</td><td>(server) วันที่เบิกต้องไม่ย้อนหลังก่อน max(tran_date) ของระบบ — BR-09</td><td><code>ไม่สามารถเบิกใบเสร็จย้อนหลังได้ กรุณาตรวจสอบวันที่ในการเบิกอีกครั้ง</code></td><td>save (PM1I020_1Action) — server</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>เลือกแถวตารางซ้าย/ขวา</td><td>ต้องเลือกอย่างน้อย 1 แถวก่อนกดย้าย</td><td>เบิก: <code>กรุณาเลือกรายการที่ต้องการเบิก</code><br>คืน: <code>กรุณาเลือกรายการที่ต้องการคืน</code></td><td>กด &gt; / &lt; (tranRight/tranLeft) — จอเบิก</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td><td>ถึงเลขที่ / จำนวน (ตารางขวา)</td><td>ค่าที่ตัดต้องไม่เกินจำนวนคงเหลือใน Lot และอยู่ในช่วง min..max</td><td><code>มีใบเสร็จใน Lot นี้เพียง N ใบ</code> / <code>เลขที่สิ้นสุดไม่สามารถน้อยกว่า N</code> / <code>format ผิด</code> / <code>ไม่สามารถเป็นค่าว่างได้</code></td><td>onChangeSubmit1/2/3 — จอเบิก (client JS)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td><td>actionName (LOV ชื่อผู้เบิก)</td><td>ต้องระบุ bpCode ก่อนเปิด LOV ชื่อผู้เบิก</td><td><code>กรุณาระบุรหัสหน่วยงานที่ต้องการเบิกใบเสร็จก่อน</code></td><td>กดปุ่ม "ชื่อผู้เบิก" (checkCallLovUserName) — จอเบิก</td></tr>
+        <tr><td><span class="tag tag-vr">VR-10</span></td><td>(double submit)</td><td>กันการกดตกลงซ้ำระหว่างประมวลผล</td><td><code>ระบบกำลังประมวลผล\nกรุณากดปุ่ม (ok) เพื่อให้ระบบทำงานสมบูรณ์ \nและกรุณากดปุ่มตกลงอีกครั้งเพื่อทำการเบิกใบเสร็จ</code></td><td>checkSubmited — จอเบิก</td></tr>
+      </table>
+      </div>
+      <p class="note">ปุ่มยืนยันก่อนทำรายการ: เพิ่ม → <code>คุณต้องการเพิ่มข้อมูลหรือไม่</code> ; บันทึก → <code>คุณต้องการบันทึกข้อมูลหรือไม่</code> (confirm). ข้อความ control พร้อมกันตอนบันทึก: <code>ไม่สามารถบันทึกรายการที่ต้องการได้ ... ได้มีผู้ใช้งานคนใหม่กำลังดำเนินการอยู่ในขณะนี้</code></p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้เปิดจอ PM1I020 (PreparePM1I020Action ตั้ง billType=1, drCr='CR' เป็นค่าเริ่มต้น) → เลือกประเภทใบเสร็จ (refresh สลับตาราง) → กรอกเงื่อนไข + กดค้นหา (ตรวจ VR-01) → <code>fwQuery</code> เรียก <code>queryPM1I020Table1</code> (หน้างาน) หรือ <code>queryPM1I020Table2</code> (ระบุราคา) แล้วแสดงตารางผล → ผู้ใช้กด <strong>เพิ่ม</strong> (mode=add) หรือคลิกแถว (mode=update) เพื่อเปิดจอเบิก PM1I020_1/_2.
+      ในจอเบิก: PreparePM1I020_1Action โหลดตารางคงเหลือ (<code>queryPM1I020_1Table1</code>) เข้าตารางซ้าย และจองสิทธิ์ควบคุม (BR-10); ผู้ใช้ติ๊กล็อตแล้วกด <code>&gt;</code> เบิก / <code>&lt;</code> คืน (ระบบรวม-ตัดช่วงเลขที่ BR-05/06 และคำนวณยอดรวม BR-04) → กด <strong>ตกลง</strong>: ตรวจ VR-02..05 (client) แล้ว save (server) ตรวจ VR-06/BR-09, ตรวจสิทธิ์ควบคุม (BR-10), แล้ว Insert/Update/Delete (BR-07) → กลับจอค้นหา (back=back, autoSearch).
+      ดูแผนภาพใน Section 8.</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="980" viewBox="0 0 640 980" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,165 L260,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M370,245 L440,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="400" y="238" text-anchor="middle" font-size="11" fill="#b85450">ไม่ครบ</text>
+  <path d="M260,280 L260,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="276" y="302" text-anchor="middle" font-size="11" fill="#2d7d2d">ครบ</text>
+  <path d="M260,376 L260,425" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,475 L260,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,570 L260,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M370,645 L440,645" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="400" y="638" text-anchor="middle" font-size="11" fill="#b85450">ใช่</text>
+  <path d="M260,680 L260,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="300" y="705" text-anchor="middle" font-size="11" fill="#2d7d2d">ไม่ / กดเพิ่ม</text>
+  <path d="M260,770 L260,815" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,871 L260,915" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม (เปิดจอ PM1I020)</text>
+  <rect x="160" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="133" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกประเภทใบเสร็จ +</text>
+  <text x="260" y="149" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกเงื่อนไขค้นหา</text>
+  <polygon points="260,210 370,245 260,280 150,245" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">ช่วงวันที่ครบ? (VR-01)</text>
+  <rect x="440" y="218" width="180" height="54" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="530" y="237" text-anchor="middle" dominant-baseline="central" font-size="11">แจ้งเตือน</text>
+  <text x="530" y="253" text-anchor="middle" dominant-baseline="central" font-size="11">ใส่ช่วงวันที่ให้ครบ</text>
+  <polygon points="150,320 370,320 350,376 170,376" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="260" y="340" text-anchor="middle" dominant-baseline="central" font-size="11">Query DB (Table1 PM_BILL_TRAN</text>
+  <text x="260" y="356" text-anchor="middle" dominant-baseline="central" font-size="11">/ Table2 PM_COUPON_TRAN)</text>
+  <rect x="160" y="425" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="450" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงผลตารางรายการเบิก</text>
+  <rect x="160" y="520" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="538" text-anchor="middle" dominant-baseline="central" font-size="11">กดเพิ่ม / คลิกแถว เปิดจอ</text>
+  <text x="260" y="554" text-anchor="middle" dominant-baseline="central" font-size="11">PM1I020_1 หรือ _2</text>
+  <polygon points="260,610 370,645 260,680 150,645" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="639" text-anchor="middle" dominant-baseline="central" font-size="11">คลิกแถว(แก้ไข) ใบเสร็จ</text>
+  <text x="260" y="653" text-anchor="middle" dominant-baseline="central" font-size="11">ถูกใช้บางส่วน? (BR-08)</text>
+  <rect x="440" y="618" width="180" height="54" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="530" y="637" text-anchor="middle" dominant-baseline="central" font-size="11">แจ้งเตือน แก้ไขไม่ได้</text>
+  <text x="530" y="653" text-anchor="middle" dominant-baseline="central" font-size="11">ใช้งานไปแล้วบางส่วน</text>
+  <rect x="160" y="720" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="738" text-anchor="middle" dominant-baseline="central" font-size="11">เลือกล็อต เบิก(&gt;) / คืน(&lt;)</text>
+  <text x="260" y="754" text-anchor="middle" dominant-baseline="central" font-size="11">ระหว่างตารางซ้าย-ขวา</text>
+  <polygon points="150,815 370,815 350,871 170,871" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="260" y="843" text-anchor="middle" dominant-baseline="central" font-size="11">กดตกลง: ตรวจสอบ (VR/BR) แล้วบันทึก</text>
+  <rect x="160" y="915" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="940" text-anchor="middle" dominant-baseline="central" font-size="13">จบ (กลับจอค้นหา)</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic (Save)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="900" viewBox="0 0 640 900" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,70 L260,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,180 L260,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="278" y="207" font-size="11" fill="#2d7d2d">ใช่</text>
+  <path d="M260,300 L260,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="278" y="327" font-size="11" fill="#2d7d2d">ใช่</text>
+  <path d="M260,420 L260,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="278" y="447" font-size="11" fill="#2d7d2d">ใช่</text>
+  <path d="M260,550 L260,600" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="278" y="577" font-size="11" fill="#2d7d2d">ไม่/ผ่าน</text>
+  <path d="M260,680 L260,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="278" y="705" font-size="11" fill="#2d7d2d">ใช่</text>
+  <path d="M380,145 L470,145" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M380,265 L470,265" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M380,385 L470,385" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M390,510 L470,510" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M390,640 L470,640" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="150" y="20" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดตกลง (บันทึกการเบิก)</text>
+  <polygon points="260,110 380,145 260,180 140,145" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="138" text-anchor="middle" dominant-baseline="central" font-size="11">มีหน่วยงานและชื่อผู้เบิก?</text>
+  <text x="260" y="153" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-02, VR-03)</text>
+  <polygon points="260,230 380,265 260,300 140,265" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="265" text-anchor="middle" dominant-baseline="central" font-size="11">วันที่ไม่เป็นอนาคต? (VR-05)</text>
+  <polygon points="260,350 380,385 260,420 140,385" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="385" text-anchor="middle" dominant-baseline="central" font-size="11">ระบุวันที่เบิก? (VR-04)</text>
+  <polygon points="260,470 390,510 260,550 130,510" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="503" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่เบิกย้อนหลังก่อน</text>
+  <text x="260" y="518" text-anchor="middle" dominant-baseline="central" font-size="11">max(tran_date)? (BR-09/VR-06)</text>
+  <polygon points="260,600 390,640 260,680 130,640" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="633" text-anchor="middle" dominant-baseline="central" font-size="11">ยังถือสิทธิ์ควบคุม</text>
+  <text x="260" y="648" text-anchor="middle" dominant-baseline="central" font-size="11">(IP+user ตรง)? (BR-10)</text>
+  <rect x="150" y="720" width="220" height="56" rx="28" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="741" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึก PM_BILL_TOTAL +</text>
+  <text x="260" y="757" text-anchor="middle" dominant-baseline="central" font-size="11">PM_BILL_TRAN สำเร็จ</text>
+  <rect x="470" y="120" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="550" y="138" text-anchor="middle" dominant-baseline="central" font-size="10">"กรุณาใส่ข้อมูลหน่วยงาน" /</text>
+  <text x="550" y="153" text-anchor="middle" dominant-baseline="central" font-size="10">"กรุณาใส่ชื่อผู้เบิก"</text>
+  <rect x="470" y="242" width="160" height="48" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="550" y="266" text-anchor="middle" dominant-baseline="central" font-size="10">"...ในวันอนาคตได้..."</text>
+  <rect x="470" y="362" width="160" height="48" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="550" y="386" text-anchor="middle" dominant-baseline="central" font-size="10">"กรุณาใส่วันที่"</text>
+  <rect x="470" y="486" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="550" y="504" text-anchor="middle" dominant-baseline="central" font-size="10">"...เบิกใบเสร็จย้อนหลัง</text>
+  <text x="550" y="519" text-anchor="middle" dominant-baseline="central" font-size="10">ได้..."</text>
+  <rect x="470" y="615" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="550" y="633" text-anchor="middle" dominant-baseline="central" font-size="10">"...มีผู้ใช้งานคนใหม่</text>
+  <text x="550" y="648" text-anchor="middle" dominant-baseline="central" font-size="10">กำลังดำเนินการ..."</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User ↔ System)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="860" height="660" viewBox="0 0 860 660" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="40" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="110" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="240" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="320" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ PM1I020 (FE)</text>
+  <rect x="480" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="560" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Action / EJB</text>
+  <rect x="720" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="780" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">DB (Oracle)</text>
+  <line x1="110" y1="60" x2="110" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="320" y1="60" x2="320" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="560" y1="60" x2="560" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="780" y1="60" x2="780" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <text x="215" y="92" text-anchor="middle" font-size="11">1. กรอกเงื่อนไข + กดค้นหา</text>
+  <path d="M110,98 L320,98" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="440" y="122" text-anchor="middle" font-size="11">2. query (PM1I020Action.fwQuery)</text>
+  <path d="M320,128 L560,128" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="670" y="152" text-anchor="middle" font-size="11">3. SELECT PM_BILL_TRAN / PM_COUPON_TRAN</text>
+  <path d="M560,158 L780,158" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="670" y="182" text-anchor="middle" font-size="11">4. rows</text>
+  <path d="M780,188 L560,188" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="440" y="212" text-anchor="middle" font-size="11">5. ตารางผลลัพธ์</text>
+  <path d="M560,218 L320,218" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="215" y="252" text-anchor="middle" font-size="11">6. กดเพิ่ม / คลิกแถว</text>
+  <path d="M110,258 L320,258" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="440" y="282" text-anchor="middle" font-size="11">7. preparePM1I020_1/_2 + โหลดตาราง</text>
+  <path d="M320,288 L560,288" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="670" y="312" text-anchor="middle" font-size="11">8. SELECT PM_BILL_TOTAL + control</text>
+  <path d="M560,318 L780,318" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="440" y="342" text-anchor="middle" font-size="11">9. แสดงจอเบิก (ซ้าย/ขวา)</text>
+  <path d="M560,348 L320,348" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="215" y="382" text-anchor="middle" font-size="11">10. เบิก/คืน + กดตกลง</text>
+  <path d="M110,388 L320,388" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="320" y="412" text-anchor="middle" font-size="11">11. validate (VR-02..06)</text>
+  <path d="M300,418 L340,418" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="440" y="442" text-anchor="middle" font-size="11">12. save (button=ok)</text>
+  <path d="M320,448 L560,448" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="670" y="472" text-anchor="middle" font-size="11">13. verifiedDate + verifyControl</text>
+  <path d="M560,478 L780,478" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="670" y="502" text-anchor="middle" font-size="11">14. INSERT/UPDATE/DELETE BILL_TOTAL+TRAN</text>
+  <path d="M560,508 L780,508" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="670" y="532" text-anchor="middle" font-size="11">15. commit</text>
+  <path d="M780,538 L560,538" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="440" y="562" text-anchor="middle" font-size="11">16. กลับจอค้นหา (back=back)</text>
+  <path d="M560,568 L320,568" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="215" y="592" text-anchor="middle" font-size="11">17. แสดงผลที่อัปเดต</text>
+  <path d="M320,598 L110,598" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาใบเสร็จหน้างานสำเร็จ</td><td>มีข้อมูลใน PM_BILL_TRAN (DR_CR='CR', REPORT_FLAG='Y')</td><td>เลือก "หน้างาน" → ระบุช่วงวันที่/หน่วยงาน → กดค้นหา</td><td>แสดงตาราง Table1 (วันที่/หน่วยงาน/ชื่อ/เลขที่-เลขที่)</td><td>Positive</td><td>BR-01, BR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>ค้นหาใบเสร็จระบุราคาสำเร็จ</td><td>มีข้อมูลใน PM_COUPON_TRAN</td><td>เลือก "ระบุราคา" → ระบุราคา/เล่มที่ → กดค้นหา</td><td>แสดงตาราง Table2 (เพิ่มคอลัมน์ราคา/เล่มที่)</td><td>Positive</td><td>BR-01, BR-02, BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>ระบุช่วงวันที่ไม่ครบ</td><td>-</td><td>ใส่เฉพาะ sDate (เว้น eDate) → กดค้นหา</td><td>แจ้ง <code>กรุณาใส่ช่วงวันที่ที่ต้องการหาให้ครบ</code></td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>เบิกใบเสร็จ (add) สำเร็จ</td><td>มีล็อตคงเหลือใน PM_BILL_TOTAL; ได้สิทธิ์ควบคุม</td><td>กดเพิ่ม → เลือกหน่วยงาน+ชื่อ → ติ๊กล็อตซ้าย → กด &gt; → กดตกลง</td><td>Insert PM_BILL_TRAN (DR_CR='CR', I, flag=Y), อัปเดต PM_BILL_TOTAL, กลับจอค้นหา</td><td>Positive</td><td>BR-04, BR-05, BR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>ไม่ระบุหน่วยงาน</td><td>เปิดจอเบิก mode=add</td><td>เว้นหน่วยงาน → กดตกลง</td><td>แจ้ง <code>กรุณาใส่ข้อมูลหน่วยงาน</code></td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>ไม่ระบุชื่อผู้เบิก</td><td>ระบุหน่วยงานแล้ว</td><td>เว้นชื่อ → กดตกลง</td><td>แจ้ง <code>กรุณาใส่ชื่อผู้เบิก</code></td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>วันที่เบิกเป็นอนาคต</td><td>mode=add</td><td>เลือก tranDate เป็นวันอนาคต → กดตกลง</td><td>แจ้ง <code>ไม่สามารถบันทึกการเบิกใบเสร็จในวันอนาคตได้...</code></td><td>Negative</td><td>VR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>เบิกย้อนหลัง (server)</td><td>มี max(tran_date) ในระบบ &gt; วันที่ที่เลือก</td><td>เลือกวันที่ก่อน max(tran_date) → กดตกลง</td><td>แจ้ง <code>ไม่สามารถเบิกใบเสร็จย้อนหลังได้...</code></td><td>Negative</td><td>VR-06, BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>ย้ายล็อตโดยไม่เลือกแถว</td><td>จอเบิก</td><td>กด &gt; โดยไม่ติ๊กแถว</td><td>แจ้ง <code>กรุณาเลือกรายการที่ต้องการเบิก</code></td><td>Negative</td><td>VR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>ตัดล็อตเกินจำนวนคงเหลือ</td><td>ล็อตมีคงเหลือ N ใบ</td><td>พิมพ์จำนวน &gt; N ในตารางขวา</td><td>แจ้ง <code>มีใบเสร็จใน Lot นี้เพียง N ใบ</code> และรีเซ็ตค่า</td><td>Negative</td><td>VR-08, BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>แก้ไขล็อตที่ใช้แล้วบางส่วน</td><td>มี billNo ใน PM_BILL อยู่ระหว่าง noStart..noEnd</td><td>คลิกแถวรายการนั้นในจอค้นหา</td><td>แจ้ง <code>ไม่สามารถทำการแก้ไขได้ เนื่องจากใบเสร็จมีการใช้งานไปแล้วบางส่วน</code> กลับจอค้นหา</td><td>Negative</td><td>BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td><td>เปิดจอเบิกขณะมีผู้อื่นถือสิทธิ์</td><td>PmTransferBillControl ถูกจองโดยผู้ใช้อื่น (ยังไม่หมดเวลา)</td><td>กดเพิ่ม เปิดจอเบิก</td><td>แจ้ง <code>กำลังมีผู้ใช้งานโปรแกรม การเบิกและคืนใบเสร็จ...</code> และปิดการติ๊กแถว</td><td>Negative</td><td>BR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td><td>เปิด LOV ชื่อผู้เบิกก่อนระบุหน่วยงาน</td><td>bpCode ว่าง</td><td>กดปุ่ม "ชื่อผู้เบิก"</td><td>แจ้ง <code>กรุณาระบุรหัสหน่วยงานที่ต้องการเบิกใบเสร็จก่อน</code></td><td>Negative</td><td>VR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-14</span></td><td>คืนใบเสร็จ (tranLeft)</td><td>มีรายการในตารางขวา (เบิก)</td><td>ติ๊กแถวขวา → กด &lt; → กดตกลง</td><td>ย้ายกลับตารางซ้าย, รวมช่วงเลขที่ถ้าต่อเนื่อง, ยอดรวมอัปเดต</td><td>Positive</td><td>BR-05, BR-04</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>DB mismatch — lbpCode (จอค้นหา):</strong> form maxlength=8 แต่ <code>CL_BUSINESS_PLACE.BP_CODE</code> / <code>PM_BILL_TRAN.BP_CODE</code> = VARCHAR2(5). ในจอเบิก bpCode ถูกตั้ง maxlength=5 (ตรง) — ควรยืนยันความยาวที่ถูกต้องในระบบใหม่ (น่าจะ 5)</li>
+          <li><strong>actionName maxlength ไม่สม่ำเสมอ:</strong> add mode = 100, update mode (จอ _2) = 25; DB <code>PM_BILL_TRAN.ACTION_NAME</code>=200, <code>PM_COUPON_TRAN.ACTION_NAME</code>=50. ควรยืนยัน maxlength มาตรฐานในระบบใหม่ (แนะนำใช้ขนาด DB: 200/50 ตามตาราง)</li>
+          <li><strong>ไม่มีปุ่มลบ (delete) ในจอ:</strong> การลบรายการเกิดจาก logic เทียบ snapshot session (BR-07) — ถ้าผู้ใช้ย้ายล็อตออกแล้วบันทึก ระบบจะลบแถวที่หายไป. ต้องยืนยัน behavior นี้กับ user ว่าต้องการคงไว้หรือเปลี่ยนเป็นปุ่มลบชัดเจน</li>
+          <li><strong>กลไก single-user lock (BR-10) ผูกกับ IP ของ Application Server:</strong> <code>getIPAddress()</code> ใช้ <code>InetAddress.getLocalHost()</code> (IP ของเครื่อง server ไม่ใช่ client). ในสถาปัตยกรรมใหม่ (Angular + REST) กลไกนี้ต้องออกแบบใหม่ (เช่น lock ที่ระดับ user/session ฝั่ง backend) — ต้องยืนยันแนวทางกับทีม</li>
+          <li><strong>ค่า config ภายนอกจอ:</strong> <code>INITIAL_PROGRAM_CONFIG.name='PmTransferBillControl'</code> และ <code>'PmTransferBillControlTime'</code> ต้องมีอยู่ในระบบใหม่ มิฉะนั้นกลไกล็อกจะไม่ทำงาน</li>
+          <li><strong>[v1.1 — พบใหม่] copy-paste bug ใน PM1I020_2frm.jsp:</strong> ช่อง "ประเภทใบเสร็จ" (readonly) ในโหมด update ของจอระบุราคา แสดง literal text "หน้างาน" แทนที่จะเป็น "ระบุราคา" — ต้องยืนยันกับ user ว่าเป็น bug ที่ต้องแก้ในระบบใหม่ (แสดงค่าให้ถูกต้องตาม billType) หรือเป็นพฤติกรรมที่ผู้ใช้คุ้นเคยแล้วไม่ต้องการเปลี่ยน (ไม่น่าเป็นไปได้ แต่ต้องถาม)</li>
+          <li><strong>[v1.1 — ยืนยันแล้ว] flow ฝั่งคูปอง (PM1I020_2):</strong> เดิม (v1.0) remark นี้ตั้งข้อสังเกตว่ายังไม่ลงรายละเอียดฝั่งคูปอง — ตอนนี้ตรวจสอบแล้วว่า mirror โครงสร้างฝั่งหน้างานจริง เพียงสลับ key เป็น (regId, price, seqNo) และตาราง PM_COUPON_TOTAL/PM_COUPON_TRAN ดู Appendix A.13–A.16 สำหรับ SQL ฉบับเต็ม — จุดต่างที่สำคัญคือ (a) ข้อความ backdate ต่างกัน (BR-09) และ (b) bug label ข้างต้น</li>
+        </ol>
+      </div>
+      <p class="note">ตารางทั้งหมดที่อ้างถึง (PM_BILL, PM_BILL_TOTAL, PM_BILL_TRAN, PM_COUPON_TOTAL, PM_COUPON_TRAN, PM_COUPON_USE, PM_REG_DET, CL_BUSINESS_PLACE, PM_PRIVILEGE, PM_PROFIT_CTR, INITIAL_PROGRAM_CONFIG) มีอยู่ครบใน existing_schema.sql — ไม่มีตารางที่หายไปจาก schema</p>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>PM1I020.jsp, PM1I020frm.jsp, PM1I020Action.java</td><td>billType radio, fwQuery</td></tr>
+        <tr><td>2 Actors</td><td>PM1I020.jsp (pageType="u"), PreparePM1I020_1Action (NhaUser/NhaOrg)</td><td>-</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PreparePM1I020_1Action.resetForm, PMQueryUtils1.qryVerifyControlBillTransfer</td><td>-</td></tr>
+        <tr><td>4 Fields</td><td>PM1I020frm.jsp, PM1I020_1frm.jsp, PM1I020_2frm.jsp, struts-config-pm.xml</td><td>cross-check existing_schema.sql</td></tr>
+        <tr><td>5 Business Rules</td><td>PM1I020Action, PM1I020_1Action (tranRight/tranLeft/save/isJoin/doJoin/calculate), PMCtrlBean.savePM1I020_1</td><td>BR-04..10</td></tr>
+        <tr><td>6 Validation</td><td>PM1I020frm.jsp (checkNullValue), PM1I020_1/_2frm.jsp (isCheckNullValue/checkFutureDate/onChangeSubmit*), PM1I020_1Action.save</td><td>VR-01..10</td></tr>
+        <tr><td>7 Process Flow</td><td>PreparePM1I020Action, PM1I020Action, PM1I020_1Action</td><td>-</td></tr>
+        <tr><td>8 Diagrams</td><td>สังเคราะห์จาก Action/EJB/JSP</td><td>flow/validation/sequence</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived from Sec 5 + 6</td><td>-</td></tr>
+        <tr><td>10 Remarks</td><td>gap analysis vs existing_schema.sql + PMQueryUtils1</td><td>-</td></tr>
+        <tr><td>A Appendix SQL</td><td>PMQueryUtils.java, PMQueryUtils1.java, PMCtrlBean.java</td><td>verbatim; A.1–A.12 หน้างาน, A.13–A.16 คูปอง (v1.1)</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดแบบ verbatim จาก <code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code>, <code>PMQueryUtils1.java</code> และ <code>nhaEJB/ejbModule/nha/pm/session/PMCtrlBean.java</code> (จัดบรรทัดเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/JOIN/WHERE). บาง WHERE สร้างแบบไดนามิก — แสดงเป็น comment</p>
+
+      <h3>A.1 queryPM1I020Table1 — SELECT (ค้นหารายการเบิกใบเสร็จหน้างาน)</h3>
+      <pre> select distinct cbp.BP_NAME, pbt.USER_ID, pbt.LAST_DATE, pbt.ACTION_NAME,
+        pbt.REG_ID, pbt.SEQ_NO, pbt.DR_CR, pbt.TRAN_DATE, pbt.BP_CODE, pbt.NO_START, pbt.NO_END
+ from PM_REG_DET prd, PM_BILL_TRAN pbt, CL_BUSINESS_PLACE cbp
+ where prd.REG_ID = pbt.REG_ID and pbt.BP_CODE = cbp.BP_CODE
+   and pbt.DR_CR = 'CR'
+   and pbt.report_flag = 'Y'
+   -- ถ้า lbpCode != '':  AND pbt.BP_CODE like '%' || lbpCode || '%'
+   -- ถ้า lActionName != '':  and pbt.ACTION_NAME like '%' || lActionName || '%'
+   -- ถ้า sDate != null and eDate != null:  and pbt.TRAN_DATE between sDate and eDate
+   -- ถ้า noStart != '' and noEnd == '':  and pbt.NO_END >= noStart
+   -- ถ้า noStart == '' and noEnd != '':  and pbt.NO_START <= noEnd
+   -- ถ้า noStart != '' and noEnd != '':
+   --   and (pbt.NO_START between noStart and noEnd
+   --        or pbt.NO_END between noStart and noEnd
+   --        or noStart between pbt.NO_START and pbt.NO_END)
+ order by pbt.tran_date desc, pbt.NO_START</pre>
+      <p class="note">ค่าเงื่อนไขถูก concat เป็น literal (ไม่ใช้ bind). PMQueryUtils.java ~บรรทัด 16820–16895</p>
+
+      <h3>A.2 queryPM1I020Table2 — SELECT (ค้นหารายการเบิกใบเสร็จระบุราคา/คูปอง)</h3>
+      <pre> select distinct cbp.BP_NAME, pct.USER_ID, pct.LAST_DATE, pct.ACTION_NAME,
+        pct.TRAN_DATE, pct.DR_CR, pct.VOLUM, pct.NO_START, pct.NO_END, pct.BOOK_START, pct.BOOK_END, pct.PRICE, pct.BP_CODE, pct.SEQ_NO, pct.REG_ID
+ from PM_REG_DET prd, PM_COUPON_TRAN pct, CL_BUSINESS_PLACE cbp
+ where prd.REG_ID = pct.REG_ID and pct.BP_CODE = cbp.BP_CODE
+   and pct.report_flag = 'Y'
+   -- + EJBUtils.setStringStatement("pct.BP_CODE", lbpCode)   (and pct.BP_CODE = lbpCode ถ้าไม่ว่าง)
+   and pct.ACTION_NAME like '%' || lActionName || '%'
+   -- ถ้า sDate != null and eDate != null:  and pct.TRAN_DATE between sDate and eDate
+   -- ถ้า noStart/noEnd:  and pct.NO_END >= noStart | and pct.NO_START <= noEnd |
+   --   and (pct.NO_START between noStart and noEnd or pct.NO_END between noStart and noEnd or noStart between pct.NO_START and pct.NO_END)
+   -- ถ้า bookStart/bookEnd != 0:  and pct.BOOK_END >= bookStart | and pct.BOOK_START <= bookEnd |
+   --   and (pct.BOOK_START between bookStart and bookEnd or pct.BOOK_END between bookStart and bookEnd or bookStart between pct.BOOK_START and pct.BOOK_END)
+   -- ถ้า price != 0:  + EJBUtils.setStringStatement("pct.PRICE", price)
+   -- + EJBUtils.setStringStatement("pct.DR_CR", "CR")
+ order by pct.PRICE, pct.NO_START</pre>
+      <p class="note">PMQueryUtils.java ~บรรทัด 16901–16991</p>
+
+      <h3>A.3 queryPM1I020PmBill — SELECT (ตรวจ billNo ที่ใช้แล้ว สำหรับ BR-08 หน้างาน)</h3>
+      <pre> select BILL_NO
+ from PM_BILL
+ where 1=1
+   -- ถ้ามี billNoStart และ billNoEnd:  AND bill_no BETWEEN ? AND ?
+ order by BILL_NO</pre>
+      <p class="note">bind: ? 1 → billNoStart, ? 2 → billNoEnd. PMQueryUtils1.java ~บรรทัด 10921</p>
+
+      <h3>A.4 queryPM1I020CouponUsed — SELECT (ตรวจคูปองที่ใช้แล้ว สำหรับ BR-08 ระบุราคา)</h3>
+      <pre> select BOOK_NO
+ from PM_COUPON_USE
+ where 1=1
+   -- + EJBUtils.setStringStatement("PRICE", price)   (and PRICE = price)
+   and BOOK_NO between {bookStart} and {bookEnd}
+ order by BOOK_NO</pre>
+      <p class="note">bookStart/bookEnd concat เป็น literal. PMCtrlBean.java ~บรรทัด 2106</p>
+
+      <h3>A.5 queryPM1I020VerifiedDate — SELECT (หา max(tran_date) สำหรับ BR-09)</h3>
+      <pre> select max(tran_date) tran_date
+ from pm_bill_tran t        -- ถ้า billType='1' (หน้างาน); ถ้า '2' ใช้ from pm_coupon_tran t
+ where decode(dr_cr,'CR','Y','N')=report_flag
+   -- ถ้า billType='1':  and t.no_start like '00%' and length(t.no_start)=12</pre>
+      <p class="note">Java เทียบ: ถ้า transferDate >= max(tran_date) → ผ่าน (infoFlag=true). PMQueryUtils1.java ~บรรทัด 14998</p>
+
+      <h3>A.6 queryPmBillTotalFromSelect — SELECT (หาช่วงเลขที่คงเหลือ ตอนตัดล็อต/บันทึก)</h3>
+      <pre> SELECT reg_id, seq_no, no_start, no_end from pm_bill_total
+ WHERE 1=1
+   -- ถ้า regId != '':  And reg_id = ?
+   -- ถ้า noStart != '':  And ? between no_start and no_end
+   -- ถ้า noEnd != '':  And ? between no_start and no_end</pre>
+      <p class="note">bind ตามลำดับเงื่อนไข: regId, noStart, noEnd. PMQueryUtils1.java ~บรรทัด 14740</p>
+
+      <h3>A.7 queryPM1I020_1Table1 — SELECT (โหลดใบเสร็จคงเหลือ เข้าตารางซ้าย จอเบิกหน้างาน)</h3>
+      <pre> select USER_ID, LAST_DATE,
+        REG_ID, SEQ_NO, NO_START, NO_END
+ from PM_BILL_TOTAL
+ where 1=1
+ order by REG_ID, NO_START</pre>
+      <p class="note">PMCtrlBean.java ~บรรทัด 2146</p>
+
+      <h3>A.8 queryPM1I020_1Table2 — SELECT (โหลดรายการที่เคยเบิก เข้าตารางขวา ตอน update)</h3>
+      <pre> select USER_ID, LAST_DATE, ACTION_NAME,
+        BP_CODE, DR_CR, TRAN_DATE, REG_ID, SEQ_NO, NO_START, NO_END
+ from PM_BILL_TRAN
+ where 1=1 and DR_CR='CR'
+   and display_flag = 'Y'
+   -- ถ้า regId != null:  + EJBUtils.setStringStatement("REG_ID", regId)
+   -- ถ้า seqNo != null:  + EJBUtils.setStringStatement("SEQ_NO", seqNo)
+   -- + EJBUtils.setStringStatement("TRAN_DATE", tranDate)
+   -- + EJBUtils.setStringStatement("BP_CODE", bpCode)
+ order by REG_ID</pre>
+      <p class="note">PMCtrlBean.java ~บรรทัด 2188</p>
+
+      <h3>A.9 queryPM1I020_2Table1 — SELECT (โหลดคูปองคงเหลือ เข้าตารางซ้าย จอเบิกระบุราคา)</h3>
+      <pre> select USER_ID, LAST_DATE,
+        REG_ID, SEQ_NO, NO_START, NO_END, BOOK_START, BOOK_END, PRICE
+ from PM_COUPON_TOTAL
+ where 1=1
+ order by PRICE, REG_ID, BOOK_START</pre>
+      <p class="note">PMCtrlBean.java ~บรรทัด 2604</p>
+
+      <h3>A.10 savePM1I020_1 — INSERT/UPDATE (บันทึกการเบิกหน้างาน ผ่าน EJB Entity)</h3>
+      <pre>-- PM_BILL_TOTAL (ตารางซ้าย): loop แต่ละ bean
+--   saveFlag='I' -> genSequence("PM_BILL_TOTAL_SEQ") -> create(REG_ID, SEQ_NO)
+--                   set NO_START, NO_END, USER_ID, LAST_DATE=now
+--   else        -> findByPrimaryKey(REG_ID, SEQ_NO) -> update NO_START, NO_END, USER_ID, LAST_DATE
+-- PM_BILL_TRAN (ตารางขวา): loop แต่ละ bean
+--   saveFlag='I' -> genSequence -> create(TRAN_DATE, BP_CODE, SEQ_NO, REG_ID, ACTION_NAME)
+--                   set NO_START, NO_END, DR_CR, USER_ID, LAST_DATE=now,
+--                       DISPLAY_FLAG='Y', REPORT_FLAG='Y', NO_START_REMAIN, NO_END_REMAIN
+--   else        -> findByPrimaryKey(TRAN_DATE, BP_CODE, SEQ_NO, REG_ID) -> update ค่าข้างต้น
+-- PK PM_BILL_TOTAL = (REG_ID, SEQ_NO);  PK PM_BILL_TRAN = (TRAN_DATE, BP_CODE, SEQ_NO, REG_ID)</pre>
+      <p class="note">เป็น EJB CMP (entity bean) ไม่ใช่ SQL ตรง — แสดง logic create/update + คอลัมน์ที่ set. PMCtrlBean.java ~บรรทัด 2266/2376</p>
+
+      <h3>A.11 deletePM1I020_1Table1 / deletePM1I020_1Table2 — DELETE</h3>
+      <pre>-- deletePM1I020_1Table1: for each i: home.remove(new PmBillTotalPK(regId[i], seqNo[i]))   -- ลบจาก PM_BILL_TOTAL
+-- deletePM1I020_1Table2: for each i: home.remove(new PmBillTranPK(tranDate[i], bpCode[i], seqNo[i], regId[i]))  -- ลบจาก PM_BILL_TRAN</pre>
+      <p class="note">PMCtrlBean.java ~บรรทัด 2579/2590</p>
+
+      <h3>A.12 qryVerifyControlBillTransfer / updateBillTransferControl — SELECT/UPDATE (single-user lock, BR-10)</h3>
+      <pre>-- อ่านค่า lock:
+ select nvl(value,'N') infoValue
+ from INITIAL_PROGRAM_CONFIG t
+ where name = 'PmTransferBillControl'
+
+-- อ่านเวลา timeout:
+ Select nvl(value,'0') countTime
+ from INITIAL_PROGRAM_CONFIG t
+ where name = 'PmTransferBillControlTime'
+
+-- ตรวจ lock หมดเวลา:
+ Select case when to_date(?,'YYYYMMDD hh24:mi:ss') < (sysdate - to_dsinterval(?))
+        then 'TRUE' else 'FALSE' end controlTime From dual
+
+-- เขียนค่า lock:
+ UPDATE INITIAL_PROGRAM_CONFIG t SET value=? WHERE t.name='PmTransferBillControl'</pre>
+      <p class="note">UPDATE bind: ? 1 → infoItem ("timestamp;IP;userID;userName;bpCode;bpName" หรือ 'N' เมื่อปลด lock). controlTime bind: ? 1 → nowWorking, ? 2 → "0 00:{countTime}:00". PMQueryUtils1.java ~บรรทัด 15068/15106/15140/15194</p>
+
+      <h3>A.13 queryPmCouponTotalFromSelected — SELECT (หาช่วงเล่ม/เลขที่คงเหลือ ตอนตัดล็อต/บันทึกฝั่งคูปอง — v1.1)</h3>
+      <pre> SELECT reg_id, seq_no, price, book_start, book_end, no_start, no_end from pm_coupon_total
+ WHERE 1=1
+   -- ถ้า regId != '':  And reg_id = ?
+   -- ถ้า price != '':  And price = ?
+   -- ถ้า bookStart != '':  And ? between book_start and book_end
+   -- ถ้า bookEnd != '':  And ? between book_start and book_end
+   -- ถ้า noStart != '':  And ? between no_start and no_end</pre>
+      <p class="note">bind ตามลำดับเงื่อนไข: regId, price, bookStart, bookEnd, noStart (เฉพาะที่ไม่ว่าง) — เทียบเคียง A.6 ฝั่งหน้างาน ใช้ใน addRowCutTable2/save ของ PM1I020_2Action. PMQueryUtils1.java ~บรรทัด 14799–14875</p>
+
+      <h3>A.14 queryPM1I020_2Table2 — SELECT (โหลดรายการคูปองที่เคยเบิก เข้าตารางขวา ตอน update — v1.1)</h3>
+      <pre> select USER_ID, LAST_DATE, ACTION_NAME,
+        BP_CODE, DR_CR, TRAN_DATE, REG_ID, SEQ_NO, NO_START, NO_END, BOOK_START, BOOK_END, PRICE, VOLUM
+ from PM_COUPON_TRAN
+ where 1=1 and DR_CR='CR'
+   and display_flag = 'Y'
+   -- ถ้า regId != null:  + EJBUtils.setStringStatement("REG_ID", regId)
+   -- ถ้า seqNo != null:  + EJBUtils.setStringStatement("SEQ_NO", seqNo)
+   -- + EJBUtils.setStringStatement("PRICE", price)
+   -- + EJBUtils.setStringStatement("TRAN_DATE", tranDate)
+   -- + EJBUtils.setStringStatement("BP_CODE", bpCode)
+ order by REG_ID</pre>
+      <p class="note">เทียบเคียง A.8 ฝั่งหน้างาน เพิ่ม PRICE เป็นเงื่อนไข/คอลัมน์ เพราะเป็นส่วนหนึ่งของ composite key ฝั่งคูปอง. PMCtrlBean.java ~บรรทัด 2649–2720</p>
+
+      <h3>A.15 savePM1I020_2 — INSERT/UPDATE (บันทึกการเบิกระบุราคา ผ่าน EJB Entity — v1.1)</h3>
+      <pre>-- PM_COUPON_TOTAL (ตารางซ้าย): loop แต่ละ bean
+--   saveFlag='I' -> genSequence("PM_COUPON_TOTAL_SEQ") -> create(PRICE, REG_ID, SEQ_NO)
+--                   set NO_START, NO_END, BOOK_START, BOOK_END, USER_ID, LAST_DATE=now
+--   else        -> findByPrimaryKey(PRICE, REG_ID, SEQ_NO) -> update ค่าข้างต้น
+-- PM_COUPON_TRAN (ตารางขวา): loop แต่ละ bean
+--   saveFlag='I' -> genSequence -> create(BP_CODE, PRICE, REG_ID, SEQ_NO, TRAN_DATE, ACTION_NAME)
+--                   set NO_START, NO_END, BOOK_START, BOOK_END, VOLUM, DR_CR, USER_ID, LAST_DATE=now,
+--                       DISPLAY_FLAG='Y', REPORT_FLAG='Y', BOOK_START_REMAIN, BOOK_END_REMAIN
+--   else        -> findByPrimaryKey(BP_CODE, PRICE, REG_ID, SEQ_NO, TRAN_DATE) -> update ค่าข้างต้น
+-- PK PM_COUPON_TOTAL = (PRICE, REG_ID, SEQ_NO);  PK PM_COUPON_TRAN = (BP_CODE, PRICE, REG_ID, SEQ_NO, TRAN_DATE)</pre>
+      <p class="note">เทียบเคียง A.10 ฝั่งหน้างาน — ต่างที่ composite key มี PRICE ร่วมด้วยทุกตาราง และ Remain ที่บันทึกเป็น BOOK_START_REMAIN/BOOK_END_REMAIN แทน NO_START_REMAIN/NO_END_REMAIN. PMCtrlBean.java ~บรรทัด 2724–2848</p>
+
+      <h3>A.16 deletePM1I020_2Table1 / deletePM1I020_2Table2 — DELETE (v1.1)</h3>
+      <pre>-- deletePM1I020_2Table1: for each i: home.remove(new PmCouponTotalPK(price[i], regId[i], seqNo[i]))   -- ลบจาก PM_COUPON_TOTAL
+-- deletePM1I020_2Table2: for each i: home.remove(new PmCouponTranPK(bpCode[i], price[i], regId[i], seqNo[i], tranDate[i]))  -- ลบจาก PM_COUPON_TRAN</pre>
+      <p class="note">เทียบเคียง A.11 ฝั่งหน้างาน. PMCtrlBean.java ~บรรทัด 2849–2871</p>
+
+      <div class="doc-footer">
+        PM1I020 — เบิก-คืนใบเสร็จ · SA Document · Version 1.1 · 18/08/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

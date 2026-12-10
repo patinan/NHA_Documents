@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM4I010 - ประมวลผล Turnaround (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผล Turnaround</h1>
+      <p class="refid">Ref ID: DM4I010 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM4I010</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผล Turnaround</td></tr>
+        <tr><td>Module</td><td>DM</td></tr>
+        <tr><td>Program ID</td><td>DM4I010 (ป๊อปอัพประมวลผล: DM4I011)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>21/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>21/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/dm/DM4I010.jsp</code> — entry page (register programID, insert body-canvas)</li>
+        <li><code>nhaWEB/WebContent/nha/dm/DM4I010frm.jsp</code> — body form (จอค้นหา + ตารางบ้านว่าง + ปุ่ม ประมวลผล Turnaround)</li>
+        <li><code>nhaWEB/WebContent/nha/dm/DM4I011.jsp</code>, <code>DM4I011frm.jsp</code> — ป๊อปอัพประมวลผล Turnaround</li>
+        <li><code>nhaWEB/src/dm_menu.xml</code> — เมนู node "Turnaround" -> DM4I010 "ประมวลผล Turnaround"</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>DM4I010</code> "<strong>ประมวลผล Turnaround</strong>" อยู่ภายใต้เมนู node "<strong>Turnaround</strong>" ของ Module DM
+      (ตาม <code>dm_menu.xml</code>). หน้าจอนี้ใช้แสดงรายการบ้านว่าง (บ้านที่ถูกคืน/ยังไม่ขาย) ตามหน่วยงาน/โครงการ
+      โดยมีคอลัมน์ <strong>รหัสโครงการ / โครงการ / เลขที่บ้าน / วันที่คืน / วันที่ขาย / เดือนที่ว่าง</strong> และมีปุ่ม
+      "<strong>ประมวลผล Turnaround</strong>" สำหรับเปิดหน้าต่างประมวลผล (<code>DM4I011</code>) เพื่อเลือกโครงการและช่วงเดือน/ปี
+      แล้วสั่งประมวลผล</p>
+      <div class="warn-box">
+        <strong>ข้อสังเกตสำคัญ:</strong> ในระบบเดิม จอนี้เป็น <strong>หน้า prototype / mockup</strong> เท่านั้น
+        (เมนูชี้ไปที่ <code>url = prototype/gui/dm</code>) — <strong>ไม่มี</strong> Struts Action
+        (<code>DM4I010Action.java</code> ไม่มีอยู่จริง), <strong>ไม่มี</strong> Form/Bean, <strong>ไม่มี</strong> entry ใน
+        <code>struts-config-dm.xml</code>, และ <strong>ไม่มี</strong> SQL/QueryUtils ที่เกี่ยวข้อง.
+        ข้อมูลทั้งหมดในหน้าจอ (หน่วยงาน, โครงการ, แถวตาราง, ค่าหน้า 1/1) เป็น <strong>ค่าตัวอย่างที่ถูก hard-code ไว้ใน JSP</strong>.
+        ปุ่ม "ประมวลผล" ในป๊อปอัพเรียกแค่ <code>window.confirm('ประมวลผลเรียบร้อย')</code> — ไม่มีการ submit / ไม่มีการเรียก backend.
+        เอกสารฉบับนี้จึงบรรยายพฤติกรรม UI ของระบบเดิมตามที่ปรากฏใน JSP เท่านั้น (จอนี้ยังไม่ถูก migrate ไป Angular).
+      </div>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>ระบบเดิมระบุสิทธิ์การเข้าถึงจอผ่าน <code>FWStandard</code> + เมนู profile (register <code>programID = "DM4I010"</code>
+      ใน <code>DM4I010.jsp</code>). ไม่พบการกำหนด role-based permission เฉพาะของจอนี้ในไฟล์ต้นฉบับ (ไม่มี Action/struts)
+      สิทธิ์จึงเป็นไปตามเมนูที่ผู้ใช้ได้รับ.</p>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>ที่มา</th></tr>
+        <tr><td>ผู้ใช้งานที่มีเมนู "Turnaround" (Module DM)</td><td>เปิดดูจอ, ค้นหา/ดูตารางบ้านว่าง, เปิดหน้าต่างประมวลผล Turnaround</td><td><code>dm_menu.xml</code> node "Turnaround"; <code>DM4I010.jsp</code> (<code>pageType="q"</code> = query)</td></tr>
+      </table>
+      <p class="note">หมายเหตุ: <code>pageType = "q"</code> ใน <code>DM4I010.jsp</code> บ่งชี้ว่าเป็นจอประเภท query (ค้นหา/ดู) ไม่ใช่จอบันทึก.</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และมี session (<code>userID</code> ถูกอ่านจาก session ใน <code>DM4I010frm.jsp</code>).</li>
+        <li>ผู้ใช้ต้องมีเมนู "Turnaround" ใน menu profile (อยู่ภายใต้ Module DM).</li>
+        <li>ต้องมีข้อมูลหน่วยงาน/โครงการในระบบ เพื่อเลือกเป็นเงื่อนไขค้นหา (ในระบบเดิมเป็นค่าตัวอย่าง hard-code).</li>
+      </ul>
+      <p class="note">เนื่องจากเป็น prototype จึงไม่มี pre-condition ระดับข้อมูล (เช่น ต้องมีรายการบ้านว่างก่อน) ที่ตรวจสอบได้จากโค้ดจริง.</p>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+      <p class="note">เนื่องจากระบบเดิม <strong>ไม่มี QueryUtils/SQL</strong> ของจอนี้ จึงไม่มี mapping field -> DB column ที่ระบุไว้ในโค้ด.
+      คอลัมน์ "DB Column (อ้างอิงตามชื่อ field)" ด้านล่างเป็น <strong>การคาดเดาตามความหมายของ field เทียบกับ master table</strong>
+      (<code>CL_PROJECT</code>) เพื่อใช้เป็นจุดตั้งต้นในการ migrate เท่านั้น — ต้องให้ผู้ใช้ยืนยันแหล่งข้อมูลจริง (ดู Section 10).
+      ค่าใน JSP ทุกช่องเป็น <strong>ค่าตัวอย่าง hard-code</strong>.</p>
+
+      <h3>4.1 เงื่อนไขค้นหา (Search Criteria) — DM4I010frm.jsp</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field (JSP)</th><th>DB Column (อ้างอิง)</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th>
+          <th>Default (mock)</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน</td><td>textfield4</td><td>FW_ORGANIZATION.* (ไม่ระบุในโค้ด)</td><td>text + ปุ่ม LOV (image)</td>
+          <td>size=10 (ไม่ตั้ง maxlength)</td><td>—</td><td>—</td><td>—</td><td>LOV (image <code>lov.gif</code>)</td>
+          <td><code>00000001</code></td><td>—</td><td>ปุ่ม LOV ไม่มี handler ผูกไว้ (prototype)</td>
+        </tr>
+        <tr>
+          <td>ชื่อหน่วยงาน</td><td>textfield4</td><td>FW_ORGANIZATION.* (ไม่ระบุในโค้ด)</td><td>text (readonly สีเทา)</td>
+          <td>size=28</td><td>—</td><td>—</td><td>—</td><td>auto (จากหน่วยงาน)</td>
+          <td><code>สำนักงานเคหะชุมชนร่มเกล้า</code></td><td>—</td><td>พื้นหลังสีเทา (<code>background-color:#CCCCCC</code>) = แสดงผลอย่างเดียว</td>
+        </tr>
+        <tr>
+          <td>รหัสโครงการ :</td><td>textfield4</td><td>CL_PROJECT.PROJ_CODE</td><td>text + ปุ่ม LOV (image)</td>
+          <td>size=20</td><td>VARCHAR2(20)</td><td>OK</td><td>—</td><td>LOV (image <code>lov.gif</code>)</td>
+          <td><code>11111111</code></td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>ชื่อโครงการ :</td><td>textfield4</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly สีเทา)</td>
+          <td>size=20</td><td>VARCHAR2(200)</td><td>OK</td><td>—</td><td>auto (จากรหัสโครงการ)</td>
+          <td><code>ร่มเกล้าระยะ 1</code></td><td>—</td><td>พื้นหลังสีเทา = แสดงผลอย่างเดียว</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 ตารางบ้านว่าง (Result Grid) — DM4I010frm.jsp</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>#</th><th>Label คอลัมน์ (verbatim)</th><th>DB Column (อ้างอิง)</th><th>Type</th>
+          <th>ตัวอย่างค่า (mock)</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr><td>1</td><td>รหัสโครงการ</td><td>CL_PROJECT.PROJ_CODE</td><td>text</td><td><code>11111111</code></td><td>—</td><td>—</td></tr>
+        <tr><td>2</td><td>โครงการ</td><td>CL_PROJECT.PROJ_NAME</td><td>text</td><td><code>ร่มเกล้าระยะ 1</code></td><td>—</td><td>—</td></tr>
+        <tr><td>3</td><td>เลขที่บ้าน</td><td>(ไม่ระบุในโค้ด)</td><td>text</td><td><code>123568</code></td><td>—</td><td>คาดว่ามาจากตารางบ้าน/unit แต่ไม่มี SQL อ้างอิง</td></tr>
+        <tr><td>4</td><td>วันที่คืน</td><td>(ไม่ระบุในโค้ด)</td><td>date</td><td><code>01/02/2545</code></td><td>แสดงเป็น <code>dd/MM/yyyy</code> (พ.ศ.)</td><td>วันที่บ้านถูกคืน</td></tr>
+        <tr><td>5</td><td>วันที่ขาย</td><td>(ไม่ระบุในโค้ด)</td><td>date</td><td><code>20/02/2548</code></td><td>แสดงเป็น <code>dd/MM/yyyy</code> (พ.ศ.)</td><td>วันที่บ้านถูกขาย (ถ้ามี)</td></tr>
+        <tr><td>6</td><td>เดือนที่ว่าง</td><td>(คำนวณ)</td><td>number</td><td><code>36</code></td><td>—</td><td>คาดว่า = จำนวนเดือนระหว่างวันที่คืนถึงวันที่ขาย/ปัจจุบัน (logic ไม่อยู่ในโค้ด)</td></tr>
+      </table>
+      </div>
+      <p class="note">ตารางในระบบเดิมมี ~14 แถว ซึ่งเป็นแถวว่าง (<code>&amp;nbsp;</code>) ยกเว้นแถวแรกที่เป็นค่าตัวอย่าง. มีตัวควบคุมหน้า (paging) แสดง <code>1/1</code> และไอคอน first/prev/next/last ที่ไม่มี handler.</p>
+
+      <h3>4.3 พารามิเตอร์ประมวลผล (Popup DM4I011) — DM4I011frm.jsp</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field (JSP)</th><th>DB Column (อ้างอิง)</th><th>Type</th>
+          <th>MaxLen (form)</th><th>Required</th><th>Source</th><th>Default (mock)</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr><td>หน่วยงาน</td><td>textfield4...</td><td>FW_ORGANIZATION.*</td><td>text (readonly สีเทา) x2</td><td>size=10 / 40</td><td>—</td><td>auto</td><td><code>00000001</code> / <code>สำนักงานเคหะชุมชนร่มเกล้า</code></td><td>—</td><td>แสดงผลอย่างเดียว</td></tr>
+        <tr><td>โครงการ</td><td>textfield4...</td><td>CL_PROJECT.PROJ_CODE / PROJ_NAME</td><td>text + ปุ่ม LOV (image)</td><td>size=10 / 37</td><td>—</td><td>LOV</td><td>(ว่าง) / <code>ทุกโครงการ</code></td><td>—</td><td>ชื่อโครงการ readonly สีเทา; ค่า default = "ทุกโครงการ"</td></tr>
+        <tr><td>ตั้งแต่ เดือน/ปี</td><td>textfield4224423232722223</td><td>(พารามิเตอร์ประมวลผล)</td><td>text</td><td>size=10</td><td>—</td><td>manual</td><td><code>03/2548</code></td><td>รูปแบบ <code>MM/yyyy</code> (พ.ศ.)</td><td>ขอบล่างของช่วงเดือน/ปี</td></tr>
+        <tr><td>(ถึง เดือน/ปี)</td><td>textfield42244232327222232</td><td>(พารามิเตอร์ประมวลผล)</td><td>text</td><td>size=10</td><td>—</td><td>manual</td><td><code>06/2548</code></td><td>รูปแบบ <code>MM/yyyy</code> (พ.ศ.)</td><td>ขอบบนของช่วง (label เป็นเครื่องหมาย "-" คั่นจากช่องแรก ไม่มี label ข้อความแยก)</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>การค้นหา/แสดงตาราง:</strong> จอหลัก (<code>DM4I010frm.jsp</code>)
+        แสดงตารางบ้านว่างตามหน่วยงาน/โครงการ ด้วยคอลัมน์ รหัสโครงการ / โครงการ / เลขที่บ้าน / วันที่คืน / วันที่ขาย / เดือนที่ว่าง.
+        <em>ในระบบเดิมข้อมูลเป็นค่าตัวอย่าง hard-code; ไม่มี Action/SQL ที่ query จริง</em> — logic การค้นหาจริงต้องนิยามใหม่ตอน migrate.</li>
+
+        <li><span class="tag tag-br">BR-02</span> <strong>เปิดหน้าต่างประมวลผล:</strong> เมื่อกดปุ่ม
+        "<code>ประมวลผล Turnaround</code>" จอจะเรียก
+        <code>openWin('DM4I011.jsp?programID=DM4I010','', '')</code> เปิดป๊อปอัพ <code>DM4I011</code>
+        ขนาด <code>height=260, width=500</code> จัดกึ่งกลางจอ (ฟังก์ชัน <code>openWin</code> ใน <code>DM4I010frm.jsp</code>).</li>
+
+        <li><span class="tag tag-br">BR-03</span> <strong>พารามิเตอร์ประมวลผล (popup DM4I011):</strong> ผู้ใช้เลือก
+        โครงการ (default = "ทุกโครงการ") และช่วง "ตั้งแต่ เดือน/ปี" ถึง "เดือน/ปี" (รูปแบบ <code>MM/yyyy</code> พ.ศ.)
+        เพื่อกำหนดขอบเขตการประมวลผล Turnaround.</li>
+
+        <li><span class="tag tag-br">BR-04</span> <strong>การประมวลผล (mock):</strong> เมื่อกดปุ่ม "<code>ประมวลผล</code>"
+        ในป๊อปอัพ ระบบเดิมเรียกเพียง <code>window.confirm('ประมวลผลเรียบร้อย')</code> — <strong>ไม่มีการ submit form, ไม่มีการเรียก backend, ไม่มีการบันทึก DB</strong>
+        (อ้างอิง <code>DM4I011frm.jsp</code> ปุ่ม <code>Button2 onClick="window.confirm(...)"</code>). ปุ่ม "<code>ยกเลิก</code>" เรียก <code>closeWindow()</code> ปิดหน้าต่าง.</li>
+
+        <li><span class="tag tag-br">BR-05</span> <strong>"เดือนที่ว่าง" เป็นค่าคำนวณ:</strong> คอลัมน์ "เดือนที่ว่าง"
+        (ตัวอย่าง <code>36</code>) สื่อถึงจำนวนเดือนที่บ้านอยู่ในสถานะว่าง (น่าจะนับจาก "วันที่คืน" ถึง "วันที่ขาย" หรือถึงปัจจุบัน).
+        <em>สูตรคำนวณจริงไม่ปรากฏในโค้ด</em> — ต้องยืนยันกับผู้ใช้ (ดู Section 10).</li>
+
+        <li><span class="tag tag-br">BR-06</span> <strong>การสื่อสถานะด้วยวันที่ (Status code-logic):</strong> ระบบเดิม
+        <strong>ไม่มีคอลัมน์สถานะ</strong> สำหรับบ้านในจอนี้ แต่อนุมานสถานะจากค่าวันที่: มี "วันที่คืน" แต่ไม่มี "วันที่ขาย"
+        = บ้านที่ถูกคืนและยังว่างอยู่; มีทั้งสอง = ถูกขายไปแล้ว. นี่เป็น logic เชิงข้อมูลที่บ่งชี้จากคอลัมน์ในตาราง
+        (ไม่ได้เก็บเป็น status field).</li>
+
+        <li><span class="tag tag-br">BR-07</span> <strong>หน่วยงาน/โครงการเป็น read-only display:</strong> ช่อง "ชื่อหน่วยงาน"
+        และ "ชื่อโครงการ" มีพื้นหลังสีเทา (<code>background-color:#CCCCCC</code>) แสดงผลอย่างเดียว — ค่าจะถูกเติมอัตโนมัติเมื่อเลือก
+        รหัสหน่วยงาน/รหัสโครงการผ่าน LOV.</li>
+      </ul>
+      <p class="note">หมายเหตุ: ไม่พบ deep-dive algorithm / loop / sync logic ในระบบเดิม เพราะจอนี้ไม่มีชั้น Action/Bean/EJB ใด ๆ
+      (เป็น prototype ล้วน) — จึงไม่มี complex action ให้ถอด.</p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <p class="note">ระบบเดิมมี client-side validation เพียงรายการเดียวที่ทำงานจริง (ตรวจชื่อโปรแกรมในช่อง search-program ของ template).
+      ปุ่มค้นหา/ประมวลผลในจอ prototype ไม่มี <code>validateForm()</code> หรือการตรวจ field.</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>ช่องค้นหาโปรแกรม (<code>txtProgramID</code>)</td>
+          <td>ห้ามว่าง เมื่อจะเปิดโปรแกรมจากช่องค้นหา</td>
+          <td><code>โปรดใส่ชื่อโปรแกรม</code></td>
+          <td>client-side; กด Enter / เรียก <code>checkProgramID()</code> ใน <code>DM4I010frm.jsp</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>ปุ่ม "ประมวลผล" (popup DM4I011)</td>
+          <td>ไม่มีการตรวจ field ใด ๆ ก่อนประมวลผล</td>
+          <td><code>ประมวลผลเรียบร้อย</code> (เป็นข้อความ confirm ไม่ใช่ error)</td>
+          <td>client-side; <code>onClick="window.confirm('ประมวลผลเรียบร้อย')"</code> ใน <code>DM4I011frm.jsp</code></td>
+        </tr>
+      </table>
+      </div>
+      <div class="warn-box"><strong>ช่องว่างด้าน validation:</strong> ระบบเดิม <strong>ไม่มี</strong> การตรวจสอบ
+      "ต้องเลือกโครงการ", "ต้องกรอกช่วงเดือน/ปี", "ตั้งแต่ &le; ถึง", หรือรูปแบบเดือน/ปี ก่อนกดประมวลผล.
+      สิ่งเหล่านี้ต้องนิยามใหม่ตอน migrate (ดู Section 10).</div>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการของจอ DM4I010 (ตามที่ปรากฏใน JSP):</p>
+      <ol>
+        <li>ผู้ใช้เปิดจอ DM4I010 (register <code>programID</code> ผ่าน <code>FWStandard</code>).</li>
+        <li>กรอก/เลือกเงื่อนไข หน่วยงาน และ รหัสโครงการ (ผ่าน LOV) — ชื่อหน่วยงาน/ชื่อโครงการเติมอัตโนมัติ.</li>
+        <li>กดปุ่มค้นหา -> แสดงตารางบ้านว่าง (BR-01) (ระบบเดิม: ค่า mock).</li>
+        <li>หากต้องการประมวลผล กดปุ่ม "ประมวลผล Turnaround" -> เปิดป๊อปอัพ DM4I011 (BR-02).</li>
+        <li>ในป๊อปอัพ เลือกโครงการ + ช่วง "ตั้งแต่ เดือน/ปี" ถึง "เดือน/ปี" (BR-03).</li>
+        <li>กดปุ่ม "ประมวลผล" -> แสดง confirm "ประมวลผลเรียบร้อย" (BR-04). หรือกด "ยกเลิก" -> ปิดหน้าต่าง.</li>
+      </ol>
+      <p>ดูแผนภาพประกอบใน Section 8 (Flow / Validation / Sequence).</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="540" height="760" viewBox="0 0 540 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M250,70 L250,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,165 L250,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,260 L250,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,355 L250,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M355,435 L400,435" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,470 L250,510" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,560 L250,605" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,655 L250,700" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="378" y="425" width="22" height="16" fill="#ffffff"/>
+  <text x="389" y="433" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+  <rect x="258" y="482" width="22" height="16" fill="#ffffff"/>
+  <text x="269" y="490" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#82b366">ใช่</text>
+  <rect x="150" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="250" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม : เปิดจอ DM4I010</text>
+  <rect x="150" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกเงื่อนไข : หน่วยงาน / โครงการ</text>
+  <rect x="150" y="210" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="235" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่ม ค้นหา (BR-01)</text>
+  <polygon points="150,305 350,305 380,330 350,355 150,355 120,330" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="250" y="330" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงตารางบ้านว่าง (mock)</text>
+  <polygon points="250,400 355,435 250,470 145,435" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="250" y="435" text-anchor="middle" dominant-baseline="central" font-size="11">กด ประมวลผล Turnaround ?</text>
+  <rect x="400" y="410" width="120" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="460" y="435" text-anchor="middle" dominant-baseline="central" font-size="12">จบ : ดูข้อมูลบนจอ</text>
+  <rect x="150" y="510" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="535" text-anchor="middle" dominant-baseline="central" font-size="12">เปิดป๊อปอัพ DM4I011 (BR-02)</text>
+  <rect x="150" y="605" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="623" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกโครงการ /</text>
+  <text x="250" y="640" text-anchor="middle" dominant-baseline="central" font-size="12">ช่วงเดือน-ปี (BR-03)</text>
+  <rect x="150" y="700" width="200" height="50" rx="12" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="250" y="717" text-anchor="middle" dominant-baseline="central" font-size="12">กด ประมวลผล</text>
+  <text x="250" y="734" text-anchor="middle" dominant-baseline="central" font-size="12">-&gt; confirm (BR-04)</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="560" viewBox="0 0 560 560"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M270,70 L270,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M390,155 L420,155" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M270,190 L270,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M270,290 L270,340" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M390,375 L420,375" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M270,410 L270,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="395" y="135" width="28" height="16" fill="#ffffff"/>
+  <text x="409" y="143" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ว่าง</text>
+  <rect x="276" y="207" width="34" height="16" fill="#ffffff"/>
+  <text x="293" y="215" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#82b366">มีค่า</text>
+  <rect x="393" y="355" width="40" height="16" fill="#ffffff"/>
+  <text x="413" y="363" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ยกเลิก</text>
+  <rect x="276" y="427" width="56" height="16" fill="#ffffff"/>
+  <text x="304" y="435" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#82b366">ประมวลผล</text>
+  <rect x="160" y="20" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="270" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้กดปุ่ม ประมวลผล Turnaround</text>
+  <polygon points="270,120 390,155 270,190 150,155" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="270" y="155" text-anchor="middle" dominant-baseline="central" font-size="11">ใส่ชื่อโปรแกรม? (VR-01)</text>
+  <rect x="420" y="130" width="130" height="50" rx="12" fill="#f8cecc" stroke="#b85450"/>
+  <text x="485" y="148" text-anchor="middle" dominant-baseline="central" font-size="11">alert: โปรดใส่</text>
+  <text x="485" y="163" text-anchor="middle" dominant-baseline="central" font-size="11">ชื่อโปรแกรม</text>
+  <rect x="160" y="240" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="270" y="265" text-anchor="middle" dominant-baseline="central" font-size="12">เปิดป๊อปอัพ DM4I011</text>
+  <polygon points="270,340 390,375 270,410 150,375" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="270" y="375" text-anchor="middle" dominant-baseline="central" font-size="11">กดปุ่ม ประมวลผล (VR-02)</text>
+  <rect x="420" y="350" width="130" height="50" rx="12" fill="#f8cecc" stroke="#b85450"/>
+  <text x="485" y="375" text-anchor="middle" dominant-baseline="central" font-size="11">กดยกเลิก -&gt; ปิดหน้าต่าง</text>
+  <rect x="160" y="460" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="270" y="485" text-anchor="middle" dominant-baseline="central" font-size="12">confirm: ประมวลผลเรียบร้อย</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="720" height="480" viewBox="0 0 720 480"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <line x1="120" y1="60" x2="120" y2="440" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="360" y1="60" x2="360" y2="440" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="600" y1="60" x2="600" y2="440" stroke="#999" stroke-dasharray="4 4"/>
+  <rect x="40" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="120" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">ผู้ใช้ (User)</text>
+  <rect x="280" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="360" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">จอ DM4I010 (Frontend)</text>
+  <rect x="520" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="600" y="34" text-anchor="middle" dominant-baseline="central" font-size="12">ป๊อปอัพ DM4I011</text>
+  <text x="600" y="48" text-anchor="middle" dominant-baseline="central" font-size="12">(Frontend)</text>
+  <path d="M120,110 L360,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="240" y="102" text-anchor="middle" font-size="12">1. กรอกเงื่อนไข + กดค้นหา</text>
+  <path d="M360,160 L120,160" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="240" y="152" text-anchor="middle" font-size="12">2. แสดงตารางบ้านว่าง (mock)</text>
+  <path d="M120,210 L360,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="240" y="202" text-anchor="middle" font-size="12">3. กดปุ่ม ประมวลผล Turnaround</text>
+  <path d="M360,260 L600,260" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="480" y="252" text-anchor="middle" font-size="12">4. window.open(DM4I011)</text>
+  <path d="M120,320 L600,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="360" y="312" text-anchor="middle" font-size="12">5. กรอกพารามิเตอร์ + กดประมวลผล</text>
+  <path d="M600,370 L120,370" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="360" y="362" text-anchor="middle" font-size="12">6. confirm: ประมวลผลเรียบร้อย</text>
+  <rect x="160" y="405" width="400" height="28" fill="#fef6e7" stroke="#e0a800"/>
+  <text x="360" y="419" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8a6d00">หมายเหตุ: เป็นจอ prototype ไม่มีการเรียก Backend / DB จริง</text>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>เปิดจอและค้นหาตารางบ้านว่าง</td>
+          <td>login + มีเมนู Turnaround</td>
+          <td>1) เปิดจอ DM4I010<br>2) เลือกหน่วยงาน/โครงการ<br>3) กดค้นหา</td>
+          <td>แสดงตารางบ้านว่าง (รหัสโครงการ / โครงการ / เลขที่บ้าน / วันที่คืน / วันที่ขาย / เดือนที่ว่าง)
+          <br><em>ระบบเดิม: แสดงค่าตัวอย่าง</em></td>
+          <td>Positive</td><td>BR-01, BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>เปิดหน้าต่างประมวลผล Turnaround</td>
+          <td>อยู่บนจอ DM4I010</td>
+          <td>1) กดปุ่ม "ประมวลผล Turnaround"</td>
+          <td>เปิดป๊อปอัพ DM4I011 (ขนาด ~500x260) แสดงหน่วยงาน, โครงการ "ทุกโครงการ", ช่วงเดือน/ปี</td>
+          <td>Positive</td><td>BR-02, BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>กดประมวลผลในป๊อปอัพ</td>
+          <td>เปิดป๊อปอัพ DM4I011</td>
+          <td>1) เลือกโครงการ/ช่วงเดือน-ปี<br>2) กดปุ่ม "ประมวลผล"</td>
+          <td>แสดง confirm ข้อความ <code>ประมวลผลเรียบร้อย</code><br><em>ระบบเดิม: ไม่มีการเรียก backend จริง</em></td>
+          <td>Positive</td><td>BR-04, VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>กดยกเลิกในป๊อปอัพ</td>
+          <td>เปิดป๊อปอัพ DM4I011</td>
+          <td>1) กดปุ่ม "ยกเลิก"</td>
+          <td>ปิดหน้าต่างป๊อปอัพ (<code>closeWindow()</code>)</td>
+          <td>Positive</td><td>BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>ค้นหาโปรแกรมโดยไม่ใส่ชื่อ (template search)</td>
+          <td>อยู่บน template page</td>
+          <td>1) เว้นช่องค้นหาโปรแกรมว่าง<br>2) กด Enter / เรียก checkProgramID()</td>
+          <td>แสดง alert <code>โปรดใส่ชื่อโปรแกรม</code></td>
+          <td>Negative</td><td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>ตรวจสถานะบ้านจากวันที่ (data-driven)</td>
+          <td>มีรายการบ้านในตาราง</td>
+          <td>1) ดูแถวที่มี "วันที่คืน" แต่ไม่มี "วันที่ขาย"<br>2) ดูแถวที่มีทั้งสองวันที่</td>
+          <td>แถวแรก = บ้านที่ยังว่าง; แถวที่สอง = ขายแล้ว ("เดือนที่ว่าง" สะท้อนระยะเวลา)</td>
+          <td>Positive</td><td>BR-05, BR-06</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+      <ol>
+        <li><strong>จอ prototype/mockup — ไม่มี backend logic ในระบบเดิม.</strong> ไม่มี
+        <code>DM4I010Action.java</code>, ไม่มี Form/Bean, ไม่มี entry ใน <code>struts-config-dm.xml</code>,
+        และไม่มี SQL/QueryUtils. ข้อมูลทั้งหมดบนจอเป็นค่า hard-code. <strong>ต้องยืนยันกับผู้ใช้ว่าตอน migrate ต้องสร้าง logic ค้นหา + ประมวลผลจริงหรือไม่ และ business requirement ของ "Turnaround" คืออะไร.</strong></li>
+
+        <li><strong>แหล่งข้อมูลตาราง (table source) ไม่ทราบ.</strong> คอลัมน์ เลขที่บ้าน / วันที่คืน / วันที่ขาย / เดือนที่ว่าง
+        ไม่มี SQL อ้างอิง — ต้องยืนยันว่ามาจากตาราง/มุมมองใด (เช่น ตารางบ้าน/unit ของโครงการ, ตารางสัญญา/การขาย).</li>
+
+        <li><strong>สูตร "เดือนที่ว่าง" (BR-05) ไม่ปรากฏในโค้ด.</strong> ต้องยืนยันวิธีคำนวณ (นับจากวันที่คืนถึงวันที่ขาย หรือถึงวันปัจจุบัน, ปัดเศษอย่างไร).</li>
+
+        <li><strong>นิยาม "ประมวลผล Turnaround" ที่แท้จริง (BR-04) ไม่ทราบ.</strong> ปุ่มประมวลผลในระบบเดิมเป็นเพียง confirm popup
+        ไม่มีการเขียน DB. ต้องยืนยันว่าการประมวลผลควรทำอะไร (เช่น สร้าง/อัปเดตรายการบ้านว่างตามช่วงเดือน/ปีที่เลือก).</li>
+
+        <li><strong>Validation ขาดในระบบเดิม.</strong> ไม่มีการตรวจ "ต้องเลือกโครงการ", "ต้องกรอกช่วงเดือน/ปี",
+        "ตั้งแต่ &le; ถึง" หรือรูปแบบ <code>MM/yyyy</code> — ต้องนิยาม validation rule ใหม่ตอน migrate.</li>
+
+        <li><strong>ปุ่ม LOV ไม่ทำงานในระบบเดิม.</strong> ไอคอน <code>lov.gif</code> ของ หน่วยงาน/โครงการ ไม่มี onclick handler
+        — ต้องผูก LOV จริง (เช่น LovType องค์กร/โครงการ) ตอน migrate.</li>
+
+        <li><strong>ไม่มี mapping field -> DB column ที่ยืนยันได้.</strong> คอลัมน์ "DB Column (อ้างอิง)" ใน Section 4 เป็นการคาดเดาตามความหมาย
+        (เทียบกับ <code>CL_PROJECT</code> / <code>FW_ORGANIZATION</code>) — ต้องยืนยันแหล่งจริง.</li>
+      </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0 Document Info</td><td><code>DM4I010.jsp</code>, <code>dm_menu.xml</code></td><td>programID, ชื่อจอ, เมนู node Turnaround</td></tr>
+        <tr><td>1 Purpose</td><td><code>DM4I010.jsp</code>, <code>DM4I010frm.jsp</code>, <code>dm_menu.xml</code></td><td>url = prototype/gui/dm; ไม่มี Action/struts</td></tr>
+        <tr><td>2 Actors / Roles</td><td><code>DM4I010.jsp</code> (<code>FWStandard</code>, <code>pageType="q"</code>), <code>dm_menu.xml</code></td><td>สิทธิ์ตามเมนู</td></tr>
+        <tr><td>3 Pre-conditions</td><td><code>DM4I010frm.jsp</code> (อ่าน userID จาก session)</td><td>—</td></tr>
+        <tr><td>4 Field Specification</td><td><code>DM4I010frm.jsp</code>, <code>DM4I011frm.jsp</code>; DB: <code>existing_schema.sql</code> (CL_PROJECT)</td><td>ค่าทั้งหมดเป็น mock; DB column = อ้างอิงตามความหมาย</td></tr>
+        <tr><td>5 Business Rules</td><td><code>DM4I010frm.jsp</code> (openWin), <code>DM4I011frm.jsp</code> (confirm/closeWindow)</td><td>—</td></tr>
+        <tr><td>6 Validation Rules</td><td><code>DM4I010frm.jsp</code> (checkProgramID), <code>DM4I011frm.jsp</code></td><td>VR-01 มาจาก template search; VR-02 = confirm</td></tr>
+        <tr><td>7 Process Flow</td><td><code>DM4I010frm.jsp</code>, <code>DM4I011frm.jsp</code></td><td>—</td></tr>
+        <tr><td>8 Diagrams</td><td>สังเคราะห์จาก JSP</td><td>flow / validation / sequence</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Section 5 + 6</td><td>—</td></tr>
+        <tr><td>10 Remarks & Notes</td><td>gap analysis</td><td>ประเด็นรอยืนยัน</td></tr>
+        <tr><td>A Appendix SQL</td><td>—</td><td>ไม่มี SQL ในระบบเดิม (prototype)</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <div class="warn-box">
+        <strong>ไม่มี SQL ในระบบเดิมสำหรับจอนี้.</strong> จอ DM4I010 / ป๊อปอัพ DM4I011 เป็น prototype ที่มีเฉพาะไฟล์ JSP
+        (<code>DM4I010frm.jsp</code>, <code>DM4I011frm.jsp</code>) — ไม่มี Struts Action, ไม่มี Bean/EJB, และไม่มี
+        <code>QueryUtils</code> ที่เกี่ยวข้อง. ค่าทุกช่อง/ทุกแถวในตารางถูก hard-code ใน JSP และปุ่มประมวลผลเรียกเพียง
+        <code>window.confirm('ประมวลผลเรียบร้อย')</code>. จึงไม่มี SQL verbatim ให้ถอด.
+        ต้องออกแบบ SQL/Mapper ขึ้นใหม่ตอน migrate ตาม requirement ที่ผู้ใช้ยืนยัน (ดู Section 10).
+      </div>
+      <p class="note">ไม่มี SAP/BAPI/RFC หรือ external integration ในจอนี้ (ไม่พบการเรียก integration ใด ๆ ในไฟล์ต้นฉบับ).</p>
+
+      <div class="doc-footer">
+        DM4I010 — ประมวลผล Turnaround · SA Document · Version 1.0 · 21/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

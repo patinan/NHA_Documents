@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM1I011 - ประมวลผลติดตามทวงถาม (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลติดตามทวงถาม</h1>
+      <p class="refid">Ref ID: DM1I011 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM1I011</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลติดตามทวงถาม (process ประมวลผลบอกเลิก)</td></tr>
+        <tr><td>Module</td><td>DM</td></tr>
+        <tr><td>Program ID</td><td>DM1I011</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>21/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>21/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/dm/DM1I011.jsp</li>
+        <li>nhaWEB/WebContent/nha/dm/DM1I011frm.jsp</li>
+        <li>nhaWEB/src/nha/dm/action/DM1I011Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/PrepareDM1I011Action.java</li>
+        <li>nhaWEB/src/nha/dm/form/I_DM1I011Form.java</li>
+        <li>nhaWEB/src/nha/process/utils/ProcessRevokeUtils.java (logic หลัก: createDuePayment)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>DM1I011</code> ชื่อ <strong>ประมวลผลติดตามทวงถาม</strong> (ในโค้ดเรียกว่า "process ประมวลผลบอกเลิก")
+        เป็นจอประเภท <strong>ประมวลผลแบบ batch ผ่านหน้าจอ (popup)</strong> ไม่ใช่จอ CRUD ปกติ — ไม่มีตารางแสดงผล
+        และไม่มีฟอร์มรายละเอียด มีเพียงเงื่อนไขสำหรับเลือกขอบเขตข้อมูล และปุ่มสั่งประมวลผล</p>
+      <p>วัตถุประสงค์: ค้นหาลูกค้า (cust_code) ที่มีหนี้ค้างชำระตามเงื่อนไขที่ระบุ แล้ว <strong>ตั้งหนี้ค้างชำระและบันทึกการบอกเลิก/ติดตามทวงถาม</strong>
+        โดยสร้างใบแจ้ง (DM_NOTICE), รายละเอียดหนี้ (DM_DEBT_DETAIL), บันทึกสถานะ (DM_NOTICE_STATUS),
+        ปรับสถานะ <code>dm_status_code = 'C01'</code> ในสัญญา (CT_CONTRACT) และส่งสถานะกลับ SAP ผ่าน BAPI</p>
+      <p>ตามคอมเมนต์ใน <code>DM1I011Action.fwProcess</code> จอนี้ใช้ในกรณีที่ AutoProcess (โปรแกรม <code>autoDM</code>)
+        ไม่สามารถประมวลผลบอกเลิกของ cust_code นั้นได้สำเร็จ จึงให้เจ้าหน้าที่มาสั่งประมวลผลซ้ำผ่านหน้าจอนี้
+        (logic การประมวลผลใช้ method เดียวกันคือ <code>ProcessRevokeUtils.createDuePayment</code>)</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์ / การใช้งาน</th><th>แหล่งอ้างอิง</th></tr>
+        <tr><td>เจ้าหน้าที่บริหารหนี้ (ผู้ใช้ระบบที่ login)</td>
+            <td>เรียกหน้าจอ DM1I011 (popup) แล้วสั่ง "ประมวลผล" ตามขอบเขตที่เลือก ระบบบันทึก <code>user_id</code> ของผู้สั่งลงในทุก record ที่สร้าง/แก้ไข</td>
+            <td>DM1I011Action.fwProcess: <code>user.getUserID()</code>; programID = "DM1I011"</td></tr>
+      </table>
+      <p class="note">หมายเหตุ: หน้าจอใช้ <code>FWStandard(programID, pageType="q", pageProgram=1)</code> — การควบคุมสิทธิ์ระดับเมนู/programID
+        เป็นไปตาม framework มาตรฐาน ไม่พบการแยก role add/edit/delete เฉพาะในจอนี้ (เป็นจอประมวลผลปุ่มเดียว)</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และมีสิทธิ์เข้าถึง programID <code>DM1I011</code></li>
+        <li>ต้องมีข้อมูลหน่วยงาน (BP) และโครงการ (CL_PROJECT) สำหรับเลือกผ่าน LOV — จำเป็นต้องระบุทั้งหน่วยงานและโครงการก่อนกดประมวลผล (VR-01)</li>
+        <li>ต้องมีสัญญาใน <code>CT_CONTRACT</code> ที่ <code>ct_status_code in ('A01','A03','A05')</code> และ <code>dm_status_code is null หรือ = 'C01'</code> มิฉะนั้นจะไม่พบรายการให้ประมวลผล</li>
+        <li>ต้องมีค่า <code>PENDING_TERM</code> ในตาราง <code>DM_CONFIG</code> ตาม proj_type ของโครงการ (ใช้เป็นเกณฑ์จำนวนงวดค้างชำระขั้นต่ำ)</li>
+        <li>ระบบ SAP ต้องออนไลน์ เพราะการประมวลผลต้องเรียก BAPI_ZAR_I_011 (ดึงรายการเปิด/ค้างชำระ) และ BAPI_ZAR_I_003 (อัพเดตสถานะ)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+      <p>จอนี้เป็นจอประมวลผล มีเฉพาะ "เงื่อนไขการประมวลผล" (search criteria) ไม่มีตารางผลลัพธ์และฟอร์มรายละเอียด</p>
+      <h3>4.1 เงื่อนไขการประมวลผล (Filter Form)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน :*</td><td>bpCode</td><td>CT_CONTRACT.BP_CODE</td><td>text + LOV (butLov1)</td><td>6</td>
+          <td>VARCHAR2(5)</td><td><span class="mismatch">mismatch</span></td><td><span class="required">Yes</span></td>
+          <td>LOV (businessPlaceLov)</td><td>-</td><td>Yes</td><td>upperCase() (บังคับพิมพ์ใหญ่)</td>
+          <td>form maxlength=6 แต่ DB BP_CODE = VARCHAR2(5); เปลี่ยนค่า lov1 จะ clear projId/projCode/projName/modelId/modelCode/modelName</td>
+        </tr>
+        <tr>
+          <td>(ชื่อหน่วยงาน)</td><td>bpName</td><td>(LOV ผลลัพธ์ BP_NAME)</td><td>text readonly</td><td>-</td>
+          <td>-</td><td>OK</td><td>No</td><td>LOV (businessPlaceLov)</td><td>-</td><td>No (readonly)</td><td>-</td>
+          <td>แสดงชื่อหน่วยงาน เติมจาก LOV1; styleClass Input-readOnly</td>
+        </tr>
+        <tr>
+          <td>โครงการ :*</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text + LOV (butLov2)</td><td>6</td>
+          <td>VARCHAR2(20)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>LOV (projLov, filter BP_CODE)</td><td>-</td><td>Yes</td><td>upperCase()</td>
+          <td>ต้องเลือกหน่วยงานก่อน (เช็ค bpCode/bpName ก่อนเปิด LOV); เปลี่ยนค่าจะ clear projId/projName/modelId/modelCode/modelName</td>
+        </tr>
+        <tr>
+          <td>(ชื่อโครงการ)</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text readonly</td><td>-</td>
+          <td>-</td><td>OK</td><td>No</td><td>LOV (projLov)</td><td>-</td><td>No (readonly)</td><td>-</td><td>เติมจาก LOV2</td>
+        </tr>
+        <tr>
+          <td>(projId hidden)</td><td>projId</td><td>CL_PROJECT.PROJ_ID</td><td>hidden</td><td>-</td>
+          <td>VARCHAR2(20)</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV (projLov)</td><td>-</td><td>No</td><td>-</td>
+          <td>เป็นค่าที่ส่งไป backend จริง (a.proj_id = ?); ใช้เป็นเงื่อนไขบังคับใน CheckQuery() ร่วมกับ bpCode</td>
+        </tr>
+        <tr>
+          <td>แบบบ้าน/อาคาร :</td><td>modelCode</td><td>(CL model code)</td><td>text + LOV</td><td>6</td>
+          <td>-</td><td>OK</td><td>No</td><td>LOV (model2_2Lov, filter A.PROJ_ID)</td><td>-</td><td>Yes</td><td>upperCase()</td>
+          <td>ต้องเลือกโครงการก่อน (เช็ค projId); เปลี่ยนค่าจะ clear modelId/modelName</td>
+        </tr>
+        <tr>
+          <td>(ชื่อแบบบ้าน)</td><td>modelName</td><td>(CL model name)</td><td>text readonly</td><td>-</td>
+          <td>-</td><td>OK</td><td>No</td><td>LOV (model2_2Lov)</td><td>-</td><td>No (readonly)</td><td>-</td><td>เติมจาก LOV3</td>
+        </tr>
+        <tr>
+          <td>(modelId hidden)</td><td>modelId</td><td>CT_CONTRACT.MODEL_ID</td><td>hidden</td><td>-</td>
+          <td>VARCHAR2(20)</td><td>OK</td><td>No</td><td>LOV (model2_2Lov)</td><td>-</td><td>No</td><td>-</td>
+          <td>ส่งไป backend เป็นเงื่อนไข a.model_id = ? (เมื่อมีค่า)</td>
+        </tr>
+        <tr>
+          <td>ตั้งแต่บ้านเลขที่ :</td><td>stHouseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text + LOV (butFoder)</td><td>(ไม่กำหนด)</td>
+          <td>VARCHAR2(12)</td><td>OK</td><td>No</td><td>LOV (houseNo2Lov, filter PROJ_ID)</td><td>-</td><td>Yes</td><td>-</td>
+          <td>ต้องเลือกโครงการก่อน (เช็ค projCode); เป็นช่วงเริ่มต้นบ้านเลขที่</td>
+        </tr>
+        <tr>
+          <td>ถึงบ้านเลขที่ :</td><td>endHouseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text + LOV (butFoder)</td><td>(ไม่กำหนด)</td>
+          <td>VARCHAR2(12)</td><td>OK</td><td>No</td><td>LOV (houseNo2Lov, filter PROJ_ID)</td><td>-</td><td>Yes</td><td>-</td>
+          <td>ช่วงสิ้นสุดบ้านเลขที่ (between เมื่อมีทั้ง st และ end)</td>
+        </tr>
+        <tr>
+          <td>วันที่ประมวลผล :*</td><td>processDateNew</td><td>(ไม่ map column; ใช้คำนวณ process_mmyyyy / process_date)</td><td>date (webui:date)</td><td>-</td>
+          <td>-</td><td>OK</td><td><span class="required">Yes</span></td><td>manual (date picker)</td><td>-</td><td>Yes</td>
+          <td>dd/MM/yyyy (พ.ศ.) &rarr; yyyyMMdd (nowDate) / yyyyMM (process_mmyyyy)</td>
+          <td>ตรวจ <code>processDateNew.getDate() == null</code> ที่ฝั่ง server; แปลงด้วย NhaDateTimeUtil</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <p><strong>หมายเหตุ:</strong> logic การประมวลผลทั้งหมดอยู่ใน <code>ProcessRevokeUtils.createDuePayment(...)</code>
+        ซึ่ง <code>DM1I011Action.fwProcess</code> เรียกใช้ (โปรแกรม progId = "DM1I011")</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>การคัดเลือกลูกค้าที่จะประมวลผล:</strong> ระบบ select distinct
+          <code>cust_code</code> จาก <code>CT_CONTRACT</code> ที่ <code>ct_status_code in ('A01','A03','A05')</code>
+          และ <code>(dm_status_code is null or dm_status_code = 'C01')</code> เพิ่มเงื่อนไขตามค่าที่ผู้ใช้ระบุ:
+          bpCode (a.bp_code = ?), projId (a.proj_id = ?), modelId (a.model_id = ?), ช่วงบ้านเลขที่
+          (between st/end หรือ = เมื่อมีค่าเดียว) — นับเป็น "จำนวนลูกค้า" ไม่ใช่จำนวนสัญญา (distinct cust_code).
+          (ProcessRevokeUtils.createDuePayment, SQL ใน Appendix A.1)</li>
+        <li><span class="tag tag-br">BR-02</span> <strong>เงื่อนไขอายุสัญญาขั้นต่ำ:</strong> เลือกเฉพาะสัญญาที่อายุ &gt;= 1 เดือน
+          คำนวณจาก <code>((ปีปัจจุบัน - ปี contract_date) * 12) + (เดือนปัจจุบัน - เดือน contract_date) &gt;= 1</code>
+          (เงื่อนไขใน WHERE ของ A.1)</li>
+        <li><span class="tag tag-br">BR-03</span> <strong>กันการประมวลผลซ้ำในงวดเดียวกัน:</strong> เลือกเฉพาะลูกค้าที่ยังไม่มี
+          record ใน <code>DM_NOTICE</code> ของงวดเดียวกัน — <code>not exists (select '' from dm_notice c where c.cust_code = a.cust_code and c.process_mmyyyy = ?)</code>
+          โดย <code>process_mmyyyy</code> = 6 หลักแรกของวันที่ประมวลผล (yyyyMM)</li>
+        <li><span class="tag tag-br">BR-04</span> <strong>เกณฑ์จำนวนงวดค้างชำระ (pending_term):</strong> ดึง <code>PENDING_TERM</code>
+          จาก <code>DM_CONFIG</code> ตาม proj_type ของโครงการ (A.6) ลูกค้าจะถูกบอกเลิกก็ต่อเมื่อจำนวนงวดค้างชำระ
+          (<code>onePayFlag.size() + allPayFlag.size() &gt;= pendingTerm</code> หรือมีรายการ pay_flag='2' มากกว่า 0).
+          ถ้าไม่ถึงเกณฑ์ ระบบข้ามรายนั้น (selectDMconfig)</li>
+        <li><span class="tag tag-br">BR-05</span> <strong>เงื่อนไขตามประเภทการชำระ (pay_type):</strong> เมื่อค้างถึงเกณฑ์แล้ว
+          ยังต้องเข้าเงื่อนไขเพิ่ม: เป็น pay_type 'K' หรือ 'L' และจำนวนงวดค้าง &gt; 2, หรือ pay_type 'F',
+          หรือ ('K'/'L' และวันที่ประมวลผล (วันที่) &gt; 20) จึงจะบันทึกบอกเลิก (เงื่อนไข if ในลูป)</li>
+        <li><span class="tag tag-br">BR-06</span> <strong>การติดต่อ SAP เพื่อดึงรายการค้างชำระ:</strong> ต่อ cust_code หนึ่งราย
+          เรียก <code>BAPI_ZAR_I_011</code> (setBeanBapiZarI011: companycode=IN_BUKRS, customer=cust_code, keydate=nowDate, noteditems='X')
+          ผลลัพธ์จะถูกกรองด้วย <code>getContractBean</code> เพื่อเอาเฉพาะหนี้ค้างชำระและเงินล่วงหน้าตามกำหนด
+          (ไม่รวมดิวล่วงหน้า). หาก SAP ไม่คืนรายการ ระบบบันทึก error "ไม่มีรายการเปิด สำหรับลูกค้ารหัส &lt;cust_code&gt;" และข้ามราย</li>
+        <li><span class="tag tag-br">BR-07</span> <strong>การบันทึกผลเมื่อเข้าเงื่อนไขบอกเลิก:</strong> สำหรับลูกค้าที่ผ่านเกณฑ์ ระบบจะ
+          (1) insert <code>DM_DEBT_DETAIL</code> รายละเอียดหนี้ (A.7),
+          (2) insert <code>DM_NOTICE</code> ใบแจ้งทวงถาม (A.8),
+          (3) insert <code>DM_NOTICE_STATUS</code> สถานะ dm_status_code = 'C01' (A.9 จาก CancelDMConstants),
+          (4) update สถานะใน CT_CONTRACT (A.2/A.3/A.4/A.5),
+          (5) ส่งสถานะกลับ SAP ผ่าน BAPI_ZAR_I_003 (และ BAPI_ZAR_I_002 กรณีเปลี่ยน pay_type)</li>
+        <li><span class="tag tag-br">BR-08</span> <strong>สถานะระบบไม่ได้เก็บใน column "status" เดียว แต่อนุมานจาก dm_status_code / ct_status_code / cust_status_code:</strong>
+          ระบบใช้ค่าหลายคอลัมน์แทนสถานะ —
+          <code>dm_status_code = 'C01'</code> หมายถึง "อยู่ระหว่างบริหารหนี้/บอกเลิกแล้ว";
+          การ update เลือก path ตาม ct_status_code: <code>SQL_UPDATE_CT_CONTRACT</code> (กรณีเอื้ออาทร set dm_status_code='C01'),
+          <code>SQL_UPDATE_CONTRACT_GENERAL</code> (set ct_status_code='A03', cust_status_code='D03', dm_status_code='C01' สำหรับ ct_status_code in ('A01','A03')),
+          <code>SQL_UPDATE_CONTRACT_NOT_CONNECT_NHA</code> (ct_status_code='A05' set cust_status_code='D03'),
+          <code>SQL_UPDATE_CONTRACT_PAYALL_OR_STOP_DI</code> (กรณี pay_fr / D05).
+          สถานะที่จะส่ง SAP (statusValueD='D03', statusValueA='A03', statusValueC='C01') ถูกเซ็ตตามจำนวนแถวที่ update สำเร็จ
+          และจะถูก reset เป็น null ถ้าสัญญาหลักไม่เป็น C01 (เช็คด้วย count นับสัญญา dm_status_code='C01'). (ใช้แทน state diagram)</li>
+        <li><span class="tag tag-br">BR-09</span> <strong>การเปลี่ยน pay_type จาก K/L เป็น F:</strong> เมื่อ pay_type เป็น 'K' หรือ 'L'
+          ระบบเรียก <code>updatePaytype(custCode)</code> และ <code>updateBapiZarI002(mainContractId)</code> เพื่อเปลี่ยน pay_type เป็น 'F'
+          (ตามคอมเมนต์ "เมื่อ cust_code มีหนี้ค้างมากกว่า 2 งวด และมี pay_type = 'K','L' เราจะเปลี่ยนเป็น 'F'")</li>
+        <li><span class="tag tag-br">BR-10</span> <strong>Transaction ต่อราย:</strong> ระบบ <code>con.commit()</code> เมื่อจบการประมวลผลของลูกค้าแต่ละราย
+          (commit ในลูป while(rsSelect)) — ทำให้รายที่สำเร็จก่อนหน้าไม่ถูก rollback หากรายถัดไปเกิดข้อผิดพลาด</li>
+        <li><span class="tag tag-br">BR-11</span> <strong>การนับผลและรายงาน:</strong> ตัวแปร <code>count</code> เพิ่มขึ้นเมื่อ update + ส่ง SAP สำเร็จ (มี statusValue ใดไม่เป็น null)
+          เมื่อจบ ระบบสรุปข้อความ: ถ้ามี error และ count&gt;0 แสดง "ประมวลผลสำเร็จ&lt;count&gt; ราย\nมีข้อผิดพลาดดังนี้:\n&lt;messageL&gt;";
+          ถ้ามี error และ count=0 แสดงเฉพาะ messageL; ถ้าไม่มี error แสดง "ประมวลผลเสร็จเรียบร้อยแล้ว &lt;count&gt; ราย".
+          (DM1I011Action.fwProcess)</li>
+        <li><span class="tag tag-br">BR-12</span> <strong>UI control / dependent LOV:</strong> ลำดับการเลือกถูกบังคับ —
+          เปลี่ยนหน่วยงาน (lov1) จะล้างโครงการ/แบบบ้านทั้งหมด; เปิด LOV โครงการ (lov2) ต้องมี bpCode+bpName ก่อน
+          (ไม่งั้น alert "กรุณาระบุหน่วยงาน"); เปิด LOV แบบบ้าน (lov3) ต้องมี projId ก่อน (alert "กรุณาระบุโครงการ");
+          เปิด LOV บ้านเลขที่ ต้องมี projCode ก่อน (alert "กรุณาระบุข้อมูล โครงการ"). ทุก code field ถูกบังคับเป็นตัวพิมพ์ใหญ่ (upperCase()).
+          (DM1I011frm.jsp: checkChangeValueLov1/2/3, openLovStHouse, openLovEndHouse)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>bpCode, projId</td>
+            <td>ก่อนสั่งประมวลผล ต้องมีทั้ง bpCode และ projId (isEmpty(bpCode) || isEmpty(projId))</td>
+            <td><code>กรุณาระบุหน่วยงาน และ โครงการ</code></td>
+            <td>Client (CheckQuery() ตอนกดปุ่ม ประมวลผล)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>processDateNew</td>
+            <td>วันที่ประมวลผลต้องไม่ว่าง (processDateNew.getDate() == null)</td>
+            <td><code>กรุณาใส่วันที่ประมวลผล</code></td>
+            <td>Server (DM1I011Action.fwProcess)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>projCode (ก่อนเปิด LOV โครงการ)</td>
+            <td>ต้องเลือกหน่วยงาน (bpCode+bpName) ก่อนเปิด LOV โครงการ</td>
+            <td><code>กรุณาระบุหน่วยงาน</code></td>
+            <td>Client (checkChangeValueLov2)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>modelCode (ก่อนเปิด LOV แบบบ้าน)</td>
+            <td>ต้องเลือกโครงการ (projId) ก่อนเปิด LOV แบบบ้าน</td>
+            <td><code>กรุณาระบุโครงการ</code></td>
+            <td>Client (checkChangeValueLov3)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>stHouseNoStd / endHouseNoStd (ก่อนเปิด LOV บ้านเลขที่)</td>
+            <td>ต้องเลือกโครงการ (projCode != "") ก่อนเปิด LOV บ้านเลขที่</td>
+            <td><code>กรุณาระบุข้อมูล โครงการ</code></td>
+            <td>Client (openLovStHouse / openLovEndHouse)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>SAP return (ต่อ cust_code)</td>
+            <td>BAPI_ZAR_I_011 ไม่คืนรายการเปิดของลูกค้า</td>
+            <td><code>ไม่มีรายการเปิด สำหรับลูกค้ารหัส &lt;cust_code&gt;</code></td>
+            <td>Server (createDuePayment, ใน logError; ข้ามรายนั้น)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>เงื่อนไขส่งมอบ/หนี้ค้าง (ต่อ cust_code)</td>
+            <td>โครงการยังไม่ได้ส่งมอบและลูกค้าไม่มีหนี้ค้าง (errorList.size() &gt; 0)</td>
+            <td><code>ไม่สามารถประมวลผลได้เนื่องจากโครงการนี้ยังไม่ได้ส่งมอบและลูกค้าไม่มีหนี้ค้าง ลูกค้า :&lt;cust_code&gt;</code></td>
+            <td>Server (createDuePayment, ใน logError)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td><td>ข้อผิดพลาดทั่วไประหว่างประมวลผล</td>
+            <td>เกิด Exception ระหว่างประมวลผล cust_code</td>
+            <td><code>เกิดข้อผิดพลาด  &lt;message&gt; ลูกค้า :&lt;cust_code&gt;</code> และกรณีรวม <code>ไม่สามารถประมวลผลยกเลิกได้ กรุณาตรวจสอบ</code></td>
+            <td>Server (createDuePayment catch / fwProcess catch)</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>เมื่อเปิดจอ (PrepareDM1I011Action) ระบบ map LOV ทั้งหมด (หน่วยงาน/โครงการ/แบบบ้าน/บ้านเลขที่) และ reset ฟอร์ม
+        ผู้ใช้กรอกเงื่อนไข (บังคับ หน่วยงาน + โครงการ + วันที่ประมวลผล) แล้วกดปุ่ม <strong>ประมวลผล</strong>
+        (<code>CheckQuery()</code> &rarr; <code>submitForm('process')</code> &rarr; <code>DM1I011Action.fwProcess</code>).</p>
+      <p>ฝั่ง server ตรวจวันที่ประมวลผล แล้วเรียก <code>ProcessRevokeUtils.createDuePayment(progId, bpCode, projId, modelId, stHouseNoStd, endHouseNoStd, userId, nowDate, ...)</code>
+        ซึ่ง: (1) query รายชื่อ cust_code ที่ค้างชำระตามเงื่อนไข, (2) วนแต่ละ cust_code ดึงรายละเอียดสัญญา,
+        (3) เรียก BAPI_ZAR_I_011 ดึงรายการค้างชำระจาก SAP, (4) ตรวจเกณฑ์ pending_term + pay_type,
+        (5) ถ้าผ่านเกณฑ์ insert DM_NOTICE / DM_DEBT_DETAIL / DM_NOTICE_STATUS + update CT_CONTRACT + ส่งสถานะกลับ SAP (BAPI_ZAR_I_003/I_002),
+        (6) commit ต่อราย, (7) สรุปจำนวนที่ประมวลผลและข้อผิดพลาดกลับหน้าจอ. รายละเอียดดู diagram ในหัวข้อ 8.</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="1010" viewBox="0 0 560 1010" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M250,70 L250,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,165 L250,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,260 L250,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M355,345 L470,345 L470,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="356" y="335" width="42" height="16" fill="#fff"/><text x="377" y="343" text-anchor="middle" font-size="11">ไม่ครบ</text>
+  <path d="M250,385 L250,430" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="232" y="397" width="36" height="16" fill="#fff"/><text x="250" y="405" text-anchor="middle" font-size="11">ครบ</text>
+  <path d="M250,485 L250,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,580 L250,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M250,675 L250,715" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M355,755 L470,755 L470,780" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="356" y="745" width="40" height="16" fill="#fff"/><text x="376" y="753" text-anchor="middle" font-size="11">ไม่ถึง</text>
+  <path d="M250,795 L250,835" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="218" y="807" width="64" height="16" fill="#fff"/><text x="250" y="815" text-anchor="middle" font-size="11">ถึงเกณฑ์</text>
+  <path d="M145,865 L110,865 L110,555 L150,555" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="80" y="700" width="64" height="16" fill="#fff"/><text x="112" y="708" text-anchor="middle" font-size="11">รายถัดไป</text>
+  <path d="M250,895 L250,935" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="216" y="907" width="68" height="16" fill="#fff"/><text x="250" y="915" text-anchor="middle" font-size="11">หมดลูกค้า</text>
+  <rect x="150" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="250" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+  <rect x="150" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="135" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกหน่วยงาน/โครงการ/</text>
+  <text x="250" y="150" text-anchor="middle" dominant-baseline="central" font-size="12">วันที่ประมวลผล</text>
+  <rect x="150" y="210" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="235" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่ม ประมวลผล</text>
+  <polygon points="250,305 355,345 250,385 145,345" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="250" y="338" text-anchor="middle" dominant-baseline="central" font-size="11">ครบ 3 ค่า?</text>
+  <text x="250" y="353" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-01..03)</text>
+  <rect x="400" y="320" width="140" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="345" text-anchor="middle" dominant-baseline="central" font-size="12">แจ้งเตือน หยุด</text>
+  <polygon points="145,457 165,430 355,430 335,457 355,485 165,485" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="250" y="450" text-anchor="middle" dominant-baseline="central" font-size="11">Query CT_CONTRACT:</text>
+  <text x="250" y="465" text-anchor="middle" dominant-baseline="central" font-size="11">distinct cust_code ค้างชำระ</text>
+  <rect x="150" y="530" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="555" text-anchor="middle" dominant-baseline="central" font-size="13">วนลูกค้าแต่ละราย</text>
+  <polygon points="145,647 165,620 355,620 335,647 355,675 165,675" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="250" y="640" text-anchor="middle" dominant-baseline="central" font-size="11">เรียก BAPI_ZAR_I_011</text>
+  <text x="250" y="655" text-anchor="middle" dominant-baseline="central" font-size="11">ดึงรายการค้างชำระ</text>
+  <polygon points="250,715 355,755 250,795 145,755" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="250" y="748" text-anchor="middle" dominant-baseline="central" font-size="11">ถึงเกณฑ์</text>
+  <text x="250" y="763" text-anchor="middle" dominant-baseline="central" font-size="11">pending_term? (BR-04)</text>
+  <rect x="400" y="730" width="140" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="755" text-anchor="middle" dominant-baseline="central" font-size="12">ข้าม/บันทึก error</text>
+  <rect x="145" y="835" width="210" height="60" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="852" text-anchor="middle" dominant-baseline="central" font-size="11">insert DM_NOTICE/DM_DEBT_DETAIL</text>
+  <text x="250" y="867" text-anchor="middle" dominant-baseline="central" font-size="11">+ update CT_CONTRACT</text>
+  <text x="250" y="882" text-anchor="middle" dominant-baseline="central" font-size="11">+ BAPI_ZAR_I_003</text>
+  <rect x="150" y="935" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="250" y="953" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงจำนวนที่ประมวลผล</text>
+  <text x="250" y="968" text-anchor="middle" dominant-baseline="central" font-size="12">+ ข้อผิดพลาด</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="760" viewBox="0 0 600 760" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M220,70 L220,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M330,155 L380,155" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="332" y="147" width="42" height="16" fill="#fff"/><text x="353" y="155" text-anchor="middle" font-size="11">ไม่ครบ</text>
+  <path d="M220,195 L220,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="202" y="207" width="36" height="16" fill="#fff"/><text x="220" y="215" text-anchor="middle" font-size="11">ครบ</text>
+  <path d="M330,285 L380,285" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="338" y="277" width="30" height="16" fill="#fff"/><text x="353" y="285" text-anchor="middle" font-size="11">ว่าง</text>
+  <path d="M220,325 L220,375" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="208" y="337" width="24" height="16" fill="#fff"/><text x="220" y="345" text-anchor="middle" font-size="11">มี</text>
+  <path d="M330,415 L380,415" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="336" y="407" width="34" height="16" fill="#fff"/><text x="353" y="415" text-anchor="middle" font-size="11">ไม่พบ</text>
+  <path d="M220,455 L220,505" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="208" y="467" width="24" height="16" fill="#fff"/><text x="220" y="475" text-anchor="middle" font-size="11">พบ</text>
+  <path d="M330,545 L380,545" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="336" y="537" width="34" height="16" fill="#fff"/><text x="353" y="545" text-anchor="middle" font-size="11">ไม่ถึง</text>
+  <path d="M220,585 L220,640" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="208" y="603" width="24" height="16" fill="#fff"/><text x="220" y="611" text-anchor="middle" font-size="11">ถึง</text>
+  <rect x="120" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="220" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่ม ประมวลผล</text>
+  <polygon points="220,115 330,155 220,195 110,155" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="148" text-anchor="middle" dominant-baseline="central" font-size="11">หน่วยงาน+โครงการครบ?</text>
+  <text x="220" y="163" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-01)</text>
+  <rect x="380" y="130" width="200" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="480" y="155" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุหน่วยงาน และ โครงการ</text>
+  <polygon points="220,245 330,285 220,325 110,285" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="278" text-anchor="middle" dominant-baseline="central" font-size="11">ระบุวันที่ประมวลผล?</text>
+  <text x="220" y="293" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-02)</text>
+  <rect x="380" y="260" width="200" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="480" y="285" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาใส่วันที่ประมวลผล</text>
+  <polygon points="220,375 330,415 220,455 110,415" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="408" text-anchor="middle" dominant-baseline="central" font-size="11">พบลูกค้าค้างชำระ?</text>
+  <text x="220" y="423" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-02/03)</text>
+  <rect x="380" y="390" width="200" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="480" y="415" text-anchor="middle" dominant-baseline="central" font-size="11">ประมวลผลเสร็จ 0 ราย</text>
+  <polygon points="220,505 330,545 220,585 110,545" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="538" text-anchor="middle" dominant-baseline="central" font-size="11">ถึงเกณฑ์ pending_term?</text>
+  <text x="220" y="553" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-04/05)</text>
+  <rect x="380" y="520" width="200" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="480" y="545" text-anchor="middle" dominant-baseline="central" font-size="11">ข้ามราย/บันทึก error</text>
+  <rect x="120" y="640" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="220" y="658" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึกบอกเลิก</text>
+  <text x="220" y="673" text-anchor="middle" dominant-baseline="central" font-size="11">+ นับจำนวนสำเร็จ</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &harr; System &harr; SAP)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1020" height="620" viewBox="0 0 1020 620" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <line x1="115" y1="60" x2="115" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="315" y1="60" x2="315" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="520" y1="60" x2="520" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="725" y1="60" x2="725" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="925" y1="60" x2="925" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <rect x="40" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="115" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="240" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="315" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ DM1I011 (JSP)</text>
+  <rect x="440" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="520" y="34" text-anchor="middle" dominant-baseline="central" font-size="11">DM1I011Action /</text>
+  <text x="520" y="48" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessRevokeUtils</text>
+  <rect x="650" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="725" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Database (Oracle)</text>
+  <rect x="850" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="925" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">SAP (BAPI ZAR)</text>
+  <text x="118" y="100" font-size="11">1. กรอกเงื่อนไข + กด ประมวลผล</text>
+  <path d="M115,108 L315,108" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="318" y="155" font-size="11">2. submitForm('process')</text>
+  <path d="M315,163 L520,163" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="523" y="210" font-size="11">3. select distinct cust_code (CT_CONTRACT)</text>
+  <path d="M520,218 L725,218" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="523" y="275" font-size="11">4. BAPI_ZAR_I_011 (รายการค้างชำระ)</text>
+  <path d="M520,283 L925,283" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="523" y="340" font-size="11">5. insert DM_NOTICE / DM_DEBT_DETAIL / update CT_CONTRACT</text>
+  <path d="M520,348 L725,348" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="523" y="405" font-size="11">6. BAPI_ZAR_I_003 / I_002 (อัพเดตสถานะลูกหนี้)</text>
+  <path d="M520,413 L925,413" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="118" y="470" font-size="11">7. แสดงจำนวนที่ประมวลผล + ข้อผิดพลาด</text>
+  <path d="M520,478 L115,478" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+            <td>ประมวลผลบอกเลิกสำเร็จ (main flow)</td>
+            <td>มีลูกค้าค้างชำระถึงเกณฑ์ในหน่วยงาน/โครงการที่เลือก; SAP online</td>
+            <td>เปิดจอ &rarr; เลือกหน่วยงาน &rarr; เลือกโครงการ &rarr; ระบุวันที่ประมวลผล &rarr; กด ประมวลผล</td>
+            <td>แสดง <code>ประมวลผลเสร็จเรียบร้อยแล้ว &lt;n&gt; ราย</code>; สร้าง DM_NOTICE/DM_DEBT_DETAIL/DM_NOTICE_STATUS และ update CT_CONTRACT dm_status_code='C01'</td>
+            <td>Positive</td><td>BR-01,04,05,06,07,11</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+            <td>ไม่ระบุหน่วยงาน/โครงการ</td><td>เปิดจอ</td>
+            <td>เว้นหน่วยงานหรือโครงการ &rarr; กด ประมวลผล</td>
+            <td>alert <code>กรุณาระบุหน่วยงาน และ โครงการ</code> และไม่ submit</td>
+            <td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+            <td>ไม่ระบุวันที่ประมวลผล</td><td>ระบุหน่วยงาน+โครงการแล้ว</td>
+            <td>เว้นวันที่ประมวลผล &rarr; กด ประมวลผล (ผ่าน client มาถึง server)</td>
+            <td>server แจ้ง <code>กรุณาใส่วันที่ประมวลผล</code> ไม่ประมวลผล</td>
+            <td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+            <td>เปิด LOV โครงการก่อนเลือกหน่วยงาน</td><td>เปิดจอ</td>
+            <td>กดปุ่มเลือกโครงการโดยยังไม่เลือกหน่วยงาน</td>
+            <td>alert <code>กรุณาระบุหน่วยงาน</code></td>
+            <td>Negative</td><td>VR-03,BR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+            <td>เปิด LOV แบบบ้านก่อนเลือกโครงการ</td><td>เลือกหน่วยงานแล้ว</td>
+            <td>กดปุ่มเลือกแบบบ้านโดยยังไม่เลือกโครงการ</td>
+            <td>alert <code>กรุณาระบุโครงการ</code></td>
+            <td>Negative</td><td>VR-04,BR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+            <td>เปิด LOV บ้านเลขที่ก่อนเลือกโครงการ</td><td>เปิดจอ</td>
+            <td>กดปุ่ม "ตั้งแต่บ้านเลขที่"/"ถึงบ้านเลขที่" โดย projCode ว่าง</td>
+            <td>alert <code>กรุณาระบุข้อมูล โครงการ</code></td>
+            <td>Negative</td><td>VR-05,BR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+            <td>SAP ไม่คืนรายการเปิดของลูกค้า</td><td>มี cust_code ผ่านเงื่อนไข query แต่ SAP ไม่มีรายการเปิด</td>
+            <td>ประมวลผล</td>
+            <td>บันทึก error <code>ไม่มีรายการเปิด สำหรับลูกค้ารหัส &lt;cust_code&gt;</code> และข้ามราย; รายอื่นยังประมวลผลต่อ</td>
+            <td>Negative</td><td>VR-06,BR-06,BR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+            <td>โครงการยังไม่ส่งมอบและลูกค้าไม่มีหนี้ค้าง</td><td>cust_code อยู่ในขอบเขต แต่ไม่มี send_date และไม่มีหนี้ค้าง</td>
+            <td>ประมวลผล</td>
+            <td>บันทึก error <code>ไม่สามารถประมวลผลได้เนื่องจากโครงการนี้ยังไม่ได้ส่งมอบและลูกค้าไม่มีหนี้ค้าง ลูกค้า :&lt;cust_code&gt;</code></td>
+            <td>Negative</td><td>VR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+            <td>ค้างชำระไม่ถึงเกณฑ์ pending_term</td><td>cust_code ค้างชำระน้อยกว่า pending_term ของ proj_type</td>
+            <td>ประมวลผล</td>
+            <td>ระบบข้ามราย ไม่สร้าง DM_NOTICE; count ไม่เพิ่ม</td>
+            <td>Negative</td><td>BR-04,BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+            <td>กันประมวลผลซ้ำในงวดเดียวกัน</td><td>cust_code มี DM_NOTICE ของ process_mmyyyy เดียวกันแล้ว</td>
+            <td>ประมวลผลด้วยวันที่ในงวดเดิม</td>
+            <td>ลูกค้านั้นไม่ถูกเลือก (not exists) ไม่สร้างซ้ำ</td>
+            <td>Negative</td><td>BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+            <td>เปลี่ยน pay_type K/L เป็น F</td><td>cust_code pay_type 'K'/'L' ค้าง &gt; 2 งวด</td>
+            <td>ประมวลผล</td>
+            <td>updatePaytype และ BAPI_ZAR_I_002 ถูกเรียก, pay_type เปลี่ยนเป็น 'F'</td>
+            <td>Positive</td><td>BR-05,BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+            <td>มีทั้งสำเร็จและ error ในรอบเดียว</td><td>หลาย cust_code บางรายสำเร็จ บางราย error</td>
+            <td>ประมวลผล</td>
+            <td>แสดง <code>ประมวลผลสำเร็จ&lt;count&gt; ราย</code> ตามด้วย <code>มีข้อผิดพลาดดังนี้:</code> และรายการ error; รายสำเร็จ commit ไว้</td>
+            <td>Positive</td><td>BR-10,BR-11,VR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+            <td>กดปุ่ม ยกเลิก</td><td>เปิดจอ</td>
+            <td>กดปุ่ม ยกเลิก</td>
+            <td><code>window.close()</code> ปิด popup โดยไม่ประมวลผล</td>
+            <td>Positive</td><td>-</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>maxlength mismatch — bpCode:</strong> ฟอร์ม <code>bpCode</code> maxlength=6 แต่ DB <code>CT_CONTRACT.BP_CODE</code> = VARCHAR2(5)
+            (และ LOV ส่ง BP_CODE) — ต้องยืนยันความยาวที่ถูกต้องของรหัสหน่วยงาน (น่าจะ 5)</li>
+          <li><strong>การพึ่งพา SAP (BAPI):</strong> การประมวลผลขึ้นกับ SAP โดยตรง (BAPI_ZAR_I_011 ดึงรายการค้าง,
+            BAPI_ZAR_I_003 อัพเดตสถานะลูกหนี้, BAPI_ZAR_I_002 อัพเดต pay_type) — ต้องยืนยันว่าระบบใหม่จะเชื่อม SAP เหมือนเดิม
+            หรือมีแหล่งข้อมูลทดแทน หาก SAP ไม่พร้อมจะประมวลผลไม่ได้</li>
+          <li><strong>ความสัมพันธ์กับ AutoProcess (autoDM):</strong> จอนี้เป็นการประมวลผล "ซ้ำ" สำหรับ cust_code ที่ AutoProcess ทำไม่สำเร็จ
+            (ใช้ method createDuePayment ร่วมกัน) — ต้องยืนยันขอบเขตการใช้งานและความถี่ในระบบใหม่ (มี batch อัตโนมัติแยกหรือไม่)</li>
+          <li><strong>เกณฑ์การบอกเลิกซับซ้อน (pay_type + วันที่ &gt; 20):</strong> เงื่อนไข BR-05 ผูกกับ pay_type (K/L/F)
+            และวันในเดือนของวันที่ประมวลผล (&gt; 20) — ต้องยืนยันกฎทางธุรกิจนี้กับ user ว่ายังใช้อยู่</li>
+          <li><strong>ไม่มี state column เดียว:</strong> สถานะถูกเก็บแยกใน dm_status_code / ct_status_code / cust_status_code
+            (BR-08) — ต้องยืนยันการ map สถานะเหล่านี้ในระบบใหม่</li>
+          <li><strong>fwProcess ไม่ส่ง Connection (con=null):</strong> createDuePayment เปิด JDBC connection เอง
+            และ commit ต่อราย — ระบบใหม่ต้องออกแบบ transaction/commit-per-record ให้สอดคล้อง</li>
+          <li><strong>validateFrm() ถูก comment ออก:</strong> ใน DM1I011frm.jsp ฟังก์ชัน validateFrm() (เช็ค bpCode/projCode required)
+            ถูกคอมเมนต์ไว้ ใช้ CheckQuery() แทน — เป็นพฤติกรรมจริงที่ใช้งาน (บันทึกเพื่อให้ทราบว่ามีโค้ดเก่าค้างอยู่)</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0,1 Purpose</td><td>DM1I011.jsp, DM1I011frm.jsp, DM1I011Action.java</td><td>ชื่อจอ/หัวข้อ "ประมวลผลติดตามทวงถาม"; comment "process ประมวลผลบอกเลิก"</td></tr>
+        <tr><td>2 Actors</td><td>DM1I011.jsp (FWStandard), DM1I011Action.fwProcess (user.getUserID)</td><td>programID DM1I011, pageType q</td></tr>
+        <tr><td>3 Pre-conditions</td><td>ProcessRevokeUtils.createDuePayment, PrepareDM1I011Action.mapLovDM1I011</td><td>เงื่อนไข query + map LOV</td></tr>
+        <tr><td>4 Fields</td><td>DM1I011frm.jsp, I_DM1I011Form.java, existing_schema.sql</td><td>filter form + DB cross-check</td></tr>
+        <tr><td>5 Business Rules</td><td>ProcessRevokeUtils.java (createDuePayment, preparedStatement, SQL constants)</td><td>logic หลักทั้งหมด</td></tr>
+        <tr><td>6 Validation</td><td>DM1I011frm.jsp (CheckQuery, checkChangeValueLov*, openLov*), DM1I011Action.fwProcess, ProcessRevokeUtils</td><td>client + server</td></tr>
+        <tr><td>7,8 Flow/Diagrams</td><td>DM1I011Action.fwProcess + ProcessRevokeUtils.createDuePayment</td><td>สังเคราะห์จาก action+utils</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived from Sec 5 + 6</td><td>-</td></tr>
+        <tr><td>A Appendix SQL</td><td>ProcessRevokeUtils.java (SQL constants + inline sql buffer)</td><td>SQL verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ด้านล่างถอดมาแบบ verbatim จาก <code>nhaWEB/src/nha/process/utils/ProcessRevokeUtils.java</code>
+        (จัดบรรทัด/ย่อหน้าเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/เงื่อนไข/ตัวแปร bind <code>?</code>).
+        บาง SQL อ้างอิงค่าคงที่ใน <code>CancelDMConstants</code> (SQL_MAX_DEBT_DETAIL, SQL_INSERT_DM_NOTICE_STATUS, SQL_UPDATE_PAYTYPE_CTCONTRACT)
+        ซึ่งไม่ได้อยู่ในไฟล์เดียวกัน — แสดงเฉพาะที่พบในไฟล์นี้</p>
+
+      <h3>A.1 createDuePayment (sql buffer) — SELECT (คัดเลือก cust_code ที่ค้างชำระ)</h3>
+      <pre>select distinct  cust_code from ct_contract  a  where ct_status_code in ('A01','A03','A05')  and  (dm_status_code  is null or dm_status_code  ='C01')
+and a.bp_code = ?                                  -- ถ้า bpCode มีค่า
+and a.proj_id = ?                                  -- ถ้า projId มีค่า
+ and a.pay_type = 'F'                              -- ถ้า programId = 'autoDM' และ วันที่ (DD) &lt; 20
+ and a.pay_type  in ('K','L','F')                  -- ถ้า programId = 'autoDM' และ วันที่ (DD) &gt;= 20
+and a.model_id = ?                                 -- ถ้า modelId มีค่า
+and a.house_no_std between ?  and  ?               -- ถ้ามีทั้ง stHouseNoStd และ endHouseNoStd
+and a.house_no_std = ?                             -- ถ้ามีเฉพาะ stHouseNoStd หรือเฉพาะ endHouseNoStd
+ and a.end_due_date = ?                            -- ถ้า endDueDate มีค่า (ไม่ใช้จากจอนี้)
+ AND a.cust_code between ?  AND  ?                  -- ถ้ามีทั้ง beginCustCode และ endCustCode (ไม่ใช้จากจอนี้)
+  and not exists (select '' from dm_notice c where c.cust_code  = a.cust_code  and c.process_mmyyyy = ? )
+ and ((to_number(substr(to_char(sysdate,'YYYYMMDD'),1,4) )-to_number(substr(contract_date,1,4))) *12)+
+ ((to_number(substr(to_char(sysdate,'YYYYMMDD'),5,2))-to_number(substr(contract_date,5,2))))  &gt;= 1
+ order by a.cust_code</pre>
+      <p class="note">Bind (ตามลำดับเงื่อนไขที่ active): <code>? = bpCode</code>, <code>? = projId</code>, <code>? = modelId</code>,
+        <code>? = stHouseNoStd</code>, <code>? = endHouseNoStd</code> (หรือเดี่ยว), <code>? = endDueDate</code>, <code>? = beginCustCode</code>, <code>? = endCustCode</code>,
+        และตัวสุดท้ายเสมอ <code>? = nowDate.substring(0,6)</code> (process_mmyyyy = yyyyMM). สำหรับจอ DM1I011 progId="DM1I011" จึงไม่เข้าเงื่อนไข pay_type ของ autoDM</p>
+
+      <h3>A.2 SQL_UPDATE_CT_CONTRACT — UPDATE (กรณีเอื้ออาทร: เปลี่ยนเฉพาะ dm_status_code)</h3>
+      <pre>update ct_contract set  dm_status_code = 'C01' , USER_ID = ? , LAST_DATE = ? ,UPDATE_PROGRAM_ID =?  where cust_code=?
+ and  (cust_status_code  not  in  (select  cust_status_code   from ct_pay_fr )  and cust_status_code  not in ('D08'))</pre>
+      <p class="note">Bind: <code>?1 = userId</code>, <code>?2 = LAST_DATE (now timestamp)</code>, <code>?3 = programId</code>, <code>?4 = custCode</code></p>
+
+      <h3>A.3 SQL_UPDATE_CONTRACT_GENERAL — UPDATE (สัญญาทั่วไป A01/A03)</h3>
+      <pre> update  ct_contract  a  set   ct_status_code ='A03'  , cust_status_code ='D03'  , dm_status_code ='C01' , USER_ID = ?, LAST_DATE = ? ,UPDATE_PROGRAM_ID =?
+ where  cust_code =?   and ct_status_code in ('A01','A03')
+ and  (cust_status_code  not  in  (select  cust_status_code   from ct_pay_fr )  and cust_status_code  not in ('D04','D05','D08'))</pre>
+      <p class="note">Bind: <code>?1 = userId</code>, <code>?2 = LAST_DATE</code>, <code>?3 = programId</code>, <code>?4 = custCode</code></p>
+
+      <h3>A.4 SQL_UPDATE_CONTRACT_NOT_CONNECT_NHA — UPDATE (สัญญา A05)</h3>
+      <pre> update ct_contract set cust_status_code = 'D03' , USER_ID = ? , LAST_DATE = ? ,UPDATE_PROGRAM_ID =? where ct_status_code = ('A05')and cust_code = ?</pre>
+      <p class="note">Bind: <code>?1 = userId</code>, <code>?2 = LAST_DATE</code>, <code>?3 = programId</code>, <code>?4 = custCode</code></p>
+
+      <h3>A.5 SQL_UPDATE_CONTRACT_PAYALL_OR_STOP_DI — UPDATE (กรณีชำระครบ/หยุดดิว)</h3>
+      <pre> update  ct_contract  a  set dm_status_code = 'C01' , USER_ID = ? , LAST_DATE = ? ,UPDATE_PROGRAM_ID =?  where
+	(cust_status_code in(select cust_status_code from ct_pay_fr  where pay_fr_flag = a.pay_fr_flag) or cust_status_code = 'D05' )and cust_code =?</pre>
+      <p class="note">Bind: <code>?1 = userId</code>, <code>?2 = LAST_DATE</code>, <code>?3 = programId</code>, <code>?4 = custCode</code></p>
+
+      <h3>A.6 SQL_PENDING_TERM — SELECT (เกณฑ์จำนวนงวดค้างจาก DM_CONFIG)</h3>
+      <pre> Select PENDING_TERM from DM_CONFIG where  proj_type in(select  proj_type  from cl_project  where proj_id = ? )</pre>
+      <p class="note">Bind: <code>?1 = projId</code></p>
+
+      <h3>A.7 SQL_INSERT_DM_DEBT_DETAIL — INSERT (รายละเอียดหนี้ค้าง)</h3>
+      <pre>insert into DM_DEBT_DETAIL(contract_id,process_mmyyyy,seq_no,acc_code,due_no,due_date,lc_amount,user_id,last_date,real_contract_id)VALUES (?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">Bind: <code>?1 contract_id</code>, <code>?2 process_mmyyyy</code>, <code>?3 seq_no</code>, <code>?4 acc_code</code>, <code>?5 due_no</code>, <code>?6 due_date</code>, <code>?7 lc_amount</code>, <code>?8 user_id</code>, <code>?9 last_date</code>, <code>?10 real_contract_id</code></p>
+
+      <h3>A.8 SQL_INSERT_DM_NOTICE — INSERT (ใบแจ้งทวงถาม)</h3>
+      <pre>insert into DM_NOTICE(contract_id, process_mmyyyy, process_date, notice_status, print_notice_status, print_notice_time, print_attach_status, print_attach_time, start_term, start_term_mmyyyy, current_term, current_term_mmyyyy, amt, user_id, last_date, acc_code, cust_code,pending_term,real_contract_id ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">Bind (19 ค่า): contract_id, process_mmyyyy, process_date, notice_status, print_notice_status, print_notice_time, print_attach_status, print_attach_time, start_term, start_term_mmyyyy, current_term, current_term_mmyyyy, amt, user_id, last_date, acc_code, cust_code, pending_term, real_contract_id</p>
+
+      <h3>A.9 SQL_QUERY_CONTRACT_DETAIL — SELECT (รายละเอียดสัญญาต่อ cust_code)</h3>
+      <pre>select contract_id ,contract_no,total_term,last_due_no ,last_due_date,proj_id ,pay_type,income_flag,
+(select proj_type from cl_project  c  where a.proj_id = c.proj_id  ) proj_type ,
+(select  send_date from  pc_project_det   b  where  a.proj_id = b.proj_id)  send_date
+from ct_contract  a where cust_code =? and  ct_status_code in ('A01','A03','A05')  and  (dm_status_code  is null or dm_status_code ='C01')
+order by  substr(contract_no,7,2),contract_type_code</pre>
+      <p class="note">Bind: <code>?1 = custCode</code></p>
+
+      <h3>A.10 SQL_QUERY_ACC_CODE1 — SELECT (นับ mapping ตาม acc_code + pay_flag)</h3>
+      <pre>select count(*) count  from DM_MAPPING  where ACC_CODE =? AND PAY_FLAG =?</pre>
+      <p class="note">Bind: <code>?1 = accCode</code>, <code>?2 = payFlag</code></p>
+
+      <h3>A.11 SQL_COUNT_PAYFLAG_X — SELECT (นับงวดตาม pay_flag จาก term of payment)</h3>
+      <pre>  SELECT  count(*)  count FROM CT_TERM_OF_PAYMENT A  ,DM_MAPPING B
+ WHERE A.CONTRACT_ID  IN (SELECT CONTRACT_ID FROM CT_CONTRACT WHERE CONTRACT_NO =? )
+ AND  A.ACCOUNT_CODE = B.MAPPING_ID
+ AND  B.ACC_CODE =?
+ AND  A.PAY_FLAG =?</pre>
+      <p class="note">Bind: <code>?1 = contractNo</code>, <code>?2 = accCode</code>, <code>?3 = payFlag</code></p>
+
+      <h3>A.12 SQL_AMT_FROM_TERM — SELECT (จำนวนเงินจาก term of payment)</h3>
+      <pre>select due_price  from ct_term_of_payment  where term_from = '999'  and term_to = '999'
+and account_code in('A0211','A0311','A0121','A0491','A0561') and delete_flag ='N'  and main_seq_no = '0'  and CONTRACT_ID =  ?</pre>
+      <p class="note">Bind: <code>?1 = contractId</code></p>
+
+      <h3>A.13 inline sql1 (createDuePayment) — SELECT (นับสัญญาหลักที่ dm_status_code='C01' ก่อนส่ง SAP)</h3>
+      <pre> select count(*) count_contract from ct_contract where CUST_CODE = ?
+ and nvl(dm_status_code,'CXX')  = 'C01'
+ and substr(contract_no,7,1) = 0</pre>
+      <p class="note">Bind: <code>?1 = custCode</code>. ถ้า count = 0 จะ reset statusValueD/A/C เป็น null (ไม่ส่งสถานะ SAP)</p>
+
+      <h2 id="sASAP" style="border-left: 5px solid #2c5d99;">ภาคผนวก A.SAP: SAP Integration</h2>
+      <table>
+        <tr><th>BAPI/RFC</th><th>Trigger</th><th>Input (verbatim)</th><th>Output ที่ใช้</th><th>Java method ที่เรียก</th></tr>
+        <tr><td>BAPI_ZAR_I_011</td>
+            <td>ต่อ cust_code ในลูป createDuePayment (ดึงรายการเปิด/ค้างชำระ)</td>
+            <td>setBeanBapiZarI011: actionCode=BLANK_VALUE, companycode=IN_BUKRS, contractNo=BLANK_VALUE, customer=custCode, docNo=BLANK_VALUE, fiscYear=BLANK_VALUE, keydate=nowDate, noteditems=STRING_X ('X')</td>
+            <td>List bapiZ (รายการ lineitems) &rarr; getContractBean กรองหนี้ค้าง/เงินล่วงหน้า</td>
+            <td>CallBapiZar.getDataBapiZarI011(zarI011) / (zarI011, pb)</td></tr>
+        <tr><td>BAPI_ZAR_I_003</td>
+            <td>หลัง update CT_CONTRACT สำเร็จ (updateCustCode) — ส่งสถานะลูกหนี้กลับ SAP</td>
+            <td>List ของ BapiZarI003Bean: setICustomer(custCode), setName(STATUS_D/STATUS_A/STATUS_C), setValue(statusValueD='D03'/statusValueA='A03'/statusValueC='C01') ตามที่ไม่เป็น null</td>
+            <td>(side-effect; อัพเดตสถานะใน SAP)</td>
+            <td>CallBapiZar.getDataBapiZarI003(custCode, input) / (custCode, input, pb)</td></tr>
+        <tr><td>BAPI_ZAR_I_002</td>
+            <td>เมื่อ pay_type เป็น 'K'/'L' และต้องเปลี่ยนเป็น 'F' (updateBapiZarI002)</td>
+            <td>mainContractId (อัพเดต pay_type ของสัญญาหลักใน SAP)</td>
+            <td>(side-effect)</td>
+            <td>ProcessRevokeUtils.updateBapiZarI002(mainContractId, con)</td></tr>
+      </table>
+      <p class="note">อ้างอิง: ProcessRevokeUtils.java (setBeanBapiZarI011, updateCustCode, updateBapiZarI002), import bapiBean.zar.* / bapiUtil.zar.CallBapiZar</p>
+
+      <div class="doc-footer">
+        DM1I011 — ประมวลผลติดตามทวงถาม · SA Document · Version 1.0 · 21/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

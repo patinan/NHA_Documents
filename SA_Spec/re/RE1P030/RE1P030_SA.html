@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RE1P030 - การนำข้อมูลผู้จองจากทะเบียนราษฎร์เข้าสู่ระบบ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>การนำข้อมูลผู้จองจากทะเบียนราษฎร์เข้าสู่ระบบ</h1>
+      <p class="refid">Ref ID: RE1P030 &nbsp;|&nbsp; Module: RE</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>RE1P030</td></tr>
+        <tr><td>ชื่อจอ</td><td>การนำข้อมูลผู้จองจากทะเบียนราษฎร์เข้าสู่ระบบ</td></tr>
+        <tr><td>Module</td><td>RE</td></tr>
+        <tr><td>Program ID</td><td>RE1P030</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>23/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/re/RE1P030frm.jsp</code></li>
+        <li><code>nhaWEB/WebContent/nha/re/RE1P030.jsp</code></li>
+        <li><code>nhaWEB/src/nha/re/action/RE1P030Action.java</code></li>
+        <li><code>nhaWEB/src/nha/re/action/query/utils/REQueryUtils.java</code></li>
+        <li><code>nhaEJB/ejbModule/nha/re/session/RECtrlBean.java</code></li>
+        <li><code>nhaWEB/WebContent/WEB-INF/struts-config-re.xml</code></li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> (RE_PERSON_LOAD, RE_TRANSFER_LOG, RE_CUST_BOOK, CL_LOCATION)</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอนี้ใช้สำหรับ <strong>นำเข้าข้อมูลผู้จองจากกรมการปกครอง (ทะเบียนราษฎร์)</strong> เข้าสู่ระบบ NHA โดยรับไฟล์ข้อความ (plain text, pipe-delimited) แล้วประมวลผลทีละบรรทัด ผลลัพธ์คือการ INSERT หรือ UPDATE ตาราง <code>RE_PERSON_LOAD</code> เพื่ออัปเดตข้อมูลประชาชนที่เคยจองโครงการ และปรับที่อยู่ปัจจุบันใน <code>RE_CUST_BOOK</code> ตามข้อมูลทะเบียนบ้านล่าสุด</p>
+      <p>จอนี้อยู่ใน flow การซิงค์ข้อมูลทะเบียนราษฎร์กับข้อมูลผู้จองในระบบ RE (Reservation)</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่ RE</td><td>Upload &amp; Process</td><td>ผู้มีสิทธิ์เข้าใช้งาน programID = RE1P030</td></tr>
+      </table>
+      <p>หมายเหตุ: programID ถูก hardcode ใน JSP เป็น <code>RE1P030</code>; การควบคุมสิทธิ์ใช้ FWStandard ของระบบเดิม</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ login เข้าระบบแล้ว (มี session <code>User</code>)</li>
+        <li>มีไฟล์ข้อมูลทะเบียนราษฎร์ในรูปแบบ pipe-delimited (<code>|</code>) พร้อมฟิลด์ตามลำดับที่กำหนด (ดู BR-01)</li>
+        <li>ระบบสามารถเชื่อมต่อ database (RE_CUST_BOOK, RE_PERSON_LOAD, RE_TRANSFER_LOG, CL_LOCATION) ได้</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 ฟิลด์บนหน้าจอ (Input &amp; Output)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>ไฟล์*</td><td>attFile</td><td>—</td><td>file upload</td>
+          <td>—</td><td>—</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>manual (browse)</td><td>—</td><td>Add เท่านั้น</td><td>—</td>
+          <td>FormFile; onclick clearAll() ล้าง output fields</td>
+        </tr>
+        <tr>
+          <td>ข้อมูลที่นำเข้ารวมทั้งสิ้น</td><td>totalRecord</td><td>—</td><td>text (readonly)</td>
+          <td>50</td><td>—</td><td>OK</td><td>No</td>
+          <td>output</td><td>—</td><td>readonly</td><td>แสดงเป็นตัวเลข รายการ</td>
+          <td>= countRePersonalLoad + countReTransferLog</td>
+        </tr>
+        <tr>
+          <td>สามารถนำข้อมูลเข้าได้ทั้งสิ้น</td><td>totalImportRecotd</td><td>—</td><td>text (readonly)</td>
+          <td>50</td><td>—</td><td>OK</td><td>No</td>
+          <td>output</td><td>—</td><td>readonly</td><td>แสดงเป็นตัวเลข รายการ</td>
+          <td>ชื่อ field มี typo: <code>totalImportRecotd</code> (ขาด r)</td>
+        </tr>
+        <tr>
+          <td>ข้อมูลที่ไม่สามารถนำเข้าได้ทั้งสิ้น</td><td>totalRejectRecord</td><td>—</td><td>text (readonly)</td>
+          <td>50</td><td>—</td><td>OK</td><td>No</td>
+          <td>output</td><td>—</td><td>readonly</td><td>แสดงเป็นตัวเลข รายการ</td>
+          <td>จำนวน records ที่บันทึกลง RE_TRANSFER_LOG</td>
+        </tr>
+        <tr>
+          <td>ชื่อไฟล์ข้อมูลที่นำเข้าระบบไม่ได้</td><td>failureFileName</td><td>—</td><td>text (readonly)</td>
+          <td>50</td><td>—</td><td>OK</td><td>No</td>
+          <td>output</td><td>—</td><td>readonly</td><td>—</td>
+          <td>ชื่อไฟล์ต้นฉบับที่ upload เมื่อมี error; ว่างเมื่อสำเร็จทั้งหมด</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 ปุ่ม</h3>
+      <table>
+        <tr><th>ปุ่ม</th><th>Action</th><th>หมายเหตุ</th></tr>
+        <tr><td>ตกลง</td><td><code>submitForm('process')</code> → <code>fwProcess()</code></td><td>เรียก validateForm() ก่อน submit; แสดง loading popup (showModelessDialog)</td></tr>
+        <tr><td>ยกเลิก</td><td><code>submitForm('cancel', false)</code> → <code>fwCancel()</code></td><td>ล้างทุก field กลับ null</td></tr>
+      </table>
+
+      <h3>4.3 โครงสร้างไฟล์ข้อมูลนำเข้า (pipe-delimited)</h3>
+      <table>
+        <tr><th>ลำดับ (strArr[])</th><th>ความหมาย</th><th>MaxLen (setValueFitTable)</th><th>DB Column (RE_PERSON_LOAD)</th><th>DB Size</th><th>Match?</th></tr>
+        <tr><td>0</td><td>เลขประจำตัวประชาชน</td><td>13</td><td>RE_PERSON_LOAD.PERSONAL_ID</td><td>VARCHAR2(13)</td><td>OK</td></tr>
+        <tr><td>1</td><td>คำนำหน้านาม</td><td>30</td><td>RE_PERSON_LOAD.TITLE_CODE</td><td>VARCHAR2(30)</td><td>OK</td></tr>
+        <tr><td>2</td><td>ชื่อตัว</td><td>50</td><td>RE_PERSON_LOAD.FIRST_NAME</td><td>VARCHAR2(50)</td><td>OK</td></tr>
+        <tr><td>3</td><td>ชื่อสกุล</td><td>50</td><td>RE_PERSON_LOAD.LAST_NAME</td><td>VARCHAR2(50)</td><td>OK</td></tr>
+        <tr><td>4</td><td>ปีเดือนวันเกิด</td><td>8</td><td>RE_PERSON_LOAD.BIRTHDATE</td><td>VARCHAR2(8)</td><td>OK</td></tr>
+        <tr><td>5</td><td>รหัสสถานภาพ</td><td>1</td><td>RE_PERSON_LOAD.PERSONAL_STATUS</td><td>VARCHAR2(1)</td><td>OK</td></tr>
+        <tr><td>6</td><td>บ้านเลขที่</td><td>16</td><td>RE_PERSON_LOAD.HOUSE_NO</td><td>VARCHAR2(16)</td><td>OK</td></tr>
+        <tr><td>7</td><td>หมู่ที่</td><td>5</td><td>RE_PERSON_LOAD.MOO</td><td>VARCHAR2(5)</td><td>OK</td></tr>
+        <tr><td>8</td><td>ตรอก</td><td>40</td><td>RE_PERSON_LOAD.LANE</td><td>VARCHAR2(40)</td><td>OK</td></tr>
+        <tr><td>9</td><td>ซอย</td><td>40</td><td>RE_PERSON_LOAD.SOI</td><td>VARCHAR2(40)</td><td>OK</td></tr>
+        <tr><td>10</td><td>ถนน</td><td>40</td><td>RE_PERSON_LOAD.ROAD</td><td>VARCHAR2(40)</td><td>OK</td></tr>
+        <tr><td>11</td><td>ตำบล</td><td>40</td><td>RE_PERSON_LOAD.TAMBON</td><td>VARCHAR2(40)</td><td>OK</td></tr>
+        <tr><td>12</td><td>อำเภอ</td><td>40</td><td>RE_PERSON_LOAD.AMPHUR</td><td>VARCHAR2(40)</td><td>OK</td></tr>
+        <tr><td>13</td><td>จังหวัด</td><td>40</td><td>RE_PERSON_LOAD.PROVINCE</td><td>VARCHAR2(40)</td><td>OK</td></tr>
+        <tr><td>14</td><td>รหัสไปรษณีย์</td><td>5</td><td>RE_PERSON_LOAD.POST_CODE</td><td>NUMBER(5)</td><td>OK</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>รูปแบบไฟล์นำเข้า</strong><br>
+      ไฟล์เป็น plain text (LineNumberReader); แต่ละบรรทัดคือ 1 record; delimiter คือ <code>|</code> (pipe) ซึ่งระบบแปลงเป็น <code>#</code> ก่อน split: <code>line = line.replace('|', '#'); strArr = line.split("#");</code>. ฟิลด์มีทั้งหมด 15 ช่อง (index 0–14) ตามตาราง 4.3<br>
+      <em>(RE1P030Action.fwProcess)</em></p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>ตรวจสอบผู้จองในระบบ (queryReCustBookCheckPersonalId)</strong><br>
+      สำหรับทุก record ให้ SELECT RE_CUST_BOOK WHERE <code>PERSONAL_ID = ?</code> AND <code>PERSONAL_TYPE = '1'</code>; กำหนด <code>personalFlag</code> ตามผลลัพธ์:
+      <ul>
+        <li><code>"0"</code> — ไม่พบ personalId ในระบบเลย</li>
+        <li><code>"1"</code> — พบ และ firstName + lastName + houseNo ตรงกันทุกฟิลด์</li>
+        <li><code>"3"</code> — พบ แต่ข้อมูลบางฟิลด์ต่างกัน (ชื่อ/นามสกุล/บ้านเลขที่ไม่ตรง) → ต้องปรับที่อยู่</li>
+      </ul>
+      <em>(REQueryUtils.queryReCustBookCheckPersonalId)</em></p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>เงื่อนไข personalFlag = "3": ปรับที่อยู่</strong><br>
+      เมื่อ personalFlag = <code>"3"</code> ระบบจะหา LOC_CODE ของจังหวัดและอำเภอจาก CL_LOCATION ก่อน จากนั้น call <code>relocal.updatePersonReCustBook(bean)</code> เพื่อ UPDATE ฟิลด์ที่อยู่ใน RE_CUST_BOOK (P_NO, P_MOO, P_SOI, P_ROAD, P_DISTRICT, P_AMP_CODE, P_PROV_CODE)<br>
+      <em>(RECtrlBean.updatePersonReCustBook)</em></p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>การค้นหา LOC_CODE (dynamic SQL)</strong><br>
+      จังหวัด: <code>SELECT LOC_CODE FROM CL_LOCATION WHERE amp_code = '00' AND LOC_NAME = '&lt;province&gt;'</code><br>
+      อำเภอ: <code>SELECT LOC_CODE FROM CL_LOCATION WHERE LOC_NAME LIKE '%&lt;amphur&gt;%' AND PROV_CODE = '&lt;provCode[0:2]&gt;'</code><br>
+      ทั้งสองใช้ String concatenation (ไม่ใช่ PreparedStatement) — ดู Section 10<br>
+      <em>(RE1P030Action.fwProcess)</em></p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>บันทึกลง RE_PERSON_LOAD (saveRePersonLoad)</strong><br>
+      หลัง BR-03 ระบบ call <code>relocal.saveRePersonLoad(bean)</code> ซึ่ง EJB จะ:
+      <ul>
+        <li>saveFlag = <code>"I"</code>: <code>home.create(personalId)</code> (INSERT)</li>
+        <li>saveFlag = <code>"U"</code>: <code>home.findByPrimaryKey(personalId)</code> (UPDATE)</li>
+      </ul>
+      ทุก record ใน RE1P030 ถูกตั้ง saveFlag = <code>"I"</code> เสมอ (ดูโค้ด fwProcess)<br>
+      ถ้าสำเร็จ: <code>countRePersonalLoad++</code><br>
+      <em>(RECtrlBean.saveRePersonLoad)</em></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>บันทึก RE_TRANSFER_LOG กรณีบันทึกไม่สำเร็จ</strong><br>
+      ถ้า saveRePersonLoad ล้มเหลว (completeFlag = false): ตั้ง personalFlag = <code>"2"</code> และ call <code>relocal.saveReTransferLog(bean)</code> เพื่อบันทึก record ที่ผิดพลาดลง RE_TRANSFER_LOG; <code>countReTransferLog++</code>; ตั้ง flag = false<br>
+      <em>(RECtrlBean.saveReTransferLog)</em></p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>แสดงผลสรุปหลังประมวลผล</strong><br>
+      หลังวน loop ครบทุก record:
+      <ul>
+        <li><code>totalRecord</code> = countRePersonalLoad + countReTransferLog</li>
+        <li><code>totalImportRecotd</code> = countRePersonalLoad</li>
+        <li><code>totalRejectRecord</code> = countReTransferLog</li>
+        <li>ถ้า flag = true (ทุก record สำเร็จ): <code>failureFileName = ""</code>; ข้อความ = <code>"นำเข้าข้อมูลเรียบร้อยแล้ว"</code></li>
+        <li>ถ้า flag = false (มี error บางส่วน): <code>failureFileName = &lt;ชื่อไฟล์ต้นฉบับ&gt;</code>; ข้อความ = <code>"พบข้อผิดพลาดในการนำเข้าข้อมูล"</code></li>
+      </ul>
+      <em>(RE1P030Action.fwProcess)</em></p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>Cross-class dependency: RE1P060Action.setValueFitTable()</strong><br>
+      RE1P030Action ใช้ static method <code>RE1P060Action.setValueFitTable(str, maxLen)</code> เพื่อตัด string ให้ไม่เกิน maxLen ก่อน set ลง bean — มี dependency ข้ามหน้าจอ (RE1P060Action) ที่ต้อง migrate พร้อมกัน<br>
+      <em>(RE1P030Action.fwProcess)</em></p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>Error handling per record (log &amp; continue)</strong><br>
+      ถ้าเกิด Exception ระหว่าง parse fields ของ record ใดๆ: ระบบ log error + call <code>handleException(..., "ไม่สามารถนำข้อมูลเข้าได้", null)</code> แต่ยังคง loop ต่อไป — ไม่ rollback ทั้งไฟล์<br>
+      <em>(RE1P030Action.fwProcess, inner catch)</em></p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>Duplicate key handling</strong><br>
+      ถ้า saveRePersonLoad ล้มเหลวด้วย <code>CreateException</code> ที่ message มีคำว่า <code>"Duplicate"</code>: ระบบ call <code>handleException(..., "00006", null, null)</code> (error code 00006)<br>
+      <em>(RE1P030Action.fwProcess, outer catch)</em></p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>UI Control: Loading popup (IE-specific)</strong><br>
+      เมื่อ validateForm() ผ่าน ระบบจะเปิด <code>showModelessDialog("popupwait.html", ...)</code> เพื่อแสดง "กำลังประมวลผล" ระหว่าง upload — เป็น IE-only API; ระบบใหม่ต้องออกแบบ loading indicator แทน<br>
+      <em>(RE1P030frm.jsp, validateForm())</em></p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>ไฟล์ (attFile)</td>
+          <td>required — ต้องเลือกไฟล์ก่อนกด ตกลง</td>
+          <td><code>validateFormField(objField.attFile, "ไฟล์", "required")</code> → ข้อความ error มาจาก validateFormField standard function; display field name = "ไฟล์"</td>
+          <td>Client-side, กดปุ่ม ตกลง</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>แต่ละบรรทัดในไฟล์</td>
+          <td>ถ้า parse หรือ set field ล้มเหลว (Exception) → บันทึก error แต่ไม่หยุดประมวลผล</td>
+          <td><code>"ไม่สามารถนำข้อมูลเข้าได้"</code></td>
+          <td>Server-side, ระหว่าง fwProcess loop</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>PERSONAL_ID (Duplicate)</td>
+          <td>ถ้า INSERT RE_PERSON_LOAD ล้มเหลวด้วย error code "Duplicate"</td>
+          <td>error code <code>"00006"</code> (ข้อความ error ถูก lookup จาก error code table)</td>
+          <td>Server-side, ใน fwProcess</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักของ RE1P030 มี 2 ส่วน:</p>
+      <ol>
+        <li><strong>Client-side validation</strong>: validateForm() ตรวจว่าเลือกไฟล์ (VR-01); ถ้าผ่านแสดง loading popup แล้ว submit</li>
+        <li><strong>Server-side processing (fwProcess)</strong>: อ่านไฟล์ทีละบรรทัด (BR-01) → parse fields (BR-02) → ตรวจสอบ RE_CUST_BOOK (BR-02) → ถ้า flag=3 ปรับที่อยู่ (BR-03/BR-04) → บันทึก RE_PERSON_LOAD (BR-05) → ถ้าล้มเหลวบันทึก RE_TRANSFER_LOG (BR-06) → แสดงสรุป (BR-07)</li>
+      </ol>
+      <p>ดูรายละเอียดในแผนภาพ Section 8.1</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="520" height="820" viewBox="0 0 520 820"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M260,165 L260,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M370,245 L390,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="372" y="238" font-size="11" fill="#555">ไม่มีไฟล์</text>
+          <path d="M260,280 L260,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="265" y="310" font-size="11" fill="#555">มีไฟล์</text>
+          <path d="M260,380 L260,425" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M260,485 L260,535" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M370,570 L390,570" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="372" y="562" font-size="11" fill="#555">flag=3</text>
+          <path d="M445,595 L445,655" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M260,605 L260,655" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="264" y="635" font-size="11" fill="#555">flag≠3</text>
+          <path d="M360,680 L390,680" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="362" y="673" font-size="11" fill="#555">บันทึกไม่ได้</text>
+          <path d="M260,705 L260,750" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M445,705 L445,775 L360,775" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+          <rect x="160" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="132" text-anchor="middle" font-size="12">เลือกไฟล์ข้อมูล</text>
+          <text x="260" y="150" text-anchor="middle" font-size="12">ทะเบียนราษฎร์</text>
+          <polygon points="260,210 370,245 260,280 150,245" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">ไฟล์ถูกเลือก? (VR-01)</text>
+          <rect x="390" y="220" width="115" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="447" y="237" text-anchor="middle" font-size="11">แสดง error:</text>
+          <text x="447" y="255" text-anchor="middle" font-size="11">กรอกไฟล์</text>
+          <rect x="160" y="330" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="348" text-anchor="middle" font-size="12">อ่านไฟล์ทีละบรรทัด</text>
+          <text x="260" y="366" text-anchor="middle" font-size="11">(BR-01)</text>
+          <rect x="160" y="425" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="445" text-anchor="middle" font-size="12">ตรวจสอบ personalId</text>
+          <text x="260" y="463" text-anchor="middle" font-size="12">ใน RE_CUST_BOOK (BR-02)</text>
+          <polygon points="260,535 370,570 260,605 150,570" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="570" text-anchor="middle" dominant-baseline="central" font-size="12">personalFlag=3? (BR-03)</text>
+          <rect x="390" y="545" width="115" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="447" y="563" text-anchor="middle" font-size="11">ปรับปรุงที่อยู่</text>
+          <text x="447" y="581" text-anchor="middle" font-size="11">RE_CUST_BOOK (BR-04)</text>
+          <rect x="160" y="655" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="672" text-anchor="middle" font-size="12">INSERT/UPDATE</text>
+          <text x="260" y="690" text-anchor="middle" font-size="12">RE_PERSON_LOAD (BR-05)</text>
+          <rect x="390" y="655" width="115" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="447" y="672" text-anchor="middle" font-size="11">บันทึก</text>
+          <text x="447" y="690" text-anchor="middle" font-size="11">RE_TRANSFER_LOG</text>
+          <rect x="160" y="750" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="768" text-anchor="middle" font-size="12">แสดงผลสรุป</text>
+          <text x="260" y="786" text-anchor="middle" font-size="11">(BR-07)</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="520" height="520" viewBox="0 0 520 520"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M370,150 L390,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="372" y="143" font-size="11" fill="#555">ไม่มี</text>
+          <path d="M260,185 L260,235" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="263" y="215" font-size="11" fill="#555">มี</text>
+          <path d="M260,285 L260,335" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M380,370 L395,370" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="381" y="363" font-size="11" fill="#555">ไม่</text>
+          <path d="M260,405 L260,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="263" y="435" font-size="11" fill="#555">ผ่าน</text>
+          <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่ม ตกลง</text>
+          <polygon points="260,115 370,150 260,185 150,150" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="150" text-anchor="middle" dominant-baseline="central" font-size="12">VR-01: ไฟล์ถูกเลือก?</text>
+          <rect x="390" y="125" width="120" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="450" y="143" text-anchor="middle" font-size="11">Error: กรอกข้อมูล</text>
+          <text x="450" y="161" text-anchor="middle" font-size="11">ในช่อง ไฟล์</text>
+          <rect x="160" y="235" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="260" text-anchor="middle" dominant-baseline="central" font-size="13">ส่งไฟล์ไปประมวลผล</text>
+          <polygon points="260,335 380,370 260,405 140,370" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="362" text-anchor="middle" font-size="11">VR-02: parse</text>
+          <text x="260" y="378" text-anchor="middle" font-size="11">แต่ละบรรทัดสำเร็จ?</text>
+          <rect x="395" y="345" width="120" height="60" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="455" y="363" text-anchor="middle" font-size="10">ไม่สามารถนำ</text>
+          <text x="455" y="378" text-anchor="middle" font-size="10">ข้อมูลเข้าได้</text>
+          <text x="455" y="393" text-anchor="middle" font-size="10">(log &amp; continue)</text>
+          <polygon points="260,455 380,480 260,505 140,480" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="472" text-anchor="middle" font-size="11">VR-03: บันทึก</text>
+          <text x="260" y="488" text-anchor="middle" font-size="11">RE_PERSON_LOAD สำเร็จ?</text>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="720" height="600" viewBox="0 0 720 600"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSR" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#999"/>
+            </marker>
+          </defs>
+          <rect x="60" y="20" width="120" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="120" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">ผู้ใช้ (User)</text>
+          <rect x="240" y="20" width="120" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="300" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">หน้าจอ</text>
+          <rect x="430" y="20" width="120" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="490" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">Backend (Action)</text>
+          <rect x="595" y="20" width="110" height="50" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="650" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">Database</text>
+          <line x1="120" y1="70" x2="120" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+          <line x1="300" y1="70" x2="300" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+          <line x1="490" y1="70" x2="490" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+          <line x1="650" y1="70" x2="650" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+          <path d="M120,110 L295,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="165" y="96" width="100" height="16" fill="#fff"/>
+          <text x="215" y="108" text-anchor="middle" font-size="11">1. เลือกไฟล์ (.txt)</text>
+          <path d="M120,150 L295,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="165" y="136" width="100" height="16" fill="#fff"/>
+          <text x="215" y="148" text-anchor="middle" font-size="11">2. กดปุ่ม ตกลง</text>
+          <rect x="220" y="176" width="160" height="16" fill="#fff2cc" stroke="#d6b656"/>
+          <text x="300" y="188" text-anchor="middle" font-size="11">3. validateForm() VR-01</text>
+          <path d="M300,210 L485,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="330" y="196" width="130" height="16" fill="#fff"/>
+          <text x="395" y="208" text-anchor="middle" font-size="11">4. POST multipart/form-data</text>
+          <path d="M490,250 L645,250" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="520" y="236" width="110" height="16" fill="#fff"/>
+          <text x="575" y="248" text-anchor="middle" font-size="11">5. SELECT RE_CUST_BOOK</text>
+          <path d="M645,280 L495,280" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="520" y="266" width="110" height="16" fill="#fff"/>
+          <text x="575" y="278" text-anchor="middle" font-size="11">6. personalFlag (0/1/3)</text>
+          <path d="M490,320 L645,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="500" y="306" width="140" height="16" fill="#fff"/>
+          <text x="575" y="318" text-anchor="middle" font-size="11">7. [flag=3] UPDATE RE_CUST_BOOK</text>
+          <path d="M490,360 L645,360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="500" y="346" width="140" height="16" fill="#fff"/>
+          <text x="575" y="358" text-anchor="middle" font-size="11">8. INSERT RE_PERSON_LOAD</text>
+          <path d="M490,400 L645,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="500" y="386" width="140" height="16" fill="#fff"/>
+          <text x="575" y="398" text-anchor="middle" font-size="11">9. [fail] INSERT RE_TRANSFER_LOG</text>
+          <path d="M485,440 L305,440" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="330" y="426" width="140" height="16" fill="#fff"/>
+          <text x="400" y="438" text-anchor="middle" font-size="11">10. total/reject/fileName</text>
+          <path d="M295,480 L125,480" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="155" y="466" width="120" height="16" fill="#fff"/>
+          <text x="215" y="478" text-anchor="middle" font-size="11">11. แสดงผลสรุป</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>Upload ไฟล์ถูกต้อง ข้อมูลทุก record ตรงกับ RE_CUST_BOOK</td>
+          <td>มีข้อมูลใน RE_CUST_BOOK ที่มี PERSONAL_TYPE='1' ตรงกับไฟล์</td>
+          <td>1. เลือกไฟล์ที่ถูกต้อง 2. กดปุ่ม ตกลง</td>
+          <td>totalRecord=N, totalImportRecotd=N, totalRejectRecord=0, failureFileName="", ข้อความ "นำเข้าข้อมูลเรียบร้อยแล้ว"</td>
+          <td>Positive</td>
+          <td>BR-01, BR-05, BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>กดปุ่ม ตกลง โดยไม่เลือกไฟล์</td>
+          <td>—</td>
+          <td>กดปุ่ม ตกลง โดยไม่เลือกไฟล์</td>
+          <td>แสดง error message ช่อง ไฟล์; ไม่ submit</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>Record ที่มี personalFlag=3 (ชื่อ/ที่อยู่ต่างกัน)</td>
+          <td>มี record ใน RE_CUST_BOOK ที่ personalId ตรง แต่ firstName หรือ houseNo ต่าง</td>
+          <td>Upload ไฟล์ที่มี record นั้น กด ตกลง</td>
+          <td>RE_CUST_BOOK ถูก UPDATE ที่อยู่; record ถูก INSERT ลง RE_PERSON_LOAD</td>
+          <td>Positive</td>
+          <td>BR-03, BR-04, BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>Record ที่ INSERT RE_PERSON_LOAD ไม่ได้ (Duplicate)</td>
+          <td>มี record ที่ PERSONAL_ID ซ้ำใน RE_PERSON_LOAD อยู่แล้ว</td>
+          <td>Upload ไฟล์ที่มี personalId ซ้ำ กด ตกลง</td>
+          <td>Record นั้นถูกบันทึกลง RE_TRANSFER_LOG; totalRejectRecord &gt; 0; failureFileName = ชื่อไฟล์</td>
+          <td>Negative</td>
+          <td>BR-06, VR-03, BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>ไฟล์มี record บางส่วนผิดพลาด (mixed)</td>
+          <td>ไฟล์มีทั้ง record ถูก และ record ที่ INSERT ไม่ได้</td>
+          <td>Upload ไฟล์ผสม กด ตกลง</td>
+          <td>totalRecord = ทั้งหมด, totalImportRecotd = ที่สำเร็จ, totalRejectRecord &gt; 0, failureFileName = ชื่อไฟล์, ข้อความ "พบข้อผิดพลาดในการนำเข้าข้อมูล"</td>
+          <td>Negative</td>
+          <td>BR-06, BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>กดปุ่ม ยกเลิก หลังเลือกไฟล์</td>
+          <td>เลือกไฟล์แล้ว หรือมีผลลัพธ์แสดงอยู่</td>
+          <td>กดปุ่ม ยกเลิก</td>
+          <td>ทุก field ถูกล้าง (null); หน้าจอกลับสู่สถานะเริ่มต้น</td>
+          <td>Positive</td>
+          <td>BR-07 (fwCancel)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ไฟล์มี record ที่ personalId ไม่พบในระบบ (personalFlag=0)</td>
+          <td>personalId ในไฟล์ไม่มีใน RE_CUST_BOOK</td>
+          <td>Upload ไฟล์ที่มี personalId ใหม่ กด ตกลง</td>
+          <td>Record ถูก INSERT ลง RE_PERSON_LOAD โดยไม่ update RE_CUST_BOOK</td>
+          <td>Positive</td>
+          <td>BR-02, BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>ไฟล์มี record ที่ parse ล้มเหลว (Exception)</td>
+          <td>ไฟล์มีบรรทัดที่ format ผิด (ฟิลด์น้อยกว่า 15)</td>
+          <td>Upload ไฟล์ที่มี format ผิด กด ตกลง</td>
+          <td>Record นั้น log error "ไม่สามารถนำข้อมูลเข้าได้"; loop ประมวลผล record ถัดไปต่อ</td>
+          <td>Negative</td>
+          <td>VR-02, BR-09</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>Dynamic SQL injection risk</strong>: การค้นหา LOC_CODE ใน CL_LOCATION ใช้ String concatenation โดยตรง (<code>REQueryUtils.selectString(sql)</code>) แทน PreparedStatement — ในระบบใหม่ต้องเปลี่ยนเป็น parameterized query (BR-04)</li>
+          <li><strong>showModelessDialog (IE-specific)</strong>: validateForm() เรียก <code>showModelessDialog(popupwait.html)</code> เพื่อแสดง loading indicator ซึ่งเป็น IE-only API — ระบบใหม่ต้องออกแบบ loading spinner/dialog แทน (BR-11)</li>
+          <li><strong>Field typo</strong>: form field <code>totalImportRecotd</code> มี typo (ขาด 'r') ทั้งใน JSP และ struts-config — ระบบใหม่ควรแก้ชื่อเป็น <code>totalImportRecord</code></li>
+          <li><strong>Cross-class dependency: RE1P060Action.setValueFitTable()</strong>: RE1P030Action เรียก static method จาก RE1P060Action — ทั้งสองหน้าต้อง migrate พร้อมกัน หรือย้าย utility method ไปที่ shared class (BR-08)</li>
+          <li><strong>Error handling per record (no rollback)</strong>: ถ้า record กลาง loop เกิด error ระบบ log แล้วทำ record ถัดไปต่อ — ไม่มี rollback ทั้งไฟล์; ต้องยืนยันว่าระบบใหม่ใช้ behavior เดิม (BR-09)</li>
+          <li><strong>RE_TRANSFER_LOG size differences</strong>: บาง column ใน RE_TRANSFER_LOG กว้างกว่า RE_PERSON_LOAD (เช่น HOUSE_NO VARCHAR2(20) vs 16, SOI VARCHAR2(50) vs 40) — เป็นเจตนาหรือไม่?</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0, 1, 2</td><td>RE1P030.jsp, struts-config-re.xml</td><td>title, programID, form-bean definition</td></tr>
+        <tr><td>3</td><td>RE1P030Action.java</td><td>session usage, DB connectivity</td></tr>
+        <tr><td>4 (screen fields)</td><td>RE1P030frm.jsp, struts-config-re.xml</td><td>form-property, html:file/text labels</td></tr>
+        <tr><td>4 (file structure)</td><td>RE1P030Action.java</td><td>strArr[] split logic, setValueFitTable maxLen</td></tr>
+        <tr><td>5 BR-01–BR-11</td><td>RE1P030Action.fwProcess, RECtrlBean.java</td><td>full processing logic</td></tr>
+        <tr><td>6 VR-01</td><td>RE1P030frm.jsp (validateForm)</td><td>client-side JS validation</td></tr>
+        <tr><td>6 VR-02–VR-03</td><td>RE1P030Action.fwProcess</td><td>server-side error handling</td></tr>
+        <tr><td>4 DB columns</td><td>existing_schema.sql</td><td>RE_PERSON_LOAD, RE_TRANSFER_LOG, RE_CUST_BOOK, CL_LOCATION</td></tr>
+        <tr><td>A SQL</td><td>REQueryUtils.java, RECtrlBean.java</td><td>queryReCustBookCheckPersonalId, selectString, EJB entity methods</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดมาจาก <code>nhaWEB/src/nha/re/action/query/utils/REQueryUtils.java</code> และ <code>nhaEJB/ejbModule/nha/re/session/RECtrlBean.java</code> เพื่อให้ทีมพัฒนาใช้เป็น reference สำหรับสร้าง MyBatis mapper</p>
+
+      <h3>A.1 queryReCustBookCheckPersonalId — SELECT (ตรวจสอบผู้จองในระบบ)</h3>
+      <pre>SELECT RE_YEAR, RESERVE_ID, PERSONAL_ID, FIRST_NAME, LAST_NAME, HOUSE_NO
+FROM   RE_CUST_BOOK
+WHERE  PERSONAL_ID  = ?     -- ?1 = personalId (String, trimmed to 13)
+AND    PERSONAL_TYPE = ?     -- ?2 = '1' (hardcoded)</pre>
+      <p class="note">Bind parameters: ?1 = personalId, ?2 = '1' (PERSONAL_TYPE constant). Logic หลัง query: เปรียบเทียบ FIRST_NAME, LAST_NAME, HOUSE_NO กับค่าในไฟล์เพื่อกำหนด personalFlag (0/1/3) — ดู BR-02</p>
+
+      <h3>A.2 selectString (province code lookup) — SELECT (หา LOC_CODE จังหวัด)</h3>
+      <pre>SELECT LOC_CODE
+FROM   CL_LOCATION
+WHERE  amp_code = '00'
+AND    LOC_NAME = '&lt;province&gt;'   -- dynamic string concat (NOT PreparedStatement)</pre>
+      <p class="note">Dynamic SQL สร้างจาก String concatenation ใน RE1P030Action.fwProcess โดยตรง (ดู BR-04, Section 10 item 1)</p>
+
+      <h3>A.3 selectString (amphur code lookup) — SELECT (หา LOC_CODE อำเภอ)</h3>
+      <pre>SELECT LOC_CODE
+FROM   CL_LOCATION
+WHERE  LOC_NAME  LIKE '%&lt;amphur&gt;%'         -- dynamic concat
+AND    PROV_CODE = '&lt;provCode.substring(0,2)&gt;'  -- first 2 chars of province LOC_CODE</pre>
+      <p class="note">Dynamic SQL; ใช้ LIKE '%...%' ซึ่งอาจได้ผลลัพธ์หลายแถว — code ใช้เพียงแถวแรก (selectString คืนค่าแรก)</p>
+
+      <h3>A.4 saveRePersonLoad — INSERT/UPDATE RE_PERSON_LOAD (via EJB Entity Bean)</h3>
+      <pre>-- INSERT (saveFlag = "I"):
+-- home.create(personalId)  →  EJB container-managed INSERT
+-- Equivalent to:
+INSERT INTO RE_PERSON_LOAD
+  (PERSONAL_ID, TITLE_CODE, FIRST_NAME, LAST_NAME, PERSONAL_FLAG,
+   USER_ID, LAST_DATE, BIRTHDATE, PERSONAL_STATUS,
+   HOUSE_NO, MOO, LANE, SOI, ROAD, TAMBON, AMPHUR, PROVINCE, POST_CODE)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+
+-- UPDATE (saveFlag = "U"):
+-- home.findByPrimaryKey(personalId) + set fields  →  EJB container-managed UPDATE</pre>
+      <p class="note">ดำเนินการผ่าน EJB Entity Bean <code>RePersonLoadLocalHome</code>; SQL จริงถูก generate โดย EJB container (CMP). ทุก record ใน RE1P030 ใช้ saveFlag="I" เสมอ</p>
+
+      <h3>A.5 saveReTransferLog — INSERT RE_TRANSFER_LOG (via EJB Entity Bean)</h3>
+      <pre>-- INSERT (saveFlag = "I"):
+INSERT INTO RE_TRANSFER_LOG
+  (PERSONAL_ID, TITLE_CODE, FIRST_NAME, LAST_NAME, PERSONAL_FLAG,
+   BIRTHDATE, PERSONAL_STATUS, HOUSE_NO, MOO, LANE, SOI, ROAD,
+   TAMBON, AMPHUR, PROVINCE, POST_CODE, USER_ID, LAST_DATE)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note">EJB Entity Bean <code>ReTransferLogLocalHome</code>; เรียกเฉพาะเมื่อ saveRePersonLoad ล้มเหลว (personalFlag="2")</p>
+
+      <h3>A.6 updatePersonReCustBook — UPDATE RE_CUST_BOOK (via EJB Entity Bean)</h3>
+      <pre>-- home.findByPrimaryKey(new ReCustBookPK(reYear, reserveId)) + set fields
+-- Equivalent UPDATE fields:
+UPDATE RE_CUST_BOOK
+SET    FIRST_NAME  = ?,   -- bean.firstName
+       LAST_NAME   = ?,   -- bean.lastName
+       P_NO        = ?,   -- bean.houseNo
+       P_MOO       = ?,   -- bean.moo
+       P_SOI       = ?,   -- bean.soi
+       P_ROAD      = ?,   -- bean.road
+       P_DISTRICT  = ?,   -- bean.tambon
+       P_AMP_CODE  = ?,   -- bean.amphurCode  (only if not null/empty)
+       P_PROV_CODE = ?,   -- bean.provinceCode (only if not null/empty)
+       LAST_DATE   = ?    -- NhaDateTimeUtil.getNowTimestampForLastDate()
+WHERE  RE_YEAR    = ?     -- bean.reYear
+AND    RESERVE_ID = ?     -- bean.reserveId</pre>
+      <p class="note">EJB <code>ReCustBookLocalHome</code>; เรียกเฉพาะเมื่อ personalFlag="3"; key คือ composite (RE_YEAR, RESERVE_ID). P_AMP_CODE และ P_PROV_CODE ถูก UPDATE เฉพาะเมื่อค่าไม่ว่าง</p>
+
+      <div class="doc-footer">
+        RE1P030 — การนำข้อมูลผู้จองจากทะเบียนราษฎร์เข้าสู่ระบบ · SA Document · Version 1.0 · 23/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

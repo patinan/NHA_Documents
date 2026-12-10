@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CT4I000 - ตรวจสอบ/บันทึกข้อมูลยื่นขอสินเชื่อ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ตรวจสอบ/บันทึกข้อมูลยื่นขอสินเชื่อ</h1>
+      <p class="refid">Ref ID: CT4I000 &nbsp;|&nbsp; Module: CT</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>CT4I000</td></tr>
+        <tr><td>ชื่อจอ</td><td>ตรวจสอบ/บันทึกข้อมูลยื่นขอสินเชื่อ</td></tr>
+        <tr><td>Module</td><td>CT</td></tr>
+        <tr><td>Program ID</td><td>CT4I000 (main) / CT4I000_1 (popup บันทึกข้อมูลยื่นขอสินเชื่อ) / CT4I000_1_1 (popup ธนาคารที่ยื่นกู้สินเชื่อ)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>05/07/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>05/07/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul><li>nhaWEB/WebContent/nha/ct/CT4I000.jsp, CT4I000frm.jsp, CT4I000_1.jsp, CT4I000_1frm.jsp, CT4I000_1_1.jsp, CT4I000_1_1frm.jsp</li>
+<li>nhaWEB/src/nha/ct/action/CT4I000Action.java, PrepareCT4I000Action.java, CT4I000_1Action.java, PrepareCT4I000_1Action.java, CT4I000_1_1Action.java, PrepareCT4I000_1_1Action.java</li>
+<li>nhaWEB/src/nha/ct/action/query/utils/CTQueryUtils1.java (queryCtContractCt4I000 ~6313-6598, insertCustPost ~11554-11855, updateCustPost/updateCustDetail ~11732-12345, QueryMaxKeyNum/insertPoSeq/updatePoSeq ~12267-12543, queryCt4i000_1_1PoCustDetail ~25125-25232, queryDue999 ~25356-25410, checkCustPost/updateCustPostPurchase ~25552-25660, checkSendFlag/callSendDocDate/checkPoDoc/saveCtPoDocBean ~28194-28650)</li>
+<li>nhaEJB/ejbModule/nha/ct/session/CTCtrlBean.java (lines 26980-27135, 27458-27530)</li>
+<li>../nha-backend/db/existing_schema.sql (CT_CONTRACT, PO_CUST_POST, PO_CUST_DETAIL, PO_SEQ, PO_DOCUMENT, PO_REASON_CODE, PO_PROCEED_STATUS, RE_CUST_BOOK, CT_HISTORY_DUE, CT_TERM_OF_PAYMENT, FW_FILE, CL_PROJECT, CL_MODEL)</li></ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+<p>จอ <strong>CT4I000</strong> "ตรวจสอบ/บันทึกข้อมูลยื่นขอสินเชื่อ" ใช้ติดตามกระบวนการยื่นขอสินเชื่อธนาคารของลูกค้า
+หลังทำสัญญา — บันทึกอาชีพ/รายได้/ค่าใช้จ่าย, สถานะการส่งเอกสารตรวจสอบ, แนบไฟล์ PDF ประกอบ, และบันทึกรายการธนาคาร
+ที่ยื่นขอสินเชื่อ (สามารถยื่นได้หลายธนาคารพร้อมกัน) จอนี้เป็นจอ 3 ระดับที่ซับซ้อนที่สุดในกลุ่มนี้ เนื่องจากมีการ upload
+ไฟล์, เรียก Oracle function ตรวจสอบราคาเช่าซื้อ, และมีตรรกะ default/fallback ค่าจาก <code>RE_CUST_BOOK</code>
+หลายจุด</p>
+<p>อยู่ใน flow "บริหารการยื่นขอสินเชื่อหลังทำสัญญา" — เชื่อมโยงกับกระบวนการเช่าซื้อ (contractType 10/20/30/40)
+และการตรวจสอบราคาผ่าน function <code>ITP_CHECK_PURCHASE</code> ของ SAP/Oracle</p>
+<hr>
+<h2 id="s2">2. Actors / Roles</h2>
+<table>
+<tr><th>Actor</th><th>สิทธิ์</th></tr>
+<tr><td>เจ้าหน้าที่บริหารสินเชื่อลูกค้า (CT)</td><td>ค้นหาสัญญา, บันทึกข้อมูลยื่นสินเชื่อ, แนบเอกสาร, บันทึกรายการธนาคาร</td></tr>
+</table>
+<p>ไม่พบการตรวจสอบ role/permission เฉพาะ — programID = <code>CT4I000</code> (main) / <code>CT4I000_1</code> (popup
+บันทึกสถานะ) / <code>CT4I000_1_1</code> (popup ธนาคารที่ยื่นสินเชื่อ) ควบคุมผ่านระดับเมนู</p>
+<hr>
+<h2 id="s3">3. Pre-conditions</h2>
+<ul>
+<li>ต้องมีสัญญาที่ <code>ct_status_code IN ('A01','A03')</code>, <code>contract_type_code IN
+('10','20','30','40')</code>, <code>substr(contract_no,7,2) IN ('01','02','06','07','08','09')</code>,
+<code>cust_status_code IN ('D04','D02','D03')</code></li>
+<li>ต้องระบุ "โครงการ" ก่อนค้นหาเสมอ (VR-01)</li>
+<li>ถ้าประเภทเหตุผล (reason) ต้องแนบเอกสาร (<code>checkSendFlag(reason)</code>) ต้อง Upload PDF ก่อนบันทึก และแนบได้
+ครั้งละ 1 ไฟล์เท่านั้น (ต้องลบไฟล์เดิมก่อนแนบใหม่)</li>
+<li>ถ้าจะบันทึกสถานะ "ส่งตรวจสอบเอกสาร" (proceedStatus='D') ต้องมีรายการธนาคารที่บันทึกไว้แล้วอย่างน้อย 1 รายการ</li>
+</ul>
+<hr>
+<h2 id="s4">4. Field Specification</h2>
+<h3>4.1 เงื่อนไขค้นหา (CT4I000)</h3>
+<div class="scroll-x"><table>
+<tr><th>Label</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th>
+<th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+<tr><td>รหัสโครงการ</td><td><code>projCode / projId</code></td><td><code>CT_CONTRACT.PROJ_ID</code></td><td>LOV</td>
+<td>10</td><td>NUMBER</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV: checkCallLovProjCode()</td><td>-</td>
+<td>Yes</td><td>-</td><td>VR-01 บังคับ</td></tr>
+<tr><td>รหัสแบบบ้าน/อาคาร</td><td><code>modelCode / modelId</code></td><td><code>CL_MODEL.MODEL_ID</code></td><td>LOV</td>
+<td>10</td><td>NUMBER</td><td>OK</td><td>No</td><td>LOV: checkCTModel2Lov() — ต้องเลือกโครงการก่อน</td><td>-</td>
+<td>Yes</td><td>-</td><td>-</td></tr>
+<tr><td>บ้านเลขที่ตามผัง/จริง</td><td><code>houseNoStd / houseNoAct</code></td><td><code>CT_CONTRACT.HOUSE_NO_STD/HOUSE_NO_ACT</code></td><td>LOV</td>
+<td>10</td><td>VARCHAR2(15)</td><td>OK</td><td>No</td><td>LOV: checkCThouseNoLov()/checkCThouseNoActLov()</td><td>-</td>
+<td>Yes</td><td>-</td><td>-</td></tr>
+<tr><td>ชื่อลูกค้า</td><td><code>custName1Display / personalId1</code></td><td><code>CT_CONTRACT.PERSONAL_ID1</code></td><td>LOV</td>
+<td>10</td><td>VARCHAR2(13)</td><td>OK</td><td>No</td><td>LOV: checkCustNameLov()</td><td>-</td>
+<td>Yes</td><td>-</td><td>-</td></tr>
+<tr><td>รหัสประเภทสัญญา</td><td><code>contractTypeCode1 / contractType1</code></td><td><code>CT_CONTRACT_TYPE1.CONTRACT_TYPE_CODE1</code></td><td>LOV</td>
+<td>10</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>LOV: checkCtContractTypeLov()</td><td>-</td>
+<td>Yes</td><td>-</td><td>-</td></tr>
+</table></div>
+
+<h3>4.2 ตารางผลลัพธ์ (CT4I000_Table)</h3>
+<div class="scroll-x"><table>
+<tr><th>Label</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th>
+<th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+<tr><td>เลขที่บ้านตามผัง/จริง</td><td><code>houseNoStd / houseNoAct</code></td><td><code>CT_CONTRACT.HOUSE_NO_STD/HOUSE_NO_ACT</code></td><td>text readonly</td>
+<td>-</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>Query</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+<tr><td>วงเงินขอสินเชื่อ (บาท)</td><td><code>principle</code></td><td><code>(คำนวณตามประเภทสัญญา, BR-01)</code></td><td>text readonly</td>
+<td>-</td><td>NUMBER</td><td>OK</td><td>No</td><td>คำนวณใน SQL</td><td>-</td>
+<td>No</td><td>-</td><td>สูตรต่างกันตาม substr(contract_no,7,2)</td></tr>
+<tr><td>สถานะสัญญา/ลูกหนี้</td><td><code>ctStatusName / custStatusName</code></td><td><code>CT_CONTRACT_STATUS.* / CUST_STATUS.*</code></td><td>text readonly</td>
+<td>-</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>Query join</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+<tr><td>สถานะการยื่นสินเชื่อ</td><td><code>processDesc</code></td><td><code>PO_PROCEED_STATUS.PROCEED_DESC</code></td><td>text readonly</td>
+<td>-</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>คำนวณ (BR-02)</td><td>-</td>
+<td>No</td><td>-</td><td>reason IN (P01,P99)/null &rarr; lookup, อื่น &rarr; "ไม่ส่ง"</td></tr>
+<tr><td>ผู้ยื่นสินเชื่อ</td><td><code>sendPostStatusName</code></td><td><code>PO_CUST_POST.SEND_POST_STATUS</code></td><td>text readonly</td>
+<td>-</td><td>CHAR(1)</td><td>OK</td><td>No</td><td>Query</td><td>-</td>
+<td>No</td><td>K='กคช.ยื่น' / O='ลูกค้า ยื่น'</td><td>-</td></tr>
+<tr><td>เหตุผล</td><td><code>reasonDesc</code></td><td><code>PO_REASON_CODE.REASON_DESC</code></td><td>text readonly</td>
+<td>-</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>Query join</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+</table></div>
+
+<h3>4.3 Popup CT4I000_1 — บันทึกข้อมูลยื่นขอสินเชื่อ</h3>
+<div class="scroll-x"><table>
+<tr><th>Label</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th>
+<th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+<tr><td>อาชีพ</td><td><code>occupationName (hidden occupationType)</code></td><td><code>PO_CUST_POST.OCCUPATION_TYPE</code></td><td>LOV text</td>
+<td>15</td><td>VARCHAR2</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV: checkCallLovOccuptionName()</td><td>derive จาก RE_CUST_BOOK ถ้าว่าง</td>
+<td>Yes</td><td>-</td><td>บังคับเมื่อ postType=D</td></tr>
+<tr><td>รายละเอียดอาชีพ</td><td><code>subOccupationName (hidden subOccupationType)</code></td><td><code>(sub-classification)</code></td><td>LOV text</td>
+<td>15</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>LOV: checkCallLovSubOccuptionName() — กรองด้วย occupationType</td><td>-</td>
+<td>Yes</td><td>-</td><td>บังคับเมื่อ occupationType IN (E00,F00,G00)</td></tr>
+<tr><td>รายได้</td><td><code>ownIncome</code></td><td><code>PO_CUST_POST.OWN_INCOME</code></td><td>text (right-align, addCommas)</td>
+<td>-</td><td>NUMBER</td><td>OK</td><td><span class="required">Yes</span></td><td>Manual input; default จาก RE_CUST_BOOK ถ้าว่าง</td><td>-</td>
+<td>Yes</td><td>comma-format, 2-decimal rounded (HALF_UP)</td><td>บังคับ (VR หลายจุด)</td></tr>
+<tr><td>ค่าใช้จ่าย</td><td><code>ownCost</code></td><td><code>PO_CUST_POST.OWN_COST</code></td><td>text (right-align, addCommas)</td>
+<td>-</td><td>NUMBER</td><td>OK</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>comma-format, 2-decimal rounded</td><td>บังคับ (VR หลายจุด)</td></tr>
+<tr><td>เครดิตบูโร</td><td><code>bureauName (hidden bureauType)</code></td><td><code>PO_CUST_POST.BUREAU</code></td><td>LOV text</td>
+<td>15</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>LOV: checkCallLovBureauName() (ยกเว้น B99)</td><td>-</td>
+<td>Yes</td><td>-</td><td>บังคับเมื่อ reason=P00</td></tr>
+<tr><td>คุณภาพลูกค้า</td><td><code>custLevelDetial</code></td><td><code>PO_CUST_POST.CUST_LEVEL</code></td><td>select</td>
+<td>-</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>Manual (dropdown)</td><td>-</td>
+<td>Yes</td><td>-</td><td>บังคับเมื่อ reason=P00</td></tr>
+<tr><td>วันที่ส่งเอกสารให้ รส.</td><td><code>postDate</code></td><td><code>PO_CUST_POST.POST_DATE</code></td><td>date</td>
+<td>-</td><td>VARCHAR2(8)</td><td>OK</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>yyyyMMdd &harr; dd/MM/yyyy(พ.ศ.)</td><td>บังคับเมื่อ postType=D</td></tr>
+<tr><td>วันที่นัดชำระเงินสด</td><td><code>payDate</code></td><td><code>(ใช้เป็น POST_DATE เมื่อ reason=P04)</code></td><td>date</td>
+<td>-</td><td>VARCHAR2(8)</td><td>OK</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>yyyyMMdd &harr; dd/MM/yyyy(พ.ศ.)</td><td>บังคับเมื่อ reason=P04</td></tr>
+<tr><td>วงเงินที่นัดชำระ</td><td><code>postAmt</code></td><td><code>PO_CUST_POST.POST_AMT</code></td><td>text (right-align)</td>
+<td>-</td><td>NUMBER</td><td>OK</td><td>No</td><td>Manual/คำนวณ</td><td>-</td>
+<td>Yes</td><td>2-decimal rounded ถ้า reason=P04</td><td>ถ้าว่าง ใช้ max(acceptAmt) จากรายการธนาคาร</td></tr>
+<tr><td>สถานะส่งตรวจสอบเอกสาร</td><td><code>postType (radio D=ส่ง, P=ไม่ส่ง)</code></td><td><code>PO_CUST_POST.PROCEED_STATUS</code></td><td>radio</td>
+<td>-</td><td>CHAR(1)</td><td>OK</td><td><span class="required">Yes</span></td><td>onclick=changeWin()</td><td>-</td>
+<td>Yes</td><td>-</td><td>ควบคุม visibility ของหลายฟิลด์</td></tr>
+<tr><td>เหตุผล</td><td><code>reasonName (hidden reasonType)</code></td><td><code>PO_CUST_POST.REASON_CODE</code></td><td>LOV text</td>
+<td>50</td><td>VARCHAR2</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV: checkCallLovReasonName() — กรองตาม contract_no (01/07/อื่น)</td><td>-</td>
+<td>Yes</td><td>-</td><td>บังคับเมื่อ postType=P</td></tr>
+<tr><td>ผู้ยื่นสินเชื่อ</td><td><code>sendPostStatus (radio K/O)</code></td><td><code>PO_CUST_POST.SEND_POST_STATUS</code></td><td>radio</td>
+<td>-</td><td>CHAR(1)</td><td>OK</td><td><span class="required">Yes</span></td><td>onclick=changeWin1()</td><td>-</td>
+<td>Yes</td><td>-</td><td>บังคับเมื่อ postType=D</td></tr>
+<tr><td>เลขที่เอกสารส่งคืน</td><td><code>tranferDoc</code></td><td><code>(read-only display)</code></td><td>text readonly</td>
+<td>100</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>Query</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+<tr><td>วันที่ส่งจดหมาย</td><td><code>sendDocDate</code></td><td><code>(ส่งเข้า PO_DOCUMENT ผ่านการ upload)</code></td><td>date</td>
+<td>-</td><td>VARCHAR2(8)</td><td>OK</td><td><span class="required">Yes</span></td><td>Manual input</td><td>-</td>
+<td>Yes</td><td>yyyyMMdd &harr; dd/MM/yyyy(พ.ศ.)</td><td>บังคับเมื่อ sendFlag=S</td></tr>
+<tr><td>เอกสารแนบ</td><td><code>attFilePdf1</code></td><td><code>(FW_FILE ผ่าน PO_DOCUMENT)</code></td><td>file (accept=.pdf)</td>
+<td>-</td><td>-</td><td>N/A</td><td><span class="required">Yes</span></td><td>onchange=changeFile() (ตรวจนามสกุลไฟล์)</td><td>-</td>
+<td>Yes</td><td>-</td><td>VR-02/03: บังคับ+จำกัด 1 ไฟล์</td></tr>
+</table></div>
+
+<h3>4.4 Popup CT4I000_1_1 — ธนาคารที่ยื่นกู้สินเชื่อ</h3>
+<div class="scroll-x"><table>
+<tr><th>Label</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th>
+<th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+<tr><td>ธนาคาร</td><td><code>bankName (hidden bankCode)</code></td><td><code>PO_CUST_DETAIL.FI_CODE</code></td><td>LOV text</td>
+<td>30</td><td>VARCHAR2</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV: checkCallLovBankName()</td><td>-</td>
+<td>Yes</td><td>-</td><td>-</td></tr>
+<tr><td>สาขา</td><td><code>bankBrName (hidden bankBrCode)</code></td><td><code>PO_CUST_DETAIL.FI_BRANCH</code></td><td>LOV text</td>
+<td>30</td><td>VARCHAR2(10)</td><td>OK</td><td>No</td><td>LOV: checkCallLovBankBrName() — ต้องเลือกธนาคารก่อน</td><td>-</td>
+<td>Yes</td><td>-</td><td>-</td></tr>
+<tr><td>ชื่อผู้บันทึก/หน่วยงาน</td><td><code>userPost / orgName</code></td><td><code>(session context)</code></td><td>text readonly</td>
+<td>100/100</td><td>VARCHAR2</td><td>OK</td><td>No</td><td>Auto-fill</td><td>-</td>
+<td>No</td><td>-</td><td>-</td></tr>
+<tr><td>วงเงินสินเชื่อ</td><td><code>postAmt</code></td><td><code>PO_CUST_DETAIL.POST_AMT</code></td><td>text (right-align, addCommas)</td>
+<td>-</td><td>NUMBER</td><td>OK</td><td><span class="required">Yes</span></td><td>Manual input; default = queryDue999 (เงินต้นคงเหลือ)</td><td>-</td>
+<td>Yes</td><td>comma-format</td><td>-</td></tr>
+<p class="note">ตาราง <code>CT4I000_1_1Table</code> แสดงรายการธนาคารที่บันทึกไว้ (คอลัมน์: ธนาคาร, สาขา, สถานะยื่นสินเชื่อ,
+วงเงินสินเชื่อ, เหตุผล) รองรับเพิ่ม/ลบแถวได้ (checkbox multi-select)</p>
+</table></div>
+<hr>
+<h2 id="s5">5. Business Rules</h2>
+<p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+<ul>
+<li><span class="tag tag-br">BR-01</span> <strong>Deep-dive: เกณฑ์ค้นหา + สูตรคำนวณ principle ตามประเภทสัญญา</strong> —
+กรอง <code>ct_status_code IN ('A01','A03')</code>, <code>contract_type_code IN ('10','20','30','40')</code>,
+<code>substr(contract_no,7,2) IN ('01','02','06','08','09','07')</code>, <code>cust_status_code IN
+('D04','D02','D03')</code>, และ join condition พิเศษ: รวมแถวที่ยังไม่มี <code>PO_CUST_POST</code> หรือมีแต่
+<code>proceed_status IN ('P','N','D','X','E','Q')</code> (ยังไม่จบกระบวนการ) — สูตร <code>principle</code>
+(เงินต้นคงเหลือ) แตกต่างกันตาม <code>substr(contract_no,7,2)</code>: <code>'01'</code> ใช้ <code>due_price</code>
+จาก <code>CT_TERM_OF_PAYMENT</code> (account_code='A0211'); <code>'08'</code> ใช้
+<code>ct.principle - (ถ้า last_due_date &gt; วันนี้ ใช้ acc_due_principle จาก CT_HISTORY_DUE ที่ last_due_no-1
+มิฉะนั้นใช้ ct.acc_due_principle ปัจจุบัน)</code>; อื่น ๆ ใช้ <code>PO_CUST_DETAIL.POST_AMT</code> ถ้ามี มิฉะนั้น
+<code>MAX(POST_AMT)</code> จากรายการธนาคารทั้งหมด ไฟล์: <code>CTQueryUtils1.queryCtContractCt4I000</code></li>
+<li><span class="tag tag-br">BR-02</span> <strong>bpCode-based org filter (branch scoping)</strong> — ถ้า bpCode
+ของผู้ใช้ปัจจุบันขึ้นต้นด้วย <code>44,43,52,55,58,61</code> (สำนักงานส่วนกลาง) &rarr; กรองเฉพาะ
+<code>ct.bp_code = bpCode</code>; มิฉะนั้น (สาขาทั่วไป) &rarr; แสดงเฉพาะสัญญาที่<strong>ไม่ใช่</strong>ของสาขาตนเอง
+(<code>ct.bp_code &lt;&gt; bpCode</code>) — คือ "แสดงสัญญาของสาขาอื่นเท่านั้นสำหรับผู้ใช้สาขาทั่วไป" ไฟล์:
+<code>CTQueryUtils1.queryCtContractCt4I000</code></li>
+<li><span class="tag tag-br">BR-03</span> <strong>OCCUPATION_TYPE/OWN_INCOME/OWN_COST default จาก RE_CUST_BOOK</strong> —
+ถ้าฟิลด์ <code>PO.OCCUPATION_TYPE</code> ว่าง จะ derive จาก <code>RE_CUST_BOOK.occupation</code> ผ่าน decode
+(1/3&rarr;G00, 2&rarr;F00, 4/6&rarr;A00, 5&rarr;D00); ถ้ามีค่าอยู่แล้วใช้ <code>substr(PO.OCCUPATION_TYPE,1,1)||'00'</code>
+เดียวกัน <code>OWN_INCOME</code>/<code>OWN_COST</code> ถ้าว่าง default จาก <code>RE_CUST_BOOK</code>
+(<code>own_income+spouse_income</code>, <code>rent_rate</code>) — ข้อมูล RE_CUST_BOOK ใช้เฉพาะแถวล่าสุดต่อ
+personal_id (<code>row_number() over (partition by personal_id order by last_date desc) = 1</code>)</li>
+<li><span class="tag tag-br">BR-04</span> <strong>Deep-dive: บันทึกจริง (fwSave) — ขั้นตอนหลัก</strong> —
+(1) ถ้ามี reason: <code>checkPoDoc</code> หา/สร้าง <code>poDocId</code>; ถ้า
+<code>checkSendFlag(reason)='Y'</code> และ <code>proceedStatus='P'</code> &rarr; ตรวจไฟล์แนบมีอยู่ + ยังไม่มีไฟล์
+เดิม แล้ว <code>saveCtPoDocBean</code> (upload); (2) ถ้า <code>proceedStatus='D'</code> &rarr; เซ็ต
+<code>postBy</code>/<code>fiCode</code>/<code>fiBrance</code>; (3) generate/reuse <code>keyNum</code> (running
+sequence ต่อผู้ใช้ต่อปี ผ่าน <code>PO_SEQ</code>); (4) วนรายการธนาคาร (<code>queryCt4i000_1_1PoCustDetail</code>)
+คำนวณ <code>checkAmt</code> (max acceptAmt) และ <code>countStatusD</code> (จำนวนแถวที่ proceedStatus='D'); (5) ถ้า
+<code>proceedStatus='D'</code> และ <code>countStatusD=0</code> &rarr; บล็อกทันที; (6) เซ็ต <code>postAmt</code> จาก
+checkAmt ถ้าว่าง; (7) เริ่ม transaction: <code>saveFlag='N'</code> &rarr; <code>insertCustPost</code>, มิฉะนั้น
+<code>updateCustPost</code>+<code>updateCustDetail</code>; commit; (8) ถ้า <code>reason='P00'</code> &rarr;
+<code>checkCustPost</code> (เรียก function <code>ITP_CHECK_PURCHASE</code>) — ถ้า <code>checkPurchase='NoDue'</code>
+บล็อกและปิด popup กลับไปหน้า CT4I010_1_1 มิฉะนั้น <code>updateCustPostPurchase</code> ไฟล์:
+<code>CT4I000_1Action.fwSave</code></li>
+<li><span class="tag tag-br">BR-05</span> <strong>Deep-dive: บันทึกธนาคาร (CT4I000_1_1) — proceedStatus บังคับ 'D'</strong> —
+เมื่อบันทึกรายการธนาคาร <code>proceedStatus</code> ถูกบังคับเป็น <code>"D"</code> เสมอ (ไม่ว่าผู้ใช้จะเลือกอะไร)
+และถ้าเป็น "D" จะล้าง <code>reasonCode</code> เป็นค่าว่าง — เพิ่มแถวใหม่ (addRow) จะ recompute
+<code>postAmt</code> default จาก <code>queryDue999</code> (เงินต้นคงเหลือจากสูตร DUE_PRICE/principle-acc_due_principle)
+ไฟล์: <code>CT4I000_1_1Action.fwSave, addRow</code></li>
+<li><span class="tag tag-br">BR-06</span> <strong>updateCustPost — 4 SQL variant ตามเงื่อนไข saveFlag/proceedStatus</strong> —
+แยก SQL SET clause เป็น 4 รูปแบบตามเงื่อนไข <code>(saveFlag=='Y' &amp;&amp; keyNumOld=='')</code> ×
+<code>(proceedStatus=='D')</code> — ต่างกันที่ว่าจะเซ็ต <code>KEY_NUM</code>/<code>POST_BY</code>/<code>POST_UNIT</code>
+ซ้ำหรือไม่ ไฟล์: <code>CTQueryUtils1.updateCustPost</code></li>
+<li><span class="tag tag-br">BR-07</span> <strong>reason='P00' — ตรวจราคาเช่าซื้อผ่าน Oracle function</strong> —
+หลังบันทึก <code>PO_CUST_POST</code> สำเร็จ ถ้า <code>reason='P00'</code> ระบบเรียก
+<code>ITP_CHECK_PURCHASE(custCode)</code> (Oracle function ผ่าน <code>select ... from dual</code>) — ถ้าผลลัพธ์เป็น
+"NoDue" ระบบจะปิด popup กลับหน้า CT4I010_1_1 พร้อม alert " กรุณากำหนดราคาเช่าซื้อก่อนยื่นกู้สินเชื่อ" (VR-05)
+มิฉะนั้น <code>updateCustPostPurchase</code> บันทึกผล checkPurchase (Pass/Fail) ลง <code>PO_CUST_POST</code></li>
+</ul>
+<hr>
+<h2 id="s6">6. Validation Rules</h2>
+<p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+<div class="scroll-x"><table>
+<tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>จังหวะ trigger</th></tr>
+<tr><td><span class="tag tag-vr">VR-01</span></td><td>projCode</td><td>ว่างเปล่า</td>
+<td><code>กรุณาระบุโครงการ</code></td><td>กดปุ่ม "ค้นหา" (checkSubmitFormQuery)</td></tr>
+<tr><td><span class="tag tag-vr">VR-02</span></td><td>attFilePdf1 (server)</td><td>checkSendFlag(reason)=Y และ proceedStatus=P และไม่มีไฟล์แนบ</td>
+<td><code>กรุณา Upload File ก่อนบันทึกข้อมูล</code></td><td>server-side fwSave, ก่อนขั้นตอนบันทึกหลัก</td></tr>
+<tr><td><span class="tag tag-vr">VR-03</span></td><td>attFilePdf1 (server)</td><td>มีไฟล์แนบเดิมอยู่แล้วสำหรับ poDocId นี้</td>
+<td><code>กรุณาลบไฟล์เดิมก่อน แนบได้ครั้งละ 1 ไฟล์เท่านั้น </code></td><td>server-side fwSave, หลัง VR-02</td></tr>
+<tr><td><span class="tag tag-vr">VR-04</span></td><td>proceedStatus/countStatusD (server)</td><td>proceedStatus='D' และ countStatusD=0 (ไม่มีรายการธนาคาร)</td>
+<td><code>ไม่สามารถส่งตรวจสอบเอกสาร  กรุณาบันทีกธนาคารที่ยื่นสินเชื่อก่อน </code></td><td>server-side fwSave, หลัง VR-03</td></tr>
+<tr><td><span class="tag tag-vr">VR-05</span></td><td>reason/checkPurchase (server)</td><td>reason='P00' และ checkCustPost คืนค่า checkPurchase='NoDue'</td>
+<td><code> กรุณากำหนดราคาเช่าซื้อก่อนยื่นกู้สินเชื่อ</code></td><td>server-side fwSave, หลังบันทึก PO_CUST_POST สำเร็จ (BR-07)</td></tr>
+<tr><td><span class="tag tag-vr">VR-06</span></td><td>attFilePdf1 (client)</td><td>นามสกุลไฟล์ไม่ใช่ .pdf</td>
+<td><code>โปรด Upload File ประเภท .pdf เท่านั้น</code></td><td>onchange ของ input file (changeFile)</td></tr>
+<tr><td><span class="tag tag-vr">VR-07</span></td><td>bankCode (Popup CT4I000_1_1)</td><td>ว่างเปล่า</td>
+<td><code>กรุณากรอกข้อมูลธนาคารที่ยื่นสินเชื่อ </code></td><td>กดปุ่ม "ตกลง" (checkCommitForm)</td></tr>
+<tr><td><span class="tag tag-vr">VR-08</span></td><td>postType (Popup CT4I000_1_1)</td><td>ว่างเปล่า</td>
+<td><code>กรุณาระบุสถานะยื่นสินเชื่อ </code></td><td>กดปุ่ม "ตกลง", หลัง VR-07</td></tr>
+<tr><td><span class="tag tag-vr">VR-09</span></td><td>postAmt (Popup CT4I000_1_1)</td><td>ว่างเปล่า</td>
+<td><code>กรุณากรอกวงเงินสินเชื่อ </code></td><td>กดปุ่ม "ตกลง", หลัง VR-08</td></tr>
+</table></div>
+<p class="note">Popup CT4I000_1 มี validation ย่อยจำนวนมากตามค่า <code>postType</code>/<code>reason</code> (เช่น บังคับ
+อาชีพ/รายได้/ค่าใช้จ่าย/เครดิตบูโร/คุณภาพลูกค้าเมื่อ reason=P00, บังคับวันที่นัดชำระเมื่อ reason=P04) — ดูรายละเอียด
+เต็มใน Section 4.3 (คอลัมน์ Required/หมายเหตุ)</p>
+<hr>
+<h2 id="s7">7. Process Flow</h2>
+<p>ภาพรวม flow (ดูภาพประกอบใน Section 8.1):</p>
+<ol>
+<li>ระบุโครงการ (VR-01 บังคับ) + เงื่อนไขเสริม &rarr; กด "ค้นหา" &rarr; Query <code>queryCtContractCt4I000</code>
+(BR-01, BR-02) &rarr; แสดงตารางสัญญาพร้อมเงินต้นคงเหลือที่คำนวณตามประเภทสัญญา</li>
+<li>คลิกแถว &rarr; เปิด popup CT4I000_1 &rarr; กรอกอาชีพ/รายได้/ค่าใช้จ่าย (default จาก RE_CUST_BOOK ถ้าว่าง, BR-03)
++ เลือกสถานะส่งเอกสาร/เหตุผล + upload PDF ถ้าจำเป็น (VR-02/03/06)</li>
+<li>กด "ตกลง" &rarr; server-side ตรวจ countStatusD ถ้าจะส่งตรวจสอบ (VR-04) &rarr; บันทึก
+<code>PO_CUST_POST</code>/<code>PO_CUST_DETAIL</code> (BR-04, BR-06) &rarr; ถ้า reason=P00 ตรวจราคาเช่าซื้อผ่าน
+<code>ITP_CHECK_PURCHASE</code> (BR-07, VR-05)</li>
+<li>(ทางเลือก) กด "ธนาคารที่ยื่นกู้สินเชื่อ" &rarr; เปิด popup CT4I000_1_1 &rarr; เพิ่ม/แก้ไข/ลบรายการธนาคาร
+(VR-07..09, BR-05 บังคับ proceedStatus='D')</li>
+<li>สำเร็จ &rarr; ปิด popup &rarr; refresh หน้ารายการ</li>
+</ol>
+<hr>
+<h2 id="s8">8. Diagrams</h2>
+<h3>8.1 Business Process Flow</h3>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="700" height="1220" viewBox="0 0 700 1220"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT4I000 Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;700&quot; pageHeight=&quot;1220&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม: เข้าหน้าจอ CT4I000&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;20&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;projCode ว่าง? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;110&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2e&quot; value=&quot;&amp;quot;กรุณาระบุโครงการ&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;110&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;Query queryCtContractCt4I000 (BR-01, filter status/bpCode)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;220&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;แสดงตารางสัญญา (เงินต้นคงเหลือ, สถานะยื่นสินเชื่อ)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;340&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;คลิกแถว -&amp;gt; เปิด popup CT4I000_1&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;440&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;กรอกอาชีพ/รายได้/สถานะส่งเอกสาร ตามเงื่อนไข reason (BR-02..05)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;550&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;ต้อง Upload PDF? (checkSendFlag(reason))&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;660&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7e&quot; value=&quot;&amp;quot;กรุณา Upload File ก่อนบันทึกข้อมูล&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;660&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;proceedStatus=D และไม่มี bank sub-record (countStatusD=0)?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;780&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8e&quot; value=&quot;&amp;quot;ไม่สามารถส่งตรวจสอบเอกสาร กรุณาบันทีกธนาคารที่ยื่นสินเชื่อก่อน &amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;780&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;บันทึก -&amp;gt; insert/update PO_CUST_POST + PO_CUST_DETAIL (BR-06)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;900&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;reason=P00? (ตรวจราคาเช่าซื้อ)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;1010&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10b&quot; value=&quot;Call ITP_CHECK_PURCHASE -&amp;gt; update CHECK_PURCHASE (BR-07)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;1010&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;จบ (ปิด popup, refresh)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;1130&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n2e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;ใช่แต่ไม่มีไฟล์&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n7e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ไม่ต้อง/มีไฟล์แล้ว&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n8e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n10b&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10b&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+<path d="M220.0,70 L220.0,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M340,145.0 L340,127.5 L550.0,127.5 L550.0,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="424.0" y="118.5" width="42" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="127.5" text-anchor="middle" dominant-baseline="central" font-size="11">ว่าง</text>
+<path d="M220.0,180 L220.0,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="185.5" y="191.0" width="69" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="200.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ว่าง</text>
+<path d="M220.0,280 L220.0,340" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M220.0,390 L220.0,440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M220.0,490 L220.0,550" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M220.0,610 L220.0,660" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M340,695.0 L340,677.5 L550.0,677.5 L550.0,660" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="374.5" y="668.5" width="141" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="677.5" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่แต่ไม่มีไฟล์</text>
+<path d="M220.0,730 L220.0,780" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="136.0" y="746.0" width="168" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="755.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ต้อง/มีไฟล์แล้ว</text>
+<path d="M340,810.0 L340,795.0 L550.0,795.0 L550.0,780" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="428.5" y="786.0" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="795.0" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M220.0,840 L220.0,900" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="190.0" y="861.0" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="870.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+<path d="M220.0,960 L220.0,1010" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<path d="M340,1045.0 L340,1027.5 L550.0,1027.5 L550.0,1010" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="428.5" y="1018.5" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="1027.5" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M220.0,1080 L220.0,1130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="190.0" y="1096.0" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="1105.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+<path d="M550.0,1070 L550.0,1112.5 L340,1112.5 L340,1155.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+
+<rect x="100" y="20" width="240" height="50" rx="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="220.0" y="37.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">เริ่ม: เข้าหน้าจอ</tspan><tspan x="220.0" dy="16">CT4I000</tspan></text>
+<polygon points="220.0,110 340,145.0 220.0,180 100,145.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="145.0" text-anchor="middle" dominant-baseline="central" font-size="13">projCode ว่าง? (VR-01)</text>
+<rect x="440" y="110" width="220" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="135.0" text-anchor="middle" dominant-baseline="central" font-size="13">"กรุณาระบุโครงการ"</text>
+<polygon points="118,220 340,220 322,280 100,280" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="220.0" y="234.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">Query</tspan><tspan x="220.0" dy="16">queryCtContractCt4I000</tspan><tspan x="220.0" dy="16">(BR-01, filter</tspan></text>
+<rect x="100" y="340" width="240" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="220.0" y="349.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">แสดงตารางสัญญา</tspan><tspan x="220.0" dy="16">(เงินต้นคงเหลือ,</tspan><tspan x="220.0" dy="16">สถานะยื่นสินเชื่อ)</tspan></text>
+<rect x="100" y="440" width="240" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="220.0" y="457.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">คลิกแถว -&gt; เปิด popup</tspan><tspan x="220.0" dy="16">CT4I000_1</tspan></text>
+<rect x="100" y="550" width="240" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="220.0" y="564.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">กรอกอาชีพ/รายได้/สถานะส่งเอกสาร</tspan><tspan x="220.0" dy="16">ตามเงื่อนไข reason</tspan><tspan x="220.0" dy="16">(BR-02..05)</tspan></text>
+<polygon points="220.0,660 340,695.0 220.0,730 100,695.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="687.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">ต้อง Upload PDF?</tspan><tspan x="220.0" dy="16">(checkSendFlag(reason))</tspan></text>
+<rect x="440" y="660" width="220" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="682.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="550.0" dy="0">"กรุณา Upload File</tspan><tspan x="550.0" dy="16">ก่อนบันทึกข้อมูล"</tspan></text>
+<polygon points="220.0,780 340,810.0 220.0,840 100,810.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="794.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">proceedStatus=D</tspan><tspan x="220.0" dy="16">และไม่มี bank</tspan><tspan x="220.0" dy="16">sub-record</tspan></text>
+<rect x="440" y="780" width="220" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="794.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="550.0" dy="0">"ไม่สามารถส่งตรวจสอบเอกสาร</tspan><tspan x="550.0" dy="16">กรุณาบันทีกธนาคารที่ยื่นสินเชื่อก่อน</tspan><tspan x="550.0" dy="16">"</tspan></text>
+<rect x="100" y="900" width="240" height="60" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="220.0" y="914.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">บันทึก -&gt;</tspan><tspan x="220.0" dy="16">insert/update</tspan><tspan x="220.0" dy="16">PO_CUST_POST +</tspan></text>
+<polygon points="220.0,1010 340,1045.0 220.0,1080 100,1045.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="1037.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">reason=P00?</tspan><tspan x="220.0" dy="16">(ตรวจราคาเช่าซื้อ)</tspan></text>
+<polygon points="458,1010 660,1010 642,1070 440,1070" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="550.0" y="1024.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="550.0" dy="0">Call</tspan><tspan x="550.0" dy="16">ITP_CHECK_PURCHASE -&gt;</tspan><tspan x="550.0" dy="16">update CHECK_PURCHASE</tspan></text>
+<rect x="100" y="1130" width="240" height="50" rx="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="220.0" y="1147.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">จบ (ปิด popup,</tspan><tspan x="220.0" dy="16">refresh)</tspan></text>
+</svg></div>
+<h3>8.2 Validation / Decision Logic</h3>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="980" height="1000" viewBox="0 0 980 1000"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT4I000 Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;980&quot; pageHeight=&quot;1000&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่ม: กด &amp;quot;ค้นหา&amp;quot;/&amp;quot;ตกลง&amp;quot;&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;20&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;projCode ว่าง? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;110&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2e&quot; value=&quot;&amp;quot;กรุณาระบุโครงการ&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;110&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;ผ่านการตรวจสอบ -&amp;gt; ค้นหา&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;220&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;checkSendFlag(reason)=Y และไม่มีไฟล์แนบ? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;330&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4e&quot; value=&quot;&amp;quot;กรุณา Upload File ก่อนบันทึกข้อมูล&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;330&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;มีไฟล์แนบเดิมอยู่แล้ว? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;460&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5e&quot; value=&quot;&amp;quot;กรุณาลบไฟล์เดิมก่อน แนบได้ครั้งละ 1 ไฟล์เท่านั้น &amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;460&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;proceedStatus=D และ countStatusD=0? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;590&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6e&quot; value=&quot;&amp;quot;ไม่สามารถส่งตรวจสอบเอกสาร กรุณาบันทีกธนาคารที่ยื่นสินเชื่อก่อน &amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;590&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;ผ่านการตรวจสอบ -&amp;gt; บันทึก&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;720&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;reason=P00 และ checkPurchase=NoDue? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;830&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8e&quot; value=&quot;&amp;quot; กรุณากำหนดราคาเช่าซื้อก่อนยื่นกู้สินเชื่อ&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;830&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;จบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;950&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v2e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v4e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ไม่ใช่/มีไฟล์แล้ว&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;มีแล้ว&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v5e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v6e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v8e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+<path d="M220.0,70 L220.0,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M340,145.0 L340,127.5 L550.0,127.5 L550.0,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="424.0" y="118.5" width="42" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="127.5" text-anchor="middle" dominant-baseline="central" font-size="11">ว่าง</text>
+<path d="M220.0,180 L220.0,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="185.5" y="191.0" width="69" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="200.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ว่าง</text>
+<path d="M220.0,270 L220.0,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M340,360.0 L340,345.0 L550.0,345.0 L550.0,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="428.5" y="336.0" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="345.0" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M220.0,390 L220.0,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="140.5" y="416.0" width="159" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="425.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่/มีไฟล์แล้ว</text>
+<path d="M340,495.0 L340,477.5 L550.0,477.5 L550.0,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="415.0" y="468.5" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="477.5" text-anchor="middle" dominant-baseline="central" font-size="11">มีแล้ว</text>
+<path d="M220.0,530 L220.0,590" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="194.5" y="551.0" width="51" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่มี</text>
+<path d="M340,620.0 L340,605.0 L550.0,605.0 L550.0,590" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="428.5" y="596.0" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="605.0" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M220.0,650 L220.0,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="190.0" y="676.0" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="685.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+<path d="M220.0,770 L220.0,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+
+<path d="M340,860.0 L340,845.0 L550.0,845.0 L550.0,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="428.5" y="836.0" width="33" height="16" fill="#ffffff" opacity="0.9"/><text x="445.0" y="845.0" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+<path d="M220.0,890 L220.0,950" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="190.0" y="911.0" width="60" height="16" fill="#ffffff" opacity="0.9"/><text x="220.0" y="920.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+<rect x="100" y="20" width="240" height="50" rx="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="220.0" y="37.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">เริ่ม: กด</tspan><tspan x="220.0" dy="16">"ค้นหา"/"ตกลง"</tspan></text>
+<polygon points="220.0,110 340,145.0 220.0,180 100,145.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="145.0" text-anchor="middle" dominant-baseline="central" font-size="13">projCode ว่าง? (VR-01)</text>
+<rect x="440" y="110" width="220" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="135.0" text-anchor="middle" dominant-baseline="central" font-size="13">"กรุณาระบุโครงการ"</text>
+<rect x="100" y="220" width="240" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="220.0" y="237.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">ผ่านการตรวจสอบ -&gt;</tspan><tspan x="220.0" dy="16">ค้นหา</tspan></text>
+<polygon points="220.0,330 340,360.0 220.0,390 100,360.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="344.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">checkSendFlag(reason)=Y</tspan><tspan x="220.0" dy="16">และไม่มีไฟล์แนบ?</tspan><tspan x="220.0" dy="16">(VR-02)</tspan></text>
+<rect x="440" y="330" width="220" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="352.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="550.0" dy="0">"กรุณา Upload File</tspan><tspan x="550.0" dy="16">ก่อนบันทึกข้อมูล"</tspan></text>
+<polygon points="220.0,460 340,495.0 220.0,530 100,495.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="487.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">มีไฟล์แนบเดิมอยู่แล้ว?</tspan><tspan x="220.0" dy="16">(VR-03)</tspan></text>
+<rect x="440" y="460" width="220" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="474.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="550.0" dy="0">"กรุณาลบไฟล์เดิมก่อน</tspan><tspan x="550.0" dy="16">แนบได้ครั้งละ 1</tspan><tspan x="550.0" dy="16">ไฟล์เท่านั้น "</tspan></text>
+<polygon points="220.0,590 340,620.0 220.0,650 100,620.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="604.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">proceedStatus=D และ</tspan><tspan x="220.0" dy="16">countStatusD=0?</tspan><tspan x="220.0" dy="16">(VR-04)</tspan></text>
+<rect x="440" y="590" width="220" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="604.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="550.0" dy="0">"ไม่สามารถส่งตรวจสอบเอกสาร</tspan><tspan x="550.0" dy="16">กรุณาบันทีกธนาคารที่ยื่นสินเชื่อก่อน</tspan><tspan x="550.0" dy="16">"</tspan></text>
+<rect x="100" y="720" width="240" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="220.0" y="737.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">ผ่านการตรวจสอบ -&gt;</tspan><tspan x="220.0" dy="16">บันทึก</tspan></text>
+<polygon points="220.0,830 340,860.0 220.0,890 100,860.0" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="220.0" y="844.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220.0" dy="0">reason=P00 และ</tspan><tspan x="220.0" dy="16">checkPurchase=NoDue?</tspan><tspan x="220.0" dy="16">(VR-05)</tspan></text>
+<rect x="440" y="830" width="220" height="60" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="550.0" y="852.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="550.0" dy="0">"</tspan><tspan x="550.0" dy="16">กรุณากำหนดราคาเช่าซื้อก่อนยื่นกู้สินเชื่อ"</tspan></text>
+<rect x="100" y="950" width="240" height="50" rx="25.0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="220.0" y="975.0" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+</svg></div>
+<h3>8.3 User &lt;-&gt; System Sequence</h3>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1080" height="780" viewBox="0 0 1080 780"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CT4I000 Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1080&quot; pageHeight=&quot;780&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;lu&quot; value=&quot;ผู้ใช้ (User)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;20&quot; y=&quot;20&quot; width=&quot;120&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lf&quot; value=&quot;CT4I000/_1/_1_1 (JSP)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;190&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;la&quot; value=&quot;Action / CTQueryUtils1&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;390&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ld&quot; value=&quot;DB (PO_CUST_POST/DETAIL/DOCUMENT)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;590&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lp&quot; value=&quot;FwBusinessService (FW_FILE)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;790&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+<line x1="80" y1="90" x2="80" y2="760" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="260" y1="90" x2="260" y2="760" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="460" y1="90" x2="460" y2="760" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="660" y1="90" x2="660" y2="760" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="860" y1="90" x2="860" y2="760" stroke="#999" stroke-dasharray="4 4"/>
+<path d="M80,115 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="76" y="99" width="188" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="170.0" y="110" text-anchor="middle" font-size="10">1. กรอกโครงการ + กดค้นหา</text>
+<path d="M260,155 L460,155" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="256" y="139" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="360.0" y="150" text-anchor="middle" font-size="10">2. submit(query)</text>
+<path d="M460,195 L660,195" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="456" y="179" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="560.0" y="190" text-anchor="middle" font-size="10">3. SELECT queryCtContractCt4I000 (BR-01, principle/PROCEEDDESC คำนวณ)</text>
+<path d="M660,235 L460,235" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="456" y="219" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="560.0" y="230" text-anchor="middle" font-size="10">4. return contracts</text>
+<path d="M460,275 L260,275" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="256" y="259" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="360.0" y="270" text-anchor="middle" font-size="10">5. แสดงตาราง</text>
+<path d="M80,315 L260,315" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="76" y="299" width="188" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="170.0" y="310" text-anchor="middle" font-size="10">6. คลิกแถว -> เปิด popup CT4I000_1</text>
+<path d="M80,355 L260,355" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="76" y="339" width="188" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="170.0" y="350" text-anchor="middle" font-size="10">7. กรอกอาชีพ/รายได้/reason + upload PDF (ถ้าจำเป็น)</text>
+<path d="M80,395 L260,395" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="76" y="379" width="188" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="170.0" y="390" text-anchor="middle" font-size="10">8. กด "ตกลง"</text>
+<path d="M260,435 L460,435" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="256" y="419" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="360.0" y="430" text-anchor="middle" font-size="10">9. submit(ok)</text>
+<path d="M460,475 L860,475" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="456" y="459" width="408" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="660.0" y="470" text-anchor="middle" font-size="10">10. upload PDF -> PO_DOCUMENT (ถ้า checkSendFlag=Y)</text>
+<path d="M460,515 L660,515" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="456" y="499" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="560.0" y="510" text-anchor="middle" font-size="10">11. ตรวจ countStatusD (ถ้า proceedStatus=D)</text>
+<path d="M460,555 L660,555" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="456" y="539" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="560.0" y="550" text-anchor="middle" font-size="10">12. INSERT/UPDATE PO_CUST_POST + PO_CUST_DETAIL (BR-06)</text>
+<path d="M80,595 L260,595" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="76" y="579" width="188" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="170.0" y="590" text-anchor="middle" font-size="10">13. (ถ้าจำเป็น) กด "ธนาคารที่ยื่นกู้" -> เปิด popup CT4I000_1_1</text>
+<path d="M260,635 L460,635" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="256" y="619" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="360.0" y="630" text-anchor="middle" font-size="10">14. submit(ok) เพิ่ม/แก้ไขธนาคาร</text>
+<path d="M460,675 L660,675" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="456" y="659" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="560.0" y="670" text-anchor="middle" font-size="10">15. INSERT/UPDATE PO_CUST_DETAIL (bank sub-record)</text>
+<path d="M460,715 L660,715" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="456" y="699" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="560.0" y="710" text-anchor="middle" font-size="10">16. ถ้า reason=P00: CALL ITP_CHECK_PURCHASE -> UPDATE CHECK_PURCHASE (BR-07)</text>
+<path d="M660,755 L460,755" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="456" y="739" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="560.0" y="750" text-anchor="middle" font-size="10">17. commit</text>
+<path d="M460,795 L260,795" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="256" y="779" width="208" height="14" fill="#ffffff" opacity="0.85"/>
+<text x="360.0" y="790" text-anchor="middle" font-size="10">18. ปิด popup, refresh</text>
+<rect x="20" y="20" width="120" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="80.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="13">ผู้ใช้ (User)</text>
+<rect x="190" y="20" width="140" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="260.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="13">CT4I000/_1/_1_1 (JSP)</text>
+<rect x="390" y="20" width="140" height="40" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="460.0" y="40.0" text-anchor="middle" dominant-baseline="central" font-size="13">Action / CTQueryUtils1</text>
+<rect x="590" y="20" width="140" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="660.0" y="37.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="660.0" dy="0">DB</tspan><tspan x="660.0" dy="16">(PO_CUST_POST/DETAIL/DOCUMENT)</tspan></text>
+<rect x="790" y="20" width="140" height="40" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="860.0" y="32.0" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="860.0" dy="0">FwBusinessService</tspan><tspan x="860.0" dy="16">(FW_FILE)</tspan></text>
+</svg></div>
+<hr>
+<h2 id="s9">9. Test Scenarios</h2>
+<p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+<div class="scroll-x"><table>
+<tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+<tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาสัญญาสำเร็จ พร้อมเงินต้นคงเหลือ</td><td>มีสัญญาตรงเงื่อนไข</td>
+<td>กรอกโครงการ &rarr; กด "ค้นหา"</td><td>แสดงตารางพร้อม principle คำนวณตามประเภทสัญญา (BR-01)</td><td>Positive</td><td>BR-01</td></tr><tr><td><span class="tag tag-tc">TC-02</span></td><td>ค้นหาโดยไม่ระบุโครงการ</td><td>-</td>
+<td>เว้นโครงการว่าง &rarr; กด "ค้นหา"</td><td>Alert "กรุณาระบุโครงการ"</td><td>Negative</td><td>VR-01</td></tr><tr><td><span class="tag tag-tc">TC-03</span></td><td>บันทึกข้อมูลยื่นสินเชื่อสำเร็จ (reason ไม่ต้องแนบเอกสาร)</td><td>สัญญาตรงเงื่อนไข</td>
+<td>คลิกแถว &rarr; กรอกอาชีพ/รายได้/ค่าใช้จ่าย &rarr; กด "ตกลง"</td><td>INSERT/UPDATE PO_CUST_POST + PO_CUST_DETAIL สำเร็จ (BR-04,BR-06)</td><td>Positive</td><td>BR-04</td></tr><tr><td><span class="tag tag-tc">TC-04</span></td><td>บันทึกโดย reason ต้องแนบเอกสารแต่ไม่มีไฟล์</td><td>checkSendFlag(reason)=Y</td>
+<td>ไม่แนบไฟล์ &rarr; กด "ตกลง"</td><td>Alert "กรุณา Upload File ก่อนบันทึกข้อมูล"</td><td>Negative</td><td>VR-02</td></tr><tr><td><span class="tag tag-tc">TC-05</span></td><td>บันทึกโดยมีไฟล์แนบเดิมอยู่แล้ว</td><td>poDocId มีไฟล์แนบอยู่แล้ว</td>
+<td>พยายามแนบไฟล์ใหม่ &rarr; กด "ตกลง"</td><td>Alert "กรุณาลบไฟล์เดิมก่อน แนบได้ครั้งละ 1 ไฟล์เท่านั้น "</td><td>Negative</td><td>VR-03</td></tr><tr><td><span class="tag tag-tc">TC-06</span></td><td>ส่งตรวจสอบเอกสารโดยยังไม่มีธนาคาร</td><td>ยังไม่เคยบันทึกรายการธนาคาร</td>
+<td>เลือก proceedStatus=D &rarr; กด "ตกลง"</td><td>Alert "ไม่สามารถส่งตรวจสอบเอกสาร  กรุณาบันทีกธนาคารที่ยื่นสินเชื่อก่อน "</td><td>Negative</td><td>VR-04</td></tr><tr><td><span class="tag tag-tc">TC-07</span></td><td>บันทึกด้วย reason=P00 ที่ยังไม่กำหนดราคาเช่าซื้อ</td><td>checkCustPost คืนค่า NoDue</td>
+<td>เลือก reason=P00 &rarr; กด "ตกลง"</td><td>Alert " กรุณากำหนดราคาเช่าซื้อก่อนยื่นกู้สินเชื่อ", ปิด popup กลับ CT4I010_1_1 (BR-07,VR-05)</td><td>Negative</td><td>BR-07,VR-05</td></tr><tr><td><span class="tag tag-tc">TC-08</span></td><td>บันทึกรายการธนาคารสำเร็จ</td><td>มี contractId แล้ว</td>
+<td>เปิด popup CT4I000_1_1 &rarr; กรอกธนาคาร+วงเงิน &rarr; กด "ตกลง"</td><td>INSERT PO_CUST_DETAIL, proceedStatus บังคับเป็น D, reasonCode ล้างเป็นค่าว่าง (BR-05)</td><td>Positive</td><td>BR-05</td></tr><tr><td><span class="tag tag-tc">TC-09</span></td><td>เพิ่มแถวธนาคารใหม่ (addRow) — postAmt default</td><td>มีรายการธนาคารอยู่แล้ว 1 รายการ</td>
+<td>กด "เพิ่ม" ในตารางธนาคาร</td><td>postAmt default = queryDue999 (เงินต้นคงเหลือ, BR-05)</td><td>Positive</td><td>BR-05</td></tr><tr><td><span class="tag tag-tc">TC-10</span></td><td>แนบไฟล์ผิดนามสกุล</td><td>เปิด popup CT4I000_1</td>
+<td>เลือกไฟล์ .docx</td><td>Alert "โปรด Upload File ประเภท .pdf เท่านั้น"</td><td>Negative</td><td>VR-06</td></tr>
+</table></div>
+<hr>
+<h2 id="s10">10. Remarks & Notes</h2>
+<div class="warn-box">
+<ol>
+<li><strong>queryDue999 ใช้ string concatenation สำหรับ contractId แทน bind parameter</strong> — พบใน
+<code>CTQueryUtils1.queryDue999</code>: <code>p.CONTRACT_ID = '&lt;contractId&gt;'</code> ต่อ string ตรง ไม่ bind —
+ความเสี่ยง SQL Injection ตามรูปแบบ legacy ทีม dev ต้องแก้เป็น PreparedStatement เมื่อ implement backend ใหม่</li>
+<li><strong>Conn ที่เปิดใน fwSave (คล้าย CT3I340) — ต้องยืนยันว่า transaction boundary ชัดเจน</strong> — โครงสร้าง
+คล้ายกับจอ CT อื่นในกลุ่มนี้ ทีม dev ควรตรวจสอบว่าทุกขั้นตอน (upload ไฟล์ + insert/update DB + เรียก
+ITP_CHECK_PURCHASE) อยู่ใน transaction เดียวกันหรือแยกกัน เพื่อป้องกัน partial write เมื่อ implement ใหม่</li>
+<li><strong>BR-02 (bpCode filter) มีตรรกะ "แสดงเฉพาะสัญญาสาขาอื่น" สำหรับผู้ใช้สาขาทั่วไป — ควรยืนยันกับผู้ใช้</strong>
+— เป็น business rule ที่ไม่ชัดเจนในเชิงเหตุผล (เหตุใดสาขาทั่วไปจึงเห็นเฉพาะสัญญาสาขาอื่น) โค้ดต้นฉบับมี legacy
+comment logic (bank-region remap 36xx&rarr;52/55/58/61) ที่ถูก comment ปิดไว้ ทีม dev ควรยืนยัน requirement นี้กับ
+ผู้ใช้จริงก่อน migrate เนื่องจากอาจกระทบการมองเห็นข้อมูลข้ามสาขา</li>
+<li><strong>PO_CUST_DETAIL.PROCEED_STATUS ถูกบังคับเป็น 'D' เสมอเมื่อบันทึกจาก popup ธนาคาร (BR-05)</strong> —
+dropdown radio ของ proceedStatus ในฟอร์มนี้จึงไม่มีผลจริง (ค่าที่เลือกจะถูก override) ทีม dev ควรพิจารณาลบ/ซ่อน
+control ที่ไม่มีผลนี้ตอน migrate เพื่อลดความสับสน หรือยืนยันกับผู้ใช้ว่าจำเป็นต้องคงไว้</li>
+<li><strong>ตาราง PO_CUST_POST, PO_CUST_DETAIL, PO_SEQ, PO_DOCUMENT, PO_REASON_CODE, PO_PROCEED_STATUS, RE_CUST_BOOK,
+CT_HISTORY_DUE, FW_FILE พบอยู่ใน schema ปัจจุบันครบทุกคอลัมน์ที่ใช้อ้างอิงในโค้ด</strong> — ไม่มีปัญหาตารางขาดหาย
+ที่ต้องแจ้งเพิ่มเติม</li>
+<li><strong>Oracle function ITP_CHECK_PURCHASE (BR-07) เป็น external dependency ที่ต้อง migrate/พอร์ตแยก</strong> —
+ทีม dev ต้องยืนยันกับผู้ใช้/DBA ว่า function นี้จะยังคงอยู่ใน Oracle DB เดิมหรือต้องเขียนใหม่เป็นส่วนหนึ่งของ backend
+service ใหม่</li>
+</ol>
+</div>
+<hr>
+<h2 id="s11">11. Source Traceability</h2>
+<table>
+<tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+<tr><td>1-4 (UI, Fields)</td><td>CT4I000.jsp, CT4I000frm.jsp, CT4I000_1.jsp, CT4I000_1frm.jsp, CT4I000_1_1.jsp, CT4I000_1_1frm.jsp</td><td>โครงสร้างฟอร์ม/ตาราง/ปุ่ม 3 ระดับ (main + 2 popup)</td></tr>
+<tr><td>5 (Business Rules)</td><td>CT4I000Action.java, PrepareCT4I000Action.java, CT4I000_1Action.java, PrepareCT4I000_1Action.java, CT4I000_1_1Action.java, PrepareCT4I000_1_1Action.java</td><td>-</td></tr>
+<tr><td>5 (SQL)</td><td>CTQueryUtils1.java (queryCtContractCt4I000 ~6313-6598, insertCustPost ~11554-11593, updateCustPost ~11732-11826, updateCustDetail ~12066-12093, checkCustPost ~25552-25599, updateCustPostPurchase ~25603-25630, queryCt4i000_1_1PoCustDetail ~25125-25232, queryDue999 ~25356-25389, QueryMaxKeyNum ~12501-12543, insertPoSeq ~12267-12285, updatePoSeq ~12316-12336, checkSendFlag ~28194-28237, callSendDocDate ~28348-28395, checkPoDoc ~28404-28450, saveCtPoDocBean ~28553-28620)</td><td>-</td></tr>
+<tr><td>5 (EJB)</td><td>CTCtrlBean.java (lines 26980-27135, 27458-27530)</td><td>-</td></tr>
+<tr><td>6 (Validation)</td><td>CT4I000frm.jsp, CT4I000_1frm.jsp, CT4I000_1_1frm.jsp (client-side JS: checkSubmitFormQuery, checkCommitForm, changeFile)</td><td>Server-side business validation ใน CT4I000_1Action.fwSave</td></tr>
+<tr><td>External Integration</td><td>ITP_CHECK_PURCHASE (Oracle stored function), FwBusinessService (file upload/PO_DOCUMENT)</td><td>-</td></tr>
+<tr><td>DB Schema cross-check</td><td>../nha-backend/db/existing_schema.sql (CT_CONTRACT, PO_CUST_POST, PO_CUST_DETAIL, PO_SEQ, PO_DOCUMENT, PO_REASON_CODE, PO_PROCEED_STATUS, RE_CUST_BOOK, CT_HISTORY_DUE, CT_TERM_OF_PAYMENT, FW_FILE, CL_PROJECT, CL_MODEL)</td><td>-</td></tr>
+</table>
+<hr>
+<h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+<p class="note">SQL ต่อไปนี้ถอดแบบ verbatim จาก <code>CTQueryUtils1.java</code>
+(จัดรูปแบบเพื่อความอ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/เงื่อนไข) — เนื่องจากความซับซ้อนของหน้าจอนี้
+ภาคผนวกนี้เลือกแสดงเมธอดหลักที่เป็นตัวแทนของแต่ละขั้นตอน</p>
+<h3>A.1 queryCtContractCt4I000 — SELECT (ค้นหาหลัก + คำนวณ principle/PROCEEDDESC, BR-01/BR-02)</h3>
+<pre>-- โครงสร้างย่อ (query เต็มมีการ join หลายตารางและ CASE ซับซ้อน)
+select ct.*, cl.ba_code, ...,
+  case substr(ct.contract_no,7,2)
+    when '01' then (select due_price from CT_TERM_OF_PAYMENT where contract_id=ct.contract_id and account_code='A0211')
+    when '08' then ct.principle - (case when ct.last_due_date > to_char(sysdate,'yyyymmdd')
+                                     then (select acc_due_principle from CT_HISTORY_DUE where contract_id=ct.contract_id and last_due_no=ct.last_due_no-1)
+                                     else ct.acc_due_principle end)
+    else nvl(po.post_amt, (select max(post_amt) from PO_CUST_DETAIL where contract_id=ct.contract_id))
+  end principle,
+  case when po.reason_code in ('P01','P99') or po.reason_code is null
+       then (select proceed_desc from PO_PROCEED_STATUS where proceed_status = po.proceed_status)
+       else 'ไม่ส่ง' end PROCEEDDESC,
+  case po.proceed_status when 'N' then 'B' else po.proceed_status end recvType
+from ct_contract ct, ..., PO_CUST_POST po
+where ct.contract_id = po.contract_id(+)
+and ct.ct_status_code in ('A01','A03')
+and ct.contract_type_code in ('10','20','30','40')
+and substr(ct.contract_no,7,2) in ('01','02','06','08','09','07')
+and ct.cust_status_code in ('D04','D02','D03')
+and case when po.cust_code is null then 1
+     else case when (po.cust_code is not null and po.proceed_status in ('P','N','D','X','E','Q')) then 1 else 0 end end = 1
+-- bpCode branch scoping (BR-02):
+and case when substr(?,1,2) in ('44','43','52','55','58','61') then case when ct.bp_code = ? then 1 else 0 end
+     else case when ct.bp_code = ? then 0 else 1 end end = 1
+[and ct.PROJ_ID = ?] [and ct.MODEL_ID = ?] [and ct.HOUSE_NO_STD = ?] [and ct.PERSONAL_ID1 = ?] [and substr(ct.contract_no,7,2) = ?]</pre>
+<p class="note">พารามิเตอร์ตามลำดับที่มีค่า: bpCode (x2-3 ตามเงื่อนไข), projId, modelId, houseNoStd, personalId1, contractTypeCode1. ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 6313-6598 (query เต็มมีความยาวมาก ตัดมาเฉพาะโครงสร้างการคำนวณหลัก)</p><h3>A.2 insertCustPost — INSERT (บันทึกครั้งแรก, BR-04)</h3>
+<pre>INSERT INTO PO_CUST_POST (CONTRACT_ID,CUST_CODE,PROCEED_STATUS,REASON_CODE,POST_BY,POST_UNIT,
+POST_DATE,FI_CODE,FI_BRANCH,POST_AMT,ACCEPT_DATE,ACCEPT_AMT,LOAN_DATE,LOAN_NO,LOAN_PROJECT,
+USER_ID,LAST_DATE,DELETE_FLAG,CONTRACT_NO,KEY_NUM,OCCUPATION_TYPE,OWN_INCOME,OWN_COST,BUREAU
+,CUST_LEVEL,TRANFER_DOC,EVIDENCE_ID,SEND_POST_STATUS)
+Values (?, ?, ?, ?,?,?, ?, ?, ?,?,'', '', '', '','',? ,sysdate,'',?,?,?,?,?,?,?,?,?,? )</pre>
+<p class="note">ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 11554-11593</p><h3>A.3 updateCustPost — UPDATE (4 variant ตามเงื่อนไข saveFlag/proceedStatus, BR-06)</h3>
+<pre>-- variant กำหนดโดย (saveFlag=='Y' && keyNumOld=='') x (proceedStatus=='D')
+-- แต่ละ variant ต่างกันที่ว่าจะ SET KEY_NUM/POST_BY/POST_UNIT ซ้ำหรือไม่
+UPDATE PO_CUST_POST SET PROCEED_STATUS=?, REASON_CODE=?, POST_DATE=?, FI_CODE=?, FI_BRANCH=?, POST_AMT=?,
+  OCCUPATION_TYPE=?, OWN_INCOME=?, OWN_COST=?, BUREAU=?, CUST_LEVEL=?, SEND_POST_STATUS=?,
+  [KEY_NUM=?,] [POST_BY=?, POST_UNIT=?,] USER_ID=?, LAST_DATE=SYSDATE
+WHERE CONTRACT_ID=?</pre>
+<p class="note">พารามิเตอร์แตกต่างกันตาม variant (ดู BR-06). ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 11732-11826</p><h3>A.4 updateCustDetail — UPDATE (รีเซ็ตสถานะ PO_CUST_DETAIL รอบใหม่)</h3>
+<pre>UPDATE PO_CUST_DETAIL SET PROCEED_STATUS = ? ,POST_DATE = '' ,USER_ID = ?, LAST_DATE = SYSDATE
+WHERE CONTRACT_ID = ? and round_no is null</pre>
+<p class="note">ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 12066-12093</p><h3>A.5 checkCustPost / updateCustPostPurchase — ตรวจ+บันทึกผลราคาเช่าซื้อ (BR-07)</h3>
+<pre>select ITP_CHECK_purchase(?) CHECK_purchase from dual
+
+UPDATE PO_CUST_POST SET CHECK_PURCHASE = ? WHERE CONTRACT_ID = ?</pre>
+<p class="note">พารามิเตอร์: custCode (ครั้งแรก), checkPurchase result + contractId (ครั้งที่สอง). ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 25552-25630</p><h3>A.6 queryCt4i000_1_1PoCustDetail — SELECT (รายการธนาคาร)</h3>
+<pre>select p.*, r1.reason_desc reason_main_desc, r2.reason_desc reason_sub_desc
+from PO_CUST_DETAIL p, CT_CONTRACT cc, PO_REASON_CODE r1, PO_REASON_CODE r2
+where p.contract_id = cc.contract_id
+and p.reason_code = r1.reason_code(+)
+and p.reason_code_2 = r2.reason_code(+)
+and p.contract_id = ?
+order by p.seq_no</pre>
+<p class="note">พารามิเตอร์: 1=contractId. ใช้คำนวณ checkAmt/countStatusD ใน BR-04. ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 25125-25232</p><h3>A.7 queryDue999 — SELECT (default postAmt สำหรับแถวธนาคารใหม่, BR-05)</h3>
+<pre>select SUM(decode(p.DUE_PRICE,'',cc.principle - cc.acc_due_principle,p.due_price)) sumDuePrice
+from CT_TERM_OF_PAYMENT p, CT_CONTRACT cc
+where p.contract_id = cc.contract_id and p.CONTRACT_ID = '&lt;contractId&gt;' and p.DOC_TYPE = 'DC'
+and p.MAIN_SEQ_NO=0 and p.Account_code = 'A0211'
+and (p.TERM_from = '999')</pre>
+<p class="note"><strong>คำเตือน:</strong> contractId ต่อ string โดยตรง ไม่ bind parameter (ความเสี่ยง SQL Injection ตามรูปแบบ legacy, ดู Remark 1). ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 25356-25389</p><h3>A.8 QueryMaxKeyNum / insertPoSeq / updatePoSeq — running sequence generator (BR-04)</h3>
+<pre>select trim(to_char(to_number(to_char(sysdate,'yyyy')+543)))||trim(case when key_num is null then '000000' else to_char(max(substr(key_num,5,6))+1,'000000') end) cc
+from PO_SEQ where year = to_char(to_number(to_char(sysdate,'yyyy')+543)) and POST_BY = ? group by key_num
+
+INSERT INTO PO_SEQ (POST_BY,YEAR,KEY_NUM) Values (?,trim(to_char(to_number(to_char(sysdate,'yyyy')+543))),trim(to_char(to_number(to_char(sysdate,'yyyy')+543)))||'000001')
+
+update PO_SEQ set key_num = ? where post_by = ? and year = ?</pre>
+<p class="note">ระบบ generate keyNum แบบรันต่อผู้ใช้ต่อปี (พ.ศ.). ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 12501-12543, 12267-12285, 12316-12336</p><h3>A.9 checkSendFlag / checkPoDoc — ตรวจว่า reason ต้องแนบเอกสารหรือไม่ (BR-04)</h3>
+<pre>select case when send_flag = 'S' then 'Y' else 'N' end ckstaus from po_reason_code where reason_code = ?
+
+select po_doc_id from po_document where contract_id = ? and reason_code = ?</pre>
+<p class="note">ไฟล์: CTQueryUtils1.java บรรทัดประมาณ 28194-28237, 28404-28450</p><h3>A.10 External Integrations</h3>
+<table>
+<tr><th>Integration</th><th>Trigger</th><th>Input</th><th>Output</th><th>ไฟล์/method</th></tr>
+<tr><td>ITP_CHECK_PURCHASE (Oracle stored function)</td><td>บันทึกสำเร็จเมื่อ reason='P00' (BR-07)</td><td>custCode</td><td>checkPurchase ('Pass'/'Fail'/'NoDue')</td><td>CTQueryUtils1.checkCustPost, CT4I000_1Action.fwSave</td></tr>
+<tr><td>FwBusinessService (file upload/PO_DOCUMENT)</td><td>บันทึกเมื่อ checkSendFlag(reason)=Y และมีไฟล์แนบ</td><td>multipartFile, contractId, reasonCode</td><td>poDocId, FW_FILE record</td><td>CTQueryUtils1.saveCtPoDocBean, CT4I000_1Action.fwSave</td></tr>
+</table>
+<p class="note">ไม่พบ BAPI/SAP integration โดยตรงในหน้าจอนี้ — เชื่อมต่อผ่าน Oracle function และ internal file service เท่านั้น</p>
+
+      <div class="doc-footer">
+        CT4I000 — ตรวจสอบ/บันทึกข้อมูลยื่นขอสินเชื่อ · SA Document · Version 1.0 · 05/07/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

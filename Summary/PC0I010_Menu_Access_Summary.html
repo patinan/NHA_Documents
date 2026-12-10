@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สรุปสิทธิ์เข้าเมนู PC0I010 (Reference Project)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
+    line-height: 1.7;
+    color: #2c3e50;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 24px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  .header {
+    background: linear-gradient(135deg, #1a5276, #2980b9);
+    color: #fff;
+    border-radius: 10px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  .header h1 { margin: 0 0 6px 0; font-size: 26px; }
+  .header .sub { opacity: .85; font-size: 14px; }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  h2 {
+    font-size: 19px;
+    color: #1a5276;
+    border-left: 5px solid #2980b9;
+    padding-left: 10px;
+    margin: 0 0 16px 0;
+  }
+  h3 { font-size: 16px; color: #21618c; margin: 18px 0 8px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+  th {
+    background: #2980b9; color: #fff;
+    padding: 8px 12px; text-align: center; border: 1px solid #d5dbe0;
+  }
+  td { padding: 7px 12px; border: 1px solid #d5dbe0; }
+  tr:nth-child(even) td { background: #f2f7fb; }
+  code, .code-inline {
+    font-family: 'Consolas', 'Courier New', monospace;
+    background: #eef2f5;
+    color: #c0392b;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  pre {
+    background: #263238;
+    color: #eceff1;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  .flow-step {
+    display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px;
+  }
+  .flow-num {
+    flex: 0 0 32px; height: 32px; border-radius: 50%;
+    background: #2980b9; color: #fff; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .warn {
+    background: #fdf3e2;
+    border-left: 5px solid #e67e22;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+  }
+  .info {
+    background: #e8f4fb;
+    border-left: 5px solid #2980b9;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+  }
+  .tag {
+    display: inline-block; background: #d6eaf8; color: #1a5276;
+    border-radius: 12px; padding: 1px 10px; font-size: 12.5px; margin: 2px 3px 2px 0;
+    font-family: 'Consolas', monospace;
+  }
+  ul { margin: 8px 0; padding-left: 24px; }
+  li { margin-bottom: 4px; }
+  .file-ref { color: #7f8c8d; font-size: 13px; }
+  .footer { text-align: center; color: #95a5a6; font-size: 12.5px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>สรุปสิทธิ์เข้าเมนู PC0I010</h1>
+    <div class="sub">กำหนดข้อมูลพื้นฐานราคาโครงการ — วิเคราะห์จาก Reference Project (ระบบเดิม) และข้อมูลจริงจากตาราง FW_ROLE</div>
+  </div>
+
+  <div class="card">
+    <h2>1. กลไกการควบคุมสิทธิ์เข้าเมนูของระบบเดิม</h2>
+    <p>สิทธิ์การเข้าเมนูผูกกับ <b>Role &rarr; ไฟล์เมนู XML</b> เท่านั้น <b>ไม่ได้ผูกกับหน่วยงาน (Organization) โดยตรง</b> — หน่วยงานเป็นเพียง attribute ของผู้ใช้ (<code>FW_USER.ORG_CODE</code>)</p>
+
+    <div class="flow-step"><div class="flow-num">1</div><div>
+      ผู้ใช้ Login &rarr; <code>nha/authen/MenuServlet.java</code> เรียก <code>RoleUtils.findUserTreeList(userid)</code>
+    </div></div>
+    <div class="flow-step"><div class="flow-num">2</div><div>
+      ดึง Role ของผู้ใช้จาก DB (<span class="file-ref">sqlProfile.xml code 4</span>):<br>
+      <code>select rolename, xmlname, systemcode from fw_role where roleid in (select distinct(roleid) from fw_role_memberlist where memberid = &lt;userid&gt;) order by id</code>
+    </div></div>
+    <div class="flow-step"><div class="flow-num">3</div><div>
+      <code>FW_ROLE.XMLNAME</code> ชี้ไปยังไฟล์เมนูใน <code>nhaWEB/WebContent/WEB-INF/xml/*.xml</code> (มีทั้งหมด 103 ไฟล์ &mdash; 1 ไฟล์ = โครงเมนูของ 1 role)
+    </div></div>
+    <div class="flow-step"><div class="flow-num">4</div><div>
+      ในไฟล์เมนูจะมี entry ของแต่ละหน้าจอ เช่น<br>
+      <code>&lt;attribute&gt;&lt;name&gt;PC0I010&lt;/name&gt;&lt;link&gt;nha/pc/preparePC0I010.do&lt;/link&gt;&lt;/attribute&gt;</code>
+    </div></div>
+
+    <div class="info">
+      <b>สรุป:</b> ผู้ใช้จะเห็น/เข้าเมนู PC0I010 ได้ ก็ต่อเมื่อมีอย่างน้อย 1 role ที่ XMLNAME ชี้ไปยังไฟล์เมนูที่มี entry <code>PC0I010</code> อยู่ข้างใน
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. ไฟล์เมนูที่มี PC0I010 (12 จาก 103 ไฟล์)</h2>
+    <p>ได้จากการค้นหา <code>grep -la "PC0I010" WEB-INF/xml/*.xml</code> ใน reference project:</p>
+    <span class="tag">pc_menu.xml</span>
+    <span class="tag">smrp_menu.xml</span>
+    <span class="tag">bp_menu.xml</span>
+    <span class="tag">bub3_menu.xml</span>
+    <span class="tag">bl_newmenu.xml</span>
+    <span class="tag">bl_new1_menu.xml</span>
+    <span class="tag">bua3_menu.xml</span>
+    <span class="tag">asset_menu.xml</span>
+    <span class="tag">asset1_menu.xml</span>
+    <span class="tag">DebtManagement3.xml</span>
+    <span class="tag">itd_menu.xml</span>
+    <span class="tag">tn_menu.xml</span>
+  </div>
+
+  <div class="card">
+    <h2>3. Role ที่เข้า PC0I010 ได้ (ตรวจสอบกับข้อมูลจริง FW_ROLE แล้ว)</h2>
+    <p>เทียบกับข้อมูลจริงจากตาราง FW_ROLE (78 roles) — ไฟล์เมนูทั้ง 12 ไฟล์มี role ชี้อยู่ครบ รวม <b>12 roles</b>:</p>
+    <table>
+      <tr><th>ROLEID</th><th>XMLNAME</th><th>ROLENAME</th></tr>
+      <tr><td>pc_menu</td><td>pc_menu</td><td>3. กำหนดราคาขาย (Pricing)</td></tr>
+      <tr><td>smrp_menu</td><td>smrp_menu</td><td>กลุ่มกำหนดราคาขาย</td></tr>
+      <tr><td>bp_menu</td><td>bp_menu</td><td>สช.</td></tr>
+      <tr><td>bub3_menu</td><td>bub3_menu</td><td>สช.หัวหน้า</td></tr>
+      <tr><td>bl_newmenu</td><td>bl_newmenu</td><td>กลุ่ม บล.</td></tr>
+      <tr><td>bl_new1_menu</td><td>bl_new1_menu</td><td>บล(กลุ่มเฉพาะ)</td></tr>
+      <tr><td>bua3_menu</td><td>bua3_menu</td><td>บริหารการขาย(กลุ่มเฉพาะ)</td></tr>
+      <tr><td>asset_menu</td><td>asset_menu</td><td>บริหารทรัพย์สิน-พนักงาน</td></tr>
+      <tr><td>asset1_menu</td><td>asset1_menu</td><td>บริหารทรัพย์สิน-ลูกจ้าง</td></tr>
+      <tr><td>DebtManagement3</td><td>DebtManagement3</td><td>หนี้-จัดการทั่วไป (เฉพาะ)</td></tr>
+      <tr><td>itd_menu</td><td>itd_menu</td><td>ITD_พนักงาน</td></tr>
+      <tr><td>sn_menu</td><td>tn_menu</td><td>สน.ทน</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>4. SQL หารายชื่อผู้ใช้ + หน่วยงานที่เข้า PC0I010 ได้</h2>
+<pre><code>select u.userid, u.username, o.org_code, o.org_name,
+       r.roleid, r.rolename, r.xmlname
+from   fw_role r
+join   fw_role_memberlist m on m.roleid = r.roleid
+join   fw_user u            on u.userid = m.memberid
+left join fw_organization o on o.org_code = u.org_code
+where  r.xmlname in ('pc_menu', 'smrp_menu', 'bp_menu', 'bub3_menu',
+                     'bl_newmenu', 'bl_new1_menu', 'bua3_menu',
+                     'asset_menu', 'asset1_menu', 'DebtManagement3',
+                     'itd_menu', 'tn_menu')
+order  by o.org_code, u.userid;</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>5. ข้อควรระวัง (ยืนยันจากข้อมูลจริง)</h2>
+    <div class="warn">
+      <b>ต้อง filter ที่ XMLNAME ไม่ใช่ ROLEID</b> — มีหลายเคสที่สองค่านี้ไม่ตรงกัน เช่น
+      <code>sn_menu &rarr; tn_menu</code>, <code>bppilot &rarr; bp_pilot</code>, <code>bl_special &rarr; bl_special_AR</code>
+    </div>
+    <div class="warn">
+      <b>XMLNAME ใน DB เก็บโดยไม่มีนามสกุล .xml</b> (เช่น <code>pc_menu</code> ไม่ใช่ <code>pc_menu.xml</code>)
+      ยกเว้น 1 row คือ <code>bot_login.xml</code>
+    </div>
+    <ul>
+      <li>Query ตอน login ใช้ <code>memberid = userid</code> เท่านั้น — role ผูกตรงกับผู้ใช้ (MEMBERTYPE='u') ส่วน row แบบ group ใน FW_ROLE_MEMBERLIST ไม่ถูกใช้ในการสร้างเมนู</li>
+      <li>หน่วยงาน (FW_ORGANIZATION) ไม่ใช่เงื่อนไขสิทธิ์ — เป็นเพียงข้อมูลสังกัดของผู้ใช้ที่นำมา join แสดงผลได้</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>6. ชั้นสิทธิ์ระดับ Action: FW_ACCESSRIGHT / FW_PROGRAMSTRUCTURE</h2>
+    <p>เป็นคนละชั้นกับสิทธิ์เข้าเมนู — ใช้กำหนด "ทำอะไรได้บ้าง" ไม่ใช่ "เห็นเมนูอะไร"</p>
+
+    <h3>FW_ACCESSRIGHT — ชุดสิทธิ์ action (1 row = 1 ชุด)</h3>
+    <ul>
+      <li>ธง CHAR(1) 0/1 จำนวน 11 ตัว: AllData, Debug, Delete, Insert, Update, Query, Process, Report, LocalPrinter, ServerPrinter, SaveFile</li>
+      <li>ถูกอ้างจาก 3 ที่: <code>FW_USER.ACCESSRIGHTID</code> (สิทธิ์ผู้ใช้), <code>FW_GROUP.ACCESSRIGHTID</code> (สิทธิ์กลุ่ม), <code>FW_PROGRAMSTRUCTURE.ACCESSRIGHTID</code> (เพดานสิทธิ์ของหน้าจอ)</li>
+      <li><code>UserUtils.setAccessRight()</code> แปลงเป็น string 11 ตัวอักษร <code>ABDIUQPRLSF</code> (ไม่มีสิทธิ์ = <code>-</code>)</li>
+      <li>Lifecycle: ทุกครั้งที่เพิ่ม/แก้ user หรือ group ผ่าน AdminTool จะ insert row ใหม่เสมอ (<code>select max(accessrightid)+1</code>) ไม่ update ของเดิม &rarr; มี row ขยะค้างสะสม</li>
+    </ul>
+
+    <h3>การ link ระหว่าง FW_USER กับ FW_ACCESSRIGHT</h3>
+    <p><code>FW_USER.ACCESSRIGHTID</code> &rarr; <code>FW_ACCESSRIGHT.ACCESSRIGHTID</code> (many-to-one — 1 user ชี้ 1 ชุดสิทธิ์)</p>
+<pre><code>select u.userid, u.username, a.*
+from   fw_user u
+join   fw_accessright a on a.accessrightid = u.accessrightid
+where  u.userid = 'xxx';</code></pre>
+    <ul>
+      <li><b>ไม่มี FK จริงในฐานข้อมูล</b> — เชื่อมแบบ logical ผ่านค่า ACCESSRIGHTID เท่านั้น (ตอน login ระบบเดิมอ่านด้วย sqlProfile code 2: <code>select * from fw_accessright where accessrightid = ?</code>)</li>
+      <li>ทิศทางคือ user "ถือ" id ของชุดสิทธิ์ — ไม่ใช่ accessright ชี้กลับมาหา user</li>
+      <li>ทุกครั้งที่บันทึก user ผ่าน AdminTool ระบบจะสร้าง row ใหม่ใน FW_ACCESSRIGHT แล้ว update <code>FW_USER.ACCESSRIGHTID</code> ให้ชี้ row ใหม่ — row เก่ากลายเป็นขยะ (ไม่มีใครชี้ แต่ไม่ถูกลบ)</li>
+      <li>FW_GROUP และ FW_PROGRAMSTRUCTURE ก็ link แบบเดียวกันผ่านคอลัมน์ ACCESSRIGHTID ของตัวเอง</li>
+    </ul>
+
+    <h3>FW_PROGRAMSTRUCTURE — ทะเบียนหน้าจอทุกตัวในระบบ</h3>
+    <ul>
+      <li>1 row = 1 หน้าจอ: <code>PROGRAMID</code> (เช่น PC0I010), ชื่อ, <code>PROGRAMTYPE</code> (I=บันทึก / Q=สอบถาม / P=ประมวลผล / R=รายงาน), <code>SYSTEMCODE</code>, คำอธิบาย</li>
+      <li><code>ACCESSRIGHTID</code> = สิทธิ์สูงสุดที่หน้าจออนุญาต, <code>MAXACCESS</code>, <code>TOTALLOGIN/TOTALLOGOUT</code> (ตัวนับสถิติ)</li>
+      <li>จัดการผ่าน AdminTool (<code>addProgramStructure.jsp</code>) และโหลดขึ้น application scope ตอน start</li>
+    </ul>
+
+    <div class="info">
+      <b>ข้อสังเกตจากการ trace โค้ดจริง:</b> JSP หน้าจอธุรกิจ (เช่น <code>nha/pc/*.jsp</code>) ไม่ได้ตรวจ access right string เลย —
+      ที่เรียก <code>setAccessRight()</code> มีเพียง 3 JSP ของ Admin Tool (<code>userFRM.jsp</code>, <code>userGroupFRM.jsp</code>, <code>programStructureFRM.jsp</code>)
+      เพื่อแสดงชุดสิทธิ์ ดังนั้นการควบคุมการเข้าถึงจริงในทางปฏิบัติอยู่ที่ role &rarr; menu XML
+    </div>
+
+    <p><b>ในระบบใหม่ (nha-backend):</b> FW_ACCESSRIGHT ยังใช้จริง — login อ่านสิทธิ์เข้า JWT &rarr; <code>Profile.accessRight</code> ฝั่ง Angular ส่วน FW_PROGRAMSTRUCTURE ใช้ในหน้าจอ admin/programstructure</p>
+  </div>
+
+  <div class="card">
+    <h2>7. ไฟล์อ้างอิง</h2>
+    <table>
+      <tr><th>รายการ</th><th>ตำแหน่ง</th></tr>
+      <tr><td>Servlet จัดการ login/เมนู</td><td><code>nhaWEB/src/nha/authen/MenuServlet.java</code></td></tr>
+      <tr><td>SQL ดึง role ตอน login (code 4)</td><td><code>nhaWEB/WebContent/WEB-INF/xml/sqlProfile.xml</code></td></tr>
+      <tr><td>ไฟล์เมนูทั้งหมด (103 ไฟล์)</td><td><code>nhaWEB/WebContent/WEB-INF/xml/*.xml</code></td></tr>
+      <tr><td>Utility จัดการ access right</td><td><code>nhaWEB/src/framework/utils/UserUtils.java</code></td></tr>
+      <tr><td>ข้อมูลจริง FW_ROLE ที่ใช้ตรวจสอบ</td><td><code>NHA_Documents/test_data/FW_ROLE_202608051246.csv</code> (78 roles)</td></tr>
+    </table>
+    <div class="warn" style="margin-top:14px">
+      <b>หมายเหตุการค้นหาไฟล์ใน reference project:</b> ไฟล์ XML/JSP เป็น encoding windows-874 ซึ่ง grep มองเป็น binary file
+      ต้องใช้ <code>grep -a</code> หรือ <code>--binary-files=text</code> มิฉะนั้นผลลัพธ์จะว่างเปล่าโดยไม่มี error
+    </div>
+  </div>
+
+  <div class="footer">จัดทำเมื่อ 5 สิงหาคม 2569 (2026-08-05) — วิเคราะห์จาก Reference Project DmEX และข้อมูลจริงจากฐานข้อมูล</div>
+
+</div>
+</body>
+</html>

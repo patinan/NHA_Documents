@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM1I070 - บันทึกข้อมูลการดำเนินการลูกหนี้ซื้อคืนจากธนาคาร (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>บันทึกข้อมูลการดำเนินการลูกหนี้ซื้อคืนจากธนาคาร</h1>
+      <p class="refid">Ref ID: DM1I070 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM1I070</td></tr>
+        <tr><td>ชื่อจอ</td><td>บันทึกข้อมูลการดำเนินการลูกหนี้ซื้อคืนจากธนาคาร</td></tr>
+        <tr><td>Module</td><td>DM</td></tr>
+        <tr><td>Program ID</td><td>DM1I070 (จอค้นหา) / DM1I070_1 (popup รายละเอียด)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>20/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>20/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/dm/DM1I070frm.jsp</code> (จอค้นหา)</li>
+        <li><code>nhaWEB/WebContent/nha/dm/DM1I070_1frm.jsp</code> (popup รายละเอียด)</li>
+        <li><code>nhaWEB/src/nha/dm/action/DM1I070Action.java</code></li>
+        <li><code>nhaWEB/src/nha/dm/action/DM1I070_1Action.java</code></li>
+        <li><code>nhaWEB/src/nha/dm/action/PrepareDM1I070Action.java</code>, <code>PrepareDM1I070_1Action.java</code></li>
+        <li><code>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</code> (queryDM1I070Table, queryContractId)</li>
+        <li><code>nhaEJB/ejbModule/nha/dm/session/DMCtrlBean.java</code> (saveDmBlacklist, saveDmBankReturn)</li>
+        <li><code>nhaEJB/ejbModule/nha/ct/session/CTCtrlBean.java</code> (updateSourceOfInvestment, saveCtHouseReturn, updateSAPCustCodeStatus)</li>
+        <li><code>nhaEJB/ejbModule/nha/cl/session/CLCtrlBean.java</code> (updateStockStatusClStockItem)</li>
+        <li><code>nhaWEB/WebContent/WEB-INF/struts-config-dm.xml</code> (form-bean DM1I070Form / DM1I070_1Form)</li>
+        <li><code>nhaWEB/WebContent/WEB-INF/xml/dm_menu.xml</code> (ชื่อเมนู)</li>
+        <li><code>nhaWEB/src/resources/message.properties</code> (รหัสข้อความ 00001/00006/00013)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>DM1I070</code> ใช้สำหรับ <strong>บันทึกข้อมูลการดำเนินการลูกหนี้ซื้อคืนจากธนาคาร</strong>
+      อยู่ภายใต้กลุ่มเมนู <strong>ซื้อคืนจากการรับประกัน</strong> (อ้างจาก <code>dm_menu.xml</code>)</p>
+      <p>กระบวนการของจอ:</p>
+      <ul>
+        <li>ค้นหาสัญญาลูกหนี้ที่อยู่ในสถานะ <code>D07</code> หรือ <code>D08</code> ตามหน่วยงาน / โครงการ / บ้านเลขที่
+        (<code>DM1I070Action.fwQuery</code> เรียก <code>DMQueryUtils.queryDM1I070Table</code>)</li>
+        <li>คลิกแถวในตารางเพื่อเปิด popup รายละเอียด (<code>DM1I070_1</code>) ระบุวันที่บันทึกข้อมูลและแหล่งเงิน</li>
+        <li>กดปุ่ม <strong>ตกลง</strong> เพื่อบันทึก: เพิ่มข้อมูลลูกหนี้บัญชีดำ (<code>DM_BLACKLIST</code>),
+        บันทึกข้อมูลซื้อคืนจากธนาคาร (<code>DM_BANK_RETURN</code>), ปรับสถานะลูกหนี้เป็น <code>D08</code> ใน
+        <code>CT_CONTRACT</code>, บันทึก <code>CT_HOUSE_RETURN</code> (เฉพาะ add), ปรับ stock เป็นว่าง
+        ใน <code>CL_STOCK_ITEM</code> และ update สถานะลูกหนี้ใน SAP ด้วย BAPI</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>เป็นจอภายในของ กคช. เข้าถึงผ่านเมนู (link <code>nha/dm/prepareDM1I070.do</code>)
+      เอกสารต้นฉบับ (struts-config / Action) ไม่ได้ระบุ role/permission แยกเฉพาะ add/edit/delete
+      สำหรับจอนี้ (ดูข้อสังเกตใน Section 10)</p>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์ที่สังเกตได้จากระบบเดิม</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่ฝ่ายบริหารหนี้ (DM)</td>
+          <td>ค้นหา (ค้นหา), เปิดรายละเอียด, บันทึก (ตกลง) — จอไม่มีปุ่มลบ</td>
+          <td>โหมด add/update แยกอัตโนมัติจากค่า <code>RECORD_DATE</code> ใน <code>DM_BANK_RETURN</code> (BR-08)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีข้อมูลสัญญาใน <code>CT_CONTRACT</code> ที่มี <code>CUST_STATUS_CODE</code> เป็น <code>D07</code> หรือ
+        <code>D08</code> (เงื่อนไขใน query) มิฉะนั้นค้นหาไม่พบ</li>
+        <li>หน่วยงาน (BP_CODE) และโครงการ (PROJ_ID) ต้องมีในตาราง <code>CL_BUSINESS_PLACE</code> / <code>CL_PROJECT</code>
+        เพื่อเลือกผ่าน LOV ได้</li>
+        <li>การเลือกโครงการต้องเลือกหน่วยงานก่อน (LOV โครงการ filter ด้วย <code>BP_CODE</code> — ดู <code>addWhereLov()</code>)</li>
+        <li>การ update แหล่งเงินผ่าน SAP ต้องมี material number (<code>MATERIAL_NUMBER</code>) ของสัญญานั้น และ
+        ระบบ SAP ต้องออนไลน์ (เรียก BAPI_YMM_I_009 / BAPI_ZAR_I_003)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 ฟอร์มค้นหา (DM1I070frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน*</td><td>bpCode</td><td>CT_CONTRACT.BP_CODE</td><td>text + LOV</td><td>5</td>
+          <td>5</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV (businessPlacePM5I040Lov)</td>
+          <td>-</td><td>-</td><td>-</td><td>onchange เรียก LOV lov1; ใช้เป็นเงื่อนไขค้นหา</td>
+        </tr>
+        <tr>
+          <td>ชื่อหน่วยงาน</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>-</td>
+          <td>-</td><td>OK</td><td>No</td><td>มาจาก LOV</td><td>-</td><td>readonly</td><td>-</td>
+          <td>เคลียร์อัตโนมัติเมื่อ bpCode ว่าง (clearLov)</td>
+        </tr>
+        <tr>
+          <td>รหัสโครงการ*</td><td>projCode (+projId hidden)</td><td>CL_PROJECT.PROJ_CODE / CL_PROJECT.PROJ_ID</td><td>text + LOV</td><td>-</td>
+          <td>7 / 20</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV (projectLov)</td><td>-</td><td>-</td><td>-</td>
+          <td>เรียก addWhereLov() filter ด้วย BP_CODE; query ใช้ projId</td>
+        </tr>
+        <tr>
+          <td>ชื่อโครงการ</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td><td>-</td>
+          <td>-</td><td>OK</td><td>No</td><td>มาจาก LOV</td><td>-</td><td>readonly</td><td>-</td>
+          <td>เคลียร์อัตโนมัติเมื่อ projCode ว่าง</td>
+        </tr>
+        <tr>
+          <td>บ้านเลขที่</td><td>houseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text</td><td>8</td>
+          <td>12</td><td><span class="mismatch">mismatch</span></td><td>No</td><td>manual</td><td>-</td><td>editable</td><td>-</td>
+          <td>form maxlength 8 &lt; DB 12 (ดู Section 10)</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 ฟอร์มรายละเอียด popup (DM1I070_1frm.jsp) — ทุก field readonly ยกเว้นวันที่บันทึก/แหล่งเงิน</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr><td>หน่วยงาน (รหัส)</td><td>bpCode</td><td>CT_CONTRACT.BP_CODE</td><td>text (readonly)</td><td>-</td><td>5</td><td>OK</td><td>No</td><td>จากแถวที่เลือก</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>หน่วยงาน (ชื่อ)</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>-</td><td>-</td><td>OK</td><td>No</td><td>subquery</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>รหัสโคงการ (verbatim สะกดตามต้นฉบับ)</td><td>projCode (+projId hidden)</td><td>CL_PROJECT.PROJ_CODE / CL_PROJECT.PROJ_ID</td><td>text (readonly)</td><td>-</td><td>7 / 20</td><td>OK</td><td>No</td><td>subquery</td><td>-</td><td>readonly</td><td>-</td><td>label สะกด "รหัสโคงการ" ตามต้นฉบับ</td></tr>
+        <tr><td>(ชื่อโครงการ)</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td><td>-</td><td>-</td><td>OK</td><td>No</td><td>subquery</td><td>-</td><td>readonly</td><td>-</td><td>ช่องชื่อโครงการต่อจากรหัส</td></tr>
+        <tr><td>แบบบ้าน / อาคาร</td><td>modelName (+modelCode hidden)</td><td>CL_MODEL.MODEL_NAME</td><td>text (readonly)</td><td>-</td><td>-</td><td>OK</td><td>No</td><td>subquery</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>ทำเล / ชั้น</td><td>subModelName</td><td>CL_SUB_MODEL.SUB_MODEL_NAME</td><td>text (readonly)</td><td>-</td><td>-</td><td>OK</td><td>No</td><td>subquery</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>บ้านเลขที่</td><td>houseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text (readonly)</td><td>-</td><td>12</td><td>OK</td><td>No</td><td>จากแถวที่เลือก</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>เลขที่สัญญา</td><td>contractNo</td><td>CT_CONTRACT.CONTRACT_NO</td><td>text (readonly)</td><td>-</td><td>13</td><td>OK</td><td>No</td><td>จากแถวที่เลือก</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>สถานะสัญญา</td><td>custStatusName</td><td>CUST_STATUS.CUST_STATUS_NAME</td><td>text (readonly)</td><td>-</td><td>-</td><td>OK</td><td>No</td><td>join CUST_STATUS</td><td>-</td><td>readonly</td><td>CUST_STATUS_CODE -&gt; CUST_STATUS_NAME</td><td>verbatim label "สถานะสัญญา" แต่ค่ามาจากสถานะลูกหนี้</td></tr>
+        <tr><td>วันที่บันทึกข้อมูล</td><td>recordDate</td><td>DM_BANK_RETURN.RECORD_DATE</td><td>date (DatePicker)</td><td>-</td><td>CHAR(8)</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>editable</td><td>DB yyyyMMdd (ค.ศ.) -&gt; dd/MM/yyyy (พ.ศ.) บนจอ</td><td>เก็บ yyyymmdd ค.ศ. (comment ใน schema)</td></tr>
+        <tr><td>แหล่งเงิน</td><td>sourceOfInvestment</td><td>DM_BANK_RETURN.SOURCE_OF_INVESTMENT / CT_CONTRACT.SOURCE_OF_INVESTMENT</td><td>text (readonly) + ปุ่ม SAP</td><td>-</td><td>40</td><td>OK</td><td>No</td><td>BAPI_YMM_I_009</td><td>-</td><td>set จาก SAP</td><td>-</td><td>ปุ่ม "เลือกประเภทลูกหนี้" เรียก submitForm('bapiYmmI009')</td></tr>
+      </table>
+      </div>
+      <p class="note">field ซ่อน/อ้างอิงเพิ่มเติมที่ใช้ตอนบันทึก: <code>contractId</code> (CT_CONTRACT.CONTRACT_ID),
+      <code>custCode</code> (CT_CONTRACT.CUST_CODE), <code>personalId</code> (CT_CONTRACT.PERSONAL_ID1),
+      <code>materialNumber</code> (CT_CONTRACT.MATERIAL_NUMBER), <code>firstName</code>/<code>lastName</code>
+      (CT_CONTRACT.CUST_FIRST_NAME1 / CUST_LAST_NAME1).</p>
+
+      <h3>4.3 คอลัมน์ตารางผลค้นหา (struts-config DM1I070Table)</h3>
+      <table>
+        <tr><th>ลำดับ</th><th>Label (verbatim)</th><th>Field</th><th>DB Column (ที่มา)</th></tr>
+        <tr><td>0</td><td>เลขที่สัญญา</td><td>contractNo</td><td>CT_CONTRACT.CONTRACT_NO</td></tr>
+        <tr><td>1</td><td>บ้านเลขที่</td><td>houseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td></tr>
+        <tr><td>2</td><td>ลูกค้า</td><td>custName</td><td>CL_TITLE.TITLE_NAME || CT_CONTRACT.CUST_FIRST_NAME1 || ' ' || CT_CONTRACT.CUST_LAST_NAME1</td></tr>
+        <tr><td>3</td><td>สถานะ</td><td>custStatusName</td><td>CUST_STATUS.CUST_STATUS_NAME</td></tr>
+        <tr><td>4</td><td>แหล่งเงิน</td><td>sourceOfInvestment</td><td>DM_BANK_RETURN.SOURCE_OF_INVESTMENT</td></tr>
+      </table>
+      <p class="note">ตาราง pageSize = 15; ไม่มีปุ่ม add/edit/remove (displayAddButton/displayEditButton/displayRemoveButton = false);
+      คลิกแถวเปิด popup (tableDM1I070TableClickToRow -&gt; prepareDM1I070_1.do).</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>การค้นหา</strong> (<code>DMQueryUtils.queryDM1I070Table</code>):
+          ดึงสัญญาจาก <code>CT_CONTRACT</code> join <code>CL_TITLE</code> (outer), <code>CUST_STATUS</code>,
+          และ outer join <code>DM_BANK_RETURN</code> โดยมีเงื่อนไขคงที่
+          <code>CUST_STATUS_CODE IN ('D07','D08')</code> เสมอ. เงื่อนไข BP_CODE / PROJ_ID / HOUSE_NO_STD
+          เป็น dynamic (เพิ่ม WHERE เฉพาะค่าที่ไม่ว่าง). bpName/projCode/projName/modelName/subModelName
+          ได้จาก scalar subquery. เรียงตาม <code>HOUSE_NO_STD</code>. ถ้าผลลัพธ์ = 0 แสดงข้อความ
+          <code>00013 (ไม่พบข้อมูลใน SAP)</code>.</li>
+
+        <li><span class="tag tag-br">BR-02</span> <strong>ดึงแหล่งเงินจาก SAP</strong>
+          (<code>DM1I070_1Action.bapiYmmI009</code>): เมื่อกดปุ่ม "เลือกประเภทลูกหนี้" ระบบส่ง
+          <code>materialNumber</code> ของสัญญา + <code>movement = "991"</code> ไปเรียก
+          <code>BAPI_YMM_I_009</code> (CallBapiYmm.getDataBapiYMM009) แล้วนำค่า text ที่ได้มาใส่ช่อง
+          <code>sourceOfInvestment</code>. สำเร็จแสดงข้อความ "ทำการติดต่อกับ sap ได้เรียบร้อยแล้ว".</li>
+
+        <li><span class="tag tag-br">BR-03</span> <strong>เพิ่มข้อมูลบัญชีดำ</strong>
+          (<code>DMCtrlBean.saveDmBlacklist</code>): สร้างรายการใน <code>DM_BLACKLIST</code> โดย gen
+          <code>SEQ_NO</code> จาก <code>select max(seq_no) from dm_blacklist where personal_id = ?</code>,
+          fix ค่า <code>TYPE = '2'</code>, <code>STATUS = '1'</code>,
+          <code>DESCR = 'ลูกหนี้ซื้อคืนจากธนาคาร'</code>, <code>LIST_DATE</code> = วันที่บันทึก,
+          พร้อม BP_CODE / CUST_CODE / ชื่อ-นามสกุล / CONTRACT_ID จากสัญญา.</li>
+
+        <li><span class="tag tag-br">BR-04</span> <strong>วน loop ตามสัญญาของลูกหนี้</strong>
+          (<code>DM1I070_1Action.fwSave</code>): หลัง saveDmBlacklist สำเร็จ ระบบเรียก
+          <code>DMQueryUtils.queryContractId(custCode)</code> ดึง <code>CONTRACT_ID</code> ทุกสัญญาของ
+          <code>CUST_CODE</code> นี้ที่ <code>CT_STATUS_CODE IN ('A01','A03','A05')</code> แล้ว loop ทำต่อไปนี้ทุกสัญญา:
+          <ol>
+            <li>set contractId ของ bean เป็นสัญญานี้</li>
+            <li><code>updateSourceOfInvestment</code>: ใน <code>CT_CONTRACT</code> set
+              <code>CUST_STATUS_CODE = 'D08'</code> และ <code>SOURCE_OF_INVESTMENT</code> = ค่าที่ดึงจาก SAP</li>
+            <li><code>saveDmBankReturn</code>: ถ้า saveFlag = "I" สร้างเรคคอร์ดใหม่ใน
+              <code>DM_BANK_RETURN</code> (PK = CONTRACT_ID), ถ้า "U" หาเรคคอร์ดเดิมมา update;
+              set RECORD_DATE + SOURCE_OF_INVESTMENT</li>
+            <li>เฉพาะโหมด add (mode = "add"): <code>saveCtHouseReturn(contractId)</code> insert
+              <code>CT_HOUSE_RETURN</code> ด้วยข้อมูลจาก <code>CT_CONTRACT</code> ของสัญญานั้น</li>
+          </ol></li>
+
+        <li><span class="tag tag-br">BR-05</span> <strong>ปรับ stock เป็นว่าง</strong>
+          (<code>CLCtrlBean.updateStockStatusClStockItem</code>): หลัง loop ถ้า update สำเร็จและ
+          saveDmBankReturn completeFlag = true ระบบ set <code>CL_STOCK_ITEM.STOCK_STATUS = '0'</code>
+          ตาม <code>materialNumber</code>.</li>
+
+        <li><span class="tag tag-br">BR-06</span> <strong>update สถานะลูกหนี้ใน SAP</strong>
+          (<code>CTCtrlBean.updateSAPCustCodeStatus(custCode, STATUS_CODE_D08)</code>): หลังปรับ stock
+          สำเร็จ ระบบเรียก <code>BAPI_ZAR_I_003</code> เพื่อ update customer status ของ AR (ส่ง custCode +
+          statusCode = D08). สำเร็จแสดง <code>00001 (บันทึกข้อมูลเรียบร้อย)</code>.</li>
+
+        <li><span class="tag tag-br">BR-07</span> <strong>การจัดการ error ตอนบันทึก</strong>
+          (<code>fwSave</code>): ถ้า errorCode มีคำว่า "Duplicate" แสดง <code>00006 (ไม่สามารถจัดเก็บข้อมูลได้
+          เนื่องจากข้อมูลซ้ำ)</code>; ถ้า update ไม่ได้ แสดง "ไม่สามารถ update ข้อมูลได้". ทุก operation
+          อยู่ภายใต้ transaction เดียว (EJB session) — error ใด ๆ จะ rollback (sessionContext.setRollbackOnly).</li>
+
+        <li><span class="tag tag-br">BR-08</span> <strong>Status code-logic (ไม่มีคอลัมน์ status ของจอ)</strong>:
+          ระบบไม่มีคอลัมน์สถานะของเรคคอร์ดนี้โดยตรง แต่ derive โหมด add/update จากค่าฟิลด์วันที่:
+          <code>PrepareDM1I070_1Action</code> ตรวจ <code>bean.getRecordDate()</code> ของแถว — ถ้ามีค่า
+          (RECORD_DATE ใน <code>DM_BANK_RETURN</code> ไม่ว่าง) forward เป็น <strong>update</strong>,
+          ถ้าว่าง forward เป็น <strong>add</strong>. สถานะลูกหนี้ในงานนี้อ่านจาก
+          <code>CT_CONTRACT.CUST_STATUS_CODE</code>: <code>D07</code> = รอดำเนินการซื้อคืน,
+          <code>D08</code> = ดำเนินการซื้อคืนแล้ว (โค้ด set เป็น D08 หลังบันทึก).</li>
+
+        <li><span class="tag tag-br">BR-09</span> <strong>UI control logic</strong> (<code>DM1I070_1frm.jsp</code>):
+          เมื่อ <code>mode = "update"</code> ระบบ set ฟอร์มเป็น readonly/disabled (styleClass = Input-readOnly);
+          ในทั้งสองโหมด ฟิลด์ข้อมูลสัญญา (bpCode/bpName/projCode/projName/model/houseNo/contractNo/custStatus)
+          เป็น readonly เสมอ ส่วนที่กรอกได้คือ <code>recordDate</code> (DatePicker) และ <code>sourceOfInvestment</code>
+          (ผ่านปุ่ม SAP เท่านั้น). save path เดียวคือ <code>submitForm('save')</code> -&gt; <code>fwSave</code>
+          ซึ่งเลือก flag "I"/"U" ตาม mode.</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>bpCode (หน่วยงาน)</td>
+          <td>required — ต้องไม่ว่าง</td>
+          <td><code>หน่วยงาน</code> (validateFormField(..., "required") รวมเป็นข้อความเตือนผ่าน alertMsg())</td>
+          <td>กดปุ่มค้นหา (validateForm บน submitForm('query'))</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>projCode (รหัสโครงการ)</td>
+          <td>required — ต้องไม่ว่าง</td>
+          <td><code>รหัสโครงการ</code> (validateFormField(..., "required"))</td>
+          <td>กดปุ่มค้นหา</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>projCode / bpCode (LOV โครงการ)</td>
+          <td>ต้องป้อน/เลือกหน่วยงาน (bpCode และ bpName) ก่อนจึงจะเปิด LOV โครงการได้</td>
+          <td><code>กรุณาป้อนข้อมูลหน่วยงานก่อน</code></td>
+          <td>กดปุ่มเลือกโครงการ / addWhereLov()</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>ผลค้นหา</td>
+          <td>ถ้า query คืน 0 แถว</td>
+          <td><code>ไม่พบข้อมูลใน SAP</code> (รหัส 00013)</td>
+          <td>หลัง fwQuery (server-side)</td></tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุ: ข้อความ VR-01/VR-02 ประกอบจาก framework validate.js (label + ชนิด "required")
+      ระบบเดิมรวมและแสดงผ่าน <code>alertMsg()</code> ทีเดียว ไม่ได้กำหนดประโยคเต็มแบบ hard-code ในจอ.</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการเริ่มจากผู้ใช้กรอกเงื่อนไข (หน่วยงาน + โครงการ บังคับ, บ้านเลขที่ optional) แล้วกดค้นหา
+      ระบบ validate ฝั่ง client (VR-01..VR-03) ก่อนยิง query. ถ้าพบข้อมูลแสดงในตาราง; ถ้าไม่พบแสดง 00013.
+      ผู้ใช้คลิกแถวเพื่อเปิด popup รายละเอียด ระบบ derive โหมด add/update จาก RECORD_DATE (BR-08).
+      ใน popup ผู้ใช้กดปุ่มเลือกแหล่งเงิน (เรียก BAPI_YMM_I_009 — BR-02) และระบุวันที่บันทึก แล้วกดตกลง.
+      การบันทึก (fwSave) ทำหลาย operation ในทรานแซกชันเดียว (BR-03..BR-07): insert DM_BLACKLIST,
+      loop ทุกสัญญาของลูกหนี้เพื่อ update CT_CONTRACT (สถานะ D08 + แหล่งเงิน), upsert DM_BANK_RETURN,
+      insert CT_HOUSE_RETURN (เฉพาะ add), update CL_STOCK_ITEM แล้ว update สถานะใน SAP (BAPI_ZAR_I_003).
+      สำเร็จแสดง 00001 และปิด popup พร้อม reload ตารางฝั่งจอหลัก. รายละเอียดดูแผนภาพใน Section 8.</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="980" viewBox="0 0 560 980"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M240,70 L240,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,165 L240,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M350,250 L470,250 L470,225" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="378" y="244" font-size="11" fill="#b85450">ไม่ครบ</text>
+  <path d="M240,290 L240,335" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="246" y="316" font-size="11" fill="#2e7d32">ครบ</text>
+  <path d="M240,390 L240,435" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M330,470 L390,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="338" y="464" font-size="11" fill="#b85450">ไม่พบ</text>
+  <path d="M240,505 L240,550" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="246" y="535" font-size="11" fill="#2e7d32">พบ</text>
+  <path d="M240,600 L240,645" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,700 L240,745" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,800 L240,845" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,895 L240,925" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="140" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดหน้าจอ DM1I070</text>
+  <rect x="140" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="133" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกหน่วยงาน + โครงการ (LOV),</text>
+  <text x="240" y="149" text-anchor="middle" dominant-baseline="central" font-size="12">ระบุบ้านเลขที่</text>
+  <polygon points="240,210 350,250 240,290 130,250" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="243" text-anchor="middle" dominant-baseline="central" font-size="11">หน่วยงาน+โครงการ</text>
+  <text x="240" y="259" text-anchor="middle" dominant-baseline="central" font-size="11">ครบ? (VR-01,02)</text>
+  <rect x="400" y="225" width="140" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="250" text-anchor="middle" dominant-baseline="central" font-size="12">แสดง alert เตือน</text>
+  <polygon points="140,362 160,335 320,335 340,362 320,390 160,390" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="240" y="355" text-anchor="middle" dominant-baseline="central" font-size="11">queryDM1I070Table:</text>
+  <text x="240" y="371" text-anchor="middle" dominant-baseline="central" font-size="11">CT_CONTRACT+DM_BANK_RETURN (BR-01)</text>
+  <polygon points="240,435 330,470 240,505 150,470" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="470" text-anchor="middle" dominant-baseline="central" font-size="12">พบข้อมูล?</text>
+  <rect x="390" y="445" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="470" text-anchor="middle" dominant-baseline="central" font-size="12">ไม่พบข้อมูลใน SAP (00013)</text>
+  <rect x="140" y="550" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="575" text-anchor="middle" dominant-baseline="central" font-size="13">แสดงผลในตาราง</text>
+  <rect x="140" y="645" width="200" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="665" text-anchor="middle" dominant-baseline="central" font-size="12">คลิกแถว -&gt; เปิด popup</text>
+  <text x="240" y="681" text-anchor="middle" dominant-baseline="central" font-size="12">รายละเอียด (DM1I070_1)</text>
+  <polygon points="140,772 160,745 320,745 340,772 320,800 160,800" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="240" y="765" text-anchor="middle" dominant-baseline="central" font-size="11">กดเลือกแหล่งเงิน -&gt;</text>
+  <text x="240" y="781" text-anchor="middle" dominant-baseline="central" font-size="11">BAPI_YMM_I_009 (BR-02)</text>
+  <rect x="140" y="845" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="870" text-anchor="middle" dominant-baseline="central" font-size="12">กดตกลง -&gt; บันทึก (BR-03..07)</text>
+  <rect x="140" y="925" width="200" height="45" rx="22" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="940" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึกข้อมูลเรียบร้อย (00001)</text>
+  <text x="240" y="956" text-anchor="middle" dominant-baseline="central" font-size="11">ปิด popup + reload</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="640" viewBox="0 0 560 640"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M240,70 L240,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M350,155 L400,155" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="356" y="149" font-size="11" fill="#b85450">ว่าง</text>
+  <path d="M240,195 L240,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="246" y="222" font-size="11" fill="#2e7d32">ไม่ว่าง</text>
+  <path d="M350,285 L400,285" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="356" y="279" font-size="11" fill="#b85450">ว่าง</text>
+  <path d="M240,325 L240,375" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="246" y="352" font-size="11" fill="#2e7d32">ไม่ว่าง</text>
+  <path d="M350,415 L400,415" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="356" y="409" font-size="11" fill="#b85450">ไม่ได้เลือก</text>
+  <path d="M240,455 L240,505" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="246" y="482" font-size="11" fill="#2e7d32">เลือกแล้ว</text>
+  <rect x="140" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดค้นหา / กดตกลง</text>
+  <polygon points="240,115 350,155 240,195 130,155" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="148" text-anchor="middle" dominant-baseline="central" font-size="11">VR-01 หน่วยงาน</text>
+  <text x="240" y="164" text-anchor="middle" dominant-baseline="central" font-size="11">(bpCode) ไม่ว่าง?</text>
+  <polygon points="240,245 350,285 240,325 130,285" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="278" text-anchor="middle" dominant-baseline="central" font-size="11">VR-02 รหัสโครงการ</text>
+  <text x="240" y="294" text-anchor="middle" dominant-baseline="central" font-size="11">(projCode) ไม่ว่าง?</text>
+  <polygon points="240,375 350,415 240,455 130,415" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="408" text-anchor="middle" dominant-baseline="central" font-size="11">VR-03 เลือกโครงการ</text>
+  <text x="240" y="424" text-anchor="middle" dominant-baseline="central" font-size="11">ต้องเลือกหน่วยงานก่อน?</text>
+  <rect x="140" y="505" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="530" text-anchor="middle" dominant-baseline="central" font-size="13">ผ่าน -&gt; query / save</text>
+  <rect x="400" y="130" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="475" y="155" text-anchor="middle" dominant-baseline="central" font-size="12">กรุณาระบุข้อมูล</text>
+  <rect x="400" y="260" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="475" y="285" text-anchor="middle" dominant-baseline="central" font-size="12">กรุณาระบุข้อมูล</text>
+  <rect x="400" y="390" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="475" y="408" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาป้อนข้อมูล</text>
+  <text x="475" y="424" text-anchor="middle" dominant-baseline="central" font-size="11">หน่วยงานก่อน</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1000" height="720" viewBox="0 0 1000 720"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="40" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="110" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">ผู้ใช้ (User)</text>
+  <rect x="240" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="310" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">หน้าจอ (Frontend)</text>
+  <rect x="440" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="520" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">Backend (Action/EJB)</text>
+  <rect x="660" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="730" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">DB (Oracle)</text>
+  <rect x="850" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="910" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">SAP (BAPI)</text>
+  <line x1="110" y1="60" x2="110" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="310" y1="60" x2="310" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="520" y1="60" x2="520" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="730" y1="60" x2="730" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="910" y1="60" x2="910" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <text x="115" y="92" font-size="12">1. กรอกเงื่อนไข + กดค้นหา</text>
+  <path d="M110,98 L310,98" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="132" font-size="12">2. fwQuery (queryDM1I070Table)</text>
+  <path d="M310,138 L520,138" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="172" font-size="12">3. SELECT CT_CONTRACT + DM_BANK_RETURN</text>
+  <path d="M520,178 L730,178" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="212" font-size="12">4. rows (D07/D08)</text>
+  <path d="M730,218 L520,218" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="325" y="252" font-size="12">5. ผลตาราง</text>
+  <path d="M520,258 L310,258" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="292" font-size="12">6. คลิกแถว -&gt; เปิด popup</text>
+  <path d="M110,298 L310,298" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="115" y="332" font-size="12">7. กดเลือกแหล่งเงิน</text>
+  <path d="M110,338 L310,338" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="372" font-size="12">8. bapiYmmI009 -&gt; BAPI_YMM_I_009</text>
+  <path d="M310,378 L910,378" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="412" font-size="12">9. text (แหล่งเงิน)</text>
+  <path d="M910,418 L310,418" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="452" font-size="12">10. กดตกลง (save)</text>
+  <path d="M110,458 L310,458" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="492" font-size="12">11. fwSave (saveDmBlacklist, saveDmBankReturn,</text>
+  <text x="325" y="506" font-size="11">    updateSourceOfInvestment, saveCtHouseReturn, updateClStockItem)</text>
+  <path d="M310,512 L520,512" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="546" font-size="12">12. INSERT/UPDATE หลายตาราง</text>
+  <path d="M520,552 L730,552" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="586" font-size="12">13. BAPI_ZAR_I_003 (update cust status D08)</text>
+  <path d="M520,592 L910,592" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="626" font-size="12">14. result</text>
+  <path d="M730,632 L520,632" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="325" y="666" font-size="12">15. 00001 บันทึกเรียบร้อย ปิด popup + reload</text>
+  <path d="M520,672 L310,672" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <path d="M310,690 L110,690" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+          <td>ค้นหาสำเร็จ พบสัญญา D07/D08</td>
+          <td>มีสัญญาใน CT_CONTRACT สถานะ D07/D08 ของหน่วยงาน/โครงการที่จะค้น</td>
+          <td>1) เลือกหน่วยงาน 2) เลือกโครงการ 3) กดค้นหา</td>
+          <td>แสดงตารางผลค้นหา (เลขที่สัญญา/บ้านเลขที่/ลูกค้า/สถานะ/แหล่งเงิน) เรียงตามบ้านเลขที่</td>
+          <td>Positive</td><td>BR-01, VR-01, VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+          <td>ค้นหาไม่กรอกหน่วยงาน</td><td>-</td>
+          <td>1) เว้นหน่วยงาน 2) กดค้นหา</td>
+          <td>แสดง alert เตือน (label "หน่วยงาน" / "กรุณาระบุข้อมูล") ไม่ยิง query</td>
+          <td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+          <td>ค้นหาไม่กรอกรหัสโครงการ</td><td>เลือกหน่วยงานแล้ว</td>
+          <td>1) เว้นรหัสโครงการ 2) กดค้นหา</td>
+          <td>แสดง alert เตือน (label "รหัสโครงการ") ไม่ยิง query</td>
+          <td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+          <td>เปิด LOV โครงการก่อนเลือกหน่วยงาน</td><td>-</td>
+          <td>1) ไม่เลือกหน่วยงาน 2) กดปุ่มเลือกโครงการ</td>
+          <td>แสดง <code>กรุณาป้อนข้อมูลหน่วยงานก่อน</code> ไม่เปิด LOV</td>
+          <td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+          <td>ค้นหาไม่พบข้อมูล</td><td>ไม่มีสัญญา D07/D08 ตรงเงื่อนไข</td>
+          <td>1) กรอกเงื่อนไขที่ไม่มีข้อมูล 2) กดค้นหา</td>
+          <td>แสดงข้อความ <code>ไม่พบข้อมูลใน SAP</code> (00013)</td>
+          <td>Negative</td><td>VR-04, BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+          <td>เปิด popup รายละเอียด — derive add/update</td><td>มีผลค้นหา</td>
+          <td>1) คลิกแถวที่ RECORD_DATE ว่าง 2) สังเกตโหมด 3) คลิกแถวที่ RECORD_DATE มีค่า</td>
+          <td>แถว RECORD_DATE ว่าง = โหมด add (กรอกได้), แถว RECORD_DATE มีค่า = โหมด update (readonly)</td>
+          <td>Positive</td><td>BR-08, BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+          <td>ดึงแหล่งเงินจาก SAP</td><td>เปิด popup, สัญญามี materialNumber</td>
+          <td>1) กดปุ่มเลือกประเภทลูกหนี้ (แหล่งเงิน)</td>
+          <td>เรียก BAPI_YMM_I_009 (movement 991), ช่องแหล่งเงินถูกเติม, แสดง "ทำการติดต่อกับ sap ได้เรียบร้อยแล้ว"</td>
+          <td>Positive</td><td>BR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+          <td>บันทึกสำเร็จ (โหมด add)</td><td>เปิด popup โหมด add, มีแหล่งเงิน</td>
+          <td>1) ระบุวันที่บันทึก 2) เลือกแหล่งเงิน 3) กดตกลง</td>
+          <td>insert DM_BLACKLIST (TYPE=2,STATUS=1,DESCR=ลูกหนี้ซื้อคืนจากธนาคาร), upsert DM_BANK_RETURN,
+          CT_CONTRACT สถานะ D08 + แหล่งเงิน, insert CT_HOUSE_RETURN, CL_STOCK_ITEM STOCK_STATUS=0,
+          BAPI_ZAR_I_003, แสดง 00001 ปิด popup + reload</td>
+          <td>Positive</td><td>BR-03, BR-04, BR-05, BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+          <td>บันทึกโหมด update (ไม่ insert CT_HOUSE_RETURN)</td><td>แถวที่ RECORD_DATE มีค่า</td>
+          <td>1) เปิด popup update 2) แก้แหล่งเงิน/วันที่ 3) กดตกลง</td>
+          <td>update DM_BANK_RETURN เดิม (saveFlag U), ไม่ insert CT_HOUSE_RETURN, แสดง 00001</td>
+          <td>Positive</td><td>BR-04, BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+          <td>บันทึกซ้ำ (Duplicate)</td><td>มีเรคคอร์ดเดิมทำให้ create ซ้ำ</td>
+          <td>1) บันทึกข้อมูลที่ทำให้ key ซ้ำ</td>
+          <td>แสดง <code>ไม่สามารถจัดเก็บข้อมูลได้ เนื่องจากข้อมูลซ้ำ</code> (00006), rollback</td>
+          <td>Negative</td><td>BR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+          <td>วน loop ทุกสัญญาของลูกหนี้</td><td>ลูกหนี้มีหลายสัญญา CT_STATUS A01/A03/A05</td>
+          <td>1) บันทึกจากสัญญาหนึ่ง</td>
+          <td>ทุกสัญญาที่ queryContractId คืนมา ถูก update CT_CONTRACT/DM_BANK_RETURN; โหมด add insert CT_HOUSE_RETURN ทุกสัญญา</td>
+          <td>Positive</td><td>BR-04</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>maxlength mismatch (houseNoStd ฟอร์มค้นหา):</strong> ฟอร์มกำหนด
+          <code>maxlength="8"</code> แต่ <code>CT_CONTRACT.HOUSE_NO_STD</code> เป็น <code>VARCHAR2(12)</code>
+          ในระบบใหม่ควรยืนยันว่าใช้ maxlength เท่าใด (8 ตามจอเดิม หรือ 12 ตาม DB).</li>
+          <li><strong>ชื่อข้อความ 00013 ใช้ผิดบริบท:</strong> เมื่อค้นหาไม่พบ ระบบเดิมแสดง
+          <code>ไม่พบข้อมูลใน SAP</code> (รหัส 00013) แม้ query เป็นการค้นจาก Oracle ไม่ใช่ SAP
+          ควรยืนยันข้อความที่จะใช้ในระบบใหม่.</li>
+          <li><strong>label สะกดผิดในจอ popup:</strong> ต้นฉบับใช้ <code>รหัสโคงการ</code> (ตก "ร")
+          ควรยืนยันว่าจะคงข้อความเดิมหรือแก้เป็น "รหัสโครงการ".</li>
+          <li><strong>label "สถานะสัญญา" vs ค่าจริง:</strong> popup แสดง label "สถานะสัญญา" แต่ค่าที่ดึงคือ
+          <code>CUST_STATUS_NAME</code> (สถานะลูกหนี้) ควรยืนยัน label/ที่มาให้ตรงกัน.</li>
+          <li><strong>ไม่มีปุ่มลบ:</strong> จอนี้ไม่มีฟังก์ชันลบ (table displayRemoveButton=false, ไม่มี action delete)
+          มีเฉพาะค้นหา/บันทึก ยืนยันว่าระบบใหม่ไม่ต้องมีลบ.</li>
+          <li><strong>SAP dependency (ออนไลน์):</strong> การดึงแหล่งเงิน (BAPI_YMM_I_009) และ update สถานะ
+          (BAPI_ZAR_I_003) ต้องเชื่อมต่อ SAP ได้ — ถ้าระบบใหม่ยังไม่มี integration นี้ ต้องวางแผน mock/queue
+          และยืนยันค่า movement = "991" และ status = D08.</li>
+          <li><strong>role/permission:</strong> struts-config / Action ไม่ระบุ role เฉพาะของจอนี้ ควรยืนยันสิทธิ์ผู้ใช้กับฝ่าย DM.</li>
+          <li><strong>เงื่อนไข status คงที่:</strong> query บังคับ <code>CUST_STATUS_CODE IN ('D07','D08')</code>
+          และ loop ใช้ <code>CT_STATUS_CODE IN ('A01','A03','A05')</code> เป็น hard-code ควรยืนยันว่าชุดสถานะนี้ยังถูกต้อง.</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0 Document Info / ชื่อจอ</td><td>dm_menu.xml, DM1I070_1frm.jsp (title)</td><td>menu value + popup title</td></tr>
+        <tr><td>1 Purpose</td><td>DM1I070frm.jsp, DM1I070Action.java</td><td>-</td></tr>
+        <tr><td>2 Actors</td><td>struts-config-dm.xml, dm_menu.xml</td><td>ไม่มี role เฉพาะ</td></tr>
+        <tr><td>3 Pre-conditions</td><td>DMQueryUtils.queryDM1I070Table, addWhereLov() (JSP)</td><td>-</td></tr>
+        <tr><td>4 Field Spec</td><td>DM1I070frm.jsp, DM1I070_1frm.jsp, struts-config-dm.xml, existing_schema.sql</td><td>cross-check DB</td></tr>
+        <tr><td>5 Business Rules</td><td>DM1I070_1Action.fwSave/bapiYmmI009, DMCtrlBean.saveDmBlacklist/saveDmBankReturn, CTCtrlBean.updateSourceOfInvestment/saveCtHouseReturn/updateSAPCustCodeStatus, CLCtrlBean.updateStockStatusClStockItem, PrepareDM1I070_1Action</td><td>-</td></tr>
+        <tr><td>6 Validation Rules</td><td>DM1I070frm.jsp (validateForm, addWhereLov), DM1I070Action.fwQuery (00013)</td><td>-</td></tr>
+        <tr><td>7 Process Flow</td><td>struts-config-dm.xml, DM1I070_1Action.java</td><td>-</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Section 5 + 6</td><td>-</td></tr>
+        <tr><td>10 Remarks</td><td>gap analysis (JSP vs schema, message.properties)</td><td>-</td></tr>
+        <tr><td>A Appendix SQL</td><td>DMQueryUtils.java, CTCtrlBean.saveCtHouseReturn, DMCtrlBean.saveDmBlacklist (genSeq)</td><td>verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดถอด verbatim จาก <code>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</code>
+      และ <code>nhaEJB/ejbModule/nha/ct/session/CTCtrlBean.java</code>; ที่เหลือเป็น EJB CMP entity bean
+      (ไม่มี raw SQL — operation insert/update ทำผ่าน home.create / setter). จัดบรรทัด/ย่อหน้าเพื่ออ่าน
+      เท่านั้น ไม่เปลี่ยนชื่อ table/column/JOIN/WHERE/`?`.</p>
+
+      <h3>A.1 queryDM1I070Table — SELECT (ค้นหาสัญญาลูกหนี้ซื้อคืน) [DMQueryUtils.java ~6543-6625]</h3>
+      <pre>
+SELECT CTC.CUST_CODE,CTC.CONTRACT_ID,CTC.CONTRACT_NO,CTC.HOUSE_NO_STD,CTC.PERSONAL_ID1,CTC.BP_CODE,CTC.MATERIAL_NUMBER,CTC.PROJ_ID,
+       CTC.CUST_FIRST_NAME1,CTC.CUST_LAST_NAME1,CLT.TITLE_NAME||CTC.CUST_FIRST_NAME1||' '||CTC.CUST_LAST_NAME1 CUST_NAME,
+       CTC.CUST_STATUS_CODE,CSC.CUST_STATUS_NAME,DBR.SOURCE_OF_INVESTMENT,DBR.RECORD_DATE,
+       (SELECT CLP.BP_NAME FROM CL_BUSINESS_PLACE CLP WHERE CTC.BP_CODE = CLP.BP_CODE)BP_NAME,
+       (SELECT CLP.PROJ_CODE FROM CL_PROJECT CLP WHERE CTC.PROJ_ID = CLP.PROJ_ID)PROJ_CODE,
+       (SELECT CLP.PROJ_NAME FROM CL_PROJECT CLP WHERE CTC.PROJ_ID = CLP.PROJ_ID)PROJ_NAME,
+       (SELECT CLM.MODEL_NAME FROM CL_MODEL CLM WHERE CTC.PROJ_ID = CLM.PROJ_ID AND CTC.MODEL_ID = CLM.MODEL_ID)MODEL_NAME,
+       (SELECT CSM.SUB_MODEL_NAME FROM CL_SUB_MODEL CSM WHERE CTC.PROJ_ID = CSM.PROJ_ID AND CTC.SUB_MODEL_ID = CSM.SUB_MODEL_ID)SUB_MODEL_NAME
+from CT_CONTRACT CTC,
+     CL_TITLE CLT,
+     CUST_STATUS CSC,
+     DM_BANK_RETURN DBR
+where CTC.BP_CODE = ?            -- ถ้า bpCode ไม่ว่าง
+and CTC.PROJ_ID = ?             -- ถ้า projId ไม่ว่าง
+and CTC.HOUSE_NO_STD = ?        -- ถ้า houseNoStd ไม่ว่าง
+and CTC.TITLE_ID1(+) = CLT.TITLE_CODE
+and CTC.CUST_STATUS_CODE = CSC.CUST_STATUS_CODE
+and CTC.CUST_STATUS_CODE IN ('D07','D08')
+and CTC.CONTRACT_ID = DBR.CONTRACT_ID(+)
+order by CTC.HOUSE_NO_STD
+      </pre>
+      <p class="note">Bind params (ตามลำดับเงื่อนไขที่ไม่ว่าง): ? 1 -&gt; bpCode (CT_CONTRACT.BP_CODE);
+      ? 2 -&gt; projId (CT_CONTRACT.PROJ_ID); ? 3 -&gt; houseNoStd (CT_CONTRACT.HOUSE_NO_STD).
+      WHERE ของ 3 ตัวนี้เป็น dynamic — เพิ่มเฉพาะค่าที่ไม่ว่าง; เงื่อนไข IN ('D07','D08') และ outer join
+      DM_BANK_RETURN เป็นค่าคงที่เสมอ.</p>
+
+      <h3>A.2 queryContractId — SELECT (ดึงทุกสัญญาของลูกหนี้สำหรับ loop) [DMQueryUtils.java ~6627-6680]</h3>
+      <pre>
+select CONTRACT_ID
+from CT_CONTRACT
+where CUST_CODE = ?  AND CT_STATUS_CODE in ('A01','A03','A05' )
+      </pre>
+      <p class="note">Bind params: ? 1 -&gt; custCode (CT_CONTRACT.CUST_CODE).</p>
+
+      <h3>A.3 saveCtHouseReturn — INSERT...SELECT (บันทึกบ้านซื้อคืน เฉพาะโหมด add) [CTCtrlBean.java ~22636]</h3>
+      <pre>
+insert into CT_HOUSE_RETURN (CONTRACT_ID, CUST_CODE, MATERIAL_NUMBER, TITLE_ID1, CUST_FIRST_NAME1, CUST_LAST_NAME1, OLD_PROJ_CODE, OLD_HOUSE_NO_STD, PROJ_ID)
+select CONTRACT_ID, CUST_CODE, MATERIAL_NUMBER, TITLE_ID1, CUST_FIRST_NAME1, CUST_LAST_NAME1, OLD_PROJ_CODE, OLD_HOUSE_NO_STD, PROJ_ID
+from CT_CONTRACT
+where CONTRACT_ID = ?
+      </pre>
+      <p class="note">Bind params: ? 1 -&gt; contractId (CT_CONTRACT.CONTRACT_ID). คัดลอกข้อมูลจาก CT_CONTRACT ลง CT_HOUSE_RETURN.</p>
+
+      <h3>A.4 genSeq (ใน saveDmBlacklist) — SELECT MAX (gen SEQ_NO ของบัญชีดำ) [DMCtrlBean.java ~1717]</h3>
+      <pre>
+select max(seq_no) from dm_blacklist where personal_id = '&lt;personalId&gt;'
+      </pre>
+      <p class="note">หมายเหตุ: ระบบเดิมต่อ string ค่า personalId เข้าไปใน SQL โดยตรง (ไม่ได้ใช้ bind <code>?</code>)
+      — ในระบบใหม่ควรเปลี่ยนเป็น bind parameter เพื่อความปลอดภัย (SQL injection). insert จริงลง
+      DM_BANK_RETURN / DM_BLACKLIST / CL_STOCK_ITEM ทำผ่าน EJB CMP entity bean (home.create + setter)
+      ไม่มี raw SQL ในต้นฉบับ.</p>
+
+      <h3>A.5 SAP Integration</h3>
+      <table>
+        <tr><th>BAPI/RFC</th><th>Trigger</th><th>Input</th><th>Output ที่ใช้</th><th>Java method ที่เรียก</th><th>Source</th></tr>
+        <tr>
+          <td><code>BAPI_YMM_I_009</code></td>
+          <td>กดปุ่ม "เลือกประเภทลูกหนี้" (แหล่งเงิน) ใน popup — submitForm('bapiYmmI009')</td>
+          <td>BapiYmmI009Bean: <code>material = MATERIAL_NUMBER</code>, <code>movement = "991"</code></td>
+          <td><code>text</code> -&gt; ใส่ช่อง sourceOfInvestment (มี document แต่ comment ปิดไว้)</td>
+          <td><code>DM1I070_1Action.bapiYmmI009()</code> -&gt; <code>CallBapiYmm.getDataBapiYMM009(bean)</code></td>
+          <td>DM1I070_1Action.java</td>
+        </tr>
+        <tr>
+          <td><code>BAPI_ZAR_I_003</code></td>
+          <td>หลังบันทึกสำเร็จ (fwSave) — update สถานะลูกหนี้ใน AR</td>
+          <td>BapiZarI003Bean: <code>ICustomer = custCode</code>, <code>name = custStatusCode (map จากอักษรแรก เช่น D -&gt; STATUS_D)</code>, <code>value = statusCode ("D08")</code></td>
+          <td>throws CallSapException ถ้าล้มเหลว (ไม่ใช้ค่า return อื่น)</td>
+          <td><code>CTCtrlBean.updateSAPCustCodeStatus(custCode, STATUS_CODE_D08)</code> -&gt; <code>CallBapiZar.getDataBapiZarI003(custCode, input)</code></td>
+          <td>CTCtrlBean.java ~18037 (เรียกจาก DM1I070_1Action.fwSave)</td>
+        </tr>
+      </table>
+
+      <div class="doc-footer">
+        DM1I070 — บันทึกข้อมูลการดำเนินการลูกหนี้ซื้อคืนจากธนาคาร · SA Document · Version 1.0 · 20/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHADEV-166 - ผลวิเคราะห์การพัฒนา ประมวลผลหักล้างเงินล่วงหน้า</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Sarabun", "Tahoma", "Segoe UI", sans-serif;
+    background: #f4f6f9;
+    color: #263238;
+    margin: 0;
+    padding: 24px;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header.doc {
+    background: linear-gradient(135deg, #1565c0, #29b6f6);
+    color: #fff;
+    border-radius: 10px;
+    padding: 22px 26px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15);
+  }
+  header.doc h1 { margin: 0 0 4px; font-size: 22px; }
+  header.doc .key { font-size: 13px; letter-spacing: .5px; opacity: .9; }
+  header.doc a { color: #fff; }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 14px; font-size: 13px; }
+  .meta div span { opacity: .85; }
+  .meta div b { font-weight: 600; }
+  .verdict {
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  .verdict p { margin: 4px 0; }
+  section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 24px 24px;
+    margin-top: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  }
+  h2 {
+    font-size: 18px;
+    color: #1565c0;
+    border-bottom: 2px solid #e3f2fd;
+    padding-bottom: 8px;
+    margin: 0 0 14px;
+  }
+  h3 { font-size: 15px; color: #ad1457; margin: 20px 0 8px; }
+  ol, ul { padding-left: 22px; margin: 8px 0; }
+  li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 13.5px; }
+  th, td { border: 1px solid #cfd8dc; padding: 8px 10px; vertical-align: top; }
+  th { background: #eceff1; text-align: center; font-weight: 600; }
+  td.c, th.c { text-align: center; }
+  .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .t-ok   { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+  .t-no   { background: #eceff1; color: #455a64; border: 1px solid #b0bec5; }
+  .t-blk  { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+  .t-ask  { background: #fff8e1; color: #e65100; border: 1px solid #ffcc80; }
+  .t-start{ background: #fce4ec; color: #ad1457; border: 1px solid #f48fb1; }
+  .t-dep  { background: #ede7f6; color: #4527a0; border: 1px solid #b39ddb; }
+  tr.r-ok td  { background: #f4fbf5; }
+  tr.r-no td  { background: #f7f9fa; }
+  tr.r-blk td { background: #fdf3f3; }
+  tr.r-ask td { background: #fffcf2; }
+  tr.r-dep td { background: #f8f5fd; }
+  a { color: #1565c0; }
+  .note {
+    background: #e3f2fd;
+    border-left: 4px solid #1565c0;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    margin: 12px 0;
+  }
+  .warn {
+    background: #fff3e0;
+    border-left: 4px solid #ef6c00;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    margin: 12px 0;
+  }
+  code { background: #eef2f6; color: #0f172a; padding: 1px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; }
+  header.doc code { background: rgba(255,255,255,.92); color: #0d47a1; }
+  pre {
+    background: #263238;
+    color: #eceff1;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: 12.5px; }
+  .legend { font-size: 12.5px; color: #546e7a; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="key"><a href="https://locustelecom.atlassian.net/browse/NHADEV-166">NHADEV-166</a> &middot; Dev Feasibility Analysis &middot; วิเคราะห์ 30/09/2026</div>
+  <h1>ผลวิเคราะห์การพัฒนา - การประมวลผลอัตโนมัติ ประมวลผลหักล้างเงินล่วงหน้า</h1>
+  <div class="meta">
+    <div><span>โมดูล:</span> <b>รับชำระ (Payment) - PM</b></div>
+    <div><span>ประเภท:</span> <b>Batch (ไม่มีหน้าจอใหม่)</b></div>
+    <div><span>สถานะ Jira:</span> <b>NEW</b></div>
+    <div><span>Assignee / Reporter:</span> <b>Chawala Phonsanong</b></div>
+    <div><span>BA:</span> <b>BA อุ๋งอิ๋ง</b></div>
+    <div><span>เกี่ยวข้อง:</span> <b>NHADEV-141 (PM2I020), NHADEV-50 (PM5R020)</b></div>
+  </div>
+  <div class="verdict">
+    <p><b>สรุปผล : พัฒนาได้ แต่ปิดงานได้ไม่ครบ (partially blocked)</b></p>
+    <p>งานนี้ไม่ใช่งานใหม่ทั้งหมด ระบบเดิมมีงานประมวลผลอัตโนมัติชุดนี้อยู่แล้ว คือ <code>AutoProcessPmClearAdvance</code> → <code>ClearAdvanceServlet</code> → <code>PM2P060Action.fwOk2(fromProcess=true)</code>
+    แต่หยุดทำงานไปตั้งแต่ปี 2009 (ใบเสร็จ <code>TRN99999…</code> ใบสุดท้าย 01/04/2009) และยังไม่เคยถูก migrate มาที่ nha-backend
+    งานรอบนี้จึงเป็นการ migrate งานเดิมกลับมาใช้ <b>พร้อมเปลี่ยนกติกาตาม Jira</b> ได้แก่ กรองตามสาเหตุเงินล่วงหน้า, รองรับเงินล่วงหน้า คบส. (2291107) และออกใบเสร็จประเภท 1 แทนประเภท 6</p>
+    <p>ตรรกะการหักล้าง (ตัดหนี้ทีละรายการ, ตัดบางส่วน, เก็บเงินล่วงหน้าคงเหลือ, ส่ง SAP BAPI_ZAR_I_005) มีอยู่แล้วใน <code>PM2P040ProcessTxnService</code> ที่ migrate แล้ว นำมาใช้ต่อได้ -
+    เขียนโค้ดได้ทันที แต่ <b>ทดสอบและปิดงานได้หลัง NHADEV-141 ส่งมอบ</b> 2 อย่าง คือ คอลัมน์ <code>PM_BILL_ITEM.SP_GL_REASON</code> และตัวออกเลขที่ใบเสร็จ 13 หลัก ซึ่งวันนี้ยังไม่มีทั้งคู่ (ตรวจ DB จริงแล้ว)</p>
+    <p>ประมาณการ : 5-6 วัน &nbsp;|&nbsp; ไฟล์ที่ต้องแก้ : 11 ไฟล์ (แก้ของเดิม 8, สร้างใหม่ 3; ฝั่ง frontend 0 ไฟล์) &nbsp;|&nbsp; Legacy ที่ยังไม่ migrate และรวมเข้าขอบเขต : 1 จุด &nbsp;|&nbsp; ประเด็นให้ BA ยืนยัน : 10 ข้อ (บล็อกการเริ่มงาน 2 ข้อ)</p>
+  </div>
+</header>
+
+<!-- ============================================================ 1 -->
+<section>
+  <h2>1. ภาพรวมผลวิเคราะห์</h2>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:22%">ขอบเขต</th><th style="width:11%">สถานะ</th><th>เหตุผล / หลักฐาน</th></tr>
+    <tr class="r-ok"><td class="c">1</td><td>Backend - Quartz job + batch service ใหม่</td><td class="c"><span class="tag t-ok">ทำได้</span></td>
+      <td>โครง scheduler มีครบ: <code>TB_SCHEDULER</code> อ่านตอนเริ่มระบบ (<code>../nha-backend/src/main/java/th/co/locus/jlo/scheduler/config/QuartzJobConfiguration.java:51-83</code>), cron อยู่ในคอลัมน์ <code>EXPRESSION</code>, มี log <code>TB_SCHEDULER_LOG</code> -
+      สร้าง job ตามแบบ <code>AutoProcessCheckDebtAllJob.java</code> ได้ทันที; cron วันที่ 1 และ 15 เขียนได้เป็น <code>0 0 1 1,15 * ?</code> (มีตัวอย่างรายการวันแบบนี้ที่ <code>../nha-backend/db/TB_SCHEDULER_JOBS.sql:107</code>)</td></tr>
+    <tr class="r-ok"><td class="c">2</td><td>Backend - ตรรกะหักล้าง / ตัดบางส่วน / ส่ง SAP</td><td class="c"><span class="tag t-ok">ทำได้</span></td>
+      <td>ใช้ <code>PM2P040ProcessTxnService.processRow()</code> (<code>:80-141</code>) ต่อได้เลย: 1 ลูกค้า = 1 ใบเสร็จ = 1 transaction (<code>REQUIRES_NEW</code>), ส่ง <code>BAPI_ZAR_I_005</code> (<code>:665-736</code>), เขียน <code>PM_BILL_ADV_LOG</code> -
+      ต้องแก้ 4 จุดเพื่อให้เรียกจาก batch ได้และตรงกับ Jira (หัวข้อ 2.2)</td></tr>
+    <tr class="r-no"><td class="c">3</td><td>เก็บเงินล่วงหน้าคงค้างไว้หักครั้งถัดไป (Jira 4.3)</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td>
+      <td>รองรับอยู่แล้ว: <code>executeSecondList</code> (<code>PM2P040ProcessTxnService.java:149-165</code>) ตัดรายการสุดท้ายเป็นยอดบางส่วน และ <code>buildRecords</code> (<code>:213-243</code>) สร้างรายการฝั่งตรงข้ามด้วย inverse mapping
+      ส่วนที่เหลือจึงยังเป็นรายการค้างใน SAP และจะถูกดึงมาหักในรอบถัดไปเอง ไม่ต้องมีตารางเก็บยอดคงเหลือเพิ่ม</td></tr>
+    <tr class="r-ok"><td class="c">4</td><td>ลำดับการหักตาม PM_MAPPING (Jira 4.1)</td><td class="c"><span class="tag t-ok">ทำได้</span></td>
+      <td>ระบบเดิมเรียงรายการหนี้ด้วย <code>sortFlag</code>, <code>dueDateD</code>, <code>sort</code> (= <code>PM_MAPPING.SORT_FLAG</code> / <code>SORT_ID</code>) ผ่าน <code>PM2P060_Item_Table</code> (<code>struts-config-pm1.xml:540-548</code>, <code>PM2P060Action.java:147-151</code>)
+      แต่ของที่ migrate แล้วไม่ได้เรียง (<code>queryDesc</code> ใน <code>pm2p040-mapper.xml:90-113</code> ไม่ดึง <code>SORT_ID</code>) - เป็นส่วนที่ migrate ไม่ครบ ต้องแก้ในรอบนี้</td></tr>
+    <tr class="r-ok"><td class="c">5</td><td>เงินล่วงหน้า คบส. 0002291107 (Jira 3.2)</td><td class="c"><span class="tag t-ok">ทำได้</span></td>
+      <td>ของเดิมรับเฉพาะ SP_GL = <code>D</code> (<code>PM2P040ServiceImpl.java:117-123</code>) และหาลูกค้าจาก action <code>D0042</code> เท่านั้น (<code>pm2p040-mapper.xml:62-75</code>) จึงไม่เคยหักล้างเงิน คบส.
+      ต้องเพิ่ม และต้องใช้กติกา <code>PM_MAPPING_2291107</code> (มี 10 แถว) แบบเดียวกับหน้ารับชำระ (<code>Pm2i020ServiceImpl.java:381-396</code>) มิฉะนั้นเงิน คบส. จะไปตัดหนี้ที่ไม่ใช่ของ คบส.</td></tr>
+    <tr class="r-dep"><td class="c">6</td><td>กรองตามสาเหตุเงินล่วงหน้า (Jira 1)</td><td class="c"><span class="tag t-dep">รอ NHADEV-141</span></td>
+      <td>Codebook <code>PM_SP_GL_Advance_REASON</code> มีครบ 8 แถวใน DB แล้ว แต่ <b>ยังไม่มีคอลัมน์เก็บสาเหตุ</b> (<code>PM_BILL_ITEM</code> มีแค่ <code>DETAIL</code> - query DB 30/09/2026) ซึ่ง NHADEV-141 เป็นผู้เพิ่ม -
+      เขียน SQL ได้ตามที่ NHADEV-141 ออกแบบไว้ (<code>SP_GL_REASON VARCHAR2(2)</code>) แต่รันทดสอบได้เมื่อคอลัมน์ขึ้นแล้ว</td></tr>
+    <tr class="r-dep"><td class="c">7</td><td>ออกใบเสร็จประเภท 1 (Jira ภาพรวม 3, 4.4)</td><td class="c"><span class="tag t-dep">รอ NHADEV-141</span></td>
+      <td>เส้นทางเลขที่ใบเสร็จเดิมต้องมีผู้ใช้เบิกช่วงเลขใน <code>PM_BILL_TRAN</code> (<code>checkBillDrCr</code> → "ยังไม่มีการเบิกใบเสร็จ", <code>PM2P040ServiceImpl.java:249-333</code>) ซึ่ง batch ไม่มี -
+      ต้องใช้ตัวออกเลข 13 หลักกลาง (<code>BillNoGenerator</code>) ที่ NHADEV-141 วางแผนไว้ วันนี้ยังไม่มี (grep ทั้ง nha-backend ไม่พบ) และประเภทใบเสร็จขัดกับระบบเดิม (ข้อ 5 ประเด็นที่ 3)</td></tr>
+    <tr class="r-no"><td class="c">8</td><td>Frontend</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td>
+      <td>Jira ไม่มีหน้าจอ ส่วนหน้าจอ PM2P040 / PM2P041 / PM2P060 เรียก service เดิมต่อได้เหมือนเดิม (แก้ signature แบบไม่กระทบ controller - หัวข้อ 2.2 ข้อ 3)</td></tr>
+    <tr class="r-no"><td class="c">9</td><td>รายงาน PM5R020 (Jira 5)</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td>
+      <td>รายงานอ่านยอดคงค้างจาก SAP <code>BAPI_ZAR_I_011</code> ผ่านตาราง batch รายสัปดาห์ของ NHADEV-50 เงินล่วงหน้าที่ถูกหักจะหายไปจาก SAP เอง จึงไม่ต้องเขียนข้อมูลให้รายงานจากงานนี้ (ให้ BA ยืนยัน ข้อ 5 ประเด็นที่ 10)</td></tr>
+    <tr class="r-ask"><td class="c">10</td><td>กติกาที่ Jira ต่างจากระบบเดิม</td><td class="c"><span class="tag t-ask">รอยืนยัน</span></td>
+      <td>สาเหตุที่ใช้ได้ (ETC1), เงินล่วงหน้าที่ไม่มีสาเหตุ, ประเภทใบเสร็จ 1 หรือ 6, เพดาน 50,000 บาท ฯลฯ - รวม 10 ข้อในหัวข้อ 5 ทุกข้อมีค่าที่เสนอให้เริ่มงานได้</td></tr>
+  </table>
+  <div class="legend">
+    <span class="tag t-ok">ทำได้</span> ลงมือได้ในโค้ดชุดนี้ &nbsp;
+    <span class="tag t-no">ไม่ต้องแก้</span> รองรับอยู่แล้ว &nbsp;
+    <span class="tag t-dep">รอ NHADEV-141</span> เขียนได้ แต่ทดสอบ / ปิดงานได้เมื่อ NHADEV-141 ส่งมอบ &nbsp;
+    <span class="tag t-blk">ติด</span> ทำในงาน Application ไม่ได้ (ไม่มีในงานนี้) &nbsp;
+    <span class="tag t-ask">รอยืนยัน</span> ต้องได้คำตอบจาก BA
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section>
+  <h2>2. ส่วนที่ทำได้ทันที</h2>
+
+  <h3>2.1 Legacy ที่ยังไม่ migrate (รวมเข้าขอบเขตรอบนี้)</h3>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:20%">Legacy</th><th style="width:16%">ชื่อ</th><th style="width:26%">จุดเรียกในระบบเดิม</th><th style="width:14%">สถานะในของใหม่</th><th>สิ่งที่ต้องทำ</th></tr>
+    <tr class="r-ok"><td class="c">1</td><td><code>nha.process.auto.AutoProcessPmClearAdvance</code></td><td>ประมวลผลหักล้างเงินล่วงหน้าอัตโนมัติ</td>
+      <td><code>nhaWEB/src/nha/process/auto/AutoProcessPmClearAdvance.java:11-30</code> → <code>process/utils/ProcessPmClearAdvanceUtils.java:19</code> (วนทุกโครงการ <code>PROJ_TYPE = '01'</code>) → POST ไปที่ <code>/clearAdvanceServlet</code> (<code>WEB-INF/web.xml:140-141,168-169</code>) → <code>pm/servlet/ClearAdvanceServlet.java:89</code> → <code>PM2P060Action.fwOk2(..., fromProcess=true)</code> (<code>PM2P060Action.java:217, 325-340</code>)</td>
+      <td>ไม่มี (grep "ClearAdvance" ใน nha-backend ไม่พบ; ไม่มีแถวใน <code>TB_SCHEDULER</code>)</td>
+      <td>สร้าง Quartz job + batch service ใหม่ โดยคัดลอกลำดับงานจาก <code>PM2P060Action.fwOk2</code> (ส่วน fromProcess) มาปรับใช้ และเรียก <code>PM2P040ProcessTxnService</code> ที่ migrate แล้ว พร้อมเปลี่ยนกติกาตาม Jira</td></tr>
+    <tr class="r-no"><td class="c">2</td><td>หน้าจอ PM2P060</td><td>ประมวลผลรับชำระ กรณีมีรับล่วงหน้า แบบ Batch (เฉพาะ สช.)</td>
+      <td><code>struts-config-pm1.xml:4571-4577</code></td>
+      <td>migrate แล้ว (<code>../nha-backend/src/main/java/th/co/locus/jlo/pm/pm2p060/PM2P060ServiceImpl.java:43-110</code>)</td>
+      <td>ไม่ต้องทำ - เป็นทางสั่งงานด้วยมือ ต้องให้ผู้ใช้ใส่หน่วยงาน + ช่วงเลขใบเสร็จ จึงใช้แทน batch ไม่ได้</td></tr>
+    <tr class="r-no"><td class="c">3</td><td>หน้าจอ PM2P040 / PM2P041</td><td>ประมวลผลรับชำระ กรณีมีรับล่วงหน้า (เฉพาะ สช.)</td>
+      <td><code>struts-config-pm1.xml:4540-4553</code></td>
+      <td>migrate แล้ว</td>
+      <td>ไม่ต้องทำในใบนี้ แต่จะได้การแก้ลำดับการหัก (หัวข้อ 2.2 ข้อ 4) ไปด้วย เพราะใช้ service ร่วมกัน</td></tr>
+  </table>
+  <div class="note">หลักฐานว่างานเดิมหยุดไปนานแล้ว (query DB 30/09/2026): ใบเสร็จช่วง <code>TRN99999…</code> ที่งานเดิมใช้ (<code>PreparePM2P060Action.resetFormForProcess</code> "ใช้ 99999 แทนรหัสสช. เพื่อให้รู้ว่ามาจาก Process")
+    มี 73,606 ใบ เป็นประเภท 6 เกือบทั้งหมด ใบสุดท้ายวันที่ 01/04/2009; <code>PM_BILL_ADV_LOG</code> บันทึกล่าสุด 01/09/2013 - ดังนั้นการเปิดงานนี้คือ <b>เปิดกระบวนการที่ไม่ได้ทำงานมา 17 ปี</b> ภายใต้กติกาใหม่</div>
+
+  <h3>2.2 ไฟล์ที่ต้องแก้ พร้อมเลขบรรทัด</h3>
+  <p>ทุกแถวเปิดอ่านโค้ดปัจจุบันแล้ว (30/09/2026) - path ฝั่ง backend นับจาก <code>../nha-backend/src/main/java/th/co/locus/jlo/</code></p>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:34%">ไฟล์ : บรรทัด</th><th style="width:10%">Jira</th><th>สิ่งที่ต้องแก้</th></tr>
+    <tr><td class="c">1</td><td><code>scheduler/jobs/AutoProcessPmClearAdvanceJob.java</code> (ใหม่)</td><td>2</td>
+      <td>คัดลอกโครงจาก <code>scheduler/jobs/AutoProcessCheckDebtAllJob.java:25-58</code>: extends <code>BaseQuartzJob</code>, <code>@DisallowConcurrentExecution</code>, ดึง bean จาก SchedulerContext แล้วเรียก batch service -
+      คำนวณวันที่ประมวลผลเองภายใน job เพราะ <code>TB_SCHEDULER</code> ส่ง parameter ให้ job ไม่ได้ (<code>SchedulerServiceImpl.java:318-327</code>)</td></tr>
+    <tr><td class="c">2</td><td><code>pm/batch/PmClearAdvanceBatchService.java</code> + <code>PmClearAdvanceBatchServiceImpl.java</code> (ใหม่)</td><td>1-4</td>
+      <td>ลำดับงาน: ขอ batch no (<code>pm2p060.nextBatchNo</code>) → หาลูกค้าเป้าหมาย (SQL ใหม่ ข้อ 6) → ต่อราย: เรียก SAP <code>ZAR_I_011</code> + จัดรายการ (ข้อ 3) → เรียก <code>processRow</code> ด้วยเลขใบเสร็จจากตัวออกเลขกลาง →
+      ดัก error ต่อราย ไม่ให้ล้มทั้ง job แบบ <code>ct/batch/AutoStopDueDiBatchServiceImpl.java:139-168</code> → สรุปผลลง <code>CL_AUTO_PROCESS_LOG</code> แบบ <code>dm/batch/CheckDebtAllBatchServiceImpl.java:129-152</code></td></tr>
+    <tr><td class="c">3</td><td><code>pm/pm2p040/PM2P040ServiceImpl.java:73-148</code></td><td>1, 3</td>
+      <td>แยกส่วน "จัดรายการต่อลูกค้า 1 ราย" ออกเป็น method ที่ batch เรียกได้ (วันนี้ผูกอยู่ในลูปของ <code>searchAdvance</code>) และเพิ่ม: (ก) รับเงินล่วงหน้าบัญชี <code>0002291107</code> ด้วย (<code>:117-123</code> รับแค่ <code>D</code>) โดยแยกตาม hkont
+      (ข) กรองรายการเงินล่วงหน้าเฉพาะที่ <code>refDocNo</code> + บัญชี จับคู่ได้กับ <code>PM_BILL_ITEM.SP_GL_REASON</code> ที่อยู่ในชุดสาเหตุที่กำหนด (ค) เรียงรายการหนี้ตาม <code>sortFlag</code>, <code>dueDate</code>, <code>sort</code></td></tr>
+    <tr><td class="c">4</td><td><code>pm/pm2p040/PM2P040ServiceImpl.java:234</code> + <code>PM2P040Service.java:84</code></td><td>-</td>
+      <td><code>NhaUtil.getUserId()</code> อ่าน JWT จาก SecurityContext (<code>util/NhaUtil.java:18-24</code>) ซึ่งใน Quartz job ไม่มี → batch ต้องไม่ผ่าน <code>processAdvance</code> แต่เรียก <code>processRow</code> ตรง และใช้ผู้ใช้ระบบคงที่
+      (ระบบเดิมใช้ <code>"Auto Advance"</code> - <code>PM2P04XAction.java:882</code>; ความยาว <code>PM_BILL_ADV_LOG.USER_ID</code> = 15 ใส่ได้) - controller ของ PM2P040 / 041 / 060 ไม่ต้องเปลี่ยน</td></tr>
+    <tr><td class="c">5</td><td><code>pm/pm2p040/PM2P040ProcessTxnService.java:81-141, 268-271</code></td><td>3.2, 4.4</td>
+      <td>(ก) รับประเภทใบเสร็จเป็นค่าที่ส่งเข้ามา แทน <code>setBillType("6")</code> ที่ <code>:270</code> (หน้าจอเดิมส่ง 6, batch ส่งตามคำตอบ BA ข้อ 5 ประเด็นที่ 3)
+      (ข) เมื่อเงินล่วงหน้าเป็น คบส. ให้ตัดเฉพาะหนี้ที่บัญชีอยู่ใน <code>PM_MAPPING_2291107</code> ก่อนเข้า <code>executeSecondList</code> (<code>:98-99</code>)
+      (ค) ตั้ง <code>form.bpCode / baCode / profix</code> จาก <code>CT_CONTRACT.BP_CODE</code> ของลูกค้า - ระบบเดิมส่ง bpCode เป็น null ตอนรันแบบ batch (<code>PM2P060Action.java:335</code>) ทำให้ BA / ศูนย์กำไรว่าง</td></tr>
+    <tr><td class="c">6</td><td><code>pm/pm2p040/mapper/oracle/pm2p040-mapper.xml:90-113</code> + select ใหม่</td><td>1, 4.1</td>
+      <td><code>queryDesc</code> เพิ่ม <code>A.SORT_ID as sort</code>, <code>A.SORT_FLAG as sort_flag</code> (ฟิลด์มีใน bean แล้ว <code>PM2P040ItemBean.java:143-144</code>);
+      เพิ่ม <code>searchAdvanceBatch</code> (ลูกค้าเป้าหมาย - ข้อ 2.3 ก), <code>getAdvanceReasons</code> (สาเหตุตาม BILL_NO + บัญชี), <code>qry2291107</code> (คัดลอกจาก <code>pm2i020-mapper.xml:1751-1757</code>)</td></tr>
+    <tr><td class="c">7</td><td><code>pm/pm2p040/mapper/mysql/pm2p040-mapper.xml</code></td><td>1, 4.1</td>
+      <td>แก้คู่กับ oracle ทุกจุดในข้อ 6 (โปรเจกต์รักษา mapper 2 ชุดคู่กัน)</td></tr>
+    <tr><td class="c">8</td><td><code>pm/pm2p040/bean/PM2P040ItemBean.java</code></td><td>1</td>
+      <td>เพิ่ม <code>spGlReason</code> (ใช้ log / ตรวจสอบย้อนหลังว่าหักเงินล่วงหน้าก้อนไหนด้วยสาเหตุอะไร)</td></tr>
+    <tr><td class="c">9</td><td><code>pm/pm2p040/bean/PM2P040FormBean.java</code></td><td>4.4</td>
+      <td>เพิ่ม <code>billType</code> ให้ข้อ 5 (ก) รับค่าจากผู้เรียก</td></tr>
+    <tr><td class="c">10</td><td><code>../nha-backend/db/TB_SCHEDULER_JOBS.sql</code></td><td>2</td>
+      <td>เพิ่ม INSERT แถว <code>AutoProcessPmClearAdvance</code>, <code>EXPRESSION = '0 0 1 1,15 * ?'</code> (เวลาเสนอ - ข้อ 5 ประเด็นที่ 7), <code>USE_YN = 'N'</code> เหมือนแถวอื่นในไฟล์ แล้วเปิดตอนขึ้นระบบ</td></tr>
+    <tr><td class="c">11</td><td>ของที่ NHADEV-141 ส่งมอบ (ไม่นับเป็นไฟล์ของใบนี้)</td><td>1, 4.4</td>
+      <td><code>PM_BILL_ITEM.SP_GL_REASON</code> + <code>common/service/BillNoGenerator.java</code> (ตามแบบ <code>CL_RUNNING</code> ใน <code>Spec/jira/NHADEV-141_PM2I020_dev_analysis.html</code> หัวข้อ 2.3 ก) - ต้องเรียกได้โดยไม่มีผู้ใช้ login</td></tr>
+  </table>
+  <p class="legend">นับไฟล์: สร้างใหม่ 3 (Job, BatchService, BatchServiceImpl) + แก้ของเดิม 8 (ServiceImpl, Service, ProcessTxnService, ItemBean, FormBean, mapper oracle, mapper mysql, TB_SCHEDULER_JOBS.sql) = 11 ไฟล์ ฝั่ง frontend 0 ไฟล์</p>
+
+  <h3>2.3 รูปแบบโค้ดที่ตั้งใจจะเขียน</h3>
+  <p><b>ก. ลูกค้าเป้าหมาย - ใช้สาเหตุเป็นตัวกรองตั้งแต่ต้น</b></p>
+  <p>SQL หาลูกค้าของระบบเดิม (<code>pm2p040.searchAdvance</code>) ถ้าไม่ระบุหน่วยงานจะได้ <b>502,335 ราย</b> (query DB จริง) เพราะใช้ <code>PM_BILL_TRANSFERED.CLS_AMT_FLAG = 'N'</code> ซึ่งเป็น N อยู่ 18.3 ล้านแถว
+    ถ้าเรียก SAP ทีละรายทั้งหมดเดือนละ 2 ครั้งจะใช้เวลานานโดยไม่จำเป็น จึงเสนอให้หาลูกค้าจากรายการเงินล่วงหน้าที่ระบุสาเหตุที่กำหนดไว้เท่านั้น (ตรงกับ Jira ข้อ 1 อยู่แล้ว)
+    จำนวนลูกค้าที่รับเงินล่วงหน้าตั้งแต่ 2025 คือ 30,397 ราย จึงเป็นเพดานบนที่เป็นจริง; เวลาเรียก <code>ZAR_I_011</code> เฉลี่ย 52 ms ต่อครั้ง (จาก <code>SAP_BAPI_LOG</code> 3,376 ครั้ง)</p>
+<pre><code>&lt;!-- pm2p040-mapper.xml : searchAdvanceBatch (ค่าที่เสนอ) --&gt;
+SELECT DISTINCT b.CUSTOMER_CODE, i.ACCOUNT_CODE, i.BILL_NO, i.SP_GL_REASON
+FROM PM_BILL b
+JOIN PM_BILL_ITEM i ON i.BILL_NO = b.BILL_NO
+JOIN TB_CODEBOOK c  ON c.CODE_TYPE = 'PM_SP_GL_Advance_REASON'
+                   AND c.CODE_ID = i.SP_GL_REASON
+                   AND c.ETC1 = 'Y' AND c.ACTIVE_FLAG = 'Y'      -- ข้อ 5 ประเด็นที่ 1
+WHERE i.ACCOUNT_CODE IN ('0002291102', '0002291107')             -- D0042 กคช. / D0272 คบส.
+  AND i.REC_TYPE = '2'                                            -- 2 = รายการเพิ่ม (รับเงินล่วงหน้าเข้า)
+  AND i.AMOUNT &gt; 0                                                --     ไม่ใช่ 3 = โอนเงินทางบัญชี (นำเงินล่วงหน้าไปใช้, ยอดติดลบ)
+  AND b.STATUS = '1'                                              -- ใบเสร็จใช้งาน (ตัด 2x ยกเลิก, 31 / 32 คืนเงิน)
+  AND b.FIDOC IS NOT NULL                                         -- ส่ง SAP สำเร็จแล้วเท่านั้น
+-- + เงื่อนไขสัญญาเดิมของ searchAdvance: CT_STATUS_CODE in (A01, A03, A05), CONTRACT_CODE ขึ้นต้น 1 / 4
+</code></pre>
+  <p class="legend">ความหมายของ <code>REC_TYPE</code> ตาม <code>existing_schema.sql:69409</code>: 1-Open item จาก SAP, 2-รายการเพิ่ม, 3-โอนเงินทางบัญชี - ข้อมูลปี 2025 เป็นต้นไปของบัญชี 0002291102 / 0002291107: REC_TYPE 2 ยอดบวกราว 75,000 แถว (รับเงินเข้า), REC_TYPE 3 ยอดติดลบราว 94,000 แถว (นำไปใช้)
+    โดย <code>FIDOC_CLEAR</code> ของแถว REC_TYPE 3 ชี้กลับไปที่ <code>PM_BILL.FIDOC</code> ของใบเสร็จที่รับเงินล่วงหน้าเข้า (ตรงกัน 14,030 / 14,521 แถวในปี 2026)
+    - แต่ยอดคงเหลือต้องอ่านจาก SAP <code>ZAR_I_011</code> เพราะเงินล่วงหน้าถูกตัดใน SAP ได้โดยไม่ผ่านใบเสร็จของเรา</p>
+  <p><b>ข. จับคู่รายการเงินล่วงหน้าจาก SAP กับสาเหตุ</b> - <code>refDocNo</code> ของ SAP = <code>PM_BILL.BILL_NO</code> (NHADEV-141 พิสูจน์แล้ว 24 / 24 เลข; ตัวอย่างใน log วันนี้ <code>refDocNo = C65500089830</code>, <code>hkont = 0002291102</code>, <code>spGlInd = D</code>)</p>
+<pre><code>// PM2P040ServiceImpl - แทน :117-123
+boolean advance = ("0002291102".equals(line.getHkont()) || "0002291107".equals(line.getHkont()))
+        &amp;&amp; !isBlank(spGl) &amp;&amp; !"F".equals(spGl) &amp;&amp; !"X".equals(spGl);
+if (advance) {
+    String reason = reasons.get(line.getRefDocNo() + "|" + line.getHkont());   // จาก getAdvanceReasons
+    if (batchMode &amp;&amp; reason == null) continue;                               // ไม่มีสาเหตุที่กำหนด = ไม่หัก
+    item.setSpGlReason(reason);
+    applyDesc(item, "H");
+    ("0002291107".equals(line.getHkont()) ? cbsList : nhaList).add(item);
+}
+// หลังวนครบ: itemList.sort(sortFlag asc nullsLast, dueDate asc nullsLast, sort asc nullsFirst)
+//   ref: struts-config-pm1.xml:540-548 (PM2P060_Item_Table.defaultSortedField)
+</code></pre>
+  <p><b>ค. ลำดับงานต่อลูกค้า 1 ราย</b></p>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:26%">ขั้น</th><th>สิ่งที่ทำ</th></tr>
+    <tr><td class="c">1</td><td>เงินล่วงหน้า คบส.</td><td>ถ้ามี: หนี้ที่เข้าได้ = เฉพาะบัญชีใน <code>PM_MAPPING_2291107</code> → <code>processRow</code> → ใบเสร็จใบที่ 1 (ค่าที่เสนอ - ข้อ 5 ประเด็นที่ 6)</td></tr>
+    <tr><td class="c">2</td><td>เงินล่วงหน้า กคช.</td><td>ดึง SAP ใหม่ (หนี้ที่ข้อ 1 ตัดไปแล้วต้องไม่ถูกนับซ้ำ) → หนี้ทุกบัญชีตามลำดับ PM_MAPPING → <code>processRow</code> → ใบเสร็จใบที่ 2</td></tr>
+    <tr><td class="c">3</td><td>เพดาน 50,000 บาท</td><td>ระบบเดิมเปิดไว้สำหรับ batch: <code>ClearAdvanceServlet</code> อ่านค่าเริ่มต้นของ form <code>PM2P060Form</code> ซึ่ง <code>checkMoney = on</code>, <code>checkAccount = off</code> (<code>struts-config-pm1.xml:530-532</code>) แล้วตรวจที่ <code>PM2P04XAction.java:884</code> - คงไว้จนกว่า BA ตอบ (ข้อ 5 ประเด็นที่ 5) รายที่เกินเขียน log สถานะ <code>05</code></td></tr>
+    <tr><td class="c">4</td><td>ผลลัพธ์</td><td>สำเร็จ: <code>PM_BILL*</code> 6 ตาราง + FIDOC + <code>PM_BILL_ADV_LOG</code> สถานะ <code>00</code>; ไม่สำเร็จ: rollback ทั้งใบเสร็จ, log สถานะ <code>01</code>-<code>05</code> แล้วไปรายถัดไป (ของเดิมทำอยู่แล้ว)</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 3 -->
+<section>
+  <h2>3. ข้อมูลใน Database</h2>
+  <p>ตรวจกับฐานข้อมูลจริง (NHAFE) เมื่อ 30/09/2026 ด้วยคำสั่งอ่านอย่างเดียว</p>
+  <h3>3.1 สิ่งที่ requirement ต้องใช้ กับของที่มีอยู่</h3>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:20%">สิ่งที่ requirement ต้องใช้</th><th style="width:30%">ของที่มีใน DB</th><th style="width:11%">สถานะ</th><th>หลักฐาน / สิ่งที่ต้องทำ</th></tr>
+    <tr class="r-no"><td class="c">1</td><td>รายการสาเหตุเงินล่วงหน้า</td><td><code>TB_CODEBOOK</code> <code>PM_SP_GL_Advance_REASON</code> 8 แถว ACTIVE ทุกแถว: 01-04 <code>ETC1 = Y</code>, 05-08 <code>ETC1 = N</code></td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td>
+      <td>01 ค่างวดเดือนถัดไป / 02 ค่าเนื้อที่ส่วนเกินรอรังวัดโฉนด / 03 เงินล่วงหน้ารอต่อสัญญาเช่า/เช่าซื้อ / 04 รอคืนเงินลูกค้า - ไฟล์ seed เขียนเองว่า "ETC1 ยังไม่ระบุความหมาย รอ BA ยืนยัน" (<code>../nha-backend/src/main/resources/db/migration/PM_BILL_codebook.sql:50</code>) → ข้อ 5 ประเด็นที่ 1</td></tr>
+    <tr class="r-dep"><td class="c">2</td><td>สาเหตุของเงินล่วงหน้าแต่ละก้อน</td><td><code>PM_BILL_ITEM</code> ไม่มีคอลัมน์ <code>SP_GL_REASON</code> (มีแค่ <code>DETAIL VARCHAR2(500)</code>)</td><td class="c"><span class="tag t-dep">รอ NHADEV-141</span></td>
+      <td>NHADEV-141 เพิ่ม <code>SP_GL_REASON VARCHAR2(2)</code> และบันทึกตอนรับเงินที่ PM2I020_3 / PM2I020_17</td></tr>
+    <tr class="r-no"><td class="c">3</td><td>รหัสบัญชีเงินล่วงหน้า</td><td><code>0002291102</code> (action <code>D0042</code>), <code>0002291107</code> (action <code>D0272</code>)</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td>
+      <td>ใบเสร็จรับเงินล่วงหน้า: D0042 = 75,257 รายการ / D0272 = 4,101 รายการ ในปี 2025 - ใช้งานจริงทั้งคู่</td></tr>
+    <tr class="r-ask"><td class="c">4</td><td>SpGl indicator ของ คบส.</td><td><code>SAP_BAPI_LOG</code> ของ <code>ZAR_I_011</code> มีรายการ <code>0002291102</code> (SP_GL <code>D</code>) 77 log แต่ <b>ไม่มีรายการ 0002291107 เลย</b></td><td class="c"><span class="tag t-ask">รอยืนยัน</span></td>
+      <td>ยืนยันจากข้อมูลไม่ได้ว่า SAP ส่ง คบส. เป็น <code>D</code> หรือ <code>2</code> (mapping ฝั่งเรา D0272 = SPECIAL_GL 2) → โค้ดแยกด้วยเลขบัญชี (hkont) ไม่ใช่ด้วย SP_GL จึงรับได้ทั้ง 2 แบบ; ต้องมีข้อมูลทดสอบ คบส. ใน SAP (ข้อ 5 ประเด็นที่ 9)</td></tr>
+    <tr class="r-no"><td class="c">5</td><td>ลำดับบัญชีสำหรับหักหนี้</td><td><code>PM_MAPPING.SORT_ID</code> "ลำดับจัดเรียงบัญชีการรับชำระ", <code>SORT_FLAG</code> "0-ไม่สนใจงวดและวันที่ 1-สนใจงวดและวันที่"</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td>
+      <td><code>../nha-backend/db/existing_schema.sql:74767, 74776</code> - มีข้อมูลแล้ว เหลือแค่ดึงมาใช้ (หัวข้อ 2.2 ข้อ 6)</td></tr>
+    <tr class="r-no"><td class="c">6</td><td>บัญชีที่เงิน คบส. ตัดได้</td><td><code>PM_MAPPING_2291107</code> 10 แถว (เช่น 0001133030, 0004141010, 0004193001)</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td><td>ใช้กติกาเดียวกับหน้ารับชำระ</td></tr>
+    <tr class="r-no"><td class="c">7</td><td>บันทึกผลรายลูกค้า</td><td><code>PM_BILL_ADV_LOG</code> (PROCESS_DATE, CUSTOMER_CODE, BILL_NO, FIDOC, STATUS, LOG_MESSAGE, USER_ID, BATCH_NO) - แถวล่าสุด 20130901</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td><td>ใช้ต่อได้ (ของเดิม <code>insertPmBillAdvLog</code>); batch no ใช้ <code>pm2p060.nextBatchNo</code> (MAX + 1)</td></tr>
+    <tr class="r-no"><td class="c">8</td><td>ตาราง scheduler</td><td><code>TB_SCHEDULER</code> มี 2 แถว (DemoJob, InAutoDue); ตาราง <code>QRTZ_*</code> ครบ 11 ตาราง ยังไม่มี trigger</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td><td>เพิ่มแถวผ่านไฟล์ <code>TB_SCHEDULER_JOBS.sql</code> หรือหน้า <code>/system/scheduler</code></td></tr>
+    <tr class="r-dep"><td class="c">9</td><td>ตัวนับเลขที่ใบเสร็จ 13 หลัก</td><td><code>CL_RUNNING</code> มี PK แล้ว แต่ยังไม่มีแถวของ PM_BILL และยังไม่มีโค้ด</td><td class="c"><span class="tag t-dep">รอ NHADEV-141</span></td><td>รายละเอียดใน <code>Spec/jira/NHADEV-141_PM2I020_dev_analysis.html</code> หัวข้อ 3.1 ข้อ 5</td></tr>
+    <tr class="r-no"><td class="c">10</td><td>ประเภทใบเสร็จ</td><td><code>PM_BILL.BILL_TYPE</code>: 1-ใบเสร็จหน้างาน ... 6-รับชำระล่วงหน้า (<code>existing_schema.sql:67798</code>)</td><td class="c"><span class="tag t-no">ไม่ต้องแก้</span></td><td>ประเภท 1 ใช้อยู่ 497,249 ใบในปี 2025; ประเภท 6 ใบสุดท้าย 01/04/2009 - โครงสร้างรองรับทั้งคู่ เหลือตัดสินว่าใช้ค่าไหน (ข้อ 5 ประเด็นที่ 3)</td></tr>
+  </table>
+
+  <h3>3.2 สรุปการแก้ไข Database</h3>
+  <p>ใบนี้ <b>ไม่ต้องสร้างตารางใหม่และไม่ต้องแก้โครงสร้างตาราง</b> มีเพียงการเพิ่มข้อมูล ส่วนการแก้โครงสร้างที่ต้องใช้เป็นงานของ NHADEV-141</p>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:14%">เจ้าของงาน</th><th style="width:22%">ตาราง</th><th style="width:12%">ประเภท</th><th>สิ่งที่ทำ</th><th style="width:14%">บังคับ</th></tr>
+    <tr class="r-ok"><td class="c">1</td><td>NHADEV-166</td><td><code>TB_SCHEDULER</code></td><td>เพิ่มข้อมูล</td>
+      <td>INSERT 1 แถว <code>AutoProcessPmClearAdvance</code>, <code>EXPRESSION = '0 0 1 1,15 * ?'</code>, <code>CLASSPATH = th.co.locus.jlo.scheduler.jobs.AutoProcessPmClearAdvanceJob</code>, <code>USE_YN = 'N'</code> แล้วเปิดตอนขึ้นระบบ - เขียนไว้ใน <code>../nha-backend/db/TB_SCHEDULER_JOBS.sql</code></td>
+      <td class="c"><span class="tag t-ok">บังคับ</span></td></tr>
+    <tr class="r-ask"><td class="c">2</td><td>NHADEV-166</td><td><code>INITIAL_PROGRAM_CONFIG</code></td><td>เพิ่มข้อมูล</td>
+      <td>INSERT 1 แถว สำหรับเปิด / ปิดเพดาน 50,000 บาท ให้ปรับได้โดยไม่ต้องแก้โค้ด</td>
+      <td class="c"><span class="tag t-ask">ถ้า BA ต้องการ</span><br>ข้อ 5 ประเด็นที่ 5</td></tr>
+    <tr class="r-ask"><td class="c">3</td><td>NHADEV-166</td><td><code>TB_CODEBOOK</code> (<code>PM_SP_GL_Advance_REASON</code>)</td><td>แก้ข้อมูล</td>
+      <td>UPDATE <code>ETC1 = 'N'</code> ของสาเหตุ 04 "รอคืนเงินลูกค้า" เพื่อไม่ให้นำไปหักหนี้อัตโนมัติ</td>
+      <td class="c"><span class="tag t-ask">ถ้า BA ยืนยัน</span><br>ข้อ 5 ประเด็นที่ 1</td></tr>
+    <tr class="r-dep"><td class="c">4</td><td>NHADEV-141</td><td><code>PM_BILL_ITEM</code></td><td>แก้โครงสร้าง</td>
+      <td><code>ALTER TABLE PM_BILL_ITEM ADD SP_GL_REASON VARCHAR2(2)</code> - ตรวจ DB จริงแล้วยังไม่มี; ใบนี้ใช้คอลัมน์นี้หาลูกค้าและกรองเงินล่วงหน้าตามสาเหตุ</td>
+      <td class="c"><span class="tag t-dep">ต้องมีก่อนทดสอบ</span></td></tr>
+    <tr class="r-dep"><td class="c">5</td><td>NHADEV-141</td><td><code>CL_RUNNING</code></td><td>เพิ่มข้อมูลอัตโนมัติ</td>
+      <td>ไม่ต้องสร้างตาราง (มี PK <code>PK_CL_RUNNING</code> แล้ว) ตัวออกเลขที่ใบเสร็จจะเพิ่มแถวของแต่ละ สช. / ปีเองตอนออกเลขครั้งแรก</td>
+      <td class="c"><span class="tag t-dep">ต้องมีก่อนทดสอบ</span></td></tr>
+  </table>
+  <div class="note">ตารางที่ใช้ได้ทันทีโดยไม่ต้องแก้: <code>PM_BILL</code> / <code>PM_BILL_ITEM</code> / <code>PM_BILL_PAY</code> / <code>PM_BILL_POST</code> / <code>PM_BILL_ACTION</code> / <code>PM_BILL_DOC</code>, <code>PM_BILL_ADV_LOG</code>, <code>CL_AUTO_PROCESS_LOG</code>,
+    <code>PM_MAPPING</code> (มี <code>SORT_ID</code> / <code>SORT_FLAG</code> สำหรับลำดับการหักหนี้), <code>PM_MAPPING_2291107</code>, <code>QRTZ_*</code><br>
+    เงินล่วงหน้าที่เหลือหลังหักไม่ต้องมีตารางเก็บ เพราะยังเป็นรายการค้างใน SAP และรอบถัดไปจะดึงมาหักเอง</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section>
+  <h2>4. ส่วนที่ทำไม่ได้ในงาน Application</h2>
+  <p>ไม่มีรายการที่ติดระบบภายนอก - การเรียก SAP ใช้ <code>ZarBapiService.getCustomerOpenItems</code> (ZAR_I_011) และ <code>postPaymentWithActions</code> (ZAR_I_005) ที่ใช้งานอยู่แล้วใน PM2P040 และหน้ารับชำระ ไม่ต้องเพิ่ม BAPI ใหม่</p>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:26%">สิ่งที่ต้องประสานนอกทีม</th><th>เหตุผล</th></tr>
+    <tr><td class="c">1</td><td>ข้อมูลทดสอบเงินล่วงหน้า คบส. ใน SAP (ทีม SAP)</td><td>ไม่มีรายการ <code>0002291107</code> ใน log ของ ZAR_I_011 เลย ต้องสร้างเงินล่วงหน้า คบส. ในระบบทดสอบก่อน จึงจะทดสอบกติกา <code>PM_MAPPING_2291107</code> ได้ - บล็อกการปิดงาน ไม่บล็อกการเริ่ม</td></tr>
+    <tr><td class="c">2</td><td>งวดบัญชี SAP วันที่ 1 ของเดือน (ทีม SAP / การเงิน)</td><td>batch วันที่ 1 จะ post เอกสารเข้างวดใหม่ ถ้า SAP ยังไม่เปิดงวด ทุกรายจะล้มด้วย log สถานะ <code>02</code> - ต้องยืนยันว่างวดเปิดก่อนเวลาที่ตั้ง cron</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 5 -->
+<section>
+  <h2>5. ประเด็นที่ต้องให้ BA ยืนยัน</h2>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:20%">ประเด็น</th><th>รายละเอียด + ค่าที่เสนอ</th><th style="width:16%">ผลกระทบ</th></tr>
+    <tr class="r-ask"><td class="c">1</td><td>"สาเหตุที่กำหนดไว้" คือสาเหตุใด</td>
+      <td>Jira ไม่ระบุรายการ; Codebook มี <code>ETC1 = Y</code> 4 สาเหตุ (01-04) ซึ่งตีความได้ว่า "หักล้างอัตโนมัติได้"
+      แต่ 04 "รอคืนเงินลูกค้า" ขัดกับการนำไปหักหนี้ (เงินที่รอคืนลูกค้าไม่ควรถูกตัดเป็นค่างวด)<br>
+      <b>ค่าที่เสนอ:</b> ใช้ <code>ETC1 = 'Y'</code> เป็นตัวกำหนด (แก้ไขได้ที่ Codebook โดยไม่ต้องแก้โค้ด) และขอให้ BA ยืนยันว่า 04 ควรเป็น N หรือไม่</td>
+      <td><span class="tag t-start">บล็อกการเริ่ม</span> กำหนด SQL หาลูกค้า</td></tr>
+    <tr class="r-ask"><td class="c">2</td><td>เงินล่วงหน้าที่รับก่อน NHADEV-141 ขึ้นระบบ (ไม่มีสาเหตุ)</td>
+      <td>เงินล่วงหน้าทั้งหมดที่มีอยู่วันนี้ไม่มีสาเหตุ (ยังไม่มีคอลัมน์) ถ้าตีความ Jira ตามตัวอักษร เงินก้อนเก่าจะไม่ถูกหักอัตโนมัติเลย ต้องให้แคชเชียร์หักเองที่ PM2I020_4 ต่อไป<br>
+      <b>ค่าที่เสนอ:</b> ไม่หัก (ตาม Jira "เฉพาะรายการที่ระบุสาเหตุ...เท่านั้น") ถ้าต้องการหักด้วย ต้องกำหนดสาเหตุเริ่มต้นให้ของเก่า ซึ่งทำให้ลูกค้าเป้าหมายเพิ่มเป็นหลักแสนราย</td>
+      <td><span class="tag t-start">บล็อกการเริ่ม</span> กำหนดขอบเขตลูกค้า</td></tr>
+    <tr class="r-ask"><td class="c">3</td><td>ประเภทใบเสร็จ 1 หรือ 6</td>
+      <td>Jira: ประเภทใบเสร็จหน้างาน (1); ระบบเดิมทั้งหน้าจอและ batch ใช้ 6 "รับชำระล่วงหน้า" ยอดรวม 0 บาท (<code>PM2P060Action.java:887</code>, <code>PM2P04XAction.java:636-638</code>)<br>
+      <b>ค่าที่เสนอ:</b> 1 ตาม Jira ยอดรวม 0 เหมือนเดิม เลขที่ใบเสร็จ 13 หลักจากตัวออกเลขกลาง ใช้ <code>BP_CODE</code> ของโครงการ (โครงการที่ไม่มี BP_CODE ข้ามพร้อม log)
+      ผลที่ต้องรู้: ใบเสร็จประเภท 1 ที่ยอด 0 บาทจะเข้าไปในรายงาน / หน้าจอที่นับใบเสร็จหน้างาน และใบเสร็จที่ไม่ได้เบิกผ่าน <code>PM_BILL_TRAN</code> ถูกปฏิเสธที่ PM5I050 ยกเลิกใบเสร็จ (ประเด็นเดียวกับ NHADEV-141 หัวข้อ 1 ข้อ 10)</td>
+      <td><span class="tag t-ask">บล็อกการปิด</span></td></tr>
+    <tr class="r-ask"><td class="c">4</td><td>เลขที่ใบเสร็จของ batch</td>
+      <td>ระบบเดิมใช้ช่วงเฉพาะ <code>TRN99999000001</code>-<code>TRN99999999999</code> เพื่อแยกว่ามาจาก batch<br>
+      <b>ค่าที่เสนอ:</b> ใช้เลข 13 หลักชุดเดียวกับหน้ารับชำระ (NHADEV-141) แยกที่มาด้วย <code>CASHIER_ID</code> = ผู้ใช้ระบบ</td>
+      <td><span class="tag t-ask">บล็อกการปิด</span></td></tr>
+    <tr class="r-ask"><td class="c">5</td><td>เพดาน 50,000 บาท</td>
+      <td>ระบบเดิมไม่หักอัตโนมัติถ้ายอดหนี้หรือยอดเงินล่วงหน้าตั้งแต่ 50,000 บาทขึ้นไป (ให้เจ้าหน้าที่ทำเอง) Jira ไม่พูดถึง<br>
+      <b>ค่าที่เสนอ:</b> คงเพดานไว้ตามระบบเดิม และเก็บค่าเป็น config เพื่อปิดได้ภายหลัง</td>
+      <td><span class="tag t-ask">บล็อกการปิด</span></td></tr>
+    <tr class="r-ask"><td class="c">6</td><td>ลูกค้าที่มีเงินล่วงหน้าทั้ง กคช. และ คบส.</td>
+      <td>ลำดับการหัก และรวมเป็นใบเสร็จเดียวหรือไม่<br>
+      <b>ค่าที่เสนอ:</b> หัก คบส. ก่อน (ตัดได้เฉพาะบัญชีใน <code>PM_MAPPING_2291107</code>) แล้วค่อย กคช. แยกเป็นคนละใบเสร็จ เพราะหน้ารับชำระห้ามใบเสร็จที่มีเงิน คบส. ตัดหนี้บัญชีอื่น</td>
+      <td><span class="tag t-ask">บล็อกการปิด</span></td></tr>
+    <tr class="r-ask"><td class="c">7</td><td>เวลาทำงาน และวันที่รับชำระ</td>
+      <td>Jira ระบุแค่วันที่ 1 และ 15<br>
+      <b>ค่าที่เสนอ:</b> 01:00 น. (<code>0 0 1 1,15 * ?</code>) วันที่รับชำระ / วันที่ส่ง SAP = วันที่ประมวลผล - ถ้าวันนั้นเป็นวันหยุดยังทำงานตามปกติ</td>
+      <td><span class="tag t-ask">บล็อกการปิด</span></td></tr>
+    <tr class="r-ask"><td class="c">8</td><td>"เก็บใบเสร็จในระบบ โดยไม่พิมพ์ออก"</td>
+      <td>หมายถึงบันทึกข้อมูลใบเสร็จอย่างเดียว หรือต้องสร้างไฟล์ PDF สำเนาเก็บไว้ด้วย (NHADEV-141 วางแผนเก็บ PDF สำเนาใน <code>PM_BILL_FILE</code>)<br>
+      <b>ค่าที่เสนอ:</b> บันทึกข้อมูลอย่างเดียว เมื่อต้องการดูใช้ PDF ฉบับสำเนาของ PM1I040 ที่สร้างจากข้อมูลได้ทุกเวลา</td>
+      <td><span class="tag t-ask">บล็อกการปิด</span></td></tr>
+    <tr class="r-ask"><td class="c">9</td><td>ขอบเขตสัญญา / โครงการ</td>
+      <td>ระบบเดิมจำกัดเฉพาะโครงการ <code>PROJ_TYPE = '01'</code> (<code>ProcessPmClearAdvanceUtils.java:19</code>), สัญญาสถานะ A01 / A03 / A05 และรหัสสัญญาขึ้นต้น 1 / 4 (<code>pm2p040-mapper.xml:48-59</code>) รวมถึงต้องมีข้อมูลทดสอบ คบส. จาก SAP<br>
+      <b>ค่าที่เสนอ:</b> คงเงื่อนไขเดิม เพิ่มเฉพาะตัวกรองสาเหตุ</td>
+      <td><span class="tag t-ask">บล็อกการปิด</span></td></tr>
+    <tr class="r-ask"><td class="c">10</td><td>การติดตามผล / รายงาน</td>
+      <td>ผลรายลูกค้าอยู่ใน <code>PM_BILL_ADV_LOG</code> และภาพรวมอยู่ใน <code>TB_SCHEDULER_LOG</code> / <code>CL_AUTO_PROCESS_LOG</code> แต่ไม่มีหน้าจอดูผลของ batch อัตโนมัติ; PM5R020 ได้ยอดคงเหลือจาก SAP เอง<br>
+      <b>ค่าที่เสนอ:</b> ไม่สร้างหน้าจอใหม่ในใบนี้ และไม่ต้องเขียนข้อมูลเพิ่มให้ PM5R020</td>
+      <td><span class="tag t-ask">บล็อกการปิด</span></td></tr>
+  </table>
+  <div class="legend"><span class="tag t-start">บล็อกการเริ่ม</span> ต้องได้คำตอบก่อนเขียน SQL หาลูกค้า &nbsp; <span class="tag t-ask">บล็อกการปิด</span> เริ่มงานด้วยค่าที่เสนอได้ ต้องได้คำตอบก่อนปิดงาน - ไม่มีข้อใดเป็นสถานะ ติด</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section>
+  <h2>6. ข้อเสนอแนวทางดำเนินงาน</h2>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:26%">ขั้น</th><th>รายละเอียด</th><th style="width:12%">ประมาณการ</th></tr>
+    <tr><td class="c">1</td><td>ส่งคำถามข้อ 5 ประเด็นที่ 1-2 ให้ BA</td><td>ทั้ง 2 ข้อกำหนด SQL หาลูกค้า - ระหว่างรอ เริ่มขั้น 2-3 ได้เพราะไม่ขึ้นกับคำตอบ</td><td class="c">-</td></tr>
+    <tr><td class="c">2</td><td>แก้ PM2P040 ส่วนที่ใช้ร่วม</td><td>เรียงรายการตาม PM_MAPPING (ส่วนที่ migrate ไม่ครบ ได้ผลกับหน้าจอ PM2P040 / 041 / 060 ด้วย), แยก method จัดรายการต่อลูกค้า, เปิดทางให้ส่ง userId / billType / bpCode จากผู้เรียก</td><td class="c">1 วัน</td></tr>
+    <tr><td class="c">3</td><td>Quartz job + batch service + แถว <code>TB_SCHEDULER</code></td><td>ตามแบบ <code>AutoProcessCheckDebtAllJob</code> / <code>CheckDebtAllBatchServiceImpl</code> พร้อม log ต่อราย</td><td class="c">1 วัน</td></tr>
+    <tr><td class="c">4</td><td>เงินล่วงหน้า คบส. + กติกา <code>PM_MAPPING_2291107</code></td><td>แยกรายการตาม hkont, ตัดหนี้เฉพาะบัญชีที่อนุญาต, แยกใบเสร็จ</td><td class="c">1 วัน</td></tr>
+    <tr><td class="c">5</td><td>ตัวกรองสาเหตุ + SQL ลูกค้าเป้าหมาย</td><td>เขียนตามคอลัมน์ที่ NHADEV-141 ออกแบบ; รันได้เมื่อคอลัมน์ขึ้นแล้ว</td><td class="c">0.5-1 วัน</td></tr>
+    <tr><td class="c">6</td><td>ต่อตัวออกเลขที่ใบเสร็จ 13 หลัก</td><td>หลัง NHADEV-141 ส่งมอบ <code>BillNoGenerator</code> - ต้องเรียกได้ภายใน transaction ของ <code>processRow</code> และไม่พึ่งผู้ใช้ login</td><td class="c">0.5 วัน</td></tr>
+    <tr><td class="c">7</td><td>ทดสอบกับ SAP ทดสอบ</td><td>สั่งรันด้วย <code>POST api/scheduler/executeNow</code> ทีละลูกค้า; กรณี: หนี้มากกว่าเงินล่วงหน้า / เงินล่วงหน้ามากกว่าหนี้ (เหลือยอดค้าง) / มีทั้ง กคช. และ คบส. / เกิน 50,000 / SAP ปฏิเสธ</td><td class="c">1-1.5 วัน</td></tr>
+  </table>
+  <div class="warn">ลำดับการส่งมอบ: NHADEV-141 (คอลัมน์สาเหตุ + Dropdown ใน PM2I020_3 และ PM2I020_17 + ตัวออกเลข) ต้องขึ้นก่อน หรือพร้อมกับใบนี้ -
+    ถ้า NHADEV-141 เพิ่ม Dropdown สาเหตุเฉพาะ PM2I020_3 (กคช.) ตามค่าเดิมของใบนั้น เงินล่วงหน้า คบส. จะไม่มีสาเหตุและไม่ถูกหักอัตโนมัติเลย</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section>
+  <h2>7. ไฟล์ที่ใช้อ้างอิงในการวิเคราะห์</h2>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:42%">ไฟล์ / แหล่งข้อมูล</th><th>พิสูจน์อะไร</th></tr>
+    <tr><td class="c">1</td><td>Jira NHADEV-166 (description + comment)</td><td>ขอบเขต: วันที่ 1 / 15, GL 2291102 / 2291107, สาเหตุ, ลำดับ PM_Mapping, ใบเสร็จประเภท 1; ยังไม่มี comment และไม่มีไฟล์แนบ</td></tr>
+    <tr><td class="c">2</td><td><code>Spec/jira/NHADEV-166_requirement.html</code></td><td>สรุปความต้องการที่ใช้เป็นฐาน</td></tr>
+    <tr><td class="c">3</td><td><code>Spec/jira/NHADEV-141_PM2I020_dev_analysis.html</code></td><td>แผน <code>SP_GL_REASON</code>, <code>BillNoGenerator</code> / <code>CL_RUNNING</code>, คีย์ refDocNo = BILL_NO, ผลกระทบ PM5I050</td></tr>
+    <tr><td class="c">4</td><td><code>Spec/jira/NHADEV-50_PM5R020_dev_analysis.html</code></td><td>PM5R020 อ่านยอดคงค้างจาก SAP ผ่าน batch รายสัปดาห์ของตัวเอง</td></tr>
+    <tr><td class="c">5</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/pm2p040/PM2P040ServiceImpl.java</code></td><td><code>:53-155</code> จัดรายการจาก SAP (รับแค่ D), <code>:234</code> NhaUtil, <code>:249-333</code> เส้นทางเลขที่ใบเสร็จผ่าน PM_BILL_TRAN</td></tr>
+    <tr><td class="c">6</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/pm2p040/PM2P040ProcessTxnService.java</code></td><td><code>:80-141</code> processRow, <code>:149-165</code> ตัดบางส่วน, <code>:270</code> BILL_TYPE 6, <code>:665-736</code> ZAR_I_005</td></tr>
+    <tr><td class="c">7</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/pm2p040/mapper/oracle/pm2p040-mapper.xml</code></td><td><code>:14-83</code> SQL หาลูกค้า (D0042 เท่านั้น), <code>:90-113</code> queryDesc ไม่มี SORT_ID</td></tr>
+    <tr><td class="c">8</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/pm2p060/PM2P060ServiceImpl.java</code>, <code>pm/pm2p041/PM2P041ServiceImpl.java</code></td><td>หน้าจอ batch แบบสั่งเองและ PM2P041 migrate แล้ว และใช้ PM2P040 ร่วมกัน</td></tr>
+    <tr><td class="c">9</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/pm2i020/Pm2i020ServiceImpl.java</code></td><td><code>:381-396</code> กติกา PM_MAPPING_2291107, <code>:1127-1160</code> การแยกเงินล่วงหน้า กคช. / คบส.</td></tr>
+    <tr><td class="c">10</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/scheduler/</code> (QuartzJobConfiguration, SchedulerServiceImpl, jobs/AutoProcessCheckDebtAllJob)</td><td>วิธีลงทะเบียน job ผ่าน <code>TB_SCHEDULER</code>, ส่ง parameter ไม่ได้, รูปแบบ job</td></tr>
+    <tr><td class="c">11</td><td><code>../nha-backend/db/TB_SCHEDULER_JOBS.sql</code></td><td>ตัวอย่าง cron รายเดือน / หลายวัน, ไม่มีแถวของงานหักล้างเงินล่วงหน้า</td></tr>
+    <tr><td class="c">12</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/dm/batch/CheckDebtAllBatchServiceImpl.java</code>, <code>ct/batch/AutoStopDueDiBatchServiceImpl.java</code></td><td>รูปแบบ log <code>CL_AUTO_PROCESS_LOG</code> และการดัก error ต่อรายใน batch</td></tr>
+    <tr><td class="c">13</td><td><code>../nha-backend/db/existing_schema.sql</code></td><td><code>:67798</code> BILL_TYPE, <code>:68477</code> PM_BILL_ADV_LOG, <code>:74767 / 74776</code> SORT_ID / SORT_FLAG</td></tr>
+    <tr><td class="c">14</td><td><code>../nha-backend/src/main/resources/db/migration/PM_BILL_codebook.sql</code></td><td><code>:49-68</code> Codebook สาเหตุ 8 รายการ + หมายเหตุ ETC1 ที่ยังค้าง</td></tr>
+    <tr><td class="c">15</td><td>/mnt/c/workspace/SourceCode/DmEX/workspace - <code>nhaWEB/src/nha/process/auto/AutoProcessPmClearAdvance.java</code>, <code>process/utils/ProcessPmClearAdvanceUtils.java</code>, <code>pm/servlet/ClearAdvanceServlet.java</code></td><td>ระบบเดิมมีงานอัตโนมัติชุดนี้: วนทุกโครงการ PROJ_TYPE 01 แล้วเรียก PM2P060 แบบ fromProcess</td></tr>
+    <tr><td class="c">16</td><td>/mnt/c/workspace/SourceCode/DmEX/workspace - <code>nhaWEB/src/nha/pm/action/PM2P060Action.java</code>, <code>PreparePM2P060Action.java</code>, <code>PM2P04XAction.java</code></td><td><code>PM2P060Action:147-151</code> เรียงรายการผ่านตาราง, <code>:335</code> bpCode = null, <code>:887</code> BILL_TYPE 6; ช่วงเลข TRN99999; ผู้ใช้ "Auto Advance" (<code>PM2P04XAction:882</code>), เพดาน 50,000 (<code>:884</code>)</td></tr>
+    <tr><td class="c">17</td><td>/mnt/c/workspace/SourceCode/DmEX/workspace - <code>nhaWEB/WebContent/WEB-INF/struts-config-pm1.xml</code></td><td><code>:530-532</code> ค่าเริ่มต้น checkMoney = on / checkAccount = off ที่ batch ใช้; <code>:540-548</code> ลำดับ sortFlag / dueDateD / sort ของ PM2P060_Item_Table; <code>:4540-4577</code> action ของ PM2P040 / PM2P060</td></tr>
+    <tr><td class="c">18</td><td>ฐานข้อมูล NHAFE (query จริง 30/09/2026 อ่านอย่างเดียว)</td><td>ไม่มี SP_GL_REASON; Codebook 8 แถว; ลูกค้าตาม SQL เดิม 502,335 ราย; ลูกค้ามีเงินล่วงหน้าตั้งแต่ 2025 30,397 ราย; TRN99999 ใบสุดท้าย 2009; PM_BILL_ADV_LOG ล่าสุด 2013; ZAR_I_011 เฉลี่ย 52 ms; ไม่มีรายการ คบส. ใน SAP_BAPI_LOG; TB_SCHEDULER 2 แถว</td></tr>
+  </table>
+</section>
+
+</div>
+</body>
+</html>

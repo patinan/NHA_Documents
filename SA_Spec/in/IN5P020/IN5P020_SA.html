@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IN5P020 - การประมวลยกเลิกการตั้ง Due (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>การประมวลยกเลิกการตั้ง Due</h1>
+      <p class="refid">Ref ID: IN5P020 &nbsp;|&nbsp; Module: IN</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>IN5P020</td></tr>
+        <tr><td>ชื่อจอ</td><td>การประมวลยกเลิกการตั้ง Due</td></tr>
+        <tr><td>Module</td><td>IN</td></tr>
+        <tr><td>Program ID</td><td>IN5P020</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>23/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/in/IN5P020frm.jsp</code></li>
+        <li><code>nhaWEB/WebContent/nha/in/IN5P020.jsp</code></li>
+        <li><code>nhaWEB/src/nha/in/action/IN5P020Action.java</code></li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessCancelDueTaBank.java</code></li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessCancelDueUtils.java</code></li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessCancelDueWaterUtils.java</code></li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code></li>
+        <li><code>nhaWEB/src/nha/process/constants/DueConstants.java</code></li>
+        <li><code>nhaWEB/src/nha/in/action/query/utils/INQueryUtils.java</code></li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaConstants.java</code></li>
+        <li><code>nhaWEB/WebContent/WEB-INF/struts-config-in.xml</code></li>
+        <li><code>nhaWEB/WebContent/WEB-INF/xml/in_menu.xml</code></li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>IN5P020 ใช้สำหรับ <strong>ยกเลิกการตั้ง Due</strong> ของสัญญาลูกหนี้ รองรับ 2 โหมด:</p>
+      <ol>
+        <li><strong>ยกเลิก Due ปกติ (taBank = false)</strong> — ยกเลิก Due ประจำงวด/น้ำ โดยเรียก <code>ProcessCancelDueUtils.cancelDuePayment()</code> และ <code>ProcessCancelDueWaterUtils.cancelDueWater()</code></li>
+        <li><strong>ยกเลิก Due เท Bank (taBank = true)</strong> — ยกเลิก Due ที่มีการตั้ง last_due_no=999 (เท Bank ครบ) โดยเรียก <code>ProcessCancelDueTaBank.cancelDueTaBank()</code> พร้อมเชื่อม SAP</li>
+      </ol>
+      <p>จอนี้อยู่ใน flow "ยกเลิก Due" ตาม in_menu.xml ภายใต้หมวด IN (งานระบบรับชำระเงิน)</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Role</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่ระบบรับชำระ</td><td>เรียกใช้จอได้</td><td>ผ่านเมนู in_menu.xml: ชื่อ IN5P020 = "การประมวลยกเลิกการตั้ง Due"</td></tr>
+        <tr><td>ระบบ Backend</td><td>Execute ProcessCancelDue*</td><td>ต้องมีสิทธิ์เชื่อม SAP สำหรับ taBank path</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีข้อมูลโครงการใน <code>CL_PROJECT</code></li>
+        <li>ต้องมีข้อมูลบ้าน/เลขที่บ้านใน <code>CT_CONTRACT</code></li>
+        <li>สัญญาต้องมีการตั้ง Due ไว้แล้ว (<code>CT_DUE_TRN</code> มีข้อมูล)</li>
+        <li>กรณี taBank=true: สัญญาต้องมี <code>last_due_no = 999</code> และ <code>contract_type_code = '10'</code></li>
+        <li>กรณี taBank=true: ยังไม่มีการรับชำระเงินในระบบ (<code>PM_BILL</code>)</li>
+        <li>ระบบ SAP ต้องพร้อมใช้งาน (สำหรับ taBank=true)</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 Search / Input Form</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>โครงการ*</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text</td>
+          <td>10</td><td>VARCHAR2(20)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>LOV lov1</td><td>-</td><td>-</td><td>onchange=callProLov()</td>
+        </tr>
+        <tr>
+          <td>(projName)</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>readonly text</td>
+          <td>254</td><td>VARCHAR2(200)</td><td>OK</td><td>No</td>
+          <td>auto-fill จาก LOV</td><td>-</td><td>-</td><td>read-only</td>
+        </tr>
+        <tr>
+          <td>แบบบ้าน / อาคาร</td><td>modelCode</td><td>CT_CONTRACT.MODEL_ID (ref)</td><td>text</td>
+          <td>5</td><td>VARCHAR2(20)</td><td>OK</td><td>No</td>
+          <td>LOV lov2 (filter by projId)</td><td>-</td><td>-</td><td>optional; ใช้กรองบ้าน</td>
+        </tr>
+        <tr>
+          <td>(modelName)</td><td>modelName</td><td>-</td><td>readonly text</td>
+          <td>254</td><td>-</td><td>-</td><td>No</td>
+          <td>auto-fill จาก LOV</td><td>-</td><td>-</td><td>read-only</td>
+        </tr>
+        <tr>
+          <td>เลขที่บ้าน*</td><td>houseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text</td>
+          <td>10</td><td>VARCHAR2(12)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>LOV houseNoLov (filter by projId ± modelId)</td><td>-</td><td>-</td><td>onchange=checkPopupHouseNoLov()</td>
+        </tr>
+        <tr>
+          <td>ยกเลิก เท bank</td><td>taBank</td><td>-</td><td>checkbox</td>
+          <td>-</td><td>-</td><td>-</td><td>No</td>
+          <td>manual</td><td>unchecked</td><td>-</td><td>onclick=disableDocDate(); เมื่อ checked ปิด dueDate</td>
+        </tr>
+        <tr>
+          <td>วันที่ตั้ง Due*</td><td>dueDate</td><td>CT_DUE_TRN.DUE_DATE</td><td>date picker</td>
+          <td>-</td><td>VARCHAR2(8)</td><td>OK</td><td><span class="required">Yes (ถ้า taBank=false)</span></td>
+          <td>date picker</td><td>-</td><td>yyyyMMdd ↔ dd/MM/yyyy (พ.ศ.)</td><td>disabled เมื่อ taBank=true</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 Hidden Fields</h3>
+      <table>
+        <tr><th>Field</th><th>ประเภท</th><th>วัตถุประสงค์</th></tr>
+        <tr><td>projId</td><td>String</td><td>Internal ID ของโครงการ (FK → CL_PROJECT.PROJ_ID)</td></tr>
+        <tr><td>modelId</td><td>String</td><td>Internal ID ของแบบบ้าน</td></tr>
+        <tr><td>contractId</td><td>String</td><td>รหัสสัญญา (ไม่ได้ใช้ใน form หลัก; ส่งผ่าน LOV)</td></tr>
+        <tr><td>programID</td><td>String (value="IN5P020")</td><td>Program identifier สำหรับ audit log</td></tr>
+      </table>
+
+      <h3>4.3 Table Columns (contractTypeTable — struts-config)</h3>
+      <table>
+        <tr><th>Index</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>รหัส</td><td>contractTypeCode</td><td>CT_CONTRACT.CONTRACT_TYPE_CODE / CT_CONTRACT_TYPE.CONTRACT_TYPE_CODE</td><td>align center</td></tr>
+        <tr><td>1</td><td>ชื่อลูกค้า</td><td>customerName</td><td>CT_CONTRACT.CUST_FIRST_NAME1 || ' ' || CUST_LAST_NAME1</td><td>align left</td></tr>
+        <tr><td>2</td><td>ประเภทลูกหนี้</td><td>contractType</td><td>CT_CONTRACT_TYPE.CONTRACT_TYPE</td><td>align center</td></tr>
+        <tr><td>3</td><td>สถานะสัญญา</td><td>ctStatusName</td><td>CT_CONTRACT_STATUS.CT_STATUS_NAME</td><td>align center</td></tr>
+        <tr><td>4</td><td>รอบ Due</td><td>lastDueNo</td><td>CT_CONTRACT.LAST_DUE_NO</td><td>align center</td></tr>
+        <tr><td>5</td><td>วันที่ Due</td><td>lastDueDate</td><td>CT_CONTRACT.LAST_DUE_DATE</td><td>align center; yyyyMMdd → dd/MM/yyyy</td></tr>
+        <tr><td>6</td><td>สถานะ NAR</td><td>nplFlag</td><td>CT_CONTRACT.NPL_FLAG</td><td>align center</td></tr>
+        <tr><td>7</td><td>วันที่ตั้ง NAR</td><td>nplDate</td><td>CT_CONTRACT.NPL_DATE</td><td>align center; yyyyMMdd → dd/MM/yyyy</td></tr>
+      </table>
+      <p class="note">editMode=manual, pageSize=6; ไม่มีปุ่ม Add/Edit/Remove ใน table; disableClickRow=true; checkbox selection เปิดใช้งาน</p>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>Water Contract Types</strong> — ประเภทสัญญาน้ำที่ต้องแยก process: <code>'27', '56', '61', '74', '91'</code> (NhaConstants.WATER_CONTRACT_TYPES จาก nhaEJB). สัญญาน้ำใช้ <code>ProcessCancelDueWaterUtils.cancelDueWater()</code> แยกออกจากสัญญาปกติ</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>Default Selection — All Rows</strong> — ถ้าผู้ใช้ไม่ติ๊ก checkbox ใดๆ ใน contractTypeTable ระบบจะใช้ <code>table.getRows()</code> (ทุก row) แทน checked rows (IN5P020Action.java Connect() บรรทัด typeList = table.getCheckedObjects(); if(typeList.isEmpty()){ typeList = table.getRows(); })</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>UI Control — taBank Toggle</strong> — เมื่อติ๊ก "ยกเลิก เท bank" (taBank=true): <code>disableDocDate()</code> จะ disable <code>webuidueDate</code> และ <code>webuidueDateButton</code> และ uncheck dueWater checkbox. เมื่อ taBank=false: re-enable dueDate. ฟังก์ชัน <code>disableDocDate()</code> ถูกเรียกอัตโนมัติตอน page load ด้วย (จาก script ท้าย JSP)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>ลำดับ Process (taBank = false)</strong> — Loop typeList จาก index สุดท้าย → หน้า: แยกสัญญาน้ำออก (waterList + remove จาก typeList) → process waterList ด้วย cancelDueWater → process typeList ที่เหลือด้วย cancelDuePayment (IN5P020Action.java Connect())</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>Check Payment Before Cancel (taBank=true)</strong> — ProcessCancelDueTaBank.cancelDueTaBank() ตรวจสอบก่อนว่ามีการรับชำระเงินแล้วหรือไม่ โดย JOIN ct_contract + ct_due_trn + pm_bill + pm_bill_doc WHERE last_due_no=999 AND contract_type_code='10' AND pm_bill.status NOT IN ('20','21','22','23','24'). ถ้าพบ → throw Exception พร้อมข้อความ: <code>"บ้านเลขที่ :X มีการรับชำระเงินแล้ว ดังนี้ \nลูกค้า :X เลขที่ใบเสร็จ :X วันที่ :X จำนวนเงิน :X บาท"</code></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>Contract Selection Criteria (taBank=true)</strong> — ProcessCancelDueTaBank ค้นหา ct_contract WHERE <code>last_due_no = '999'</code> AND <code>contract_type_code = '10'</code> กรอง projId, modelId, houseNoStd, contractId (dynamic). ถ้าไม่พบ → throw Exception: <code>"ไม่สามารถยกเลิก รายการได้ เนื่องจากบ้านเลขที่ [X] ยังไม่มีการตั้ง Due เท Bank"</code></p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>FI Doc Query (taBank=true)</strong> — queryFiDocCtDueTrn: SELECT ct_due_trn WHERE <code>acc_code &lt;&gt; 'D0011'</code> AND <code>delete_flag</code> IS NULL/&lt;&gt;'Y' AND (<code>due_no = 999</code> OR (<code>doc_type = 'DI'</code> AND <code>due_date &gt;= lastDueDate</code>)) ORDER BY due_no DESC. ถ้าว่าง → throw Exception: <code>"ค้นไม่พบ รายการ Due เท Bank"</code></p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>SAP FI Cancellation</strong> — <code>ProcessCancelDueUtils.cancelDueSAP()</code> เรียก SAP FI ยกเลิก fi_doc ทุกรายการใน cancelList รายการที่สำเร็จเก็บไว้ใน cancelPassList เพื่อ rollback กลับได้ถ้าเกิดข้อผิดพลาด</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>DB Operations per Due Record (taBank=true)</strong> — ต่อ record ใน cancelList: (1) INSERT ct_cancel_doc (ProcessUtils.SQL_PROCESS_INSERT_CT_CANCEL_DOC) (2) UPDATE ct_due_trn SET delete_flag='Y' (SQL_PROCESS_UPDATE_DELETE_FLAG_CT_DUE_TRN)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>Deep-dive: ProcessCancelDueTaBank Post-Cancel Steps</strong> — หลังจัดการ FI+Due records แล้ว:
+        <ol>
+          <li><code>cancelBlockStock()</code> → เรียก <code>BAPI_GOODSMVT_CANCEL</code> ยกเลิกการตัด Stock</li>
+          <li><code>upDateDataCustomer()</code> → เรียก <code>BAPI_ZAR_I_003</code> update สถานะลูกค้า: D=D04 (สัญญาติดค้ำประกัน), E="" (ยังไม่รับมอบ)</li>
+          <li><code>updateCTContract()</code> → UPDATE ct_contract SET <code>cust_status_code='D04'</code>, <code>last_due_no=totalTerm</code>, <code>last_due_date=queryLastDueDate</code>, mat_doc='', mat_year='', posting_date='' WHERE contract_id=?</li>
+          <li><code>updateCLStockItem()</code> → UPDATE cl_stock_item SET <code>stock_status='1'</code> WHERE cl_material_no=?</li>
+          <li>con.commit()</li>
+        </ol>
+        ถ้าผ่านขั้น cancelBlockStock แล้วเกิด error: ระบบเรียก <code>reverseStock()</code> → <code>BAPI_YMM_I_011</code> กลับค่า stock และ cancelDueNotPass() ย้อนรายการ SAP FI ที่ผ่านแล้ว
+      </p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>Error Handling &amp; Rollback</strong> — ทุก path มี try/catch: rollback DB, บันทึก CT_DUE_LOG (DueConstants.SQL_INSERT_INTO_CT_DUE_LOG), ถ้า clearStock=true → reverseStock (BAPI_YMM_I_011), ถ้า cancelPassList ไม่ว่าง → cancelDueNotPass. ผล error/success แต่ละ contract append ลง message StringBuffer และแสดงผ่าน handleException()</p>
+
+      <p><span class="tag tag-br">BR-12</span> <strong>เช่าซื้อเอื้ออาทร Guard (taBank=true)</strong> — ProcessCancelDueTaBank ตรวจ <code>contractNo.substring(6,8)</code>: ถ้า == '05' หรือ '06' → throw NoContractException: <code>"สัญญาเช่าซื้อเอื้ออาทร ใช้ยกเลิกชำระเงินสดครบ(CT3I119S) ถ้าเทแบงค์ผ่าน IN4P010 กรุณาติดต่อ ทน."</code></td></p>
+
+      <p><span class="tag tag-br">BR-13</span> <strong>Per-Contract Result Message</strong> — แต่ละ contract ใน loop append ผล (สำเร็จ/ไม่สำเร็จ) เข้า message StringBuilder พร้อมชื่อลูกค้า + สถานะสัญญา + ข้อผิดพลาด (ถ้ามี) จากนั้น handleException() แสดง popup รวมทั้งหมด</p>
+
+      <p><span class="tag tag-br">BR-14</span> <strong>LOV Reload Table</strong> — <code>clickLOVButtonOk('houseNoLov')</code> → <code>submitForm('query')</code> → <code>fwQuery()</code> โหลด contractTypeTable ใหม่ ถ้ามี 1 สัญญา ระบบ auto-check row แรก (table.setCheckedRows)</p>
+
+      <p><span class="tag tag-br">BR-15</span> <strong>queryLastDueDate Logic</strong> — ProcessCancelDueTaBank: SELECT ct_due_trn WHERE <code>acc_code='D0011'</code> AND delete_flag OK AND <code>due_no = totalTerm</code>. ถ้าไม่พบ → ใช้ <code>ProcessCancelDueUtils.calculateLastDueDate(lastDueDate, 1)</code> คำนวณย้อนหลัง 1 งวด</p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>projCode</td>
+          <td>projCode == "" &amp;&amp; projId == ""</td>
+          <td><code>กรุณาใส่ข้อมูลโครงการก่อน</code></td>
+          <td>dodue() JS; callProLov() (เมื่อกด LOV แต่ projCode ว่าง จะ clear fields)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>projCode (for LOV model)</td>
+          <td>projCode == "" เมื่อเปิด LOV แบบบ้าน</td>
+          <td><code>กรุณาใส่ข้อมูลโครงการก่อน</code></td>
+          <td>checkCallLovModel() JS</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>projId (for LOV house)</td>
+          <td>projId == "" (removeSpace) เมื่อเปิด LOV เลขที่บ้าน</td>
+          <td><code>กรุณาระบุข้อมูลโครงการ</code></td>
+          <td>checkPopupHouseNoLov() JS</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>houseNoStd</td>
+          <td>houseNoStd == ""</td>
+          <td><code>กรุณาใส่ข้อมูลบ้านเลขที่ก่อน</code></td>
+          <td>dodue() JS</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td>
+          <td>dueDate</td>
+          <td>webuidueDate.value == "" &amp;&amp; taBank.checked == false</td>
+          <td><code>กรุณาใส่วันที่ตั้ง Due ก่อน</code></td>
+          <td>dodue() JS</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-06</span></td>
+          <td>taBank (server)</td>
+          <td>taBank=true + มีการชำระเงินใน PM_BILL แล้ว</td>
+          <td><code>บ้านเลขที่ :[X] มีการรับชำระเงินแล้ว ดังนี้ \nลูกค้า :[X] เลขที่ใบเสร็จ :[X] วันที่ :[X] จำนวนเงิน :[X] บาท</code></td>
+          <td>Server — ProcessCancelDueTaBank.cancelDueTaBank()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-07</span></td>
+          <td>contract (server)</td>
+          <td>taBank=true + ไม่พบสัญญา (last_due_no&lt;&gt;999 หรือ type&lt;&gt;'10')</td>
+          <td><code>ไม่สามารถยกเลิก รายการได้ เนื่องจากบ้านเลขที่ [X] ยังไม่มีการตั้ง Due เท Bank</code></td>
+          <td>Server — ProcessCancelDueTaBank</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-08</span></td>
+          <td>fi_doc (server)</td>
+          <td>taBank=true + ไม่พบ Due TRN ที่จะยกเลิก</td>
+          <td><code>ค้นไม่พบ รายการ Due เท Bank</code></td>
+          <td>Server — ProcessCancelDueTaBank.queryFiDocCtDueTrn()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-09</span></td>
+          <td>contractNo (server)</td>
+          <td>taBank=true + contractNo.substring(6,8) in {'05','06'} (เอื้ออาทร)</td>
+          <td><code>สัญญาเช่าซื้อเอื้ออาทร ใช้ยกเลิกชำระเงินสดครบ(CT3I119S) ถ้าเทแบงค์ผ่าน IN4P010 กรุณาติดต่อ ทน.</code></td>
+          <td>Server — ProcessCancelDueTaBank (NoContractException)</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักของ IN5P020 มี 2 เส้นทาง ตาม <em>taBank</em> checkbox:</p>
+      <h3>7.1 ยกเลิก Due ปกติ (taBank = false)</h3>
+      <ol>
+        <li>ผู้ใช้กรอกโครงการ (LOV) → เลขที่บ้าน (LOV)</li>
+        <li>ระบบ fwQuery() โหลด contractTypeTable จาก INQueryUtils.queryContractTypeCode()</li>
+        <li>ผู้ใช้เลือก checkbox (ถ้าไม่เลือก = ทั้งหมด BR-02) + ระบุ dueDate + กด "ยกเลิกการตั้ง Due"</li>
+        <li>JS validate VR-01..05</li>
+        <li>submitForm('connect') → Connect()</li>
+        <li>แยกสัญญาน้ำ (BR-01/BR-04) → cancelDueWater ต่อ water contract</li>
+        <li>cancelDuePayment ต่อ regular contract (เรียก SAP FI cancelDueSAP)</li>
+        <li>DELETE in_payment_trans, ct_history_due, ct_history_calc_int, ct_interest_per_term</li>
+        <li>แสดงผลต่อสัญญา (BR-13)</li>
+      </ol>
+      <h3>7.2 ยกเลิก Due เท Bank (taBank = true)</h3>
+      <ol>
+        <li>ผู้ใช้ติ๊ก "ยกเลิก เท bank" → dueDate disabled</li>
+        <li>กด "ยกเลิกการตั้ง Due" → JS validate (VR-01, VR-04 เท่านั้น)</li>
+        <li>Connect() → loop typeList → ProcessCancelDueTaBank.cancelDueTaBank()</li>
+        <li>ตรวจสอบการชำระเงิน (VR-06) → ดึง contract (VR-07) → ดึง fi_doc (VR-08)</li>
+        <li>cancelDueSAP → INSERT ct_cancel_doc + UPDATE ct_due_trn</li>
+        <li>cancelBlockStock (BAPI_GOODSMVT_CANCEL) → updateCTContract → updateCLStockItem</li>
+        <li>upDateDataCustomer (BAPI_ZAR_I_003) → commit</li>
+        <li>แสดงผลต่อสัญญา (BR-13)</li>
+      </ol>
+      <p>ดูแผนภาพ Section 8 สำหรับ flow, validation decision tree, และ sequence</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="620" height="1040" viewBox="0 0 620 1040"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M140,70 L140,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M140,165 L140,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M140,260 L140,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M140,355 L140,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M140,450 L140,495" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M250,530 L330,530" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="270" y="518" width="52" height="16" fill="white"/>
+          <text x="296" y="530" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่ผ่าน</text>
+          <path d="M140,565 L140,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="115" y="577" width="50" height="16" fill="white"/>
+          <text x="140" y="585" text-anchor="middle" dominant-baseline="central" font-size="11">ผ่าน</text>
+          <path d="M140,690 L140,750" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="115" y="703" width="38" height="16" fill="white"/>
+          <text x="134" y="711" text-anchor="middle" dominant-baseline="central" font-size="11">Yes</text>
+          <path d="M250,655 L360,655 L360,750" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="265" y="645" width="28" height="16" fill="white"/>
+          <text x="279" y="653" text-anchor="middle" dominant-baseline="central" font-size="11">No</text>
+          <path d="M140,810 L140,870" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M460,810 L460,850 L140,850 L140,870" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M140,920 L140,965" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="40" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="140" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+          <rect x="40" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="140" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกโครงการ / เลขที่บ้าน</text>
+          <polygon points="40,260 240,260 230,210 50,210" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="140" y="235" text-anchor="middle" dominant-baseline="central" font-size="12">ระบบโหลดรายการสัญญา</text>
+          <rect x="40" y="305" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="140" y="322" text-anchor="middle" dominant-baseline="central" font-size="11">เลือก row ที่ต้องการยกเลิก</text>
+          <text x="140" y="340" text-anchor="middle" dominant-baseline="central" font-size="11">(ถ้าไม่เลือก = ทั้งหมด BR-02)</text>
+          <rect x="40" y="400" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="140" y="425" text-anchor="middle" dominant-baseline="central" font-size="12">กด "ยกเลิกการตั้ง Due"</text>
+          <polygon points="140,495 250,530 140,565 30,530" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="140" y="530" text-anchor="middle" dominant-baseline="central" font-size="12">ผ่าน VR-01..05?</text>
+          <rect x="330" y="507" width="200" height="46" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="430" y="525" text-anchor="middle" dominant-baseline="central" font-size="11">แสดง error message</text>
+          <text x="430" y="542" text-anchor="middle" dominant-baseline="central" font-size="10">(กลับแก้ไขข้อมูล)</text>
+          <polygon points="140,620 250,655 140,690 30,655" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="140" y="655" text-anchor="middle" dominant-baseline="central" font-size="12">taBank = true?</text>
+          <rect x="40" y="750" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="140" y="770" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessCancelDueTaBank</text>
+          <text x="140" y="787" text-anchor="middle" dominant-baseline="central" font-size="11">(SAP+DB) BR-05..BR-10</text>
+          <rect x="360" y="750" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="460" y="770" text-anchor="middle" dominant-baseline="central" font-size="11">แยกสัญญาน้ำ (BR-01)</text>
+          <text x="460" y="787" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessCancelDue* BR-04</text>
+          <polygon points="40,920 240,920 230,870 50,870" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="140" y="895" text-anchor="middle" dominant-baseline="central" font-size="11">แสดงผลการยกเลิก BR-13</text>
+          <rect x="40" y="965" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="140" y="990" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="620" height="820" viewBox="0 0 620 820"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowVD" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+            </marker>
+          </defs>
+          <path d="M140,70 L140,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M250,150 L330,150" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="262" y="139" width="56" height="16" fill="white"/>
+          <text x="290" y="147" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#b85450">Yes/ว่าง</text>
+          <path d="M140,185 L140,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="112" y="196" width="56" height="16" fill="white"/>
+          <text x="140" y="204" text-anchor="middle" dominant-baseline="central" font-size="10">No/OK</text>
+          <path d="M250,275 L330,275" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="262" y="264" width="56" height="16" fill="white"/>
+          <text x="290" y="272" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#b85450">Yes/ว่าง</text>
+          <path d="M140,310 L140,365" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="112" y="320" width="56" height="16" fill="white"/>
+          <text x="140" y="328" text-anchor="middle" dominant-baseline="central" font-size="10">No/OK</text>
+          <path d="M260,405 L330,405" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="272" y="393" width="46" height="16" fill="white"/>
+          <text x="295" y="401" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#b85450">Yes</text>
+          <path d="M140,445 L140,500" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="112" y="455" width="56" height="16" fill="white"/>
+          <text x="140" y="463" text-anchor="middle" dominant-baseline="central" font-size="10">No/OK</text>
+          <path d="M250,535 L330,535" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="262" y="523" width="56" height="16" fill="white"/>
+          <text x="290" y="531" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#b85450">Yes</text>
+          <path d="M140,570 L140,630" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="112" y="582" width="56" height="16" fill="white"/>
+          <text x="140" y="590" text-anchor="middle" dominant-baseline="central" font-size="10">No/OK</text>
+          <path d="M250,665 L330,665" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="262" y="653" width="56" height="16" fill="white"/>
+          <text x="290" y="661" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#b85450">Yes</text>
+          <path d="M140,700 L140,760" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <rect x="112" y="712" width="56" height="16" fill="white"/>
+          <text x="140" y="720" text-anchor="middle" dominant-baseline="central" font-size="10">No/OK</text>
+          <rect x="40" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="140" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">กด ยกเลิกการตั้ง Due</text>
+          <polygon points="140,115 250,150 140,185 30,150" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="140" y="150" text-anchor="middle" dominant-baseline="central" font-size="11">projCode ว่าง? (VR-01)</text>
+          <rect x="330" y="127" width="230" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="445" y="150" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาใส่ข้อมูลโครงการก่อน</text>
+          <polygon points="140,240 250,275 140,310 30,275" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="140" y="275" text-anchor="middle" dominant-baseline="central" font-size="11">houseNoStd ว่าง? (VR-04)</text>
+          <rect x="330" y="252" width="230" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="445" y="275" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาใส่ข้อมูลบ้านเลขที่ก่อน</text>
+          <polygon points="140,365 260,405 140,445 20,405" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="140" y="398" text-anchor="middle" dominant-baseline="central" font-size="10">taBank=false AND</text>
+          <text x="140" y="412" text-anchor="middle" dominant-baseline="central" font-size="10">dueDate ว่าง? (VR-05)</text>
+          <rect x="330" y="380" width="230" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="445" y="403" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาใส่วันที่ตั้ง Due ก่อน</text>
+          <polygon points="140,500 250,535 140,570 30,535" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="140" y="535" text-anchor="middle" dominant-baseline="central" font-size="11">สัญญาเอื้ออาทร? (BR-12)</text>
+          <rect x="330" y="507" width="230" height="56" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="445" y="527" text-anchor="middle" dominant-baseline="central" font-size="9">NoContractException:</text>
+          <text x="445" y="542" text-anchor="middle" dominant-baseline="central" font-size="9">สัญญาเช่าซื้อเอื้ออาทร ใช้ CT3I119S</text>
+          <polygon points="140,630 250,665 140,700 30,665" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="140" y="665" text-anchor="middle" dominant-baseline="central" font-size="10">มีการชำระเงินแล้ว? (BR-05)</text>
+          <rect x="330" y="642" width="230" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="445" y="660" text-anchor="middle" dominant-baseline="central" font-size="9">มีการรับชำระเงินแล้ว ดังนี้ ...</text>
+          <text x="445" y="675" text-anchor="middle" dominant-baseline="central" font-size="9">เลขที่ใบเสร็จ : ... จำนวนเงิน ...</text>
+          <rect x="40" y="760" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="140" y="785" text-anchor="middle" dominant-baseline="central" font-size="12">ดำเนินการยกเลิก Due</text>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="860" height="760" viewBox="0 0 860 760"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSD" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+            </marker>
+          </defs>
+          <rect x="20" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="90" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+          <rect x="220" y="20" width="150" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="295" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ (Frontend)</text>
+          <rect x="440" y="20" width="150" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="515" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">Backend / Action</text>
+          <rect x="660" y="20" width="150" height="50" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="735" y="37" text-anchor="middle" dominant-baseline="central" font-size="12">DB (Oracle)</text>
+          <text x="735" y="55" text-anchor="middle" dominant-baseline="central" font-size="10">+ SAP</text>
+          <line x1="90" y1="70" x2="90" y2="750" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="295" y1="70" x2="295" y2="750" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="515" y1="70" x2="515" y2="750" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="735" y1="70" x2="735" y2="750" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+          <path d="M90,120 L295,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="192" y="113" text-anchor="middle" font-size="11">1. กรอกโครงการ / เรียก LOV</text>
+          <path d="M295,150 L90,150" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSD)"/>
+          <text x="192" y="143" text-anchor="middle" font-size="10">2. แสดงชื่อโครงการ (projId)</text>
+          <path d="M90,185 L295,185" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="192" y="178" text-anchor="middle" font-size="11">3. เลือก LOV เลขที่บ้าน</text>
+          <path d="M295,215 L515,215" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="405" y="208" text-anchor="middle" font-size="10">4. fwQuery (clickLOVButtonOk)</text>
+          <path d="M515,245 L735,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="625" y="238" text-anchor="middle" font-size="10">5. SELECT ct_contract, ct_contract_type</text>
+          <path d="M735,275 L515,275" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSD)"/>
+          <text x="625" y="268" text-anchor="middle" font-size="10">6. List&lt;ContractTypeBean&gt;</text>
+          <path d="M515,305 L295,305" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSD)"/>
+          <text x="405" y="298" text-anchor="middle" font-size="10">7. แสดง contractTypeTable</text>
+          <path d="M90,345 L295,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="192" y="332" text-anchor="middle" font-size="10">8. เลือก checkbox / taBank</text>
+          <text x="192" y="347" text-anchor="middle" font-size="10">กด ยกเลิกการตั้ง Due</text>
+          <rect x="245" y="370" width="100" height="30" fill="#ffe6cc" stroke="#d79b00" stroke-width="1"/>
+          <text x="295" y="385" text-anchor="middle" dominant-baseline="central" font-size="10">9. JS Validate VR-01..05</text>
+          <path d="M295,415 L515,415" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="405" y="408" text-anchor="middle" font-size="10">10. Connect() action</text>
+          <path d="M515,445 L735,445" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="625" y="438" text-anchor="middle" font-size="10">11. SELECT (due trn / contract data)</text>
+          <path d="M515,480 L735,480" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="625" y="473" text-anchor="middle" font-size="10">12. SAP: cancelDueSAP / BAPI_ZAR/YMM</text>
+          <path d="M515,515 L735,515" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="625" y="508" text-anchor="middle" font-size="10">13. INSERT ct_cancel_doc</text>
+          <text x="625" y="522" text-anchor="middle" font-size="10">UPDATE ct_due_trn (delete_flag='Y')</text>
+          <path d="M515,555 L735,555" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <text x="625" y="548" text-anchor="middle" font-size="10">14. UPDATE ct_contract (status D04)</text>
+          <text x="625" y="562" text-anchor="middle" font-size="10">DELETE ct_history_due, in_payment_trans</text>
+          <path d="M735,590 L515,590" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSD)"/>
+          <text x="625" y="583" text-anchor="middle" font-size="10">15. commit OK</text>
+          <path d="M515,625 L295,625" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSD)"/>
+          <text x="405" y="618" text-anchor="middle" font-size="10">16. handleException → result message</text>
+          <path d="M295,660 L90,660" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSD)"/>
+          <text x="192" y="653" text-anchor="middle" font-size="11">17. แสดงผลการยกเลิก Due</text>
+          <rect x="10" y="690" width="840" height="45" rx="4" fill="#e8f4fb" stroke="#6c8ebf" stroke-width="1"/>
+          <text x="420" y="708" text-anchor="middle" font-size="10" fill="#1f3a5f">SAP Integration (step 12): BAPI_ZAR_I_003 (update customer status), BAPI_YMM_I_011 (reverse stock),</text>
+          <text x="420" y="723" text-anchor="middle" font-size="10" fill="#1f3a5f">BAPI_GOODSMVT_CANCEL (cancel stock movement) — เฉพาะ taBank=true path (BR-10)</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ยกเลิก Due ปกติ (non-water) สำเร็จ</td>
+          <td>มีสัญญาที่ตั้ง Due ไว้แล้ว; SAP พร้อม</td>
+          <td>1. เลือกโครงการ → เลขที่บ้าน<br>2. ติ๊ก checkbox สัญญา<br>3. ระบุ dueDate<br>4. กด ยกเลิกการตั้ง Due</td>
+          <td>แสดง "ยกเลิก Due ประจำงวดเสร็จเรียบร้อย ลูกค้า [X]" DELETE in_payment_trans + ct_history_due สำเร็จ</td>
+          <td>Positive</td>
+          <td>BR-02, BR-04, BR-13</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ยกเลิก Due เท Bank สำเร็จ</td>
+          <td>สัญญา last_due_no=999, type='10'; ไม่มีการชำระ; SAP พร้อม</td>
+          <td>1. เลือกโครงการ → เลขที่บ้าน<br>2. ติ๊ก "ยกเลิก เท bank"<br>3. กด ยกเลิกการตั้ง Due</td>
+          <td>แสดง "ยกเลิก Due เท Bank เสร็จเรียบร้อย ลูกค้า [X]"; ct_contract.cust_status_code='D04'</td>
+          <td>Positive</td>
+          <td>BR-03, BR-05..BR-10, BR-13</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ยกเลิก Due น้ำ + Due ปกติ พร้อมกัน</td>
+          <td>มีสัญญาน้ำ (type '27') และสัญญาปกติในบ้านเดียวกัน</td>
+          <td>1. เลือกโครงการ → เลขที่บ้าน<br>2. เลือกทั้ง 2 สัญญา<br>3. ระบุ dueDate → กด ยกเลิก</td>
+          <td>น้ำใช้ cancelDueWater; ปกติใช้ cancelDuePayment; ทั้งคู่สำเร็จ</td>
+          <td>Positive</td>
+          <td>BR-01, BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>ไม่เลือก checkbox → ยกเลิกทุกสัญญา</td>
+          <td>มีหลายสัญญาในบ้าน</td>
+          <td>1. เลือกบ้าน → ไม่ติ๊ก checkbox ใด<br>2. ระบุ dueDate → กด ยกเลิก</td>
+          <td>ระบบใช้ table.getRows() → ยกเลิกทุกสัญญา</td>
+          <td>Positive</td>
+          <td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>VR-01: ไม่กรอกโครงการ</td>
+          <td>-</td>
+          <td>กด ยกเลิกการตั้ง Due โดยไม่กรอกโครงการ</td>
+          <td>alert: "กรุณาใส่ข้อมูลโครงการก่อน"</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>VR-04: ไม่กรอกเลขที่บ้าน</td>
+          <td>กรอกโครงการแล้ว</td>
+          <td>กด ยกเลิกการตั้ง Due โดยไม่กรอกเลขที่บ้าน</td>
+          <td>alert: "กรุณาใส่ข้อมูลบ้านเลขที่ก่อน"</td>
+          <td>Negative</td>
+          <td>VR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>VR-05: ไม่ระบุ dueDate (taBank=false)</td>
+          <td>กรอกโครงการ+บ้านแล้ว; taBank=false</td>
+          <td>ไม่ระบุ dueDate → กด ยกเลิก</td>
+          <td>alert: "กรุณาใส่วันที่ตั้ง Due ก่อน"</td>
+          <td>Negative</td>
+          <td>VR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>VR-06: มีการชำระเงินแล้ว (taBank=true)</td>
+          <td>สัญญา last_due_no=999; มีใบเสร็จใน PM_BILL</td>
+          <td>ติ๊ก taBank → กด ยกเลิก</td>
+          <td>แสดง "บ้านเลขที่ :X มีการรับชำระเงินแล้ว ดังนี้ ..."</td>
+          <td>Negative</td>
+          <td>VR-06, BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>VR-09: สัญญาเอื้ออาทร (taBank=true)</td>
+          <td>contractNo position 6-8 = '05' หรือ '06'</td>
+          <td>ติ๊ก taBank → กด ยกเลิก</td>
+          <td>แสดง "สัญญาเช่าซื้อเอื้ออาทร ใช้ยกเลิกชำระเงินสดครบ(CT3I119S)..."</td>
+          <td>Negative</td>
+          <td>VR-09, BR-12</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>VR-02: เปิด LOV แบบบ้านโดยไม่กรอกโครงการ</td>
+          <td>-</td>
+          <td>คลิกปุ่ม LOV แบบบ้านโดยไม่กรอกโครงการ</td>
+          <td>alert: "กรุณาใส่ข้อมูลโครงการก่อน"</td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>UI: taBank disable dueDate</td>
+          <td>-</td>
+          <td>ติ๊ก "ยกเลิก เท bank"</td>
+          <td>dueDate field และปุ่มถูก disabled; dueWater unchecked</td>
+          <td>Positive</td>
+          <td>BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>SAP error rollback</td>
+          <td>SAP ไม่พร้อม (simulate exception)</td>
+          <td>กด ยกเลิก Due เท Bank เมื่อ SAP down</td>
+          <td>DB rollback; บันทึก CT_DUE_LOG; แสดง error message ต่อสัญญา</td>
+          <td>Negative</td>
+          <td>BR-08, BR-11</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>SAP dependency (taBank=true path)</strong> — ระบบ taBank ต้องเชื่อม SAP ได้ (BAPI_GOODSMVT_CANCEL, BAPI_ZAR_I_003, BAPI_YMM_I_011). ต้องยืนยันว่า SAP configuration พร้อมในทุก environment (dev/uat/prod) ก่อน go-live</li>
+          <li><strong>CT_CONTRACT_STATUS ใน schema</strong> — CT_CONTRACT_STATUS มีใน existing_schema.sql แต่ไม่ได้ join ตรงๆ ใน queryContractTypeCode — ดึงผ่าน ct_status_code. ยืนยันว่า ct_status_name field ใช้ได้</li>
+          <li><strong>ไม่มี Undo UI</strong> — เมื่อยกเลิก Due แล้วไม่มีปุ่มย้อนกลับใน IN5P020 เอง ต้องตั้ง Due ใหม่ผ่านเมนูตั้ง Due (IN2P010/IN4P0xx)</li>
+          <li><strong>dueWater checkbox</strong> — JSP มี reference ถึง <code>dueWater</code> checkbox ใน checkDueWater() function แต่ไม่พบ field นี้ใน struts-config หรือใน fwQuery — ต้องยืนยันว่าจะมีใน UI หรือไม่</li>
+          <li><strong>cancelDueSAP integration (non-taBank path)</strong> — ProcessCancelDueUtils.cancelDueSAP() ถูกเรียกใน cancelDuePayment ด้วย ต้องยืนยัน SAP FI configuration สำหรับ Due ปกติด้วย</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0 Document Info</td><td>in_menu.xml, struts-config-in.xml</td><td>ชื่อจอ + programID</td></tr>
+        <tr><td>1 Purpose</td><td>IN5P020Action.java, in_menu.xml</td><td>บทบาทของจอ</td></tr>
+        <tr><td>2 Actors</td><td>in_menu.xml</td><td>เมนู + link</td></tr>
+        <tr><td>3 Pre-conditions</td><td>IN5P020Action.java Connect()</td><td>เงื่อนไข input + DB check</td></tr>
+        <tr><td>4 Field Spec</td><td>IN5P020frm.jsp, struts-config-in.xml (IN5P020Form)</td><td>fields + table columns</td></tr>
+        <tr><td>5 Business Rules</td><td>IN5P020Action.java, ProcessCancelDueTaBank.java, ProcessCancelDueUtils.java, NhaConstants.java</td><td>ทุก BR</td></tr>
+        <tr><td>6 Validation</td><td>IN5P020frm.jsp (dodue, checkCallLovModel, checkPopupHouseNoLov), ProcessCancelDueTaBank.java</td><td>JS + server VR</td></tr>
+        <tr><td>7 Process Flow</td><td>IN5P020Action.java Connect()</td><td>flow steps</td></tr>
+        <tr><td>9 Test Scenarios</td><td>Derived from Sec 5 + Sec 6</td><td>-</td></tr>
+        <tr><td>Appendix A SQL</td><td>INQueryUtils.java, ProcessCancelDueTaBank.java, ProcessCancelDueUtils.java, ProcessUtils.java, DueConstants.java</td><td>SQL verbatim</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดมาจาก <code>INQueryUtils.java</code>, <code>ProcessCancelDueTaBank.java</code>, <code>ProcessCancelDueUtils.java</code>, <code>ProcessUtils.java</code>, <code>DueConstants.java</code> ระบบเดิม (reference project) — ระบบใหม่ยังไม่มี SQL; ใช้เป็น reference สำหรับ MyBatis mapper</p>
+
+      <h3>A.1 INQueryUtils.queryContractTypeCode — SELECT (โหลด contractTypeTable)</h3>
+      <pre>SELECT DISTINCT decode(a.ct_status_code,'A01',1,'A03',2,'A05',3, 9) aa,
+       a.contract_id,
+       a.cust_first_name1 || '  ' || a.cust_last_name1 customer_name,
+       a.contract_type_code, b.contract_type,
+       a.npl_date, a.npl_flag, a.ct_status_code,
+       c.ct_status_name,
+       a.last_due_no, a.last_due_date, a.term_of_payment,
+       a.total_term, a.end_date,
+       (SELECT max(due_date) due_date
+        FROM ct_history_calc_int d
+        WHERE a.contract_id = d.contract_id) his_due_date
+FROM ct_contract a, ct_contract_type b, CT_CONTRACT_STATUS c
+WHERE a.contract_type_code = b.contract_type_code
+  AND a.ct_status_code = c.ct_status_code
+  -- ถ้า notWater=true:
+  -- AND a.contract_type_code NOT IN ('27', '56', '61', '74', '91')
+  -- ถ้า notActiveContract=true:
+  -- AND a.ct_status_code IN ('A01', 'A03', 'A05')
+  AND a.proj_id = ?          -- ถ้า projId ไม่ว่าง
+  AND a.model_id = ?         -- ถ้า modelId ไม่ว่าง
+  AND a.house_no_std = ?     -- ถ้า houseNoStd ไม่ว่าง
+ORDER BY aa, customer_name, a.contract_type_code, a.ct_status_code</pre>
+      <p class="note">Bind params: ? 1=projId (ถ้ามี), ? 2=modelId (ถ้ามี), ? 3=houseNoStd (ถ้ามี) — dynamic WHERE</p>
+
+      <h3>A.2 ProcessCancelDueTaBank — SELECT pm_bill (check payment before cancel)</h3>
+      <pre>SELECT c.name, c.bill_no, c.bill_date, c.bill_time, d.payment
+FROM ct_contract a, ct_due_trn b, pm_bill c, pm_bill_doc d
+WHERE a.contract_id = b.contract_id
+  AND a.last_due_no = b.due_no
+  AND b.cust_code = c.customer_code
+  AND c.bill_no = d.bill_no
+  AND b.fi_doc = d.document
+  AND b.fi_year = d.fisc_year
+  AND a.last_due_no = 999
+  AND a.contract_type_code = '10'
+  AND (b.delete_flag IS NULL OR b.delete_flag &lt;&gt; 'Y')
+  AND c.status NOT IN ('20', '21', '22', '23', '24')
+  AND substr(a.contract_no, 7, 2) NOT IN ('05', '06')
+  AND a.proj_id = ?           -- ถ้า projectId ไม่ว่าง
+  AND a.model_id = ?          -- ถ้า modelId ไม่ว่าง
+  AND a.house_no_std = ?      -- ถ้า houseNoStd ไม่ว่าง
+  AND a.contract_id = ?       -- ถ้า contractId != 0</pre>
+      <p class="note">Bind params: dynamic — projectId, modelId, houseNoStd, contractId. ถ้า ResultSet.next() → throw Exception (BR-05)</p>
+
+      <h3>A.3 ProcessCancelDueTaBank — SELECT ct_contract (get contract for taBank cancel)</h3>
+      <pre>SELECT a.contract_id, a.total_term, a.cust_code, a.material_number,
+       a.contract_date, a.contract_type_code, a.mat_type,
+       b.ba_code, c.proj_type, a.last_due_date,
+       a.mat_doc, a.mat_year, a.posting_date, a.contract_no
+FROM ct_contract a, cl_business_place b, cl_project c
+WHERE a.bp_code = b.bp_code
+  AND a.proj_id = c.proj_id
+  AND last_due_no = '999'
+  AND contract_type_code = '10'
+  AND a.proj_id = ?       -- ถ้า projectId ไม่ว่าง
+  AND a.model_id = ?      -- ถ้า modelId ไม่ว่าง
+  AND a.house_no_std = ?  -- ถ้า houseNoStd ไม่ว่าง
+  AND a.contract_id = ?   -- ถ้า contractId != 0</pre>
+      <p class="note">Bind params: dynamic — projectId, modelId, houseNoStd, contractId. ถ้าไม่พบ → throw Exception (BR-06)</p>
+
+      <h3>A.4 ProcessCancelDueTaBank.queryFiDocCtDueTrn — SELECT ct_due_trn (get records to cancel)</h3>
+      <pre>SELECT fi_doc, fi_year, seq_no, acc_code, amount, doc_type,
+       due_no, due_date, contract_type
+FROM ct_due_trn
+WHERE acc_code &lt;&gt; 'D0011'
+  AND (delete_flag IS NULL OR delete_flag &lt;&gt; 'Y')
+  AND (due_no = 999 OR (doc_type = 'DI' AND due_date &gt;= ?))
+  AND contract_id = ?
+ORDER BY due_no DESC</pre>
+      <p class="note">Bind: ? 1=lastDueDate (dueDate of contract), ? 2=contractId</p>
+
+      <h3>A.5 ProcessCancelDueTaBank.queryLastDueDate — SELECT ct_due_trn (find due_date for totalTerm)</h3>
+      <pre>SELECT due_date
+FROM ct_due_trn
+WHERE acc_code = 'D0011'
+  AND (delete_flag &lt;&gt; 'Y' OR delete_flag IS NULL)
+  AND due_no = ?
+  AND contract_id = ?</pre>
+      <p class="note">Bind: ? 1=totalTerm (int), ? 2=contractId</p>
+
+      <h3>A.6 ProcessUtils.SQL_PROCESS_INSERT_CT_CANCEL_DOC — INSERT ct_cancel_doc</h3>
+      <pre>INSERT INTO ct_cancel_doc(
+  contract_id, due_date, program_id, seq_no,
+  acc_code, amount, doc_date, doc_type,
+  due_no, fi_doc, fi_year, user_id, last_date
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">Bind: ? 1=contractId, 2=dueDate, 3=programId, 4=seqNo, 5=accCode, 6=amount, 7=docDate, 8=docType, 9=dueNo, 10=fiDoc, 11=fiYear, 12=userId, 13=NOW(timestamp)</p>
+
+      <h3>A.7 ProcessUtils.SQL_PROCESS_DELETE_CT_CANCEL_DOC — DELETE ct_cancel_doc (rollback)</h3>
+      <pre>DELETE FROM ct_cancel_doc
+WHERE contract_id = ?
+  AND seq_no = ?
+  AND due_date = ?</pre>
+      <p class="note">Bind: ? 1=contractId, 2=seqNo, 3=dueDate</p>
+
+      <h3>A.8 ProcessUtils.SQL_PROCESS_UPDATE_DELETE_FLAG_CT_DUE_TRN — UPDATE ct_due_trn</h3>
+      <pre>UPDATE ct_due_trn
+SET delete_flag = ?,
+    program_id = ?,
+    user_id = ?,
+    last_date = ?
+WHERE contract_type = ?
+  AND seq_no = ?
+  AND due_date = ?
+  AND contract_id = ?</pre>
+      <p class="note">Bind: ? 1=deleteFlag ('Y'), 2=programId, 3=userId, 4=NOW(timestamp), 5=contractType, 6=seqNo, 7=dueDate, 8=contractId</p>
+
+      <h3>A.9 ProcessCancelDueTaBank.updateCTContract — UPDATE ct_contract</h3>
+      <pre>UPDATE ct_contract
+SET cust_status_code = 'D04',
+    last_due_no = ?,
+    last_due_date = ?,
+    last_date = ?,
+    mat_doc = ?,
+    mat_year = ?,
+    posting_date = ?,
+    update_program_id = ?,
+    user_id = ?,
+    ct_change_code = ''
+WHERE contract_id = ?</pre>
+      <p class="note">Bind: ? 1=lastDueNo (totalTerm), 2=lastDueDate, 3=NOW(timestamp), 4=matDoc (clear), 5=matYear (clear), 6=postingDate (clear), 7=programId, 8=userId, 9=contractId</p>
+
+      <h3>A.10 ProcessCancelDueTaBank.updateCLStockItem — UPDATE cl_stock_item</h3>
+      <pre>UPDATE cl_stock_item
+SET stock_status = '1'
+WHERE cl_material_no = ?</pre>
+      <p class="note">Bind: ? 1=materialNumber</p>
+
+      <h3>A.11 ProcessCancelDueUtils — DELETE statements (non-taBank path)</h3>
+      <pre>-- delete in_payment_trans
+DELETE FROM in_payment_trans
+WHERE contract_id = ?
+  AND due_date = ?
+
+-- delete ct_history_calc_int
+DELETE FROM ct_history_calc_int
+WHERE contract_id = ?
+  AND due_date = ?
+
+-- delete ct_interest_per_term
+DELETE FROM ct_interest_per_term
+WHERE contract_id = ?
+  AND due_date = ?
+
+-- delete CT_HISTORY_DUE
+DELETE FROM CT_HISTORY_DUE
+WHERE CONTRACT_ID = ?
+  AND LAST_DUE_NO = ?</pre>
+      <p class="note">Source: ProcessCancelDueUtils.java (SQL_DELETE_CT_HISTORY_CALC_INT, SQL_DELETE_CT_INTEREST_PER_TERM) และ DueConstants.java (SQL_PROCESS_DELETE_CT_HISTORY_DUE_FOR_DUE)</p>
+
+      <h3>A.12 DueConstants — Additional SQL</h3>
+      <pre>-- INSERT CT_DUE_LOG (error/rollback logging)
+INSERT INTO CT_DUE_LOG(
+  CONTRACT_ID, DUE_DATE, SEQ_NO, DUE_MESSAGE, DUE_TYPE,
+  LAST_DATE, USER_ID, ACC_CODE, DOC_DATE, PROGRAM_ID, BAPI_NAME
+) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+
+-- UPDATE CT_STOP_DUE_DI (delete_flag)
+UPDATE ct_stop_due_di
+SET delete_flag = ?,
+    user_id = ?,
+    last_date = ?
+WHERE contract_id = ?
+  AND due_date = ?
+
+-- SELECT DUE_NO D07
+SELECT DISTINCT due_no
+FROM ct_due_trn
+WHERE due_date = ?
+  AND contract_id = ?
+  AND acc_code &lt;&gt; 'C0271'
+
+-- DELETE NPL_DET
+DELETE FROM np_npl_det
+WHERE contract_id = ?
+  AND due_date = ?
+  AND due_no = ?</pre>
+      <p class="note">Source: DueConstants.java (SQL_INSERT_INTO_CT_DUE_LOG, SQL_UPDATE_DELETE_FLAG_CT_STOP_DUE_DI, SQL_CANCEL_SELECT_DUE_NO_D07, SQL_CANCEL_DELETE_DUE_NPL_DET)</p>
+
+      <h3>A.x SAP Integration</h3>
+      <table>
+        <tr><th>BAPI / RFC</th><th>เมื่อถูกเรียก</th><th>Input</th><th>Output / ใช้งาน</th><th>Java Method</th></tr>
+        <tr>
+          <td><code>BAPI_GOODSMVT_CANCEL</code></td>
+          <td>taBank=true — หลัง cancelDueSAP (BR-10)</td>
+          <td>matDoc, matYear, postingDate</td>
+          <td>BapiGoodsmvtCancelBapiExportBean; ยกเลิกการตัด Stock</td>
+          <td>ProcessCancelDueTaBank.cancelBlockStock() → CallBapiGoodSmvt.getDataBapiGoodsmvtCencel()</td>
+        </tr>
+        <tr>
+          <td><code>BAPI_ZAR_I_003</code></td>
+          <td>taBank=true — หลัง cancelBlockStock (BR-10)</td>
+          <td>iCustomer=custCode; name='D', value='D04'; name='E', value=''</td>
+          <td>update สถานะลูกค้า SAP (cust_status_code='D04')</td>
+          <td>ProcessCancelDueTaBank.upDateDataCustomer() → CallBapiZar.getDataBapiZarI003()</td>
+        </tr>
+        <tr>
+          <td><code>BAPI_YMM_I_011</code></td>
+          <td>taBank=true — เมื่อ error หลัง cancelBlockStock (rollback stock)</td>
+          <td>material, plant=baCode, quantity=1, unit='UNI', customer=custCode, movementType, postingDate=contractDate, storage</td>
+          <td>ย้อนกลับ stock movement ที่ถูก cancel ไปแล้ว</td>
+          <td>ProcessCancelDueTaBank.reverseStock() → callBAPI_YMM_I_011()</td>
+        </tr>
+        <tr>
+          <td>SAP FI cancel (cancelDueSAP)</td>
+          <td>ทั้ง taBank=true และ false (ผ่าน cancelDueSAP)</td>
+          <td>fi_doc, fi_year ต่อ record ใน cancelList</td>
+          <td>ยกเลิกเอกสาร FI ฝั่ง SAP; รายการที่ผ่านเก็บใน cancelPassList</td>
+          <td>ProcessCancelDueUtils.cancelDueSAP()</td>
+        </tr>
+      </table>
+
+      <div class="doc-footer">
+        IN5P020 — การประมวลยกเลิกการตั้ง Due · SA Document · Version 1.0 · 23/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CL1I050 - ข้อมูลธนาคาร (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ข้อมูลธนาคาร</h1>
+      <p class="refid">Ref ID: CL1I050 &nbsp;|&nbsp; Module: CL</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>CL1I050</td></tr>
+        <tr><td>ชื่อจอ</td><td>ข้อมูลธนาคาร</td></tr>
+        <tr><td>Module</td><td>CL</td></tr>
+        <tr><td>Program ID</td><td>CL1I050 (หน้าค้นหา) / CL1I050_1 (popup เพิ่ม-แก้ไข)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>20/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>20/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/cl/CL1I050.jsp, CL1I050frm.jsp (หน้าค้นหา)</li>
+        <li>nhaWEB/WebContent/nha/cl/CL1I050_1.jsp, CL1I050_1frm.jsp (popup เพิ่ม-แก้ไข)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-cl.xml (form-bean CL1I050Form + column config + action mappings)</li>
+        <li>nhaWEB/src/nha/cl/action/CL1I050Action.java, CL1I050_1Action.java</li>
+        <li>nhaWEB/src/nha/cl/action/PrepareCL1I050Action.java, PrepareCL1I050_1Action.java</li>
+        <li>nhaWEB/src/nha/cl/action/query/utils/CLQueryUtils.java (method cl1I050QueryClBank, บรรทัด 1935-1997)</li>
+        <li>nhaEJB/ejbModule/nha/cl/session/CLCtrlBean.java (method cl1I050SaveClBank, บรรทัด 908-958)</li>
+        <li>nhaEJB/ejbModule/bapiUtil/zap/CallBapiZap.java (method getDataBapiZapI004, บรรทัด 139-209)</li>
+        <li>../nha-backend/db/existing_schema.sql (ตาราง CL_BANK, บรรทัด 21254-21288)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>หน้าจอ <strong>CL1I050 — ข้อมูลธนาคาร</strong> เป็นหน้าจอในกลุ่มข้อมูลพื้นฐาน (Common / module CL)
+      ใช้สำหรับ <strong>ค้นหาและแสดงข้อมูลธนาคารและสาขา</strong> ที่เก็บในตาราง <code>CL_BANK</code> และเป็น
+      Master ที่หน้าจออื่น ๆ อ้างถึง (เช่น CT_CONTRACT.BANK_CODE / BANK_BRANCH อ้างถึง
+      <code>CL_BANK.bank_code</code> / <code>CL_BANK.bank_br_code</code>)</p>
+      <p>หน้าจอประกอบด้วย 2 ส่วน:</p>
+      <ul>
+        <li><strong>หน้าค้นหา (CL1I050)</strong> — กรอกเงื่อนไข (รหัสธนาคาร, ชื่อธนาคาร, รหัสสาขา, ชื่อสาขา)
+        แล้วกดปุ่ม "ค้นหา" เพื่อแสดงรายการในตาราง พร้อมแสดงสถานะธนาคาร (ปกติ/ยกเลิก) และมีปุ่ม
+        "Refresh" สำหรับ <strong>ดึงข้อมูลธนาคารจากระบบ SAP</strong> มาบันทึกทับลงตาราง</li>
+        <li><strong>popup เพิ่ม-แก้ไข (CL1I050_1)</strong> — เปิดเป็นหน้าต่างใหม่เพื่อ เพิ่ม / แก้ไข ข้อมูลธนาคาร
+        (เฉพาะ รหัสธนาคาร และ ชื่อธนาคาร)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>ระบบเดิมควบคุมสิทธิ์ผ่าน framework มาตรฐาน (<code>FWStandard</code>) โดยใช้ <code>programID</code> =
+      <code>CL1I050</code> / <code>CL1I050_1</code> register กับ header (ดู CL1I050.jsp / CL1I050_1.jsp)
+      ไม่พบการกำหนด role เฉพาะใน source — สิทธิ์ผูกกับเมนูระดับ programID</p>
+      <table>
+        <tr><th>Actor / Role</th><th>สิทธิ์ที่ใช้</th><th>ที่มา</th></tr>
+        <tr><td>ผู้ใช้ที่มีสิทธิ์เมนู CL1I050</td><td>ค้นหา, เพิ่ม, แก้ไข ข้อมูลธนาคาร, Refresh (ดึงจาก SAP)</td><td>programID register ใน JSP</td></tr>
+      </table>
+      <p class="note">หมายเหตุ: pageType = "u" (update) ใน CL1I050.jsp/CL1I050_1.jsp — ระบุว่าเป็นหน้าจอประเภท update.
+      การแยกสิทธิ์ย่อย (เพิ่ม/แก้ไข/ลบ) ไม่ถูกระบุชัดเจนใน source — ต้องยืนยันกับผู้ใช้ (ดู Section 10)</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และมีสิทธิ์เข้าถึงเมนู CL1I050</li>
+        <li>การ <strong>Refresh</strong> ต้องเชื่อมต่อระบบ SAP ได้ (เรียก <code>BAPI_ZAP_I_004</code> ผ่าน
+        <code>ProxyProcessSapBean.connectSap()</code>) มิฉะนั้นจะ throw <code>CallSapException</code></li>
+        <li>การ <strong>แก้ไข</strong>: ต้องเลือก (คลิก) แถวข้อมูลธนาคารในตารางก่อน เพื่อเปิด popup โหมด update</li>
+        <li>ตาราง <code>CL_BANK</code> ต้องมีอยู่ในฐานข้อมูล</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 หน้าค้นหา (CL1I050frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>รหัสธนาคาร :</td><td>bankCode</td><td>CL_BANK.BANK_CODE</td><td>text</td><td>3</td>
+          <td>3</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>-</td><td>-</td>
+          <td>เงื่อนไขค้นหาแบบเท่ากับ (=)</td>
+        </tr>
+        <tr>
+          <td>ชื่อธนาคาร :</td><td>bankName</td><td>CL_BANK.BANK_NAME</td><td>text</td><td>100</td>
+          <td>100</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>-</td><td>-</td>
+          <td>ค้นหาแบบ LIKE %...%</td>
+        </tr>
+        <tr>
+          <td>รหัสสาขา :</td><td>bankBrCode</td><td>CL_BANK.BANK_BR_CODE</td><td>text</td><td>4</td>
+          <td>4</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>-</td><td>-</td>
+          <td>เงื่อนไขค้นหาแบบเท่ากับ (=)</td>
+        </tr>
+        <tr>
+          <td>ชื่อสาขา :</td><td>bankBrName</td><td>CL_BANK.BANK_BR_NAME</td><td>text</td><td>100</td>
+          <td>100</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>-</td><td>-</td>
+          <td>ค้นหาแบบ LIKE %...%</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 popup เพิ่ม-แก้ไข (CL1I050_1frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>รหัสธนาคาร :</td><td>bankCode</td><td>CL_BANK.BANK_CODE</td><td>text</td><td>3</td>
+          <td>3</td><td>OK</td><td><span class="required">Yes</span></td><td>manual</td><td>-</td>
+          <td>Add: แก้ไขได้ / Edit: readonly (disabled, styleClass Input-readOnly)</td><td>-</td>
+          <td>PK; โหมด update จะ disabled และ autoTab 3 หลัก</td>
+        </tr>
+        <tr>
+          <td>ชื่อธนาคาร :</td><td>bankName</td><td>CL_BANK.BANK_NAME</td><td>text</td><td>100</td>
+          <td>100</td><td>OK</td><td><span class="required">Yes</span></td><td>manual</td><td>-</td>
+          <td>Add/Edit: แก้ไขได้</td><td>-</td><td>-</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุ: popup รับเฉพาะ <code>bankCode</code> และ <code>bankName</code> เท่านั้น
+      ไม่มีช่องกรอก <code>bankBrCode</code> / <code>bankBrName</code> ทั้งที่ PK ของ CL_BANK เป็น composite
+      (BANK_CODE, BANK_BR_CODE) — ดู Section 10</p>
+
+      <h3>4.3 คอลัมน์ตารางผลค้นหา (struts-config CL1I050_Table)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ลำดับ</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Display conversion</th></tr>
+        <tr><td>0</td><td>รหัสธนาคาร</td><td>bankCode</td><td>CL_BANK.BANK_CODE</td><td>-</td></tr>
+        <tr><td>1</td><td>ชื่อธนาคาร</td><td>bankName</td><td>CL_BANK.BANK_NAME</td><td>-</td></tr>
+        <tr><td>2</td><td>รหัสสาขา</td><td>bankBrCode</td><td>CL_BANK.BANK_BR_CODE</td><td>-</td></tr>
+        <tr><td>3</td><td>ชื่อสาขา</td><td>bankBrName</td><td>CL_BANK.BANK_BR_NAME</td><td>-</td></tr>
+        <tr><td>4</td><td>สถานะธนาคาร</td><td>deleteFlag</td><td>CL_BANK.DELETE_FLAG</td>
+          <td>delete_flag != null → "ยกเลิก", null → "ปกติ" (จาก cl1I050QueryClBank)</td></tr>
+      </table>
+      </div>
+      <p class="note">pageSize ของตาราง = 15 (struts-config + reset()/fwRefresh). editMode = manual,
+      disableClickRow = true, displayAddButton/displayEditButton/displayRemoveButton = false</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>ค้นหาแบบเงื่อนไขผสม (dynamic WHERE)</strong> —
+        method <code>CLQueryUtils.cl1I050QueryClBank</code> ประกอบ WHERE ตามช่องที่กรอก: <code>bank_code = ?</code>
+        (เท่ากับ), <code>bank_Name LIKE ?</code> (%คำค้น%), <code>bank_br_code = ?</code> (เท่ากับ),
+        <code>bank_br_Name LIKE ?</code> (%คำค้น%) — ช่องว่างจะไม่ถูกใส่ในเงื่อนไข ผลลัพธ์เรียงด้วย
+        <code>order by bank_name, bank_br_name</code></li>
+
+        <li><span class="tag tag-br">BR-02</span> <strong>การแปลงสถานะธนาคาร (status code-logic)</strong> —
+        ตาราง CL_BANK ไม่มีคอลัมน์ status แต่ใช้คอลัมน์ <code>DELETE_FLAG</code> เป็นตัวบ่งบอกสถานะ ในขณะ query
+        โค้ดแปลงเป็นข้อความ: ถ้า <code>delete_flag</code> != null → แสดง <strong>"ยกเลิก"</strong>, ถ้า null →
+        แสดง <strong>"ปกติ"</strong> (cl1I050QueryClBank) — ส่วน comment ใน schema ระบุค่าจริงเป็น
+        <code>X = Delete / Null</code> (DELETE_FLAG VARCHAR2(1))</li>
+
+        <li><span class="tag tag-br">BR-03</span> <strong>save ของ popup (เพิ่ม/แก้ไข/ลบ) ถูกปิดใช้งานในระบบเดิม</strong> —
+        method <code>CL1I050_1Action.save()</code> และ <code>CL1I050Action.save()</code> มีโค้ดเรียก
+        <code>CLLocal.saveClBank(bean)</code> แต่ <strong>ถูก comment ทิ้งและ return null</strong>
+        เช่นเดียวกับ <code>findByPrimaryClBank()</code> ในหลาย method ที่ถูก comment เป็น
+        <code>ClBankBean beanDB = null;</code> ฉะนั้น flow เพิ่ม/แก้ไข/ลบ ผ่าน popup ในระบบเดิม
+        <strong>ไม่ได้บันทึกลง DB จริง</strong> (จะ throw NullPointerException หากรันจริง) — ระบบใหม่ต้อง implement
+        save/update/delete + findByPrimary ใหม่ (ดู Section 10)</li>
+
+        <li><span class="tag tag-br">BR-04</span> <strong>โหมด add/update บน popup</strong> —
+        <code>PrepareCL1I050_1Action</code> ถ้า mode=add: set showButton/showTxt = true เปิดฟอร์มเปล่า;
+        ถ้า mode=update: ดึงข้อมูลแถวที่เลือกจาก Table (getRow(row)) มาเติม bankCode/bankName/txtUserId/txtLastDate
+        และตั้งใจตรวจ optimistic lock โดยเทียบ <code>lastupd</code> ของ bean กับ DB (findByPrimary) — แต่
+        findByPrimary ถูก comment (beanDB = null) ทำให้ส่วน lock ใช้งานจริงไม่ได้</li>
+
+        <li><span class="tag tag-br">BR-05</span> <strong>Optimistic Lock (ตามเจตนาของโค้ด)</strong> —
+        ใน <code>fwAdd</code>/<code>fwOk</code> โหมด update โค้ดเทียบ <code>txtLastDate</code> ของ bean กับ
+        <code>LAST_DATE</code> ใน DB ถ้าไม่ตรงกันจะ set <code>checkLastupdUpdate=false</code> และ forward
+        กลับ popup เพื่อให้ผู้ใช้ยืนยันการเขียนทับ (confirmUpdateOk/confirmUpdateAdd) — กลไกนี้ขึ้นกับ
+        findByPrimary ที่ถูกปิดอยู่ (BR-03)</li>
+
+        <li><span class="tag tag-br">BR-06</span> <strong>ปุ่ม Refresh = ดึงข้อมูลธนาคารจาก SAP แล้วเขียนทับ
+        ทั้งตาราง (deep-dive)</strong> — เมื่อกด Refresh (<code>submitForm('refresh')</code>) ที่หน้าค้นหา
+        จะเข้า <code>CL1I050Action.fwRefresh</code> ทำตามลำดับ:
+        <ol>
+          <li>เรียก <code>CallBapiZap.getDataBapiZapI004()</code> — call SAP function <code>BAPI_ZAP_I_004</code>
+          (ส่ง BANK_CTRY = "TH") ได้ผลลัพธ์เป็น OutputTable (รายการ bankCode, bankName, branchCode, branchName, delflag)</li>
+          <li>เรียก EJB <code>cl1I050SaveClBank(dataBankSap, userId)</code>:
+            <ul>
+              <li>(ก) <code>DELETE FROM Cl_BANK</code> — <strong>ลบข้อมูลธนาคารทั้งหมด</strong> ก่อน</li>
+              <li>(ข) loop ทุกแถวจาก SAP แล้ว <code>home.create(bankCode, branchCode)</code> เพื่อ insert
+              พร้อม set bankBrName, bankName, deleteFlag (= delflag จาก SAP), lastDate (timestamp ปัจจุบัน), userId</li>
+              <li>(ค) ถ้า create ซ้ำ (CreateException) จะสะสมข้อความ "มีข้อมูลซ้ำ BankCode=... BranchCode=..."
+              และเมื่อจบ loop ถ้ามีข้อความจะ throw Exception รวม</li>
+            </ul>
+          </li>
+          <li>query ใหม่ทั้งหมด (cl1I050QueryClBank(null,null,null,null)) และแสดงข้อความ
+          <strong>"ทำการดึกข้อมูลจาก SAP เรียบร้อยแล้ว"</strong> (ข้อความตามต้นฉบับ — มีคำสะกด "ดึก")</li>
+        </ol>
+        คือเป็น full-replace sync: ลบทั้งหมด แล้ว insert ใหม่จาก SAP (ไม่ใช่ merge/update รายแถว)</li>
+
+        <li><span class="tag tag-br">BR-07</span> <strong>การ set ค่าเมื่อ save (getDataForm)</strong> —
+        ตอนเตรียม bean เพื่อ save (popup): set <code>userId</code> จาก session (<code>userID</code>),
+        <code>lastDate</code> = วันที่ปัจจุบัน, และ <code>saveFlag</code> = "I" (insert) / "U" (update) /
+        "D" (delete) ตาม action ที่เรียก</li>
+
+        <li><span class="tag tag-br">BR-08</span> <strong>UI control บน popup ตามโหมด</strong> —
+        ใน CL1I050_1frm.jsp: ถ้า mode=update หัวข้อแสดง "แก้ไขข้อมูล ธนาคาร" และช่อง bankCode เป็น
+        readonly (disabled, styleClass Input-readOnly), ปุ่มแสดงเฉพาะ "ตกลง" + "ยกเลิก"; ถ้า mode=add หัวข้อแสดง
+        "บันทึกข้อมูล ธนาคาร" และแสดงปุ่ม "เพิ่ม" + "ตกลง" + "ยกเลิก" (ปุ่ม "เพิ่ม" จะแสดงเฉพาะ mode add)</li>
+
+        <li><span class="tag tag-br">BR-09</span> <strong>การแจ้งซ้ำเมื่อ insert ไม่สำเร็จ</strong> —
+        ใน fwAdd/fwOk โหมด add ถ้า returnBean error มีคำว่า "Duplicate" จะ forward ไป
+        <code>CL1I050_1.jsp?mode=aerror</code> ซึ่งจะ alert <strong>"รหัสธนาคาร กรุณาตรวจสอบ"</strong>
+        แล้วกลับเป็น mode=add</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td><td>bankCode</td>
+          <td>ห้ามว่าง (null หรือ '')</td>
+          <td><code>กรุณาระบุข้อมูลรหัสธนาคาร</code></td>
+          <td>Client (JS <code>checkNullValue</code>) เมื่อกดปุ่ม "เพิ่ม" หรือ "ตกลง" บน popup</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td><td>bankName</td>
+          <td>ห้ามว่าง (null หรือ '') ตรวจหลัง VR-01 ผ่าน</td>
+          <td><code>กรุณาระบุข้อมูลชื่อธนาคาร</code></td>
+          <td>Client (JS <code>checkNullValue</code>) เมื่อกดปุ่ม "เพิ่ม" หรือ "ตกลง" บน popup</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td><td>(ทั้งฟอร์ม)</td>
+          <td>ยืนยันก่อนบันทึก: โหมด add ใช้ <code>ThW002</code>, โหมด update ใช้ <code>ThW003</code>
+          (confirm dialog ของ framework)</td>
+          <td><code>ThW002 / ThW003</code> (ข้อความจาก resource framework)</td>
+          <td>Client (JS <code>clickButtonAdd</code> / <code>clickButtonSave</code>) ก่อน submit;
+          ถ้าไม่ยืนยัน → submitForm("addWithOutUpdate") (เคลียร์ฟอร์ม)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td><td>(ยืนยันลบ)</td>
+          <td>ยืนยันก่อนลบ: ใช้ <code>ThW004</code></td>
+          <td><code>ThW004</code> (ข้อความจาก resource framework)</td>
+          <td>Client (JS <code>clickButtonDelete</code>) — หมายเหตุ: ฟังก์ชันมีอยู่แต่ปุ่มลบบน popup
+          ถูก comment ออก (ดู Section 10)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td><td>bankCode (server)</td>
+          <td>insert ซ้ำ (Duplicate key)</td>
+          <td><code>รหัสธนาคาร กรุณาตรวจสอบ</code> (alert จาก mode=aerror)</td>
+          <td>Server (CL1I050_1Action.fwAdd/fwOk) เมื่อ returnBean error contains "Duplicate"</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-06</span></td><td>(numeric input)</td>
+          <td>ฟังก์ชัน <code>checkDigit()</code> อนุญาตเฉพาะตัวเลข 0-9 (keyCode 48-57)</td>
+          <td>(ไม่มีข้อความ — block keystroke)</td>
+          <td>Client (JS <code>checkDigit</code> บน onkeypress) — มีนิยามไว้แต่ไม่พบการผูกกับ field ใดในฟอร์มนี้</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักของหน้าจอ CL1I050:</p>
+      <ol>
+        <li><strong>ค้นหา</strong>: ผู้ใช้กรอกเงื่อนไข (รหัส/ชื่อธนาคาร, รหัส/ชื่อสาขา) กดปุ่ม "ค้นหา"
+        (<code>submitForm('query')</code>) → <code>CL1I050Action.fwQuery</code> → query CL_BANK →
+        แสดงผลในตาราง พร้อมสถานะ ปกติ/ยกเลิก (ดูแผนภาพ 8.1)</li>
+        <li><strong>ยกเลิกค่าค้นหา</strong>: ปุ่ม "ยกเลิก" (<code>submitForm('cancel')</code>) →
+        <code>fwCancel</code> → reset ฟอร์มและล้างตาราง</li>
+        <li><strong>เพิ่ม/แก้ไข</strong>: เปิด popup CL1I050_1 (โหมด add หรือ update ตามการเลือกแถว) ผู้ใช้กรอก
+        รหัส/ชื่อธนาคาร ผ่าน validation VR-01..03 แล้วกด "เพิ่ม"/"ตกลง" → fwAdd/fwOk → save (ดู BR-03)</li>
+        <li><strong>Refresh (ดึงจาก SAP)</strong>: ปุ่ม "Refresh" → <code>fwRefresh</code> → call SAP
+        <code>BAPI_ZAP_I_004</code> → ลบ CL_BANK ทั้งหมด → insert ใหม่จาก SAP → query ใหม่ →
+        แจ้ง "ทำการดึกข้อมูลจาก SAP เรียบร้อยแล้ว" (ดู BR-06 และแผนภาพ 8.3)</li>
+      </ol>
+      <p>รายละเอียดเงื่อนไข validation ดูแผนภาพ 8.2; ลำดับการสื่อสารระหว่างผู้ใช้-ระบบ-SAP ดูแผนภาพ 8.3</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="760" viewBox="0 0 560 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,165 L260,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,280 L260,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="232" y="288" width="56" height="16" fill="#fff"/>
+  <text x="260" y="296" text-anchor="middle" dominant-baseline="central" font-size="11">ค้นหา</text>
+  <path d="M260,375 L260,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M360,245 L380,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="360" y="225" width="60" height="16" fill="#fff"/>
+  <text x="390" y="233" text-anchor="middle" dominant-baseline="central" font-size="11">Refresh</text>
+  <path d="M460,280 L460,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M460,385 L460,445 L360,445" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M160,445 L120,445 L120,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="92" y="470" width="80" height="16" fill="#fff"/>
+  <text x="132" y="478" text-anchor="middle" dominant-baseline="central" font-size="11">คลิกแถว/เพิ่ม</text>
+  <path d="M120,570 L120,615" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="92" y="585" width="56" height="16" fill="#fff"/>
+  <text x="120" y="593" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึก</text>
+  <path d="M120,675 L120,725 L160,725" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,470 L260,700" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดหน้าจอข้อมูลธนาคาร</text>
+  <rect x="160" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="132" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกเงื่อนไขค้นหา</text>
+  <text x="260" y="148" text-anchor="middle" dominant-baseline="central" font-size="12">(รหัส/ชื่อธนาคาร/สาขา)</text>
+  <polygon points="260,210 360,245 260,280 160,245" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">เลือก action</text>
+  <polygon points="180,325 360,325 340,375 160,375" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="260" y="342" text-anchor="middle" dominant-baseline="central" font-size="11">Query CL_BANK</text>
+  <text x="260" y="358" text-anchor="middle" dominant-baseline="central" font-size="11">(cl1I050QueryClBank)</text>
+  <rect x="160" y="420" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="437" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงผลในตาราง</text>
+  <text x="260" y="453" text-anchor="middle" dominant-baseline="central" font-size="12">(สถานะ ปกติ/ยกเลิก)</text>
+  <rect x="380" y="210" width="160" height="70" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="460" y="237" text-anchor="middle" dominant-baseline="central" font-size="11">Refresh: ดึงข้อมูล</text>
+  <text x="460" y="253" text-anchor="middle" dominant-baseline="central" font-size="11">ธนาคารจาก SAP</text>
+  <text x="460" y="269" text-anchor="middle" dominant-baseline="central" font-size="11">(BAPI_ZAP_I_004)</text>
+  <polygon points="400,325 540,325 520,385 380,385" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="460" y="340" text-anchor="middle" dominant-baseline="central" font-size="10">ลบ CL_BANK ทั้งหมด</text>
+  <text x="460" y="354" text-anchor="middle" dominant-baseline="central" font-size="10">แล้ว insert จาก SAP</text>
+  <text x="460" y="368" text-anchor="middle" dominant-baseline="central" font-size="10">(cl1I050SaveClBank)</text>
+  <rect x="20" y="520" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="120" y="537" text-anchor="middle" dominant-baseline="central" font-size="12">เปิด popup CL1I050_1</text>
+  <text x="120" y="553" text-anchor="middle" dominant-baseline="central" font-size="12">(เพิ่ม/แก้ไข)</text>
+  <polygon points="40,615 220,615 200,675 20,675" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="120" y="632" text-anchor="middle" dominant-baseline="central" font-size="10">บันทึก/ลบ ข้อมูลธนาคาร</text>
+  <text x="120" y="648" text-anchor="middle" dominant-baseline="central" font-size="10">(save: ปิดใช้งานในระบบเดิม)</text>
+  <rect x="160" y="700" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="725" text-anchor="middle" dominant-baseline="central" font-size="13">จบ: รีโหลดตารางหน้าหลัก</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="540" height="560" viewBox="0 0 540 560"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M250,70 L250,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M350,150 L380,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="350" y="132" width="34" height="16" fill="#fff"/><text x="367" y="140" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่มี</text>
+  <path d="M250,185 L250,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="236" y="198" width="28" height="16" fill="#fff"/><text x="250" y="206" text-anchor="middle" dominant-baseline="central" font-size="11">มี</text>
+  <path d="M350,265 L380,265" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="350" y="247" width="34" height="16" fill="#fff"/><text x="367" y="255" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่มี</text>
+  <path d="M250,300 L250,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="236" y="313" width="28" height="16" fill="#fff"/><text x="250" y="321" text-anchor="middle" dominant-baseline="central" font-size="11">มี</text>
+  <path d="M350,380 L380,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="348" y="362" width="50" height="16" fill="#fff"/><text x="373" y="370" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ยืนยัน</text>
+  <path d="M250,415 L250,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="232" y="428" width="40" height="16" fill="#fff"/><text x="252" y="436" text-anchor="middle" dominant-baseline="central" font-size="11">ยืนยัน</text>
+  <rect x="150" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="250" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">กดปุ่ม เพิ่ม / ตกลง บน popup</text>
+  <polygon points="250,115 350,150 250,185 150,150" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="250" y="150" text-anchor="middle" dominant-baseline="central" font-size="12">มีรหัสธนาคาร? (VR-01)</text>
+  <rect x="380" y="125" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="455" y="150" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุข้อมูลรหัสธนาคาร</text>
+  <polygon points="250,230 350,265 250,300 150,265" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="250" y="265" text-anchor="middle" dominant-baseline="central" font-size="12">มีชื่อธนาคาร? (VR-02)</text>
+  <rect x="380" y="240" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="455" y="265" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุข้อมูลชื่อธนาคาร</text>
+  <polygon points="250,345 350,380 250,415 150,380" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="250" y="380" text-anchor="middle" dominant-baseline="central" font-size="12">ยืนยันบันทึก? (VR-03)</text>
+  <rect x="380" y="355" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="455" y="372" text-anchor="middle" dominant-baseline="central" font-size="11">ยกเลิก</text>
+  <text x="455" y="388" text-anchor="middle" dominant-baseline="central" font-size="11">(addWithOutUpdate)</text>
+  <rect x="150" y="460" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="250" y="485" text-anchor="middle" dominant-baseline="central" font-size="12">ส่งไป save (BR-01/BR-02)</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System &lt;-&gt; SAP/DB)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1000" height="600" viewBox="0 0 1000 600"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="40" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="110" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="240" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="320" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ (Frontend CL1I050)</text>
+  <rect x="460" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="540" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Backend (CLAction/EJB)</text>
+  <rect x="680" y="20" width="140" height="40" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="750" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">DB (CL_BANK)</text>
+  <rect x="860" y="20" width="120" height="40" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="920" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">SAP (BAPI_ZAP_I_004)</text>
+  <line x1="110" y1="60" x2="110" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="320" y1="60" x2="320" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="540" y1="60" x2="540" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="750" y1="60" x2="750" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="920" y1="60" x2="920" y2="580" stroke="#999" stroke-dasharray="4 4"/>
+  <text x="115" y="92" font-size="12">1. กรอกเงื่อนไข กดค้นหา (query)</text>
+  <path d="M110,100 L320,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="132" font-size="12">2. fwQuery -&gt; cl1I050QueryClBank</text>
+  <path d="M320,140 L540,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="545" y="172" font-size="12">3. SELECT FROM cl_bank (WHERE dynamic)</text>
+  <path d="M540,180 L750,180" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="545" y="212" font-size="12">4. rows (แปลง delete_flag -&gt; ปกติ/ยกเลิก)</text>
+  <path d="M750,220 L540,220" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="252" font-size="12">5. แสดงตารางผลลัพธ์</text>
+  <path d="M540,260 L110,260" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="292" font-size="12">6. คลิกแถว / กดเพิ่ม -&gt; เปิด popup CL1I050_1</text>
+  <path d="M110,300 L320,300" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="115" y="332" font-size="12">7. กรอกข้อมูล กดเพิ่ม/ตกลง (ผ่าน VR-01..03)</text>
+  <path d="M110,340 L320,340" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="325" y="372" font-size="12">8. fwAdd/fwOk -&gt; save (ปิดใช้งานในระบบเดิม)</text>
+  <path d="M320,380 L540,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="545" y="412" font-size="12">9. INSERT/UPDATE/DELETE CL_BANK (ตามแผนใหม่)</text>
+  <path d="M540,420 L750,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="115" y="452" font-size="12">10. กดปุ่ม Refresh (ดึงจาก SAP)</text>
+  <path d="M110,460 L540,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="545" y="492" font-size="12">11. getDataBapiZapI004 (BANK_CTRY=TH)</text>
+  <path d="M540,500 L920,500" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="545" y="532" font-size="12">12. OutputTable (รายการธนาคาร/สาขา)</text>
+  <path d="M920,540 L540,540" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="545" y="572" font-size="12">13. DELETE all + INSERT (cl1I050SaveClBank)</text>
+  <path d="M540,576 L750,576" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ค้นหาข้อมูลธนาคารด้วยเงื่อนไขผสม</td>
+          <td>มีข้อมูลใน CL_BANK</td>
+          <td>1. กรอกชื่อธนาคารบางส่วน 2. กดปุ่ม "ค้นหา"</td>
+          <td>แสดงตารางธนาคารที่ชื่อ LIKE %คำค้น% เรียงตาม bank_name, bank_br_name พร้อมคอลัมน์สถานะ</td>
+          <td>Positive</td><td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>แสดงสถานะธนาคารถูกต้อง</td>
+          <td>มีแถวที่ DELETE_FLAG เป็น null และแถวที่ไม่เป็น null</td>
+          <td>1. กดค้นหาแสดงทุกแถว 2. ดูคอลัมน์ "สถานะธนาคาร"</td>
+          <td>แถว DELETE_FLAG=null แสดง "ปกติ"; แถว DELETE_FLAG ไม่ null แสดง "ยกเลิก"</td>
+          <td>Positive</td><td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ค้นหาแบบไม่กรอกเงื่อนไข</td>
+          <td>มีข้อมูลใน CL_BANK</td>
+          <td>1. เว้นทุกช่องว่าง 2. กดปุ่ม "ค้นหา"</td>
+          <td>แสดงข้อมูลธนาคารทั้งหมด (WHERE 1=1) เรียงตาม bank_name, bank_br_name</td>
+          <td>Positive</td><td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>ยกเลิกค่าค้นหา</td>
+          <td>มีผลค้นหาแสดงอยู่</td>
+          <td>1. กดปุ่ม "ยกเลิก"</td>
+          <td>ฟอร์มเงื่อนไขถูก reset และตารางถูกล้าง (fwCancel)</td>
+          <td>Positive</td><td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>เพิ่มธนาคารโดยไม่กรอกรหัสธนาคาร</td>
+          <td>เปิด popup โหมด add</td>
+          <td>1. เว้นช่องรหัสธนาคาร 2. กรอกชื่อธนาคาร 3. กด "เพิ่ม"</td>
+          <td>alert <code>กรุณาระบุข้อมูลรหัสธนาคาร</code> และไม่ submit</td>
+          <td>Negative</td><td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>เพิ่มธนาคารโดยไม่กรอกชื่อธนาคาร</td>
+          <td>เปิด popup โหมด add</td>
+          <td>1. กรอกรหัสธนาคาร 2. เว้นช่องชื่อธนาคาร 3. กด "เพิ่ม"</td>
+          <td>alert <code>กรุณาระบุข้อมูลชื่อธนาคาร</code> และไม่ submit</td>
+          <td>Negative</td><td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ยืนยันก่อนบันทึก</td>
+          <td>เปิด popup โหมด add กรอกครบ</td>
+          <td>1. กด "เพิ่ม" 2. ตอบ ThW002 (confirm)</td>
+          <td>ตอบยืนยัน → submit ไป save; ตอบไม่ยืนยัน → เคลียร์ฟอร์ม (addWithOutUpdate)</td>
+          <td>Positive</td><td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>เพิ่มรหัสธนาคารซ้ำ</td>
+          <td>มีรหัสธนาคารนี้อยู่แล้ว</td>
+          <td>1. กรอกรหัสธนาคารที่ซ้ำ + ชื่อ 2. กด "เพิ่ม" ยืนยัน</td>
+          <td>alert <code>รหัสธนาคาร กรุณาตรวจสอบ</code> และกลับ mode=add</td>
+          <td>Negative</td><td>VR-05, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>แก้ไขธนาคาร: ช่องรหัสล็อก</td>
+          <td>คลิกแถวในตารางเพื่อเปิด popup โหมด update</td>
+          <td>1. สังเกตช่อง "รหัสธนาคาร"</td>
+          <td>หัวข้อแสดง "แก้ไขข้อมูล ธนาคาร", ช่องรหัสธนาคาร readonly (disabled), แสดงปุ่ม "ตกลง"/"ยกเลิก" (ไม่มี "เพิ่ม")</td>
+          <td>Positive</td><td>BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>Refresh ดึงข้อมูลจาก SAP</td>
+          <td>เชื่อมต่อ SAP ได้</td>
+          <td>1. กดปุ่ม "Refresh"</td>
+          <td>ระบบ call BAPI_ZAP_I_004 → ลบ CL_BANK ทั้งหมด → insert ใหม่จาก SAP → query ใหม่ →
+          แจ้ง "ทำการดึกข้อมูลจาก SAP เรียบร้อยแล้ว"</td>
+          <td>Positive</td><td>BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>Refresh เมื่อ SAP ดึงข้อมูลซ้ำ key</td>
+          <td>SAP ส่งข้อมูลที่มี (bankCode, branchCode) ซ้ำ</td>
+          <td>1. กดปุ่ม "Refresh"</td>
+          <td>ระบบสะสมข้อความ "มีข้อมูลซ้ำ BankCode=... BranchCode=..." และ throw Exception แสดงให้ผู้ใช้</td>
+          <td>Negative</td><td>BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>บันทึก/แก้ไขผ่าน popup (ระบบใหม่)</td>
+          <td>เปิด popup กรอกครบ ยืนยัน</td>
+          <td>1. กด "เพิ่ม"/"ตกลง" ยืนยัน</td>
+          <td>ระบบใหม่ต้อง insert/update ลง CL_BANK จริง (ระบบเดิม save ถูกปิด — ดู BR-03/Section 10)</td>
+          <td>Positive</td><td>BR-03, BR-07</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>save / update / delete ถูกปิดใช้งานในระบบเดิม (BR-03)</strong> — method
+          <code>save()</code> และ <code>findByPrimaryClBank()</code> ใน CL1I050Action / CL1I050_1Action /
+          PrepareCL1I050_1Action ถูก comment และ return null ทำให้ flow เพิ่ม/แก้ไข/ลบ ผ่าน popup
+          <strong>ไม่ได้บันทึกลง DB จริง</strong> ในระบบเดิม. ต้องยืนยันกับผู้ใช้ว่า ในระบบใหม่ต้องการให้
+          เพิ่ม/แก้ไข/ลบ ทำงานได้จริงหรือไม่ (และข้อมูลธนาคารควรมาจาก SAP เท่านั้นหรือกรอกมือได้ด้วย)</li>
+
+          <li><strong>popup ไม่มีช่องสาขา (bankBrCode / bankBrName)</strong> — แต่ PK ของ CL_BANK เป็น
+          composite (BANK_CODE, BANK_BR_CODE). การ insert ผ่าน popup จะไม่มีค่า bank_br_code ทำให้ไม่สอดคล้องกับ PK.
+          ต้องยืนยันว่า การเพิ่ม/แก้ไข แบบ manual ต้องรองรับระดับสาขาด้วยหรือไม่ (ข้อมูลสาขาปัจจุบันมาจาก SAP ผ่าน Refresh)</li>
+
+          <li><strong>ปุ่มลบ (delete) บน popup ถูก comment ออก</strong> — แม้มีฟังก์ชัน
+          <code>clickButtonDelete</code> (ThW004) และ method <code>fwDelete</code> แต่ปุ่มที่เรียก
+          <code>submitForm('delete')</code> ถูก comment ใน CL1I050_1frm.jsp. ต้องยืนยันว่าระบบใหม่ต้องมีปุ่มลบหรือไม่</li>
+
+          <li><strong>การ Refresh เป็น full-replace (BR-06)</strong> — กระบวนการคือ
+          <code>DELETE FROM Cl_BANK</code> ทั้งตารางก่อน แล้ว insert ใหม่จาก SAP. ต้องยืนยันว่าระบบใหม่ยังคงใช้
+          full-replace (ลบทั้งหมดแล้วโหลดใหม่) หรือเปลี่ยนเป็น merge/upsert. หมายเหตุ: full-replace อาจกระทบ
+          referential integrity กับตารางที่อ้าง CL_BANK (เช่น CT_CONTRACT)</li>
+
+          <li><strong>ขึ้นกับ SAP (BAPI_ZAP_I_004)</strong> — ฟังก์ชัน Refresh ต้องเชื่อมต่อ SAP. ต้องยืนยันว่า
+          ระบบใหม่มี integration กับ SAP function นี้พร้อมหรือไม่ (ส่ง BANK_CTRY = "TH")</li>
+
+          <li><strong>ข้อความ alert มีคำสะกดในต้นฉบับ</strong> — "ทำการ<u>ดึก</u>ข้อมูลจาก SAP เรียบร้อยแล้ว"
+          (น่าจะหมายถึง "ดึง"). คงไว้ตามต้นฉบับในเอกสารนี้ — ต้องยืนยันว่าจะแก้คำในระบบใหม่หรือไม่</li>
+
+          <li><strong>ค่า DELETE_FLAG จริง</strong> — comment ใน schema ระบุ <code>X = Delete / Null</code>
+          (ค่าจริงคือ "X" หรือ null) แต่ query เพียงเช็ค null/ไม่ null เพื่อแปลงเป็น "ปกติ"/"ยกเลิก".
+          ต้องยืนยันว่าค่าที่ SAP ส่งมา (delflag) ใช้ "X" หรือค่าอื่น</li>
+
+          <li><strong>ไม่พบ role/permission เฉพาะ</strong> — สิทธิ์ผูกกับ programID เท่านั้น (Section 2).
+          ต้องยืนยันการแยกสิทธิ์ ดู/เพิ่ม/แก้ไข/ลบ/Refresh ในระบบใหม่</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0. Document Info</td><td>CL1I050.jsp, struts-config-cl.xml</td><td>programID, form-bean</td></tr>
+        <tr><td>1. Purpose</td><td>CL1I050.jsp, CL1I050frm.jsp, CL1I050_1frm.jsp</td><td>title + flow</td></tr>
+        <tr><td>2. Actors / Roles</td><td>CL1I050.jsp / CL1I050_1.jsp (FWStandard, programID)</td><td>ไม่มี role เฉพาะ</td></tr>
+        <tr><td>3. Pre-conditions</td><td>CL1I050Action.fwRefresh, PrepareCL1I050_1Action</td><td>SAP + เลือกแถว</td></tr>
+        <tr><td>4. Field Specification</td><td>CL1I050frm.jsp, CL1I050_1frm.jsp, struts-config-cl.xml, existing_schema.sql</td><td>field + column + DB</td></tr>
+        <tr><td>5. Business Rules</td><td>CL1I050Action.java, CL1I050_1Action.java, PrepareCL1I050_1Action.java, CLQueryUtils.cl1I050QueryClBank, CLCtrlBean.cl1I050SaveClBank</td><td>logic</td></tr>
+        <tr><td>6. Validation Rules</td><td>CL1I050_1frm.jsp (checkNullValue, clickButtonAdd/Save/Delete), CL1I050_1Action (Duplicate)</td><td>client + server</td></tr>
+        <tr><td>7. Process Flow</td><td>struts-config-cl.xml (action mappings), CL1I050Action</td><td>action paths</td></tr>
+        <tr><td>8. Diagrams</td><td>สังเคราะห์จาก Section 5-7</td><td>flow/validation/sequence</td></tr>
+        <tr><td>9. Test Scenarios</td><td>สังเคราะห์จาก Section 5-6</td><td>BR/VR coverage</td></tr>
+        <tr><td>10. Remarks & Notes</td><td>gap analysis (code comment, schema)</td><td>ต้องยืนยัน</td></tr>
+        <tr><td>A. SQL</td><td>CLQueryUtils.cl1I050QueryClBank, CLCtrlBean.cl1I050SaveClBank, CallBapiZap.getDataBapiZapI004</td><td>verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ด้านล่างถอดแบบ verbatim จาก
+      <code>nhaWEB/src/nha/cl/action/query/utils/CLQueryUtils.java</code> และ
+      <code>nhaEJB/ejbModule/nha/cl/session/CLCtrlBean.java</code> (ระบบใหม่ยังไม่มี SQL) จัดรูปแบบเพื่อให้
+      อ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อตาราง/คอลัมน์/เงื่อนไข WHERE หรือ <code>?</code></p>
+
+      <h3>A.1 cl1I050QueryClBank — SELECT (ค้นหาข้อมูลธนาคารตามเงื่อนไข)</h3>
+      <pre> SELECT  bank_code ,bank_name, bank_br_code ,bank_br_name,delete_flag  FROM cl_bank
+ WHERE 1=1
+ AND  bank_code = ?            -- ถ้า bankCode ไม่ว่าง
+ AND  bank_Name  LIKE  ?       -- ถ้า bankName ไม่ว่าง (bind = "%" + bankName + "%")
+ AND  bank_br_code  = ?        -- ถ้า bankBrCode ไม่ว่าง
+ AND bank_br_Name  LIKE  ?     -- ถ้า bankBrName ไม่ว่าง (bind = "%" + bankBrName + "%")
+ order by bank_name,bank_br_name</pre>
+      <p class="note">Bind parameters (ตามลำดับที่ถูกใส่ในเงื่อนไขจริง): ? 1 -&gt; bankCode; ? 2 -&gt; "%"+bankName+"%";
+      ? 3 -&gt; bankBrCode; ? 4 -&gt; "%"+bankBrName+"%". เงื่อนไขจะถูกใส่เฉพาะ field ที่ไม่ว่าง (dynamic WHERE).
+      ที่มา: CLQueryUtils.java บรรทัด 1935-1997</p>
+
+      <h3>A.2 cl1I050SaveClBank — DELETE (ลบข้อมูลธนาคารทั้งหมดก่อน sync จาก SAP)</h3>
+      <pre>DELETE FROM Cl_BANK</pre>
+      <p class="note">ไม่มี bind parameter (ลบทั้งตาราง). ที่มา: CLCtrlBean.java บรรทัด 917 (ภายใน
+      cl1I050SaveClBank). หลัง DELETE จะ loop insert ผ่าน EJB entity bean
+      (<code>ClBankLocalHome.create(bankCode, branchCode)</code>) แล้ว set bankBrName, bankName,
+      deleteFlag, lastDate, userId — เป็น INSERT ระดับ container-managed entity ไม่มี SQL string โดยตรง</p>
+
+      <h3>A.3 SAP Integration</h3>
+      <table>
+        <tr><th>รายการ</th><th>รายละเอียด</th></tr>
+        <tr><td>BAPI/RFC function</td><td><code>BAPI_ZAP_I_004</code> (ข้อมูลธนาคาร)</td></tr>
+        <tr><td>Trigger</td><td>ปุ่ม "Refresh" บนหน้าค้นหา → <code>CL1I050Action.fwRefresh</code></td></tr>
+        <tr><td>Input (import)</td><td><code>BANK_CTRY = "TH"</code> (ZapI004Bean.getBapiImportBean().setBankCtry("TH"))</td></tr>
+        <tr><td>Output (table)</td><td>OutputTable แต่ละแถว: <code>BANK_CODE</code>, <code>BANK_NAME</code>,
+          <code>BRANCH_CODE</code>, <code>BRANCH_NAME</code>, <code>DELFLAG</code> (mapping ไป
+          bankCode, bankName, bankBrCode, bankBrName, deleteFlag ใน CL_BANK)</td></tr>
+        <tr><td>Return (table)</td><td>ReturnTable: TYPE, MESSAGE, MESSAGE_V1..V3 (ใช้ log/ตรวจ error)</td></tr>
+        <tr><td>Java method ที่เรียก</td><td><code>bapiUtil.zap.CallBapiZap.getDataBapiZapI004()</code>
+          (nhaEJB) ผ่าน <code>ProxyProcessSapBean.connectSap() / executeSap() / commitSap()</code>;
+          ถูกเรียกจาก <code>CL1I050Action.fwRefresh</code> และผลถูกส่งต่อให้
+          <code>CLCtrlBean.cl1I050SaveClBank(dataBankSap, userId)</code></td></tr>
+        <tr><td>ที่มา</td><td>CallBapiZap.java บรรทัด 139-209; CL1I050Action.java fwRefresh;
+          CLCtrlBean.java บรรทัด 908-958</td></tr>
+      </table>
+
+      <div class="doc-footer">
+        CL1I050 — ข้อมูลธนาคาร · SA Document · Version 1.0 · 20/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

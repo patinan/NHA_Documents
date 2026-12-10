@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM5I100 - แก้ไขเลขที่ใบเสร็จ บน-ล่าง ไม่ตรงกัน (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>แก้ไขเลขที่ใบเสร็จ บน-ล่าง ไม่ตรงกัน</h1>
+      <p class="refid">Ref ID: PM5I100 &nbsp;|&nbsp; Module: PM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0 -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>PM5I100</td></tr>
+        <tr><td>ชื่อจอ</td><td>แก้ไขเลขที่ใบเสร็จ บน-ล่าง ไม่ตรงกัน</td></tr>
+        <tr><td>Module</td><td>PM</td></tr>
+        <tr><td>Program ID</td><td>PM5I100</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>25/06/2569</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>25/06/2569</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box">
+        <ul>
+          <li><code>nhaWEB/WebContent/nha/pm/PM5I100.jsp</code></li>
+          <li><code>nhaWEB/WebContent/nha/pm/PM5I100frm.jsp</code></li>
+          <li><code>nhaWEB/src/nha/pm/action/PM5I100Action.java</code></li>
+          <li><code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code> (methods: <code>queryTableBillFrontEnd</code>, <code>queryTableBillBillWrite</code>, <code>processUpdatePmBillByBillTypeCase1</code>, <code>processUpdatePmBillByBillTypeCase2</code>, <code>insertPMModifyBillLog</code>)</li>
+          <li><code>../nha-backend/db/existing_schema.sql</code> — PM_BILL, PM_BILL_ITEM, PM_BILL_POST, PM_BILL_DOC, PM_BILL_ACTION, PM_BILL_PAY, PM_BILL_ACCOUNT, PM_BILL_TRANSFERED, PM_BILL_RETURN, PM_MODIFY_BILL_LOG, PM_BILL_BATCH (batch tables), NP_NPL_DET</li>
+        </ul>
+      </div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 -->
+      <h2 id="s1">1. Purpose</h2>
+      <p>หน้าจอ PM5I100 ใช้สำหรับแก้ไขเลขที่ใบเสร็จ กรณีที่เลขที่ใบเสร็จบน (ที่พิมพ์บนกระดาษ) กับเลขที่ใบเสร็จล่าง (ที่บันทึกในระบบ) ไม่ตรงกัน ผู้ใช้ระบุช่วงเลขที่ใบเสร็จเก่าที่ต้องการแก้ไข (Start–End) และเลขที่ใบเสร็จใหม่ที่ถูกต้อง (New) จากนั้นระบบจะ preview ผลการเปลี่ยน (replaceBillNo) และเมื่อยืนยัน จะอัปเดตเลขที่ใบเสร็จใน 9–10 ตาราง (ขึ้นอยู่กับประเภทใบเสร็จ) พร้อมบันทึก audit log ลง <code>PM_MODIFY_BILL_LOG</code></p>
+
+      <hr>
+      <!-- SECTION 2 -->
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>บทบาท</th></tr>
+        <tr><td>เจ้าหน้าที่ระบบ / ผู้ดูแลระบบ</td><td>แก้ไขเลขที่ใบเสร็จที่บันทึกผิดพลาด (บน-ล่างไม่ตรงกัน)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 -->
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้องล็อกอินเข้าระบบและมีสิทธิ์เข้าถึงเมนู PM5I100</li>
+        <li>เลขที่ใบเสร็จเก่า (Start–End) ต้องมีอยู่ในระบบ (<code>PM_BILL</code> หรือ <code>PM_BILL_BATCH</code>)</li>
+        <li>เลขที่ใบเสร็จใหม่ที่ต้องการเปลี่ยนไปต้องไม่ซ้ำกับเลขที่มีอยู่แล้ว (Primary Key constraint)</li>
+        <li>ต้องมีเอกสารอ้างอิงที่ได้รับอนุมัติ (pChangeDoc) ก่อนดำเนินการ</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 -->
+      <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 Search / Input Form</h3>
+      <div class="scroll-x">
+        <table>
+          <tr>
+            <th>Field Name</th><th>Label (Thai)</th><th>Type</th><th>MaxLength</th><th>Required</th><th>Default</th><th>หมายเหตุ</th>
+          </tr>
+          <tr>
+            <td><code>pBillNoStart</code></td>
+            <td>เลขที่ใบเสร็จตั้งแต่</td>
+            <td>Text</td>
+            <td>20</td>
+            <td><span class="required">Yes</span></td>
+            <td>—</td>
+            <td>onchange: auto-pad ด้วย leading zeros จนครบ 12 หลัก; onkeypress: upperCase</td>
+          </tr>
+          <tr>
+            <td><code>pBillNoEnd</code></td>
+            <td>ถึง</td>
+            <td>Text</td>
+            <td>20</td>
+            <td><span class="required">Yes</span></td>
+            <td>—</td>
+            <td>onchange: auto-pad ครบ 12 หลัก; onkeypress: upperCase</td>
+          </tr>
+          <tr>
+            <td><code>pBillNoNew</code></td>
+            <td>เลขที่ใบเสร็จใหม่ เริ่ม</td>
+            <td>Text</td>
+            <td>20</td>
+            <td><span class="required">Yes</span></td>
+            <td>—</td>
+            <td>onchange: auto-pad ครบ 12 หลัก; ใช้เป็น template คำนวณ replaceBillNo ทุก row</td>
+          </tr>
+          <tr>
+            <td><code>pChangeDoc</code></td>
+            <td>เลขที่เอกสารอ้างอิงที่แจ้งแก้</td>
+            <td>Text</td>
+            <td>—</td>
+            <td><span class="required">Yes</span></td>
+            <td>—</td>
+            <td>บันทึกลง PM_MODIFY_BILL_LOG.CHANGE_DOC</td>
+          </tr>
+          <tr>
+            <td><code>pBillType</code></td>
+            <td>ประเภทใบเสร็จ</td>
+            <td>Radio</td>
+            <td>—</td>
+            <td><span class="required">Yes</span></td>
+            <td>1 (ใบเสร็จหน้างาน)</td>
+            <td>1=ใบเสร็จหน้างาน (query PM_BILL), 2=ใบเสร็จเขียน (query PM_BILL_BATCH)</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>4.2 Result Table (PM5I100Table)</h3>
+      <div class="scroll-x">
+        <table>
+          <tr>
+            <th>Column</th><th>Label (Thai)</th><th>Source</th><th>หมายเหตุ</th>
+          </tr>
+          <tr>
+            <td><code>billNo</code></td>
+            <td>เลขที่ใบเสร็จเดิม</td>
+            <td>PM_BILL / PM_BILL_BATCH.BILL_NO</td>
+            <td>WHERE BETWEEN pBillNoStart AND pBillNoEnd</td>
+          </tr>
+          <tr>
+            <td><code>name</code></td>
+            <td>ชื่อ</td>
+            <td>PM_BILL / PM_BILL_BATCH.NAME</td>
+            <td>ชื่อที่พิมพ์ในใบเสร็จ</td>
+          </tr>
+          <tr>
+            <td><code>fidoc</code></td>
+            <td>เลขที่เอกสาร FI</td>
+            <td>PM_BILL / PM_BILL_BATCH.FIDOC</td>
+            <td>เลขที่เอกสารจาก SAP</td>
+          </tr>
+          <tr>
+            <td><code>replaceBillNo</code></td>
+            <td>เลขที่ใบเสร็จใหม่</td>
+            <td>Computed (Java)</td>
+            <td>คำนวณ prefix+increment ของ pBillNoNew; แสดง preview ก่อนบันทึก</td>
+          </tr>
+        </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 5 -->
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>การแยก prefix และ numeric ของ pBillNoNew:</strong> ระบบจะแยก pBillNoNew ออกเป็น 2 ส่วน: (1) ส่วนตัวอักษร (prefix) และ (2) ส่วนตัวเลข (numeric) เพื่อนำไป increment สร้าง replaceBillNo ในแต่ละ row หาก pBillNoNew มีตัวอักษรอยู่ตรงกลาง (เช่น 12A345) ส่วนตัวเลขก่อนตัวอักษร (12) จะถือเป็น prefix ด้วย</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>การ auto-pad เลขที่ใบเสร็จ:</strong> ฟังก์ชัน <code>checkBillNo()</code> จะ pad leading zeros ให้ทุกช่อง (pBillNoStart, pBillNoEnd, pBillNoNew) จนครบ 12 หลัก โดยอัตโนมัติเมื่อ onchange ทุกครั้ง</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>การ reverse รายการก่อน UPDATE:</strong> ก่อน call processUpdate ระบบจะเปรียบเทียบ numeric part ของ pBillNoStart กับ pBillNoNew:</p>
+      <ul>
+        <li>ถ้า oldNum &lt; newNum (เลขใหม่มากกว่าเลขเก่า) → reverse tableList ก่อน UPDATE เพื่อป้องกัน duplicate key</li>
+        <li>ถ้า oldNum &gt; newNum (เลขใหม่น้อยกว่าเลขเก่า) → ประมวลผลตามลำดับปกติ</li>
+        <li>ถ้า oldNum == newNum (เลขใหม่ = เลขเก่า) → แสดง error แล้ว abort</li>
+      </ul>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>ตาราง UPDATE กรณี pBillType = 1 (ใบเสร็จหน้างาน):</strong> ระบบ UPDATE เลขที่ใบเสร็จใน 10 ตาราง บวก 1 audit INSERT ต่อ 1 row:</p>
+      <ol>
+        <li>PM_BILL.BILL_NO</li>
+        <li>PM_BILL_ITEM.BILL_NO</li>
+        <li>PM_BILL_POST.BILL_NO, XBLNR</li>
+        <li>PM_BILL_DOC.BILL_NO</li>
+        <li>PM_BILL_ACTION.BILL_NO</li>
+        <li>PM_BILL_PAY.BILL_NO</li>
+        <li>PM_BILL_ACCOUNT.BILL_NO</li>
+        <li>PM_BILL_TRANSFERED.BILL_NO, TRANSFERED_BILL_NO</li>
+        <li>PM_BILL_RETURN.BILL_NO</li>
+        <li>NP_NPL_DET.BILL_NO</li>
+        <li>INSERT PM_MODIFY_BILL_LOG (1 record ต่อ bill)</li>
+      </ol>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>ตาราง UPDATE กรณี pBillType = 2 (ใบเสร็จเขียน):</strong> ระบบ UPDATE เลขที่ใบเสร็จใน 9 ตาราง (_BATCH) บวก 1 audit INSERT ต่อ 1 row:</p>
+      <ol>
+        <li>PM_BILL.BILL_NO</li>
+        <li>PM_BILL_BATCH.BILL_NO</li>
+        <li>PM_BILL_ITEM_BATCH.BILL_NO</li>
+        <li>PM_BILL_POST_BATCH.BILL_NO, XBLNR</li>
+        <li>PM_BILL_DOC_BATCH.BILL_NO</li>
+        <li>PM_BILL_ACTION_BATCH.BILL_NO</li>
+        <li>PM_BILL_PAY_BATCH.BILL_NO</li>
+        <li>PM_BILL_TRANSFERED_BATCH.BILL_NO, TRANSFERED_BILL_NO</li>
+        <li>NP_NPL_DET.BILL_NO</li>
+        <li>INSERT PM_MODIFY_BILL_LOG (1 record ต่อ bill)</li>
+      </ol>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>PM_MODIFY_BILL_LOG — ค่า column สลับกัน (Legacy Bug):</strong> ในการ INSERT PM_MODIFY_BILL_LOG ชื่อ column <code>BILL_NO_OLD</code> จะถูก INSERT ด้วยค่า <em>เลขที่ใหม่</em> (billNoNew) และ <code>BILL_NO_NEW</code> จะถูก INSERT ด้วยค่า <em>เลขที่เก่า</em> (billNo) ซึ่งตรงข้ามกับชื่อ column — เป็น legacy ของระบบเดิม</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>Transaction:</strong> การ UPDATE ทุกตารางสำหรับ 1 bill อยู่ใน transaction เดียวกัน (<code>conn.setAutoCommit(false)</code>); commit หลังประมวลผลครบทุก bill ใน tableList</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ไม่มี SAP Integration:</strong> หน้าจอ PM5I100 ไม่มีการเรียก BAPI / SAP ใดๆ</p>
+
+      <hr>
+      <!-- SECTION 6 -->
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+        <table>
+          <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ Error</th><th>Trigger</th></tr>
+          <tr>
+            <td><span class="tag tag-vr">VR-01</span></td>
+            <td><code>pBillNoStart</code></td>
+            <td>ว่าง</td>
+            <td><code>กรุณากรอกเลขที่ใบเสร็จตั้งแต่ก่อน</code> (หรือ combined alert ถ้าว่างทั้งหมด)</td>
+            <td>กด ค้นหา / ตกลง (client)</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vr">VR-02</span></td>
+            <td><code>pBillNoEnd</code></td>
+            <td>ว่าง</td>
+            <td><code>กรุณากรอกเลขที่ใบเสร็จถึงก่อน</code></td>
+            <td>กด ค้นหา / ตกลง (client)</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vr">VR-03</span></td>
+            <td><code>pBillNoNew</code></td>
+            <td>ว่าง</td>
+            <td><code>กรุณากรอกเลขที่ใบเสร็จใหม่เริ่มก่อน</code></td>
+            <td>กด ค้นหา / ตกลง (client)</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vr">VR-04</span></td>
+            <td><code>pChangeDoc</code></td>
+            <td>ว่าง</td>
+            <td><code>กรุณากรอกเลขที่เอกสารอ้างอิงที่แจ้งแก้ก่อน</code></td>
+            <td>กด ค้นหา / ตกลง (client)</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vr">VR-05</span></td>
+            <td>PM5I100Table</td>
+            <td>ตารางไม่มีข้อมูล (tableList.size() == 0)</td>
+            <td><code>ไม่มีข้อมูลที่จะแก้ไข กรุณาตรวจสอบเลขที่ใบเสร็จและทำการค้นหาข้อมูลก่อน</code></td>
+            <td>กด ตกลง (server)</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vr">VR-06</span></td>
+            <td><code>pBillNoStart</code> vs <code>pBillNoNew</code></td>
+            <td>numeric part ของ pBillNoStart == numeric part ของ pBillNoNew (เลขใหม่เท่ากับเลขเก่า)</td>
+            <td><code>ช่วงของเลขที่ใบเสร็จที่ต้องการแก้ไข มีค่าเท่ากับเลขที่ใบเสร็จเดิม</code></td>
+            <td>กด ตกลง (server)</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vr">VR-07</span></td>
+            <td>PM_MODIFY_BILL_LOG / target tables</td>
+            <td>ORA-00001 (Unique Constraint Violation)</td>
+            <td><code>เลขที่ใบเสร็จใหม่ มีการใช้งานอยู่แล้ว</code></td>
+            <td>กด ตกลง (server — SQLException)</td>
+          </tr>
+        </table>
+      </div>
+      <div class="info-box">
+        <strong>หมายเหตุ Combined Alert:</strong> ถ้าทั้ง 4 ช่อง (pBillNoStart, pBillNoEnd, pBillNoNew, pChangeDoc) ว่างพร้อมกัน ระบบจะแสดง: <code>กรุณากรอกเลขที่ใบเสร็จตั้งแต่, ถึง, เลขที่ใบเสร็จใหม่เริ่ม และ เลขที่เอกสารอ้างอิงที่แจ้งแก้ก่อน</code>
+      </div>
+
+      <hr>
+      <!-- SECTION 7 -->
+      <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการทำงานของ PM5I100 แบ่งเป็น 2 ส่วนหลัก:</p>
+
+      <h3>7.1 ค้นหา (fwQuery)</h3>
+      <ol>
+        <li>ผู้ใช้กรอก pBillNoStart, pBillNoEnd, pBillNoNew, pChangeDoc และเลือก pBillType</li>
+        <li>Client validate VR-01..VR-04; <code>checkBillNo()</code> auto-pad ทุกช่อง Bill No ให้ครบ 12 หลัก</li>
+        <li>ระบบ parse <code>pBillNoNew</code> แยก prefix (ตัวอักษร) + numeric (ตัวเลข) พร้อม leading zeros</li>
+        <li>ถ้า <code>pBillType=1</code>: query <code>PM_BILL</code>; ถ้า <code>pBillType=2</code>: query <code>PM_BILL_BATCH</code> WHERE bill_no BETWEEN pBillNoStart AND pBillNoEnd ORDER BY bill_no</li>
+        <li>แต่ละ row ที่ได้: คำนวณ <code>replaceBillNo = prefix + leadingZeros + (numericStart + rowIndex)</code></li>
+        <li>แสดงตาราง: billNo / name / fidoc / replaceBillNo เพื่อ preview</li>
+      </ol>
+
+      <h3>7.2 ยืนยัน (fwOk)</h3>
+      <ol>
+        <li>ผู้ใช้กด "ตกลง" → client validate ซ้ำ (VR-01..VR-04) → confirm dialog "ยืนยันการแก้ไข?"</li>
+        <li>Server validate VR-05 (tableList ต้องไม่ว่าง) และ VR-06 (numeric ต้องไม่เท่ากัน)</li>
+        <li>ถ้า oldNum &lt; newNum: <code>Collections.reverse(tableList)</code> ก่อน UPDATE (ป้องกัน duplicate key)</li>
+        <li>Loop ทุก row ใน tableList:<br/>
+          — ถ้า <code>pBillType=1</code>: UPDATE 10 ตาราง (Case 1) → INSERT PM_MODIFY_BILL_LOG<br/>
+          — ถ้า <code>pBillType=2</code>: UPDATE 9 ตาราง (Case 2) → INSERT PM_MODIFY_BILL_LOG</li>
+        <li>conn.commit() — แสดงข้อความ "แก้ไขข้อมูลเรียบร้อยแล้ว" → clear form + fwCancel</li>
+      </ol>
+
+      <hr>
+      <!-- SECTION 8 -->
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Process Flow Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="560" height="980" viewBox="0 0 560 980"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M280,70 L280,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M280,170 L280,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M390,245 L420,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M280,280 L280,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M280,380 L280,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M170,455 L110,455 L110,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M390,455 L450,455 L450,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M110,590 L110,665 L180,665" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M450,590 L450,665 L380,665" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M280,695 L280,735" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M280,785 L280,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M280,880 L280,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="393" y="236" width="48" height="18" fill="white"/>
+          <text x="417" y="249" text-anchor="middle" font-size="11" fill="#444">ไม่ครบ</text>
+          <rect x="240" y="271" width="36" height="18" fill="white"/>
+          <text x="258" y="284" text-anchor="middle" font-size="11" fill="#444">ครบ</text>
+          <rect x="92" y="446" width="36" height="18" fill="white"/>
+          <text x="110" y="459" text-anchor="middle" font-size="11" fill="#444">Yes</text>
+          <rect x="434" y="446" width="24" height="18" fill="white"/>
+          <text x="446" y="459" text-anchor="middle" font-size="11" fill="#444">No</text>
+          <rect x="180" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="280" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+          <rect x="180" y="110" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="280" y="133" text-anchor="middle" dominant-baseline="central" font-size="12">กรอก pBillNoStart, pBillNoEnd,</text>
+          <text x="280" y="151" text-anchor="middle" dominant-baseline="central" font-size="12">pBillNoNew, pChangeDoc, pBillType</text>
+          <polygon points="280,210 390,245 280,280 170,245" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="238" text-anchor="middle" dominant-baseline="central" font-size="12">ครบทุกช่อง?</text>
+          <text x="280" y="252" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-01..VR-04)</text>
+          <rect x="420" y="220" width="120" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="480" y="238" text-anchor="middle" dominant-baseline="central" font-size="12">แจ้ง error</text>
+          <text x="480" y="254" text-anchor="middle" dominant-baseline="central" font-size="12">และ focus</text>
+          <rect x="180" y="320" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="280" y="343" text-anchor="middle" dominant-baseline="central" font-size="12">auto-pad billNo ทุกช่อง</text>
+          <text x="280" y="361" text-anchor="middle" dominant-baseline="central" font-size="12">ครบ 12 หลัก (checkBillNo)</text>
+          <polygon points="280,420 390,455 280,490 170,455" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="448" text-anchor="middle" dominant-baseline="central" font-size="12">pBillType = 1?</text>
+          <polygon points="20,530 60,550 200,550 200,590 60,590 20,570" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="110" y="554" text-anchor="middle" dominant-baseline="central" font-size="11">Query PM_BILL</text>
+          <text x="110" y="570" text-anchor="middle" dominant-baseline="central" font-size="11">BETWEEN ... ORDER BY</text>
+          <polygon points="360,530 400,550 540,550 540,590 400,590 360,570" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="450" y="554" text-anchor="middle" dominant-baseline="central" font-size="11">Query PM_BILL_BATCH</text>
+          <text x="450" y="570" text-anchor="middle" dominant-baseline="central" font-size="11">BETWEEN ... ORDER BY</text>
+          <rect x="180" y="635" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="280" y="655" text-anchor="middle" dominant-baseline="central" font-size="12">คำนวณ replaceBillNo</text>
+          <text x="280" y="672" text-anchor="middle" dominant-baseline="central" font-size="12">increment numeric จาก pBillNoNew</text>
+          <rect x="180" y="735" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="280" y="753" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงตาราง preview</text>
+          <text x="280" y="769" text-anchor="middle" dominant-baseline="central" font-size="12">billNo / name / fidoc / replaceBillNo</text>
+          <rect x="180" y="830" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="280" y="848" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้กด ตกลง</text>
+          <text x="280" y="864" text-anchor="middle" dominant-baseline="central" font-size="12">→ process() + confirm</text>
+          <rect x="180" y="920" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="280" y="945" text-anchor="middle" dominant-baseline="central" font-size="13">fwOk (บันทึก)</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Flow Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="560" height="880" viewBox="0 0 560 880"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M280,70 L280,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M280,180 L280,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M280,290 L280,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M280,400 L280,440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M280,510 L280,550" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M280,620 L280,660" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M280,730 L280,780" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M390,145 L420,145" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M390,255 L420,255" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M390,365 L420,365" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M390,475 L420,475" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M390,585 L420,585" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M390,695 L420,695" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="248" y="105" font-size="11" fill="#444">ผ่าน</text>
+          <text x="248" y="215" font-size="11" fill="#444">ผ่าน</text>
+          <text x="248" y="325" font-size="11" fill="#444">ผ่าน</text>
+          <text x="248" y="435" font-size="11" fill="#444">ผ่าน</text>
+          <text x="248" y="545" font-size="11" fill="#444">ผ่าน</text>
+          <text x="248" y="655" font-size="11" fill="#444">ผ่าน</text>
+          <text x="393" y="140" font-size="11" fill="#b85450">ว่าง</text>
+          <text x="393" y="250" font-size="11" fill="#b85450">ว่าง</text>
+          <text x="393" y="360" font-size="11" fill="#b85450">ว่าง</text>
+          <text x="393" y="470" font-size="11" fill="#b85450">ว่าง</text>
+          <text x="393" y="580" font-size="11" fill="#b85450">empty</text>
+          <text x="393" y="690" font-size="11" fill="#b85450">เท่ากัน</text>
+          <rect x="180" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="280" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่ม ค้นหา / ตกลง</text>
+          <polygon points="280,110 390,145 280,180 170,145" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="140" text-anchor="middle" dominant-baseline="central" font-size="11">VR-01: pBillNoStart ว่าง?</text>
+          <rect x="420" y="120" width="130" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="485" y="138" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณากรอก</text>
+          <text x="485" y="154" text-anchor="middle" dominant-baseline="central" font-size="10">เลขที่ใบเสร็จตั้งแต่</text>
+          <polygon points="280,220 390,255 280,290 170,255" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="250" text-anchor="middle" dominant-baseline="central" font-size="11">VR-02: pBillNoEnd ว่าง?</text>
+          <rect x="420" y="230" width="130" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="485" y="248" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณากรอก</text>
+          <text x="485" y="264" text-anchor="middle" dominant-baseline="central" font-size="10">เลขที่ใบเสร็จถึง</text>
+          <polygon points="280,330 390,365 280,400 170,365" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="360" text-anchor="middle" dominant-baseline="central" font-size="11">VR-03: pBillNoNew ว่าง?</text>
+          <rect x="420" y="340" width="130" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="485" y="358" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณากรอก</text>
+          <text x="485" y="374" text-anchor="middle" dominant-baseline="central" font-size="10">เลขที่ใบเสร็จใหม่เริ่ม</text>
+          <polygon points="280,440 390,475 280,510 170,475" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="470" text-anchor="middle" dominant-baseline="central" font-size="11">VR-04: pChangeDoc ว่าง?</text>
+          <rect x="420" y="450" width="130" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="485" y="468" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณากรอก</text>
+          <text x="485" y="484" text-anchor="middle" dominant-baseline="central" font-size="10">เลขที่เอกสารอ้างอิง</text>
+          <polygon points="280,550 390,585 280,620 170,585" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="580" text-anchor="middle" dominant-baseline="central" font-size="11">VR-05: ตาราง empty?</text>
+          <rect x="420" y="560" width="130" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="485" y="578" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่มีข้อมูลที่จะแก้ไข</text>
+          <text x="485" y="594" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาค้นหาก่อน</text>
+          <polygon points="280,660 390,695 280,730 170,695" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="688" text-anchor="middle" dominant-baseline="central" font-size="10">VR-06: billNoStart_num</text>
+          <text x="280" y="704" text-anchor="middle" dominant-baseline="central" font-size="10">== billNoNew_num?</text>
+          <rect x="420" y="670" width="130" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="485" y="688" text-anchor="middle" dominant-baseline="central" font-size="10">ช่วงเลขที่ใบเสร็จ</text>
+          <text x="485" y="704" text-anchor="middle" dominant-baseline="central" font-size="10">มีค่าเท่ากับเดิม</text>
+          <rect x="180" y="780" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="280" y="805" text-anchor="middle" dominant-baseline="central" font-size="13">อัปเดต DB และบันทึก Log</text>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="820" height="680" viewBox="0 0 820 680"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSR" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+            </marker>
+          </defs>
+          <rect x="10" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="80" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">ผู้ใช้ (User)</text>
+          <rect x="195" y="20" width="160" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="275" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">หน้าจอ (Frontend)</text>
+          <rect x="400" y="20" width="185" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="492" y="38" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">PM5I100Action</text>
+          <text x="492" y="56" text-anchor="middle" dominant-baseline="central" font-size="11">(Backend)</text>
+          <rect x="635" y="20" width="170" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="720" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">DB (Oracle)</text>
+          <line x1="80" y1="70" x2="80" y2="650" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <line x1="275" y1="70" x2="275" y2="650" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <line x1="492" y1="70" x2="492" y2="650" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <line x1="720" y1="70" x2="720" y2="650" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <path d="M80,110 L275,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="100" y="92" width="155" height="16" fill="white"/>
+          <text x="177" y="108" text-anchor="middle" font-size="11" fill="#444">1. กรอกข้อมูลและกด ค้นหา</text>
+          <rect x="285" y="135" width="160" height="18" fill="#f8cecc" stroke="#b85450" stroke-width="1"/>
+          <text x="365" y="148" text-anchor="middle" font-size="11" fill="#b85450">2. validate VR-01..VR-04 (client)</text>
+          <path d="M275,175 L492,175" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="290" y="158" width="185" height="16" fill="white"/>
+          <text x="383" y="173" text-anchor="middle" font-size="11" fill="#444">3. submitForm('query') → fwQuery</text>
+          <rect x="510" y="185" width="160" height="18" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1"/>
+          <text x="590" y="198" text-anchor="middle" font-size="11" fill="#444">4. parse pBillNoNew prefix+numeric</text>
+          <path d="M492,220 L720,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="505" y="203" width="200" height="16" fill="white"/>
+          <text x="605" y="219" text-anchor="middle" font-size="11" fill="#444">5. SELECT FROM PM_BILL[_BATCH] BETWEEN</text>
+          <path d="M720,250 L492,250" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="540" y="232" width="155" height="16" fill="white"/>
+          <text x="617" y="249" text-anchor="middle" font-size="11" fill="#888">6. return rows (bill_no, name, fidoc)</text>
+          <rect x="510" y="262" width="160" height="18" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1"/>
+          <text x="590" y="275" text-anchor="middle" font-size="11" fill="#444">7. คำนวณ replaceBillNo ต่อเนื่อง</text>
+          <path d="M492,295 L275,295" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="310" y="278" width="160" height="16" fill="white"/>
+          <text x="390" y="293" text-anchor="middle" font-size="11" fill="#888">8. render ตาราง + replaceBillNo</text>
+          <path d="M80,330 L275,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="95" y="313" width="162" height="16" fill="white"/>
+          <text x="177" y="329" text-anchor="middle" font-size="11" fill="#444">9. ตรวจสอบ แล้วกด ตกลง</text>
+          <path d="M275,360 L80,360" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="100" y="343" width="155" height="16" fill="white"/>
+          <text x="177" y="359" text-anchor="middle" font-size="11" fill="#888">10. confirm("ยืนยันการแก้ไข?")</text>
+          <path d="M80,390 L275,390" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="95" y="373" width="162" height="16" fill="white"/>
+          <text x="177" y="389" text-anchor="middle" font-size="11" fill="#444">11. ยืนยัน → submitForm('ok')</text>
+          <path d="M275,420 L492,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="290" y="403" width="185" height="16" fill="white"/>
+          <text x="383" y="419" text-anchor="middle" font-size="11" fill="#444">12. fwOk (validate VR-05, VR-06)</text>
+          <path d="M492,455 L720,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="500" y="438" width="215" height="16" fill="white"/>
+          <text x="605" y="454" text-anchor="middle" font-size="11" fill="#444">13. UPDATE PM_BILL[_*] / INSERT LOG</text>
+          <rect x="510" y="470" width="160" height="18" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1"/>
+          <text x="590" y="483" text-anchor="middle" font-size="11" fill="#444">14. conn.commit()</text>
+          <path d="M720,500 L492,500" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="555" y="483" width="140" height="16" fill="white"/>
+          <text x="625" y="499" text-anchor="middle" font-size="11" fill="#888">15. DB commit OK</text>
+          <path d="M492,530 L275,530" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="310" y="513" width="162" height="16" fill="white"/>
+          <text x="390" y="529" text-anchor="middle" font-size="11" fill="#888">16. "แก้ไขข้อมูลเรียบร้อยแล้ว"</text>
+          <path d="M492,560 L275,560" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="310" y="543" width="162" height="16" fill="white"/>
+          <text x="390" y="559" text-anchor="middle" font-size="11" fill="#888">17. clear table + fwCancel</text>
+          <path d="M275,590 L80,590" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR)"/>
+          <rect x="95" y="573" width="162" height="16" fill="white"/>
+          <text x="177" y="589" text-anchor="middle" font-size="11" fill="#888">18. แสดงข้อความสำเร็จ</text>
+        </svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 -->
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+        <table>
+          <tr>
+            <th>ID</th><th>Scenario</th><th>Input</th><th>Expected Result</th><th>Covers</th>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-01</span></td>
+            <td>ค้นหาสำเร็จ pBillType=1</td>
+            <td>pBillNoStart=000000000001, pBillNoEnd=000000000003, pBillNoNew=000000001000, pChangeDoc=DOC001, pBillType=1</td>
+            <td>แสดงตาราง 3 row (billNo 000000000001..000000000003) พร้อม replaceBillNo 000000001000..000000001002</td>
+            <td>BR-01, BR-02</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-02</span></td>
+            <td>ค้นหาสำเร็จ pBillType=2</td>
+            <td>pBillNoStart=000000000010, pBillNoEnd=000000000012, pBillNoNew=000000002000, pChangeDoc=DOC002, pBillType=2</td>
+            <td>แสดงตาราง 3 row จาก PM_BILL_BATCH</td>
+            <td>BR-01</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-03</span></td>
+            <td>VR-01: pBillNoStart ว่าง</td>
+            <td>pBillNoStart="" (ช่องอื่นกรอก)</td>
+            <td>Alert "กรุณากรอกเลขที่ใบเสร็จตั้งแต่ก่อน"; focus pBillNoStart</td>
+            <td>VR-01</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-04</span></td>
+            <td>VR-02: pBillNoEnd ว่าง</td>
+            <td>pBillNoEnd="" (ช่องอื่นกรอก)</td>
+            <td>Alert "กรุณากรอกเลขที่ใบเสร็จถึงก่อน"; focus pBillNoEnd</td>
+            <td>VR-02</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-05</span></td>
+            <td>VR-03: pBillNoNew ว่าง</td>
+            <td>pBillNoNew="" (ช่องอื่นกรอก)</td>
+            <td>Alert "กรุณากรอกเลขที่ใบเสร็จใหม่เริ่มก่อน"; focus pBillNoNew</td>
+            <td>VR-03</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-06</span></td>
+            <td>VR-04: pChangeDoc ว่าง</td>
+            <td>pChangeDoc="" (ช่องอื่นกรอก)</td>
+            <td>Alert "กรุณากรอกเลขที่เอกสารอ้างอิงที่แจ้งแก้ก่อน"; focus pChangeDoc</td>
+            <td>VR-04</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-07</span></td>
+            <td>VR-05: ค้นหาแล้วไม่มีข้อมูล</td>
+            <td>ระบุช่วง billNo ที่ไม่มีในระบบ → ค้นหา → กด ตกลง</td>
+            <td>Alert "ไม่มีข้อมูลที่จะแก้ไข กรุณาตรวจสอบ..."</td>
+            <td>VR-05</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-08</span></td>
+            <td>VR-06: เลขใหม่ = เลขเก่า</td>
+            <td>pBillNoStart=000000000001, pBillNoNew=000000000001 (numeric เท่ากัน)</td>
+            <td>Alert "ช่วงของเลขที่ใบเสร็จที่ต้องการแก้ไข มีค่าเท่ากับเลขที่ใบเสร็จเดิม"</td>
+            <td>VR-06</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-09</span></td>
+            <td>VR-07: เลขใหม่ซ้ำในระบบ</td>
+            <td>pBillNoNew มี bill_no ที่มีอยู่แล้ว</td>
+            <td>Alert "เลขที่ใบเสร็จใหม่ มีการใช้งานอยู่แล้ว"</td>
+            <td>VR-07</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-10</span></td>
+            <td>บันทึกสำเร็จ Case 1 (newNum &gt; oldNum)</td>
+            <td>pBillType=1, pBillNoStart=000000000001, pBillNoNew=000000001000 → confirm</td>
+            <td>reverse list → UPDATE 10 ตาราง + INSERT PM_MODIFY_BILL_LOG → Alert สำเร็จ → clear form</td>
+            <td>BR-03, BR-04, BR-07</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-11</span></td>
+            <td>บันทึกสำเร็จ Case 2 (newNum &lt; oldNum)</td>
+            <td>pBillType=2, pBillNoStart=000000001000, pBillNoNew=000000000001 → confirm</td>
+            <td>UPDATE 9 ตาราง (_BATCH) + INSERT PM_MODIFY_BILL_LOG ตามลำดับปกติ → สำเร็จ</td>
+            <td>BR-03, BR-05, BR-07</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tc">TC-12</span></td>
+            <td>auto-pad billNo</td>
+            <td>พิมพ์ "1" ใน pBillNoStart แล้วกด Tab</td>
+            <td>ช่องเปลี่ยนเป็น "000000000001" (12 หลัก) อัตโนมัติ</td>
+            <td>BR-02</td>
+          </tr>
+        </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 -->
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>Legacy Column Swap ใน PM_MODIFY_BILL_LOG (BR-06):</strong> Code ระบบเดิมเขียน INSERT โดยสลับค่า: <code>BILL_NO_OLD = billNoNew (เลขที่ใหม่)</code> และ <code>BILL_NO_NEW = billNo (เลขที่เก่า)</code> ซึ่งตรงข้ามกับชื่อ column — นี่คือ legacy behavior ของระบบเดิมที่ต้องรักษาไว้ในระบบใหม่ด้วย</li>
+          <li><strong>PM_BILL_BATCH tables ไม่มีใน existing_schema.sql:</strong> PM_BILL_BATCH, PM_BILL_ITEM_BATCH, PM_BILL_POST_BATCH, PM_BILL_DOC_BATCH, PM_BILL_ACTION_BATCH, PM_BILL_PAY_BATCH, PM_BILL_TRANSFERED_BATCH มีอยู่ใน source code Java แต่ schema ของตารางเหล่านี้ไม่ปรากฏใน existing_schema.sql — ต้องตรวจสอบกับ DBA ก่อน migrate</li>
+          <li><strong>ปุ่ม ยกเลิก (fwResetForm vs fwCancel):</strong> ปุ่ม "ยกเลิก" บน search form เรียก <code>fwResetForm</code> (clear table เฉพาะ); ปุ่ม "ยกเลิก" บน result area เรียก <code>clickClearForm()</code> → <code>fwResetForm</code>; หลัง save สำเร็จ ระบบเรียก <code>fwCancel</code> (clear form ทั้งหมด รีเซต pBillType เป็น "1")</li>
+          <li><strong>การ reverse tableList:</strong> เหตุผลที่ reverse เมื่อ newNum &gt; oldNum คือ ป้องกัน ORA-00001 กรณีที่เลขเก่าและเลขใหม่มี overlap (เช่น เก่า 1-10 → ใหม่ 5-14 ต้อง UPDATE จาก 10 ลง 1 ก่อน)</li>
+          <li><strong>Security concern:</strong> SQL ใน PMQueryUtils.java ใช้ string concatenation โดยตรง (ไม่ใช้ PreparedStatement parameter binding สำหรับ bill_no) — มีความเสี่ยง SQL Injection ใน legacy system</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 -->
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td>Field Spec (4.1)</td>
+          <td><code>PM5I100frm.jsp</code></td>
+          <td>html:text, html:radio ในฟอร์ม</td>
+        </tr>
+        <tr>
+          <td>Field Spec (4.2)</td>
+          <td><code>PM5I100frm.jsp</code>, <code>PM5I100Action.java</code></td>
+          <td>webui:table PM5I100Table; PmBillBean.fields</td>
+        </tr>
+        <tr>
+          <td>Validation VR-01..VR-04</td>
+          <td><code>PM5I100frm.jsp</code> (JavaScript: submitFormQuery, process)</td>
+          <td>Client-side validate ก่อน submit</td>
+        </tr>
+        <tr>
+          <td>Validation VR-05..VR-07</td>
+          <td><code>PM5I100Action.java</code> (fwOk)</td>
+          <td>Server-side; VR-07 จาก catch SQLException</td>
+        </tr>
+        <tr>
+          <td>Query fwQuery</td>
+          <td><code>PMQueryUtils.java</code> — queryTableBillFrontEnd, queryTableBillBillWrite</td>
+          <td>SELECT FROM PM_BILL / PM_BILL_BATCH BETWEEN ORDER BY bill_no</td>
+        </tr>
+        <tr>
+          <td>Process fwOk Case 1</td>
+          <td><code>PMQueryUtils.java</code> — processUpdatePmBillByBillTypeCase1</td>
+          <td>UPDATE 10 tables (PM_BILL ถึง NP_NPL_DET) + INSERT LOG</td>
+        </tr>
+        <tr>
+          <td>Process fwOk Case 2</td>
+          <td><code>PMQueryUtils.java</code> — processUpdatePmBillByBillTypeCase2</td>
+          <td>UPDATE 9 _BATCH tables + NP_NPL_DET + INSERT LOG</td>
+        </tr>
+        <tr>
+          <td>Audit Log</td>
+          <td><code>PMQueryUtils.java</code> — insertPMModifyBillLog</td>
+          <td>INSERT PM_MODIFY_BILL_LOG; CHANGE_DESC = 'เลขที่ใบเสร็จ บน-ล่าง ไม่ตรงกัน'</td>
+        </tr>
+        <tr>
+          <td>Business Rules BR-01..BR-08</td>
+          <td><code>PM5I100Action.java</code>, <code>PM5I100frm.jsp</code>, <code>PMQueryUtils.java</code></td>
+          <td>—</td>
+        </tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX -->
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+
+      <h3>A.1 queryTableBillFrontEnd — SELECT PM_BILL (pBillType=1)</h3>
+      <pre>SELECT bill_no, name, fidoc, fiyear
+FROM   pm_bill
+WHERE  bill_no BETWEEN :pBillNoStart AND :pBillNoEnd
+ORDER BY bill_no, name</pre>
+      <p class="note">Source: <code>PMQueryUtils.queryTableBillFrontEnd()</code> — ดึงเลขที่ใบเสร็จหน้างานในช่วงที่กำหนด</p>
+
+      <h3>A.2 queryTableBillBillWrite — SELECT PM_BILL_BATCH (pBillType=2)</h3>
+      <pre>SELECT bill_no, name, fidoc, fiyear
+FROM   pm_bill_batch
+WHERE  bill_no BETWEEN :pBillNoStart AND :pBillNoEnd
+ORDER BY bill_no, name</pre>
+      <p class="note">Source: <code>PMQueryUtils.queryTableBillBillWrite()</code> — ดึงเลขที่ใบเสร็จเขียนในช่วงที่กำหนด</p>
+
+      <h3>A.3 processUpdatePmBillByBillTypeCase1 — UPDATE (pBillType=1) ต่อ 1 bill</h3>
+      <pre>-- 1. PM_BILL
+UPDATE PM_BILL        SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 2. PM_BILL_ITEM
+UPDATE PM_BILL_ITEM   SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 3. PM_BILL_POST (XBLNR ด้วย)
+UPDATE PM_BILL_POST   SET bill_no = :newBillNo, xblnr = :newBillNo WHERE bill_no = :oldBillNo;
+-- 4. PM_BILL_DOC
+UPDATE PM_BILL_DOC    SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 5. PM_BILL_ACTION
+UPDATE PM_BILL_ACTION SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 6. PM_BILL_PAY
+UPDATE PM_BILL_PAY    SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 7. PM_BILL_ACCOUNT
+UPDATE PM_BILL_ACCOUNT SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 8. PM_BILL_TRANSFERED (TRANSFERED_BILL_NO ด้วย)
+UPDATE PM_BILL_TRANSFERED
+   SET bill_no = :newBillNo, transfered_bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 9. PM_BILL_RETURN
+UPDATE PM_BILL_RETURN SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 10. NP_NPL_DET
+UPDATE NP_NPL_DET     SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+
+COMMIT; -- หลังจบ loop ทุก bill</pre>
+      <p class="note">Source: <code>PMQueryUtils.processUpdatePmBillByBillTypeCase1()</code> — ถ้า newNum &gt; oldNum จะ reverse tableList ก่อน loop</p>
+
+      <h3>A.4 processUpdatePmBillByBillTypeCase2 — UPDATE (pBillType=2) ต่อ 1 bill</h3>
+      <pre>-- 1. PM_BILL
+UPDATE PM_BILL              SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 2. PM_BILL_BATCH
+UPDATE PM_BILL_BATCH        SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 3. PM_BILL_ITEM_BATCH
+UPDATE PM_BILL_ITEM_BATCH   SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 4. PM_BILL_POST_BATCH (XBLNR ด้วย)
+UPDATE PM_BILL_POST_BATCH   SET bill_no = :newBillNo, xblnr = :newBillNo WHERE bill_no = :oldBillNo;
+-- 5. PM_BILL_DOC_BATCH
+UPDATE PM_BILL_DOC_BATCH    SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 6. PM_BILL_ACTION_BATCH
+UPDATE PM_BILL_ACTION_BATCH SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 7. PM_BILL_PAY_BATCH
+UPDATE PM_BILL_PAY_BATCH    SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 8. PM_BILL_TRANSFERED_BATCH (TRANSFERED_BILL_NO ด้วย)
+UPDATE PM_BILL_TRANSFERED_BATCH
+   SET bill_no = :newBillNo, transfered_bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+-- 9. NP_NPL_DET
+UPDATE NP_NPL_DET           SET bill_no = :newBillNo WHERE bill_no = :oldBillNo;
+
+COMMIT; -- หลังจบ loop ทุก bill</pre>
+      <p class="note">Source: <code>PMQueryUtils.processUpdatePmBillByBillTypeCase2()</code></p>
+
+      <h3>A.5 insertPMModifyBillLog — INSERT PM_MODIFY_BILL_LOG</h3>
+      <pre>-- PK: max(BILL_LOG_PK) + 1
+-- LOG_SEQ: max(LOG_SEQ) WHERE bill_no_old = :oldBillNo + 1
+
+INSERT INTO PM_MODIFY_BILL_LOG
+  (bill_log_pk, log_seq, bill_no_old, bill_no_new,
+   fidoc, fiyear, change_date, change_user, change_doc,
+   change_desc, programe_id, create_by, create_date)
+VALUES
+  (:billLogPkSeq, :logSeq,
+   :billNoNew,           -- *** สลับ: BILL_NO_OLD เก็บ newBillNo (Legacy Bug) ***
+   :billNo,              -- *** สลับ: BILL_NO_NEW เก็บ oldBillNo (Legacy Bug) ***
+   :fiDoc, :fiYear, SYSDATE, :userId, :changeDoc,
+   'เลขที่ใบเสร็จ บน-ล่าง ไม่ตรงกัน', 'PM5I100', :userId, SYSDATE)</pre>
+      <p class="note">Source: <code>PMQueryUtils.insertPMModifyBillLog()</code> — ดู BR-06 เรื่อง column swap</p>
+
+      <div class="doc-footer">
+        PM5I100 — แก้ไขเลขที่ใบเสร็จ บน-ล่าง ไม่ตรงกัน · SA Document · Version 1.0 · 25/06/2569
+      </div>
+    </div>
+  </div>
+</body>
+</html>

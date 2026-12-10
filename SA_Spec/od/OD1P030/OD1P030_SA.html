@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OD1P030 - บันทึกข้อมูลลูกหนี้ซื้อคืนจากธนาคาร (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>บันทึกข้อมูลลูกหนี้ซื้อคืนจากธนาคาร</h1>
+      <p class="refid">Ref ID: OD1P030 / OD1P030_1 &nbsp;|&nbsp; Module: OD</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>OD1P030 / OD1P030_1</td></tr>
+        <tr><td>ชื่อจอ</td><td>บันทึกข้อมูลลูกหนี้ซื้อคืนจากธนาคาร</td></tr>
+        <tr><td>Module</td><td>OD</td></tr>
+        <tr><td>Program ID</td><td>OD1P030 / OD1P030_1</td></tr>
+        <tr><td>Version</td><td>1.1</td></tr>
+        <tr><td>วันที่</td><td>07/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+        <tr><td>1.1</td><td>07/09/2026</td><td>Conan</td><td>แก้ไขพฤติกรรม Edit mode ของ <code>วันที่ซื้อคืน</code>: ฉบับ 1.0 ระบุว่าแก้ไขได้ ซึ่งไม่ตรงกับระบบเดิม (OD1P030_1Frm.jsp บรรทัด 174 เรียก <code>setAttribute(&quot;disabled&quot;, false)</code> ซึ่งใน HTML การใส่ attribute <code>disabled</code> ไม่ว่าค่าใดคือการปิดการใช้งาน และ <code>ODQueryUtils.saveOdBank(bean, null)</code> ไม่ UPDATE OD_BANK_LOAD เลยในโหมดนี้) แก้ไขหัวข้อ 4.3, BR-02, หัวข้อ 7, diagram 8.1 และ TC-10</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/od/OD1P030Frm.jsp</code></li>
+        <li><code>nhaWEB/WebContent/nha/od/OD1P030_1Frm.jsp</code></li>
+        <li><code>nhaWEB/src/nha/od/action/OD1P030Action.java</code></li>
+        <li><code>nhaWEB/src/nha/od/action/OD1P030_1Action.java</code></li>
+        <li><code>nhaWEB/src/nha/od/action/thread/OD1P030SendSapThread.java</code></li>
+        <li><code>nhaWEB/src/nha/od/action/query/utils/ODQueryUtils.java</code></li>
+        <li><code>nhaWEB/WebContent/WEB-INF/struts-config-od.xml</code></li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ <strong>OD1P030</strong> ใช้สำหรับ <strong>นำเข้าข้อมูลลูกหนี้ซื้อคืนจากธนาคาร</strong> ผ่านการอัปโหลด Text/CSV File และบันทึกลงฐานข้อมูล จากนั้นจอ <strong>OD1P030_1</strong> ใช้สำหรับกรอกรายละเอียดการนำเข้า (เลือกธนาคาร แหล่งเงิน วันที่ซื้อคืน) รวมถึงการ <strong>ประมวลผลส่ง SAP</strong> (BAPI GoodMovement) ผ่าน Background Thread เพื่อบันทึกการรับสินค้าคืนใน SAP MM</p>
+      <p>จอนี้อยู่ใน flow: <strong>Module OD (ลูกหนี้เกินงวด / Overdraft)</strong> ส่วนของการซื้อคืนลูกหนี้จากธนาคาร (ออมสิน / ธอส.)</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Role</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่ OD</td><td>ค้นหา, เพิ่ม (นำเข้า file), แก้ไข, ส่ง SAP</td><td>Program ID: OD1P030 / OD1P030_1</td></tr>
+      </table>
+      <p class="note">หมายเหตุ: ระบบเดิมไม่มีการแยก role ในโค้ด — สิทธิ์ควบคุมผ่าน menu permission ที่ระดับ programID</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีข้อมูล <code>OD_SOURCE_INVESTMENT</code> (แหล่งเงิน) ในฐานข้อมูล</li>
+        <li>มีข้อมูล <code>CL_BANK</code> สำหรับธนาคารออมสิน (bankCode=030) และ ธอส. (bankCode=033)</li>
+        <li>ไฟล์ข้อมูลลูกหนี้ที่ต้องการนำเข้าต้องเป็น .txt หรือ .csv รูปแบบ 17 คอลัมน์ต่อแถว</li>
+        <li>ผู้ใช้ล็อกอินและมีสิทธิ์เข้าถึงเมนู OD1P030</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 หน้าค้นหา (OD1P030)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th>
+          <th>Required</th><th>Source</th><th>Default</th>
+          <th>Add editable</th><th>Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>เงินกู้จากธนาคาร</td><td>bean.bankFlag</td><td>OD_BANK_LOAD.BANK_FLAG</td>
+          <td>radio</td><td>1</td><td>CHAR(1)</td><td>OK</td>
+          <td><span class="required">Yes (ใช้ค้นหา)</span></td><td>radio: 1=ออมสิน, 2=ธอส.</td>
+          <td>—</td><td>Yes</td><td>Yes</td>
+          <td>1→bankCode=030, 2→bankCode=033</td>
+          <td>ใช้ค้นหา OD_BANK_LOAD.BANK_CODE</td>
+        </tr>
+        <tr>
+          <td>แหล่งเงินที่ใช้ในการซื้อคืน</td><td>investNo / sourceInvestment</td>
+          <td>OD_BANK_LOAD.INVEST_NO / OD_SOURCE_INVESTMENT.SOURCE_INVESTMENT</td>
+          <td>text + LOV</td><td>10</td><td>NUMBER(5)</td><td>OK</td>
+          <td>No</td><td>LOV: lovSourceInvestment</td>
+          <td>—</td><td>Yes</td><td>Yes</td><td>—</td>
+          <td>investNo maxlen=10 ใน form; DB เป็น NUMBER(5)</td>
+        </tr>
+        <tr>
+          <td>วันที่ซื้อคืน</td><td>returnDate</td><td>OD_BANK_LOAD.RETURN_DATE</td>
+          <td>datepicker</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td>
+          <td>No</td><td>datepicker</td><td>—</td><td>Yes</td><td>Yes</td>
+          <td>DB: yyyyMMdd → display dd/MM/yyyy (พ.ศ.)</td><td>—</td>
+        </tr>
+        <tr>
+          <td>สถานะ SAP</td><td>sapStatusSelect</td><td>OD_BANK_LOAD.SAP_STATUS</td>
+          <td>dropdown</td><td>1</td><td>CHAR(1)</td><td>OK</td>
+          <td>No</td><td>dropdown: 1=ยังไม่ส่งข้อมูล, 2=ส่งข้อมูลแล้ว</td>
+          <td>—</td><td>Yes</td><td>Yes</td>
+          <td>1→ยังไม่ส่งข้อมูล, 2→ส่งข้อมูลแล้ว</td><td>—</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 ตารางผลการค้นหา (OD1P030Table)</h3>
+      <p>Caption: <em>ตารางบันทึกลูกหนี้ซื้อคืนจากธนาคาร Text File</em></p>
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field (bean)</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>ธนาคาร</td><td>bankName</td><td>join CL_BANK.BANK_NAME</td></tr>
+        <tr><td>1</td><td>วันที่ซื้อคืน</td><td>returnDateDesc</td><td>แปลงเป็น dd/MM/yyyy (พ.ศ.)</td></tr>
+        <tr><td>2</td><td>แหล่งเงิน</td><td>sourceInvestment</td><td>join OD_SOURCE_INVESTMENT</td></tr>
+        <tr><td>3</td><td>สถานะ SAP</td><td>sapStatusDesc</td><td>decode: 1→ยังไม่ส่งข้อมูล, 2→ส่งข้อมูลแล้ว</td></tr>
+      </table>
+      <p class="note">ปุ่ม: <strong>เพิ่มข้อมูล</strong> (Add) — ไม่มีปุ่ม Remove ในตาราง (displayRemoveButton=false)</p>
+
+      <h3>4.3 หน้ารายละเอียด (OD1P030_1)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th>
+          <th>Required</th><th>Source</th><th>Default</th>
+          <th>Add editable</th><th>Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>เงินกู้จากธนาคาร</td><td>bean.bankFlag</td><td>OD_BANK_LOAD.BANK_FLAG</td>
+          <td>radio</td><td>1</td><td>CHAR(1)</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>radio: 1=ออมสิน, 2=ธอส.</td>
+          <td>1 (ออมสิน)</td><td>Yes</td><td><strong>No (disabled)</strong></td>
+          <td>1→ออมสิน, 2→ธอส.</td>
+          <td>Edit mode: disabled ทั้งคู่</td>
+        </tr>
+        <tr>
+          <td>เลือก File</td><td>attFile</td><td>OD_BANK_LOAD.FILE_NAME</td>
+          <td>file upload</td><td>—</td><td>VARCHAR2(100)</td><td>OK</td>
+          <td><span class="required">Yes (Add mode)</span></td><td>file input (accept=.txt,.csv)</td>
+          <td>—</td><td>Yes</td><td><strong>No (disabled)</strong></td>
+          <td>—</td><td>Edit mode: disabled</td>
+        </tr>
+        <tr>
+          <td>แหล่งเงินที่ใช้ในการซื้อคืน</td><td>investNo / sourceInvestment</td>
+          <td>OD_BANK_LOAD.INVEST_NO / OD_SOURCE_INVESTMENT.SOURCE_INVESTMENT</td>
+          <td>text + LOV</td><td>10</td><td>NUMBER(5)</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>LOV: lovSourceInvestment</td>
+          <td>—</td><td>Yes</td><td><strong>No (disabled)</strong></td>
+          <td>—</td><td>Edit mode: disabled</td>
+        </tr>
+        <tr>
+          <td>วันที่ซื้อคืน</td><td>returnDate</td><td>OD_BANK_LOAD.RETURN_DATE</td>
+          <td>datepicker</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>datepicker</td>
+          <td>—</td><td>Yes</td><td><strong>No (disabled)</strong></td>
+          <td>DB: yyyyMMdd → display dd/MM/yyyy (พ.ศ.)</td><td>Edit mode: disabled เช่นเดียวกับฟิลด์อื่น (ดู BR-02)</td>
+        </tr>
+        <tr>
+          <td>ดำเนินการได้</td><td>bean.succ</td><td>OD_BANK_DETAIL.STATUS=1 (count)</td>
+          <td>text (readonly)</td><td>—</td><td>—</td><td>—</td>
+          <td>No</td><td>computed</td><td>—</td><td>No</td><td>No</td>
+          <td>จำนวนรายที่ดำเนินการได้</td><td>แสดงหลัง Save</td>
+        </tr>
+        <tr>
+          <td>ดำเนินการไม่ได้</td><td>bean.notSucc</td><td>OD_BANK_DETAIL.STATUS=2 (count)</td>
+          <td>text (readonly)</td><td>—</td><td>—</td><td>—</td>
+          <td>No</td><td>computed</td><td>—</td><td>No</td><td>No</td>
+          <td>จำนวนรายที่ดำเนินการไม่ได้</td><td>แสดงหลัง Save</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>การแมป bankCode จาก bankFlag</strong><br>
+      เงินกู้จากธนาคาร radio: <code>1</code> → <code>bankCode = '030'</code> (ธนาคารออมสิน), <code>2</code> → <code>bankCode = '033'</code> (ธนาคารอาคารสงเคราะห์ ธอส.)
+      ดำเนินการใน <code>OD1P030Action.getBeanForm()</code> และ <code>OD1P030_1Action.getBeanForm()</code></p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>UI Control: Mode Add vs. Edit (OD1P030_1)</strong><br>
+      ระบบแยก 2 โหมดโดยใช้ hidden field <code>mode</code>:
+      </p>
+      <ul>
+        <li><strong>Add mode:</strong> ทุกฟิลด์แก้ไขได้ ปุ่ม บันทึก/ยกเลิก/กลับ ปรากฏ; ปุ่ม Print และ ประมวลผลส่ง SAP ถูก disabled</li>
+        <li><strong>Edit mode:</strong> disabled <strong>ทุกฟิลด์ รวมทั้ง <code>วันที่ซื้อคืน</code></strong>; เปิดใช้งานปุ่ม <em>พิมพ์รายการที่ดำเนินการได้</em>, <em>พิมพ์รายการที่ดำเนินการไม่ได้</em>, และ <em>ประมวลผลส่ง SAP</em> — โหมดนี้จึงเป็นโหมดดูข้อมูล/พิมพ์/ส่ง SAP ไม่ใช่โหมดแก้ไขค่าใด ๆ</li>
+        <li>ถ้า <code>tradeBean.tradeStatus == 'A'</code> (Thread กำลังทำงาน): ปุ่ม sendSap disabled อีกครั้ง + แสดง progress bar</li>
+      </ul>
+      <p class="note">ที่มา: OD1P030_1Frm.jsp → DOMContentLoaded listener</p>
+      <p class="note"><strong>หมายเหตุการแก้ไขฉบับ 1.1:</strong> เอกสารฉบับ 1.0 ระบุว่า Edit mode ยังแก้ <code>วันที่ซื้อคืน</code> ได้ ซึ่งคลาดเคลื่อน
+      โค้ดระบบเดิมเรียก <code>objField.webuireturnDate.setAttribute("disabled", false)</code> (OD1P030_1Frm.jsp บรรทัด 174-175) ซึ่งตาม HTML spec
+      การใส่ attribute <code>disabled</code> ด้วยค่าใดก็ตาม (รวมทั้งสตริง <code>"false"</code>) คือการปิดการใช้งาน ฟิลด์นี้จึงถูก disable จริง
+      และยืนยันซ้ำได้จากฝั่ง server: ปุ่มบันทึกใน Edit mode เรียก <code>ODQueryUtils.saveOdBank(bean, null)</code> ซึ่งข้าม block ที่ UPDATE OD_BANK_LOAD ทั้งหมด
+      ต่อให้แก้วันที่ได้ ค่าก็ไม่ถูกบันทึก</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>ตรวจ Duplicate ก่อน Save (Add mode)</strong><br>
+      ก่อนบันทึก mode Add ระบบเรียก <code>ODQueryUtils.getOdBankLoadInfo(beanCondition)</code> โดยส่ง <code>bankCode + returnDate</code> เพื่อตรวจว่ามีการนำเข้าแล้วหรือไม่ ถ้าพบข้อมูลอยู่แล้วจะแสดง:
+      <code>"ไม่สามารถนำเข้า file ได้เนื่องจากมีการนำเข้าแล้ว"</code> และหยุดการบันทึก
+      <br>ที่มา: <code>OD1P030_1Action.fwSave()</code></p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>รูปแบบ File CSV/TXT (17 คอลัมน์)</strong><br>
+      ไฟล์ที่นำเข้าต้องมีรูปแบบ <strong>17 คอลัมน์</strong> ต่อแถว:
+      </p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>#</th><th>คอลัมน์</th><th>Bean field</th><th>Type</th><th>หมายเหตุ</th></tr>
+        <tr><td>1</td><td>seq</td><td>detailBean.seq</td><td>Long</td><td>ลำดับที่</td></tr>
+        <tr><td>2</td><td>projCode</td><td>detailBean.projCode</td><td>String</td><td>รหัสโครงการ</td></tr>
+        <tr><td>3</td><td>projName</td><td>detailBean.projName</td><td>String</td><td>ชื่อโครงการ</td></tr>
+        <tr><td>4</td><td>bankBrCode (หรือ blank)</td><td>detailBean.bankBrCode</td><td>String</td><td>ถ้า blank ใช้ "0"+col5[0:3] (BR-09)</td></tr>
+        <tr><td>5</td><td>loanNo</td><td>detailBean.loanNo</td><td>String</td><td>เลขที่เงินกู้</td></tr>
+        <tr><td>6</td><td>custName</td><td>detailBean.custName</td><td>String</td><td>ชื่อ-สกุลผู้กู้</td></tr>
+        <tr><td>7</td><td>personalId</td><td>detailBean.personalId</td><td>String</td><td>บัตรประชาชน</td></tr>
+        <tr><td>8</td><td>contractDate</td><td>detailBean.contractDate</td><td>String (yyyyMMdd)</td><td>วันที่ทำสัญญา (parse ด้วย getGeneralEnglishFormatWithThrowException)</td></tr>
+        <tr><td>9</td><td>houseNoStd</td><td>detailBean.houseNoStd</td><td>String</td><td>บ้านเลขที่ผัง</td></tr>
+        <tr><td>10</td><td>land</td><td>detailBean.land</td><td>String</td><td>แปลงที่</td></tr>
+        <tr><td>11</td><td>bankLoan</td><td>detailBean.bankLoan</td><td>BigDecimal</td><td>วงเงินกู้ (ลบ non-number ออก)</td></tr>
+        <tr><td>12</td><td>payment</td><td>detailBean.payment</td><td>BigDecimal</td><td>เงินงวด</td></tr>
+        <tr><td>13</td><td>interestRate</td><td>detailBean.interestRate</td><td>BigDecimal</td><td>อัตราดอกเบี้ย</td></tr>
+        <tr><td>14</td><td>dpd</td><td>detailBean.dpd</td><td>Long</td><td>DPD คงเหลือ</td></tr>
+        <tr><td>15</td><td>returnPrinciple</td><td>detailBean.returnPrinciple</td><td>BigDecimal</td><td>เงินต้นคงเหลือ</td></tr>
+        <tr><td>16</td><td>returnInt</td><td>detailBean.returnInt</td><td>BigDecimal</td><td>ดอกเบี้ยคงเหลือ</td></tr>
+        <tr><td>17</td><td>returnAmt</td><td>detailBean.returnAmt</td><td>BigDecimal</td><td>เงินรวมคงเหลือ</td></tr>
+      </table>
+      </div>
+      <p class="note">ที่มา: <code>OD1P030_1Action.upload()</code></p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>Deep-dive: saveOdBank() — ขั้นตอนการบันทึกและ addOdOverDraft</strong><br>
+      เมื่อบันทึก Add mode ระบบทำตามขั้นตอนดังนี้ (source: <code>ODQueryUtils.saveOdBank()</code> + <code>addOdOverDraft()</code>):</p>
+      <ol>
+        <li><strong>สร้าง Master</strong>: generate PK ด้วย sequence <code>OD_BANK_LOAD_SEQ</code> → INSERT <code>OD_BANK_LOAD</code></li>
+        <li><strong>สร้าง Detail</strong>: สำหรับแต่ละแถวใน file → generate PK <code>OD_BANK_DETAIL_SEQ</code> → set <code>status='2'</code> (default ดำเนินการไม่ได้) → query ชื่อสาขาธนาคาร (<code>CLQueryUtils.cl1I050QueryClBank()</code>) → INSERT <code>OD_BANK_DETAIL</code></li>
+        <li><strong>addOdOverDraft (Step 1)</strong>: UPDATE <code>OD_BANK_DETAIL</code> — set <code>status='1'</code>, <code>od_date=sysdate</code>, <code>CONTRACT_ID</code> จาก <code>po_cust_post.loan_no</code> สำหรับแถวที่ loanNo ตรงกับ OD_OVERDRAFT.od_status IN ('4','5')</li>
+        <li><strong>addOdOverDraft (Step 2)</strong>: UPDATE <code>OD_OVERDRAFT</code> — อัปเดต contract ทั้งหมดที่ od_status IN ('4','5') ด้วยข้อมูลใหม่จาก OD_BANK_LOAD + OD_BANK_DETAIL</li>
+        <li><strong>addOdOverDraft (Step 3)</strong>: INSERT <code>OD_OVERDRAFT</code> — สำหรับ CONTRACT ที่ยังไม่มีใน OD_OVERDRAFT และ <code>cust_status_code != 'D11'</code></li>
+      </ol>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>OD_TRADE Status: สถานะ Background Thread SAP</strong><br>
+      ระบบไม่มี status column บน OD_BANK_LOAD หลัก แต่ตรวจสถานะ SAP ผ่านตาราง <code>OD_TRADE</code>:</p>
+      <ul>
+        <li><code>tradeStatus = 'A'</code>: Thread กำลังส่ง SAP อยู่ → ล็อกปุ่ม sendSap, แสดง progress bar</li>
+        <li><code>tradeStatus = 'F'</code> หรือ blank: เสร็จสิ้น / ยังไม่เคยส่ง → เปิดปุ่ม sendSap</li>
+      </ul>
+      <p class="note">ที่มา: <code>OD1P030_1Frm.jsp</code> JS DOMContentLoaded + <code>OD1P030_1Action.fwSendSap()</code></p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>Deep-dive: sendSap() — ขั้นตอน Background Thread</strong><br>
+      เมื่อผู้ใช้กด <em>ประมวลผลส่ง SAP</em> และยืนยัน (<em>ต้องการประมวลผลส่ง SAP หรือไม่?</em>) ระบบทำดังนี้ (source: <code>OD1P030_1Action.fwSendSap()</code> + <code>OD1P030SendSapThread.run()</code>):</p>
+      <ol>
+        <li>ตรวจ <code>OD_TRADE</code> สุดท้าย: ถ้า tradeStatus='F' หรือ blank → สร้าง OD_TRADE ใหม่ status='A'</li>
+        <li>ถ้ามี OD_TRADE status='A' อยู่แล้ว → alert "ยังส่งข้อมูลไปยัง SAP ไม่ได้ เนื่องจากยังมีการส่งข้อมูลค้างอยู่"</li>
+        <li>Spawn <code>OD1P030SendSapThread</code> (background) → alert "กำลังส่งข้อมูลไปยัง SAP สามารถออกจากโปรแกรมนี้ได้ โดยข้อมูลจะยังทำการส่งอยู่"</li>
+        <li><strong>Thread Loop</strong>: query <code>OD_OVERDRAFT</code> ด้วย bankCode + returnDate → ทำทีละ record:
+          <ul>
+            <li>BAPI GoodMovement <strong>moveType=991</strong> (รับสินค้าคืน): amountLC = returnPrinciple + returnInt</li>
+            <li>BAPI GoodMovement <strong>moveType=322</strong> (เปลี่ยนเป็นว่างไม่พร้อมขาย)</li>
+            <li>process <strong>DM1I070</strong> (บันทึกข้อมูลการขาย/ยกเลิก)</li>
+            <li>UPDATE <code>OD_OVERDRAFT</code> status</li>
+            <li>UPDATE <code>OD_TRADE.CURR_ROW + SUCC</code></li>
+          </ul>
+        </li>
+        <li>เมื่อ loop เสร็จ: UPDATE <code>OD_BANK_LOAD</code> + set OD_TRADE.tradeStatus='F'</li>
+      </ol>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>Progress Bar Polling</strong><br>
+      ระหว่าง sendSap ทำงาน หน้าจอ poll <code>button1=getPercentOfProgressBar</code> ทุก 5 วินาที (AJAX POST) → คำนวณ percent = (CURR_ROW / TOTAL) × 100 → แสดงใน <code>#percentOfProgress</code> เมื่อ percent = 100 → alert "ประมวลผลข้อมูลส่ง SAP เรียบร้อยแล้ว" → submitForm("cancel")</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>bankBrCode fallback</strong><br>
+      ถ้าคอลัมน์ที่ 4 ใน file (bankBrCode) ว่างเปล่า ระบบจะใช้ <code>"0" + loanNo.substring(0, 3)</code> แทน
+      ที่มา: <code>OD1P030_1Action.upload()</code></p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>การพิมพ์รายการ (Print Report)</strong><br>
+      ปุ่ม <em>พิมพ์รายการที่ดำเนินการได้/ไม่ได้</em> เรียก Report Server ด้วย reportID=<code>OD1P030_R01</code>, params: <code>promptp_bankLoadId</code> + <code>promptp_succ</code> (1=ได้, 2=ไม่ได้) ผ่าน Crystal Reports (XLS format)</p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>เงินกู้จากธนาคาร (bean.bankFlag)</td>
+          <td>ต้องเลือก radio (required)</td>
+          <td><code>validateFormField</code> standard required error</td>
+          <td>กด บันทึก (client)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>เลือก File (attFile)</td>
+          <td>Add mode: ต้องเลือก file</td>
+          <td><code>validateFormField</code> standard required error</td>
+          <td>กด บันทึก (client)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>เลือก File (attFile)</td>
+          <td>นามสกุลต้องเป็น .txt หรือ .csv เท่านั้น</td>
+          <td><code>สามารถเลือกได้แค่ file นามสกุล .txt หรือ .csv เท่านั้น</code></td>
+          <td>กด บันทึก (client)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>เลือก File (attFile)</td>
+          <td>เลือกได้ 1 file เท่านั้น</td>
+          <td><code>สามารถเลือกได้ 1 file เท่านั้น</code></td>
+          <td>กด บันทึก (client)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td>
+          <td>แหล่งเงินที่ใช้ในการซื้อคืน (investNo)</td>
+          <td>ต้องระบุ investNo (required)</td>
+          <td><code>validateFormField</code> standard required error</td>
+          <td>กด บันทึก (client)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-06</span></td>
+          <td>แหล่งเงินที่ใช้ในการซื้อคืน (sourceInvestment)</td>
+          <td>ต้องระบุ sourceInvestment (required)</td>
+          <td><code>validateFormField</code> standard required error</td>
+          <td>กด บันทึก (client)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-07</span></td>
+          <td>วันที่ซื้อคืน (returnDate)</td>
+          <td>ต้องระบุวันที่ (required)</td>
+          <td><code>validateFormField</code> standard required error</td>
+          <td>กด บันทึก (client)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-08</span></td>
+          <td>ข้อมูลใน file (server)</td>
+          <td>แต่ละแถวต้องมีพอดี 17 column</td>
+          <td><code>รูปแบบข้อมูลไม่ถูกต้อง กรุณาตรวจสอบ : record ที่ X เนื่องจากมีจำนวน column ไม่เท่ากับ 17 column (ตรวจพบ Y column) ...</code></td>
+          <td>กด บันทึก (server)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-09</span></td>
+          <td>contractDate ใน file (column 8)</td>
+          <td>ต้องแปลงเป็น format วันที่ได้ (ParseException)</td>
+          <td>ข้อความเดียวกับ VR-08 format (detail แถวที่ผิด)</td>
+          <td>กด บันทึก (server, parse)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-10</span></td>
+          <td>ค้นหา (OD1P030)</td>
+          <td>ค้นหาแล้วไม่พบข้อมูลใดเลย</td>
+          <td><code>ไม่พบข้อมูล</code> (resources.message key 00007)</td>
+          <td>กด ค้นหา (server)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-11</span></td>
+          <td>Duplicate check (server)</td>
+          <td>bankCode + returnDate ซ้ำกับที่เคยนำเข้าแล้ว</td>
+          <td><code>ไม่สามารถนำเข้า file ได้เนื่องจากมีการนำเข้าแล้ว</code></td>
+          <td>กด บันทึก (server)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-12</span></td>
+          <td>ส่ง SAP ซ้ำ</td>
+          <td>มี OD_TRADE ที่ tradeStatus='A' อยู่แล้ว</td>
+          <td><code>ยังส่งข้อมูลไปยัง SAP ไม่ได้ เนื่องจากยังมีการส่งข้อมูลค้างอยู่</code></td>
+          <td>กด ประมวลผลส่ง SAP (server)</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักแบ่งเป็น 2 ส่วน:</p>
+      <ol>
+        <li><strong>ค้นหา (OD1P030)</strong>: ผู้ใช้เลือกธนาคาร + กรอกเงื่อนไข → กด ค้นหา → query OD_BANK_LOAD (join CL_BANK, OD_SOURCE_INVESTMENT) → แสดงตาราง</li>
+        <li><strong>บันทึก/แก้ไข (OD1P030_1)</strong>:
+          <ul>
+            <li>Add mode: อัปโหลด file → parse 17 col → validate → ตรวจ duplicate → INSERT OD_BANK_LOAD + OD_BANK_DETAIL → addOdOverDraft (UPDATE/INSERT OD_OVERDRAFT)</li>
+            <li>Edit mode: ไม่มีการแก้ไขค่าใด ๆ (ทุกฟิลด์ disabled) — ปุ่มบันทึกเรียก <code>saveOdBank(bean, null)</code> ซึ่งทำเฉพาะ addOdOverDraft ซ้ำ ไม่ UPDATE OD_BANK_LOAD</li>
+          </ul>
+        </li>
+        <li><strong>ส่ง SAP (Background Thread)</strong>: ตรวจ OD_TRADE → spawn thread → loop per OD_OVERDRAFT: BAPI 991 + 322 + DM1I070 → update OD_TRADE progress → set tradeStatus='F'</li>
+      </ol>
+      <p>ดู diagram ใน Section 8</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="520" height="1100" viewBox="0 0 520 1100"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M260,70 L260,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,160 L260,205" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,255 L260,300" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M370,335 L390,335" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,370 L260,415" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,465 L260,510" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M200,580 L110,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M320,580 L410,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M110,670 L110,715" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M410,670 L410,715" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M110,775 L220,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M410,775 L300,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,880 L260,930" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,990 L260,1040" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+          <rect x="160" y="110" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="135" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกธนาคาร + กรอกเงื่อนไขค้นหา</text>
+          <rect x="160" y="205" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="230" text-anchor="middle" dominant-baseline="central" font-size="13">กด ค้นหา</text>
+          <polygon points="260,300 370,335 260,370 150,335" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="335" text-anchor="middle" dominant-baseline="central" font-size="12">พบข้อมูล?</text>
+          <rect x="390" y="315" width="120" height="40" rx="5" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="450" y="335" text-anchor="middle" dominant-baseline="central" font-size="11">แสดง: ไม่พบข้อมูล</text>
+          <rect x="160" y="415" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="440" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงรายการใน Table</text>
+          <polygon points="260,510 370,545 260,580 150,545" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="260" y="545" text-anchor="middle" dominant-baseline="central" font-size="11">ผู้ใช้เลือกดำเนินการ?</text>
+          <rect x="30" y="620" width="160" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="110" y="645" text-anchor="middle" dominant-baseline="central" font-size="12">กด เพิ่มข้อมูล (Add)</text>
+          <rect x="330" y="620" width="160" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="410" y="645" text-anchor="middle" dominant-baseline="central" font-size="12">คลิก Row (Edit)</text>
+          <rect x="10" y="715" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="110" y="738" text-anchor="middle" dominant-baseline="central" font-size="11">จอ OD1P030_1 (Add mode):</text>
+          <text x="110" y="758" text-anchor="middle" dominant-baseline="central" font-size="11">กรอกข้อมูล + เลือก File</text>
+          <rect x="310" y="715" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="410" y="738" text-anchor="middle" dominant-baseline="central" font-size="11">จอ OD1P030_1 (Edit mode):</text>
+          <text x="410" y="758" text-anchor="middle" dominant-baseline="central" font-size="11">ดูข้อมูล / พิมพ์ / ส่ง SAP</text>
+          <rect x="160" y="830" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="848" text-anchor="middle" dominant-baseline="central" font-size="11">กด บันทึก → Validate</text>
+          <text x="260" y="865" text-anchor="middle" dominant-baseline="central" font-size="11">→ Save DB (BR-05)</text>
+          <rect x="160" y="930" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="260" y="952" text-anchor="middle" dominant-baseline="central" font-size="11">กด ประมวลผลส่ง SAP</text>
+          <text x="260" y="970" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-07: Background Thread)</text>
+          <rect x="160" y="1040" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="260" y="1065" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+          <rect x="373" y="323" width="32" height="14" fill="white"/>
+          <text x="389" y="330" text-anchor="middle" font-size="10" fill="#b85450">ไม่พบ</text>
+          <rect x="245" y="374" width="24" height="14" fill="white"/>
+          <text x="257" y="381" text-anchor="middle" font-size="10" fill="#16a085">พบ</text>
+          <rect x="148" y="573" width="30" height="14" fill="white"/>
+          <text x="163" y="580" text-anchor="middle" font-size="10">เพิ่ม</text>
+          <rect x="305" y="573" width="36" height="14" fill="white"/>
+          <text x="323" y="580" text-anchor="middle" font-size="10">แก้ไข</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="560" height="980" viewBox="0 0 560 980"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M280,70 L280,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M410,150 L430,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M280,185 L280,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M410,265 L430,265" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M280,300 L280,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M410,377 L430,377" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M280,415 L280,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M410,490 L430,490" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M280,530 L280,575" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M410,605 L430,605" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M280,645 L280,690" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M410,720 L430,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M280,760 L280,805" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M410,835 L430,835" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M280,885 L280,930" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <rect x="180" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="280" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">กด บันทึก (OD1P030_1)</text>
+          <polygon points="280,115 410,150 280,185 150,150" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="150" text-anchor="middle" dominant-baseline="central" font-size="11">VR-01: เงินกู้ระบุ?</text>
+          <rect x="430" y="130" width="120" height="40" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="150" text-anchor="middle" dominant-baseline="central" font-size="10">required error</text>
+          <polygon points="280,230 410,265 280,300 150,265" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="265" text-anchor="middle" dominant-baseline="central" font-size="11">VR-02 (Add): ไฟล์ถูกเลือก?</text>
+          <rect x="430" y="245" width="120" height="40" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="265" text-anchor="middle" dominant-baseline="central" font-size="10">required error</text>
+          <polygon points="280,345 410,380 280,415 150,380" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="380" text-anchor="middle" dominant-baseline="central" font-size="11">VR-03: นามสกุล .txt/.csv?</text>
+          <rect x="430" y="352" width="120" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="368" text-anchor="middle" dominant-baseline="central" font-size="9">สามารถเลือกได้แค่ file</text>
+          <text x="490" y="382" text-anchor="middle" dominant-baseline="central" font-size="9">นามสกุล .txt หรือ .csv</text>
+          <text x="490" y="396" text-anchor="middle" dominant-baseline="central" font-size="9">เท่านั้น</text>
+          <polygon points="280,460 410,495 280,530 150,495" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="495" text-anchor="middle" dominant-baseline="central" font-size="11">VR-04: 1 file เท่านั้น?</text>
+          <rect x="430" y="470" width="120" height="40" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="490" text-anchor="middle" dominant-baseline="central" font-size="10">เลือกได้ 1 file เท่านั้น</text>
+          <polygon points="280,575 410,610 280,645 150,610" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="610" text-anchor="middle" dominant-baseline="central" font-size="11">VR-05/06: แหล่งเงินระบุ?</text>
+          <rect x="430" y="585" width="120" height="40" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="605" text-anchor="middle" dominant-baseline="central" font-size="10">required error</text>
+          <polygon points="280,690 410,725 280,760 150,725" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="725" text-anchor="middle" dominant-baseline="central" font-size="11">VR-07: วันที่ซื้อคืนระบุ?</text>
+          <rect x="430" y="700" width="120" height="40" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="720" text-anchor="middle" dominant-baseline="central" font-size="10">required error</text>
+          <polygon points="280,805 410,845 280,885 150,845" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="280" y="832" text-anchor="middle" dominant-baseline="central" font-size="10">VR-11: Duplicate</text>
+          <text x="280" y="852" text-anchor="middle" dominant-baseline="central" font-size="10">bankCode+returnDate?</text>
+          <rect x="430" y="812" width="120" height="50" rx="4" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="490" y="828" text-anchor="middle" dominant-baseline="central" font-size="9">ไม่สามารถนำเข้า file ได้</text>
+          <text x="490" y="843" text-anchor="middle" dominant-baseline="central" font-size="9">เนื่องจากมีการนำเข้าแล้ว</text>
+          <rect x="180" y="930" width="200" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="280" y="950" text-anchor="middle" dominant-baseline="central" font-size="12">บันทึกสำเร็จ</text>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="820" height="820" viewBox="0 0 820 820"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSd2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+            </marker>
+          </defs>
+          <rect x="40" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="100" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+          <rect x="220" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="290" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ (OD1P030)</text>
+          <rect x="420" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="495" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ (OD1P030_1)</text>
+          <rect x="630" y="20" width="140" height="40" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="700" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Backend / DB</text>
+          <line x1="100" y1="60" x2="100" y2="800" stroke="#aaa" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="290" y1="60" x2="290" y2="800" stroke="#aaa" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="495" y1="60" x2="495" y2="800" stroke="#aaa" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="700" y1="60" x2="700" y2="800" stroke="#aaa" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="100" y1="100" x2="285" y2="100" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="145" y="85" width="100" height="14" fill="white"/>
+          <text x="195" y="92" text-anchor="middle" font-size="10">1. กรอกเงื่อนไข+กด ค้นหา</text>
+          <line x1="290" y1="130" x2="695" y2="130" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="420" y="115" width="150" height="14" fill="white"/>
+          <text x="495" y="122" text-anchor="middle" font-size="10">2. getOdBankLoadInfo(condition)</text>
+          <line x1="695" y1="160" x2="295" y2="160" stroke="#888" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSd2)"/>
+          <rect x="420" y="145" width="150" height="14" fill="white"/>
+          <text x="495" y="152" text-anchor="middle" font-size="10">3. return List&lt;OdBankLoadBean&gt;</text>
+          <line x1="290" y1="190" x2="105" y2="190" stroke="#888" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSd2)"/>
+          <rect x="150" y="175" width="100" height="14" fill="white"/>
+          <text x="200" y="182" text-anchor="middle" font-size="10">4. แสดงผลตาราง</text>
+          <line x1="100" y1="230" x2="285" y2="230" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="135" y="215" width="110" height="14" fill="white"/>
+          <text x="190" y="222" text-anchor="middle" font-size="10">5. กด เพิ่มข้อมูล (Add)</text>
+          <line x1="290" y1="260" x2="490" y2="260" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="320" y="245" width="145" height="14" fill="white"/>
+          <text x="393" y="252" text-anchor="middle" font-size="10">6. redirect OD1P030_1 (add mode)</text>
+          <line x1="100" y1="300" x2="490" y2="300" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="190" y="285" width="210" height="14" fill="white"/>
+          <text x="295" y="292" text-anchor="middle" font-size="10">7. กรอกข้อมูล + Upload file + กด บันทึก</text>
+          <line x1="495" y1="330" x2="695" y2="330" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="530" y="315" width="140" height="14" fill="white"/>
+          <text x="600" y="322" text-anchor="middle" font-size="10">8. check dup + saveOdBank()</text>
+          <line x1="700" y1="360" x2="700" y2="430" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="703" y="368" width="115" height="55" fill="white" stroke="#d6b656"/>
+          <text x="760" y="380" text-anchor="middle" font-size="9">9. INSERT OD_BANK_LOAD</text>
+          <text x="760" y="393" text-anchor="middle" font-size="9">+ OD_BANK_DETAIL</text>
+          <text x="760" y="406" text-anchor="middle" font-size="9">UPDATE OD_BANK_DETAIL</text>
+          <text x="760" y="419" text-anchor="middle" font-size="9">INSERT OD_OVERDRAFT</text>
+          <line x1="695" y1="450" x2="500" y2="450" stroke="#888" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSd2)"/>
+          <rect x="548" y="435" width="110" height="14" fill="white"/>
+          <text x="603" y="442" text-anchor="middle" font-size="10">10. บันทึกข้อมูลเรียบร้อยแล้ว</text>
+          <line x1="100" y1="490" x2="490" y2="490" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="195" y="475" width="200" height="14" fill="white"/>
+          <text x="295" y="482" text-anchor="middle" font-size="10">11. กด ประมวลผลส่ง SAP (confirm)</text>
+          <line x1="495" y1="520" x2="695" y2="520" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="530" y="505" width="145" height="14" fill="white"/>
+          <text x="603" y="512" text-anchor="middle" font-size="10">12. saveOdTrade(A) + spawn Thread</text>
+          <line x1="700" y1="550" x2="700" y2="620" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="703" y="558" width="115" height="55" fill="white" stroke="#d6b656"/>
+          <text x="760" y="570" text-anchor="middle" font-size="9">13. Loop per OD_OVERDRAFT:</text>
+          <text x="760" y="583" text-anchor="middle" font-size="9">BAPI GoodMvt 991+322</text>
+          <text x="760" y="596" text-anchor="middle" font-size="9">+ DM1I070</text>
+          <text x="760" y="609" text-anchor="middle" font-size="9">+ editOdOverdraft</text>
+          <line x1="700" y1="630" x2="700" y2="660" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="703" y="635" width="115" height="20" fill="white" stroke="#d6b656"/>
+          <text x="760" y="645" text-anchor="middle" font-size="9">14. editOdBankLoad + OD_TRADE(F)</text>
+          <line x1="495" y1="680" x2="105" y2="680" stroke="#888" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSd2)"/>
+          <rect x="200" y="665" width="210" height="14" fill="white"/>
+          <text x="305" y="672" text-anchor="middle" font-size="10">15. กำลังส่งข้อมูลไปยัง SAP / แสดง Progress Bar</text>
+          <line x1="100" y1="715" x2="490" y2="715" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)" stroke-dasharray="3 3"/>
+          <rect x="195" y="700" width="205" height="14" fill="white"/>
+          <text x="298" y="707" text-anchor="middle" font-size="10">16. poll getPercentOfProgressBar (AJAX, 5s)</text>
+          <line x1="695" y1="745" x2="500" y2="745" stroke="#888" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSd2)"/>
+          <rect x="535" y="730" width="130" height="14" fill="white"/>
+          <text x="600" y="737" text-anchor="middle" font-size="10">17. return {percent: XX}</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ค้นหารายการที่มีอยู่</td>
+          <td>มีข้อมูลใน OD_BANK_LOAD สำหรับ ธอส. (bankCode=033)</td>
+          <td>1. เลือก ธนาคารอาคารสงเคราะห์<br>2. กด ค้นหา</td>
+          <td>แสดงรายการในตาราง OD1P030Table</td>
+          <td>Positive</td>
+          <td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ค้นหาแล้วไม่พบข้อมูล</td>
+          <td>ไม่มีข้อมูลตามเงื่อนไขที่ค้นหา</td>
+          <td>1. เลือกธนาคาร + ระบุวันที่ที่ไม่มีข้อมูล<br>2. กด ค้นหา</td>
+          <td>แสดง alert "ไม่พบข้อมูล"</td>
+          <td>Negative</td>
+          <td>VR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>บันทึก Add mode สำเร็จ</td>
+          <td>ไม่มีข้อมูลซ้ำ, file รูปแบบถูกต้อง 17 col</td>
+          <td>1. กด เพิ่มข้อมูล<br>2. เลือก ออมสิน<br>3. เลือก file .txt<br>4. เลือกแหล่งเงิน<br>5. ระบุวันที่ซื้อคืน<br>6. กด บันทึก</td>
+          <td>alert "บันทึกข้อมูลเรียบร้อยแล้ว", แสดงยอด ดำเนินการได้/ไม่ได้, mode เปลี่ยนเป็น Edit</td>
+          <td>Positive</td>
+          <td>BR-04, BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>บันทึก Add mode — ไม่ระบุ เงินกู้จากธนาคาร</td>
+          <td>OD1P030_1 Add mode</td>
+          <td>1. ไม่เลือก radio<br>2. กด บันทึก</td>
+          <td>แสดง error required บน เงินกู้จากธนาคาร</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>บันทึก Add mode — ไม่เลือก file</td>
+          <td>OD1P030_1 Add mode</td>
+          <td>1. เลือกธนาคาร แต่ไม่เลือก file<br>2. กด บันทึก</td>
+          <td>แสดง error required บน เลือก File</td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>บันทึก — เลือก file นามสกุลผิด (.pdf)</td>
+          <td>OD1P030_1 Add mode</td>
+          <td>1. เลือก file .pdf<br>2. กด บันทึก</td>
+          <td>alert "สามารถเลือกได้แค่ file นามสกุล .txt หรือ .csv เท่านั้น"</td>
+          <td>Negative</td>
+          <td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>บันทึก — เลือกมากกว่า 1 file</td>
+          <td>OD1P030_1 Add mode (browser รองรับ multiple)</td>
+          <td>1. เลือก 2 files<br>2. กด บันทึก</td>
+          <td>alert "สามารถเลือกได้ 1 file เท่านั้น"</td>
+          <td>Negative</td>
+          <td>VR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>บันทึก — file มีจำนวน column ไม่ครบ 17</td>
+          <td>ไฟล์ที่เตรียมมีเพียง 10 คอลัมน์</td>
+          <td>1. เลือก file ไม่ครบ 17 col<br>2. กด บันทึก</td>
+          <td>alert รูปแบบข้อมูลไม่ถูกต้อง พร้อม record ที่ผิด</td>
+          <td>Negative</td>
+          <td>VR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>บันทึก — ซ้ำ (bankCode + returnDate)</td>
+          <td>มีข้อมูลสำหรับ ออมสิน + วันที่ X อยู่แล้ว</td>
+          <td>1. นำเข้า file ซ้ำด้วย bankCode + returnDate เดิม<br>2. กด บันทึก</td>
+          <td>alert "ไม่สามารถนำเข้า file ได้เนื่องจากมีการนำเข้าแล้ว"</td>
+          <td>Negative</td>
+          <td>VR-11, BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>Edit mode — UI lock ทุกฟิลด์</td>
+          <td>มีข้อมูลใน OD_BANK_LOAD, คลิก row</td>
+          <td>1. คลิก row ในตาราง<br>2. ตรวจสอบฟิลด์บน OD1P030_1</td>
+          <td>ฟิลด์ธนาคาร/file/แหล่งเงิน/วันที่ซื้อคืน disabled ทั้งหมด; ปุ่ม Print และ ส่ง SAP enabled</td>
+          <td>Positive</td>
+          <td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>ส่ง SAP — ระหว่างส่งอยู่แล้ว</td>
+          <td>OD_TRADE.tradeStatus='A' (Thread กำลังทำงาน)</td>
+          <td>1. กด ประมวลผลส่ง SAP<br>2. ยืนยัน</td>
+          <td>alert "ยังส่งข้อมูลไปยัง SAP ไม่ได้ เนื่องจากยังมีการส่งข้อมูลค้างอยู่"</td>
+          <td>Negative</td>
+          <td>VR-12</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>ส่ง SAP สำเร็จ — progress bar แสดง 100%</td>
+          <td>OD_TRADE.tradeStatus='F', มีข้อมูล OD_OVERDRAFT</td>
+          <td>1. กด ประมวลผลส่ง SAP<br>2. ยืนยัน<br>3. รอ progress bar</td>
+          <td>progress bar เพิ่มขึ้นจนถึง 100% → alert "ประมวลผลข้อมูลส่ง SAP เรียบร้อยแล้ว"</td>
+          <td>Positive</td>
+          <td>BR-07, BR-08</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>OD_BANK_LOAD.INVEST_NO</strong>: form maxlength=10 (String) แต่ DB เป็น NUMBER(5) — ควรยืนยันว่า LOV ส่ง investNo เป็น numeric string เท่านั้น</li>
+          <li><strong>ปุ่ม Delete ไม่มีในตาราง</strong>: displayRemoveButton=false — ยืนยันว่าไม่ต้องการฟีเจอร์ลบ Master record หรือไม่</li>
+          <li><strong>OD_TRADE.SAP_DATE</strong>: DB type เป็น TIMESTAMP(6) but saveOdTrade ใช้ getNowTimestampForLastDate() — ยืนยัน format ที่บันทึก</li>
+          <li><strong>Background Thread (sendSap)</strong>: thread เป็น static field ใน class → ถ้า server มี multiple concurrent users อาจมี race condition — ควรยืนยันพฤติกรรมที่ต้องการ</li>
+          <li><strong>getOdBankLoadById(): bean.setSapStatusDesc(rs.getString("sap_date"))</strong>: ดูเหมือน mapping ผิด (sap_date → sapStatusDesc) — ยืนยันว่าเป็น intentional หรือ bug ในระบบเดิม</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>Sec 1 (Purpose)</td><td>OD1P030_1Frm.jsp (title: ข้อมูลลูกหนี้ซื้อคืนจากธนาคาร)</td><td>—</td></tr>
+        <tr><td>Sec 4.1 (Search fields)</td><td>OD1P030Frm.jsp</td><td>—</td></tr>
+        <tr><td>Sec 4.2 (Table columns)</td><td>struts-config-od.xml (OD1P030Table)</td><td>—</td></tr>
+        <tr><td>Sec 4.3 (Detail fields)</td><td>OD1P030_1Frm.jsp</td><td>—</td></tr>
+        <tr><td>Sec 5 (BR-01,02)</td><td>OD1P030Action.java, OD1P030_1Frm.jsp JS</td><td>—</td></tr>
+        <tr><td>Sec 5 (BR-03,05)</td><td>OD1P030_1Action.fwSave(), ODQueryUtils.saveOdBank()</td><td>—</td></tr>
+        <tr><td>Sec 5 (BR-04)</td><td>OD1P030_1Action.upload()</td><td>17 col parsing</td></tr>
+        <tr><td>Sec 5 (BR-06,07,08)</td><td>OD1P030_1Action.fwSendSap(), OD1P030SendSapThread.run()</td><td>SAP Thread</td></tr>
+        <tr><td>Sec 6 (VR)</td><td>OD1P030_1Frm.jsp validateForm()</td><td>—</td></tr>
+        <tr><td>Sec A SQL</td><td>ODQueryUtils.java</td><td>—</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ถอดจาก <code>nhaWEB/src/nha/od/action/query/utils/ODQueryUtils.java</code> verbatim</p>
+
+      <h3>A.1 getOdBankLoadInfo — SELECT (ค้นหารายการ OD_BANK_LOAD)</h3>
+      <pre>SELECT DISTINCT t1.BANK_LOAD_ID, t1.BANK_CODE, t3.BANK_NAME,
+       t1.INVEST_NO, t4.SOURCE_INVESTMENT,
+       t1.RETURN_DATE, t1.SAP_STATUS,
+       DECODE(t1.SAP_STATUS,'1','ยังไม่ส่งข้อมูล','2','ส่งข้อมูลแล้ว') SAP_STATUS_DESC
+FROM   OD_BANK_LOAD t1
+INNER JOIN CL_BANK t3            ON t3.BANK_CODE = t1.BANK_CODE
+INNER JOIN OD_SOURCE_INVESTMENT t4 ON t4.INVEST_NO = t1.INVEST_NO
+WHERE  t1.BANK_CODE = ?
+  -- ถ้า investNo ไม่ว่าง:
+  AND t1.INVEST_NO = ?
+  -- ถ้า returnDate ไม่ null:
+  AND t1.RETURN_DATE = ?
+  -- ถ้า sapStatus ไม่ว่างและไม่ใช่ '0':
+  AND t1.SAP_STATUS = ?</pre>
+      <p class="note">? 1: bankCode | ? 2: investNo (ถ้ามี) | ? 3: returnDate yyyyMMdd (ถ้ามี) | ? 4: sapStatus (ถ้ามี)</p>
+
+      <h3>A.2 getOdBankLoadById — SELECT (โหลดรายละเอียดหลัง Save)</h3>
+      <pre>SELECT t1.BANK_LOAD_ID, t1.BANK_CODE, t3.BANK_NAME,
+       t1.INVEST_NO, t4.SOURCE_INVESTMENT,
+       t1.RETURN_DATE, t1.FILE_NAME, t1.BANK_FLAG,
+       t1.SAP_STATUS, t1.SAP_DATE, t1.LAST_DATE, t1.USER_ID,
+       SUM(DECODE(t5.OD_STATUS,'2',1,0)) SEND_SAP,
+       SUM(DECODE(t2.CONTRACT_ID, NULL,0,1)) SUCC,
+       SUM(DECODE(t2.CONTRACT_ID, NULL,1,0)) NOT_SUCC
+FROM   OD_BANK_LOAD t1
+INNER JOIN OD_BANK_DETAIL t2      ON t2.BANK_LOAD_ID = t1.BANK_LOAD_ID
+LEFT OUTER JOIN OD_OVERDRAFT t5   ON t5.CONTRACT_ID = t2.CONTRACT_ID
+INNER JOIN (SELECT DISTINCT BANK_CODE, BANK_NAME FROM CL_BANK) t3
+       ON t3.BANK_CODE = t1.BANK_CODE
+INNER JOIN OD_SOURCE_INVESTMENT t4 ON t4.INVEST_NO = t1.INVEST_NO
+WHERE  t1.BANK_LOAD_ID = ?
+GROUP BY t1.BANK_LOAD_ID, t1.BANK_CODE, t3.BANK_NAME,
+         t1.INVEST_NO, t4.SOURCE_INVESTMENT, t1.RETURN_DATE,
+         t1.FILE_NAME, t1.BANK_FLAG, t1.SAP_STATUS, t1.SAP_DATE,
+         t1.LAST_DATE, t1.USER_ID</pre>
+      <p class="note">? 1: bankLoadId (Long)</p>
+
+      <h3>A.3 addOdOverDraft Step 1 — UPDATE OD_BANK_DETAIL (ตั้ง status=1, CONTRACT_ID)</h3>
+      <pre>UPDATE OD_BANK_DETAIL od1
+SET    od1.STATUS = '1',
+       od1.OD_DATE = TO_CHAR(SYSDATE,'yyyymmdd'),
+       od1.CONTRACT_ID = (SELECT t2.CONTRACT_ID
+                          FROM   po_cust_post t2
+                          WHERE  t2.LOAN_NO = od1.LOAN_NO)
+WHERE  od1.LOAN_NO IN (
+         SELECT t2.LOAN_NO
+         FROM   od_overdraft t1
+         INNER JOIN po_cust_post t2 ON t2.CONTRACT_ID = t1.CONTRACT_ID
+         WHERE  t1.OD_STATUS IN ('4','5')
+       )
+  AND od1.BANK_LOAD_ID = ?</pre>
+      <p class="note">? 1: bankLoadId (String)</p>
+
+      <h3>A.4 addOdOverDraft Step 2 — UPDATE OD_OVERDRAFT (อัปเดตข้อมูลซื้อคืน)</h3>
+      <pre>UPDATE OD_OVERDRAFT t1
+SET   (CONTRACT_ID, CUST_CODE, MATERIAL_NUMBER, BANK_CODE, BANK_BR_CODE,
+       LOAN_DATE, LOAN_AMT, RETURN_NO, INVEST_NO, AMT_DATE,
+       LOAN_PRINCIPLE, LOAN_INT, OD_STATUS, RETURN_DATE, RETURN_AMT,
+       RETURN_PRINCIPLE, RETURN_INT, SELL_DATE, SELL_AMT, REMARK_OD,
+       USER_ID, LAST_DATE, TELL_DATE, APPROVE_DATE, CANCEL_NO, CANCEL_DESC,
+       BOOK_ACCOUNT, ID, MAT_DOC_991, MAT_YEAR_991, MAT_DOC_322, MAT_YEAR_322)
+    = (SELECT DISTINCT t4.CONTRACT_ID, t4.CUST_CODE, t4.MATERIAL_NUMBER,
+              od1.BANK_CODE, t2.BANK_BR_CODE, t2.CONTRACT_DATE, t2.BANK_LOAN,
+              '6', od1.INVEST_NO, od1.RETURN_DATE,
+              t2.RETURN_PRINCIPLE, t2.RETURN_INT, '1',
+              od1.RETURN_DATE, t2.RETURN_AMT, t2.RETURN_PRINCIPLE,
+              t2.RETURN_INT, NULL, NULL,
+              'ใช้งบ OD '||DECODE(od1.BANK_FLAG,'1','ออมสิน','2','ธอส.'),
+              t2.USER_ID, SYSDATE,
+              TO_CHAR(SYSDATE,'yyyymmdd'), TO_CHAR(SYSDATE,'yyyymmdd'),
+              NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+       FROM   OD_BANK_LOAD od1
+       INNER JOIN OD_BANK_DETAIL t2 ON od1.BANK_LOAD_ID = t2.BANK_LOAD_ID
+                                    AND t2.BANK_LOAD_ID = ?
+       INNER JOIN po_cust_post t3   ON t3.LOAN_NO = t2.LOAN_NO
+       INNER JOIN CT_CONTRACT t4    ON t4.CONTRACT_ID = t3.CONTRACT_ID
+       WHERE  t3.CONTRACT_ID = t1.CONTRACT_ID)
+WHERE  t1.OD_STATUS IN ('4','5')
+  AND EXISTS (SELECT s1.LOAN_NO
+              FROM   po_cust_post s1, OD_BANK_DETAIL od
+              WHERE  s1.LOAN_NO = od.LOAN_NO
+                AND  s1.CONTRACT_ID = t1.CONTRACT_ID
+                AND  od.BANK_LOAD_ID = ?
+                AND  od.STATUS = '1')</pre>
+      <p class="note">? 1: bankLoadId | ? 2: bankLoadId</p>
+
+      <h3>A.5 addOdOverDraft Step 3 — INSERT OD_OVERDRAFT (เพิ่มรายการใหม่)</h3>
+      <pre>INSERT INTO OD_OVERDRAFT
+SELECT t4.CONTRACT_ID, t4.CUST_CODE, t4.MATERIAL_NUMBER,
+       t1.BANK_CODE, t2.BANK_BR_CODE, t2.CONTRACT_DATE, t2.BANK_LOAN,
+       6, t1.INVEST_NO, t1.RETURN_DATE,
+       t2.RETURN_PRINCIPLE, t2.RETURN_INT, '1',
+       t1.RETURN_DATE, t2.RETURN_AMT, t2.RETURN_PRINCIPLE, t2.RETURN_INT,
+       NULL, NULL,
+       'ใช้งบ OD '||DECODE(t1.BANK_FLAG,'1','ออมสิน','2','ธอส.'),
+       t2.USER_ID, SYSDATE,
+       TO_CHAR(SYSDATE,'yyyymmdd'), TO_CHAR(SYSDATE,'yyyymmdd'),
+       NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+FROM   OD_BANK_LOAD t1
+INNER JOIN OD_BANK_DETAIL t2 ON t1.BANK_LOAD_ID = t2.BANK_LOAD_ID
+INNER JOIN CT_CONTRACT t4    ON t4.CONTRACT_ID = t2.CONTRACT_ID
+                             AND t4.CUST_STATUS_CODE NOT IN ('D11')
+WHERE  t1.BANK_LOAD_ID = ?
+  AND NOT EXISTS (SELECT 'Y' FROM OD_OVERDRAFT a
+                  WHERE  a.CONTRACT_ID = t2.CONTRACT_ID)</pre>
+      <p class="note">? 1: bankLoadId (String)</p>
+
+      <h3>A.6 getOdTradeMax — SELECT (ตรวจสถานะ SAP Thread ล่าสุด)</h3>
+      <pre>SELECT TRADE_ID, SAP_DATE, TRADE_STATUS, TOTAL, SUCC,
+       START_TIME, END_TIME, CURR_ROW, EXCEPTION_DATA
+FROM   OD_TRADE
+WHERE  TRADE_ID = (SELECT MAX(TRADE_ID) FROM OD_TRADE)</pre>
+      <p class="note">ไม่มี bind parameter</p>
+
+      <h3>A.x SAP Integration</h3>
+      <p>จอ OD1P030 มีการเรียก SAP ผ่าน Background Thread (<code>OD1P030SendSapThread</code>):</p>
+      <table>
+        <tr><th>Function / BAPI</th><th>Trigger</th><th>Input</th><th>Output</th><th>Source</th></tr>
+        <tr>
+          <td><code>BapiGoodsmvtCreate</code> (moveType=<strong>991</strong>)</td>
+          <td>Loop per OD_OVERDRAFT record หลัง save</td>
+          <td>gmCode=CODE_05, material=materialNumber, plant=baCode, stgeLoc=storageLoc, moveType='991', entryQnt=1 (UNI), amountLc=returnPrinciple+returnInt, pstngDate=returnDate</td>
+          <td>materialDocument, matDocumentYear → update OD_OVERDRAFT.MAT_DOC_991, MAT_YEAR_991</td>
+          <td><code>OD1P030SendSapThread.callBapiGoodSmvt()</code> via <code>CallBapiGoodSmvt.getDataBapiGoodsmvtCreate()</code></td>
+        </tr>
+        <tr>
+          <td><code>BapiGoodsmvtCreate</code> (moveType=<strong>322</strong>)</td>
+          <td>ต่อจาก 991 ทุก record</td>
+          <td>gmCode=CODE_04, material=materialNumber, plant=baCode, stgeLoc=storageLoc, moveType='322', entryQnt=1 (UNI), amountLc=0, pstngDate=returnDate</td>
+          <td>materialDocument, matDocumentYear → update OD_OVERDRAFT.MAT_DOC_322, MAT_YEAR_322; updateStockItem(material, '3')</td>
+          <td><code>OD1P030SendSapThread.callBapiGoodSmvt()</code></td>
+        </tr>
+      </table>
+      <p class="note">หมายเหตุ: gmCode CODE_04 ใช้สำหรับ moveType 322/321 (รับสินค้ากลับ), CODE_05 สำหรับ 991/992 (รับสินค้าใหม่) ตาม NhaConstants</p>
+
+      <div class="doc-footer">
+        OD1P030 — บันทึกข้อมูลลูกหนี้ซื้อคืนจากธนาคาร · SA Document · Version 1.0 · 23/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

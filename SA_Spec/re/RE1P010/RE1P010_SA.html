@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RE1P010 - ประมวลผลตรวจสอบสิทธิ์ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลตรวจสอบสิทธิ์</h1>
+      <p class="refid">Ref ID: RE1P010 &nbsp;|&nbsp; Module: RE</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>RE1P010 / RE1P010_1</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลตรวจสอบสิทธิ์</td></tr>
+        <tr><td>Module</td><td>RE</td></tr>
+        <tr><td>Program ID</td><td>RE1P010 / RE1P010_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>23/06/2569</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2569</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/re/RE1P010frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/re/RE1P010_1frm.jsp</li>
+        <li>nhaWEB/src/nha/re/action/RE1P010Action.java</li>
+        <li>nhaWEB/src/nha/re/action/RE1P010_1Action.java</li>
+        <li>nhaWEB/src/nha/re/action/query/utils/REQueryUtils.java</li>
+        <li>nhaEJB/ejbModule/nha/re/session/RECtrlBean.java</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-re.xml</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอนี้ใช้สำหรับ <strong>ประมวลผลตรวจสอบสิทธิ์ผู้จองบ้านโครงการเอื้ออาทร</strong> (proj_type = '01') โดยระบบจะอ่านข้อมูลผู้จองทั้งหมดในโครงการที่เลือก แล้วทำการตรวจสอบคุณสมบัติ (Blacklist, รายได้เกิน, อายุ) และ <strong>อัปเดต right_status</strong> ใน RE_CUST_BOOK ให้เป็นค่าใหม่โดยอัตโนมัติ</p>
+      <ul>
+        <li><strong>RE1P010</strong> — หน้าค้นหาโครงการ: เลือกแท่ง (BA) และโครงการ แสดงสรุปจำนวนผู้จองและยังไม่ตรวจสอบ</li>
+        <li><strong>RE1P010_1</strong> — หน้าประมวลผล: กดปุ่ม "ตรวจสอบสิทธิ์" เพื่อรันการประมวลผลจริง และแสดงผลสรุปแยกแบบบ้าน</li>
+      </ul>
+      <p>จอนี้อยู่ใน flow: <em>จองบ้าน (RE_CUST_BOOK บันทึก right_status='11') → ประมวลผลตรวจสอบสิทธิ์ (RE1P010) → ผลเป็น status '21','31','32','35','36' เป็นต้น → จับฉลาก (RE1P020)</em></p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Role</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่ RE</td><td>ค้นหาโครงการ, ประมวลผลตรวจสอบสิทธิ์</td><td>programID = RE1P010</td></tr>
+        <tr><td>ผู้ดูแลระบบ</td><td>เข้าถึงได้ทุก action</td><td>—</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีข้อมูลโครงการใน CL_PROJECT (proj_status &lt;&gt; '02')</li>
+        <li>มีข้อมูลผู้จองใน RE_CUST_BOOK สำหรับโครงการที่ต้องการประมวลผล</li>
+        <li>ค่า <code>RightProjectType01</code> ต้องถูก set ใน ServletContext ก่อน (ค่าจำนวนสัญญาขั้นต่ำสำหรับโครงการประเภท 01)</li>
+        <li>ตาราง RE_REV_MAX มีข้อมูล (สำหรับตรวจสอบรายได้สูงสุด)</li>
+        <li>ตาราง DM_BLACKLIST มีข้อมูลปัจจุบัน (status='1')</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 Search Form (RE1P010frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>รหัสแท่ง :</td><td>baCode</td><td>CL_BUSINESS_AREA.BA_CODE</td><td>text+LOV</td>
+          <td>4</td><td>VARCHAR2(4)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>LOV: re1p010BaLov</td><td>—</td><td>—</td><td>กรอกหรือเลือกจาก LOV</td>
+        </tr>
+        <tr>
+          <td>ชื่อแท่งส่วนกลาง :</td><td>baName</td><td>CL_BUSINESS_AREA.BA_NAME</td><td>text (readonly)</td>
+          <td>100</td><td>VARCHAR2(100)</td><td>OK</td><td>No</td>
+          <td>Auto-fill จาก LOV</td><td>—</td><td>—</td><td>readonly</td>
+        </tr>
+        <tr>
+          <td>โครงการ :</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text+LOV</td>
+          <td>20</td><td>VARCHAR2(20)</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>LOV: re1p010ProjIdLov (filter by baCode ถ้ามี)</td><td>—</td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>ชื่อโครงการ :</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td>
+          <td>254</td><td>VARCHAR2(200)</td><td><span class="mismatch">mismatch form=254 &gt; DB=200</span></td><td>No</td>
+          <td>Auto-fill</td><td>—</td><td>—</td><td>readonly</td>
+        </tr>
+        <tr>
+          <td>ข้อมูลที่ต้องการดู :</td><td>lookData</td><td>—</td><td>select</td>
+          <td>—</td><td>—</td><td>—</td><td>No</td>
+          <td>Options: 1=ดูทั้งหมด, 2=เฉพาะที่ไม่ตรวจสอบ</td><td>1</td><td>—</td><td>filter HAVING ใน SQL ถ้า lookData='2'</td>
+        </tr>
+        <tr>
+          <td>projId (hidden)</td><td>projId</td><td>CL_PROJECT.PROJ_ID</td><td>hidden</td>
+          <td>—</td><td>VARCHAR2(20)</td><td>—</td><td>No</td>
+          <td>Set โดย LOV callback</td><td>—</td><td>—</td><td>ใช้เป็น bind param ใน SQL</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 ตาราง RE1P010_Table (ผลค้นหาโครงการ)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>รหัสโครงการ</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>—</td></tr>
+        <tr><td>ชื่อโครงการ</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>—</td></tr>
+        <tr><td>จำนวนผู้จองทั้งหมด</td><td>countRightTotal</td><td>count(RE_CUST_BOOK.RIGHT_STATUS)</td><td>aggregate</td></tr>
+        <tr><td>จำนวนผู้จองที่ยังไม่ได้ตรวจสอบ</td><td>countRight11</td><td>decode(RIGHT_STATUS,'11',1,0)</td><td>right_status='11' = ยังไม่ตรวจสอบ</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 หน้า RE1P010_1 — ตาราง RE1P010_1_Table (แบบบ้าน)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>ลำดับที่</td><td>seq</td><td>—</td><td>counter</td></tr>
+        <tr><td>แบบบ้าน</td><td>modelName</td><td>CL_MODEL.MODEL_NAME</td><td>—</td></tr>
+        <tr><td>จำนวนผู้จองทั้งหมด</td><td>countRightTotal</td><td>count(RE_CUST_BOOK.RIGHT_STATUS)</td><td>—</td></tr>
+        <tr><td>จำนวนผู้จองที่ยังไม่ได้ตรวจสอบ</td><td>countRight11</td><td>decode(RIGHT_STATUS,'11',1,0)</td><td>—</td></tr>
+        <tr><td>จำนวนผู้รอสิทธิ์จับฉลาก</td><td>countRight21</td><td>decode(RIGHT_STATUS,'21',1,0)</td><td>right_status='21' = รอจับฉลาก</td></tr>
+        <tr><td>จำนวนผู้ที่ไม่ผ่านการตรวจสอบสิทธิ์</td><td>countRightBlack</td><td>decode(substr(RIGHT_STATUS,1,1),3,1,0)</td><td>right_status เริ่มด้วย '3' = ไม่ผ่าน</td></tr>
+      </table>
+      </div>
+
+      <h3>4.4 Summary row (RE1P010_1) — readonly fields</h3>
+      <table>
+        <tr><th>Field</th><th>คำอธิบาย</th></tr>
+        <tr><td>countRightTotalTotal</td><td>รวมผู้จองทั้งหมด</td></tr>
+        <tr><td>countRight11Total</td><td>รวมที่ยังไม่ตรวจสอบ</td></tr>
+        <tr><td>countRight21Total</td><td>รวมรอสิทธิ์จับฉลาก</td></tr>
+        <tr><td>countRightBlackTotal</td><td>รวมผู้ที่ไม่ผ่าน</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>ขอบเขตโครงการที่ค้นหาได้</strong><br>
+      เฉพาะโครงการที่ <code>CL_PROJECT.PROJ_STATUS &lt;&gt; '02'</code> เท่านั้น (status '02' = ยกเลิก/ปิดโครงการ)<br>
+      <em>Ref: REQueryUtils.queryRe1p010 WHERE cl.PROJ_STATUS &lt;&gt; '02'</em></p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>ตัวเลือก lookData='2' (เฉพาะที่ไม่ตรวจสอบ)</strong><br>
+      เมื่อ lookData='2' SQL เพิ่ม <code>HAVING sum(decode(right_status,'11',1,0)) &gt; 0</code> — แสดงเฉพาะโครงการที่มีผู้จองยังไม่ตรวจสอบ (right_status='11') อย่างน้อย 1 ราย<br>
+      <em>Ref: REQueryUtils.queryRe1p010 lookData condition</em></p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>LOV โครงการ filter ตามแท่ง</strong><br>
+      ถ้า baCode ไม่ว่าง: LOV โครงการจะ filter <code>addWhere_CBA.BA_CODE = '{baCode}'</code> — แสดงเฉพาะโครงการในแท่งนั้น<br>
+      ถ้า baCode ว่าง: แสดงโครงการทั้งหมด<br>
+      <em>Ref: RE1P010frm.jsp function callprojid()</em></p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>Reset fields เมื่อเปลี่ยนแท่ง</strong><br>
+      เมื่อ user เปลี่ยนค่าแท่ง (callba()) ระบบ clear: baName, baCode, projId, projCode, projName — บังคับให้เลือกโครงการใหม่<br>
+      <em>Ref: RE1P010frm.jsp function callba()</em></p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>ขั้นตอน queryAndUpdateRightStatus (core process)</strong><br>
+      เมื่อกดปุ่ม "ตรวจสอบสิทธิ์" ใน RE1P010_1 ระบบรัน <code>RE1P010_1Action.fwCheck()</code> ซึ่งเรียก <code>REQueryUtils.queryAndUpdateRightStatus(projId, RightProjectType01)</code> ดำเนินการดังนี้:
+      <ol>
+        <li>SELECT RE_CUST_BOOK WHERE proj_id = ? AND right_status NOT IN ('41','42','43','51','61','62','63') ORDER BY last_date ASC</li>
+        <li>สำหรับแต่ละ record ที่ได้: เรียก <code>searchBlackList()</code> เพื่อตรวจสอบคุณสมบัติ → ได้ค่า rightStatus ใหม่</li>
+        <li>คำนวณ age จาก birth_date (NhaDateTimeUtil.calculateAgeEng)</li>
+        <li>เรียก <code>relocal.updateRightStatus(reserveId, reYear, rightStatus, null, age)</code> เพื่อ UPDATE RE_CUST_BOOK SET RIGHT_STATUS = ?, AGE = ? WHERE RESERVE_ID = ? AND RE_YEAR = ?</li>
+        <li>นับจำนวน pass ที่ประมวลผลสำเร็จ</li>
+      </ol>
+      <em>Ref: REQueryUtils.queryAndUpdateRightStatus, RECtrlBean.updateRightStatus(reserveId,reYear,...)</em></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>Logic searchBlackList() — สำหรับ proj_type='01' (เอื้ออาทร)</strong><br>
+      ตรวจสอบตามลำดับ คืนค่า rightStatus ที่ fail ก่อน:
+      <ol>
+        <li>ตรวจสอบ DM_BLACKLIST (status='1') ตาม personalId → ถ้าพบ: return '31'</li>
+        <li>ตรวจสอบ Blacklist ของคู่สมรส (ถ้า marryStatus='2' และ spousePerId ≠ '3555555555555') → ถ้าพบ: return '32'</li>
+        <li>ตรวจสอบรายได้: ถ้า marryStatus='2': income = ownIncome + spouseIncome; ไม่งั้น = ownIncome; เช็ค RE_REV_MAX WHERE CANCEL_FLAG='0' AND income &gt; nvl(REV_MAX,0) → ถ้าพบ: return '35'</li>
+        <li>ตรวจสอบอายุ (calculateAgeEng จาก BIRTH_DATE) → ถ้า age &lt; 20: return '36'</li>
+        <li>ถ้าผ่านทุกเงื่อนไข: return '21' (รอสิทธิ์จับฉลาก)</li>
+      </ol>
+      <strong>หมายเหตุ:</strong> สถานะ '33','34' ถูก comment out ในโค้ด (เคยตรวจสอบสัญญา กคช. + การจองซ้ำของคู่สมรส)<br>
+      <em>Ref: REQueryUtils.searchBlackList() line ~280-450</em></p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>สถานะ Right Status ที่ข้ามในการประมวลผล</strong><br>
+      ระบบข้าม right_status ใน <code>('41','42','43','51','61','62','63')</code> — สถานะเหล่านี้ถือว่า "สรุปแล้ว" (ได้สิทธิ์, ยกเลิก ฯลฯ) ไม่ต้องประมวลผลซ้ำ<br>
+      <em>Ref: REQueryUtils.queryAndUpdateRightStatus WHERE clause</em></p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>นับผลสรุปหลังประมวลผล</strong><br>
+      หลัง fwCheck() สำเร็จ ระบบเรียก queryRe1p010_1 + queryRe1p010_1Total อีกครั้งเพื่อ refresh ตาราง — แสดงจำนวนล่าสุดหลังอัปเดต<br>
+      <em>Ref: RE1P010_1Action.fwCheck()</em></p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>แสดงข้อความสำเร็จ</strong><br>
+      หลังประมวลผลสำเร็จ ระบบเรียก <code>handleException(... null, "ทำการตรวจสอบสิทธิแล้ว", null)</code> เพื่อแสดง success message<br>
+      <em>Ref: RE1P010_1Action.fwCheck()</em></p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>ปุ่มยกเลิก → กลับหน้า RE1P010</strong><br>
+      เมื่อกดปุ่ม "ยกเลิก" ใน RE1P010_1: FORWARD_BACK → RE1P010.jsp?back=back — หน้า RE1P010 จะ auto submit 'query' อีกครั้งเพื่อ refresh<br>
+      <em>Ref: RE1P010_1Action.fwCancel(), RE1P010frm.jsp back logic</em></p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>projCode</td>
+          <td>required (ต้องไม่ว่าง)</td>
+          <td><code>ThE025</code> (global error message — "กรุณากรอกข้อมูลให้ถูกต้องและครบถ้วน")</td>
+          <td>Client-side: validateForm() ก่อน submit ค้นหา</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>baCode</td>
+          <td>required (ต้องไม่ว่าง)</td>
+          <td><code>ThE025</code> (alertMsg())</td>
+          <td>Client-side: validateForm() ก่อน submit ค้นหา</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>—</td>
+          <td>ผลค้นหาว่าง (collects.size() == 0)</td>
+          <td>error code "00013" (ไม่พบข้อมูล — handleException)</td>
+          <td>Server-side: RE1P010Action.fwQuery()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>projId (session)</td>
+          <td>ต้องมีค่าก่อนเรียก fwCheck()</td>
+          <td>Exception (log error) — ไม่มี user-facing message เฉพาะ</td>
+          <td>Server-side: RE1P010_1Action.fwCheck() — ถ้า projId null จะเกิด NullPointerException</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p><strong>Flow หลัก RE1P010 (ค้นหาโครงการ):</strong></p>
+      <ol>
+        <li>User กรอก baCode และ/หรือ projCode (อย่างน้อยหนึ่งอย่าง)</li>
+        <li>Client-side validateForm() ตรวจสอบ VR-01, VR-02</li>
+        <li>Submit ค้นหา → RE1P010Action.fwQuery() → REQueryUtils.queryRe1p010()</li>
+        <li>ถ้าไม่พบข้อมูล: แสดง error 00013</li>
+        <li>พบข้อมูล: แสดงตาราง RE1P010_Table พร้อมจำนวนผู้จอง</li>
+        <li>User คลิก row → executeTable() → query ข้อมูลแบบบ้าน + totals → redirect prepareRE1P010_1 → RE1P010_1.jsp</li>
+      </ol>
+      <p><strong>Flow RE1P010_1 (ประมวลผล):</strong></p>
+      <ol>
+        <li>แสดงตารางแบบบ้านพร้อมสถิติผู้จองเบื้องต้น</li>
+        <li>User กดปุ่ม "ตรวจสอบสิทธิ์"</li>
+        <li>fwCheck() → queryAndUpdateRightStatus() ประมวลผลทุก record ใน RE_CUST_BOOK ของโครงการ</li>
+        <li>แสดง success message "ทำการตรวจสอบสิทธิแล้ว"</li>
+        <li>Refresh ตารางแบบบ้านพร้อมสถิติใหม่</li>
+        <li>User กด "ยกเลิก" → กลับ RE1P010</li>
+      </ol>
+      <p>ดูรายละเอียด diagram ใน Section 8</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="520" height="760" viewBox="0 0 520 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <path d="M260,165 L260,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <path d="M380,245 L420,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <text x="398" y="238" text-anchor="middle" font-size="11" fill="#555">ไม่ครบ</text>
+  <path d="M260,280 L260,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <text x="270" y="308" text-anchor="start" font-size="11" fill="#555">ครบ</text>
+  <path d="M260,380 L260,425" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <path d="M360,455 L420,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <text x="388" y="448" text-anchor="middle" font-size="11" fill="#555">ไม่พบ</text>
+  <path d="M260,485 L260,535" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <text x="270" y="513" text-anchor="start" font-size="11" fill="#555">พบ</text>
+  <path d="M260,585 L260,630" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <path d="M260,680 L260,725" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+  <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+  <rect x="160" y="115" width="200" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="260" y="135" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกเงื่อนไขค้นหา</text>
+  <text x="260" y="152" text-anchor="middle" dominant-baseline="central" font-size="11">(แท่ง / โครงการ / ข้อมูลที่ต้องการดู)</text>
+  <polygon points="260,210 380,245 260,280 140,245" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="260" y="240" text-anchor="middle" dominant-baseline="central" font-size="11">รหัสแท่ง+โครงการ ครบ?</text>
+  <text x="260" y="256" text-anchor="middle" dominant-baseline="central" font-size="10">(VR-01, VR-02)</text>
+  <rect x="420" y="222" width="90" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="465" y="241" text-anchor="middle" dominant-baseline="central" font-size="11">แจ้ง error</text>
+  <text x="465" y="256" text-anchor="middle" dominant-baseline="central" font-size="10">ThE025</text>
+  <polygon points="260,330 370,355 260,380 150,355" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+  <text x="260" y="351" text-anchor="middle" dominant-baseline="central" font-size="11">queryRe1p010()</text>
+  <text x="260" y="366" text-anchor="middle" dominant-baseline="central" font-size="10">SELECT CL_PROJECT + RE_CUST_BOOK</text>
+  <polygon points="260,425 360,455 260,485 160,455" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="260" y="455" text-anchor="middle" dominant-baseline="central" font-size="11">พบข้อมูล?</text>
+  <rect x="420" y="437" width="90" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="465" y="456" text-anchor="middle" dominant-baseline="central" font-size="11">00013</text>
+  <text x="465" y="471" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่พบข้อมูล</text>
+  <rect x="160" y="535" width="200" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="260" y="560" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงตารางโครงการ</text>
+  <rect x="150" y="630" width="220" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="260" y="650" text-anchor="middle" dominant-baseline="central" font-size="12">คลิก row → prepareRE1P010_1</text>
+  <text x="260" y="668" text-anchor="middle" dominant-baseline="central" font-size="11">โหลดแบบบ้าน → RE1P010_1</text>
+  <rect x="160" y="725" width="200" height="22" rx="11" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="260" y="736" text-anchor="middle" dominant-baseline="central" font-size="12">จบ (เปิดหน้า RE1P010_1)</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="820" viewBox="0 0 560 820"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,60 L260,105" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <path d="M370,140 L420,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <text x="393" y="133" text-anchor="middle" font-size="11" fill="#555">ไม่ระบุ</text>
+  <path d="M260,175 L260,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <text x="270" y="200" font-size="11" fill="#555">ระบุ</text>
+  <path d="M370,255 L420,255" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <text x="393" y="248" text-anchor="middle" font-size="11" fill="#555">ไม่ระบุ</text>
+  <path d="M260,290 L260,335" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <text x="270" y="315" font-size="11" fill="#555">ระบุ</text>
+  <path d="M370,370 L420,370" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <text x="393" y="363" text-anchor="middle" font-size="11" fill="#555">ว่าง</text>
+  <path d="M260,405 L260,450" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <text x="270" y="430" font-size="11" fill="#555">มีข้อมูล</text>
+  <path d="M260,500 L260,550" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <path d="M260,590 L260,635" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <path d="M370,670 L420,670" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <text x="393" y="663" text-anchor="middle" font-size="11" fill="#555">ไม่มี</text>
+  <path d="M260,705 L260,750" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+  <text x="270" y="730" font-size="11" fill="#555">มี</text>
+  <rect x="180" y="20" width="160" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="260" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">กด ค้นหา</text>
+  <polygon points="260,105 370,140 260,175 150,140" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="260" y="132" text-anchor="middle" dominant-baseline="central" font-size="11">VR-01: projCode ระบุ?</text>
+  <text x="260" y="148" text-anchor="middle" dominant-baseline="central" font-size="10">(required)</text>
+  <rect x="420" y="117" width="120" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="480" y="136" text-anchor="middle" dominant-baseline="central" font-size="11">ThE025</text>
+  <text x="480" y="151" text-anchor="middle" dominant-baseline="central" font-size="10">alertMsg()</text>
+  <polygon points="260,220 370,255 260,290 150,255" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="260" y="247" text-anchor="middle" dominant-baseline="central" font-size="11">VR-02: baCode ระบุ?</text>
+  <text x="260" y="263" text-anchor="middle" dominant-baseline="central" font-size="10">(required)</text>
+  <rect x="420" y="232" width="120" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="480" y="251" text-anchor="middle" dominant-baseline="central" font-size="11">ThE025</text>
+  <text x="480" y="266" text-anchor="middle" dominant-baseline="central" font-size="10">alertMsg()</text>
+  <polygon points="260,335 370,370 260,405 150,370" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="260" y="362" text-anchor="middle" dominant-baseline="central" font-size="11">VR-03: ผลลัพธ์ว่าง?</text>
+  <text x="260" y="378" text-anchor="middle" dominant-baseline="central" font-size="10">(server-side)</text>
+  <rect x="420" y="347" width="120" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="480" y="366" text-anchor="middle" dominant-baseline="central" font-size="11">error 00013</text>
+  <text x="480" y="381" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่พบข้อมูล</text>
+  <rect x="160" y="450" width="200" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="260" y="475" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงตาราง RE1P010_Table</text>
+  <rect x="160" y="550" width="200" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="260" y="570" text-anchor="middle" dominant-baseline="central" font-size="12">กด ตรวจสอบสิทธิ์ (RE1P010_1)</text>
+  <polygon points="260,635 370,670 260,705 150,670" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="260" y="662" text-anchor="middle" dominant-baseline="central" font-size="11">VR-04: projId session มีค่า?</text>
+  <rect x="420" y="647" width="120" height="46" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="480" y="666" text-anchor="middle" dominant-baseline="central" font-size="11">Exception</text>
+  <text x="480" y="681" text-anchor="middle" dominant-baseline="central" font-size="10">log error</text>
+  <rect x="150" y="750" width="220" height="50" rx="0" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="260" y="770" text-anchor="middle" dominant-baseline="central" font-size="12">queryAndUpdateRightStatus()</text>
+  <text x="260" y="787" text-anchor="middle" dominant-baseline="central" font-size="11">UPDATE RE_CUST_BOOK สำเร็จ</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="760" height="620" viewBox="0 0 760 620"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="40" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="100" y="40" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold">ผู้ใช้ (User)</text>
+  <rect x="230" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="305" y="40" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">หน้าจอ (RE1P010)</text>
+  <rect x="440" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="515" y="40" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">RE1P010Action</text>
+  <rect x="650" y="20" width="100" height="40" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+  <text x="700" y="40" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold">DB (Oracle)</text>
+  <line x1="100" y1="60" x2="100" y2="610" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+  <line x1="305" y1="60" x2="305" y2="610" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+  <line x1="515" y1="60" x2="515" y2="610" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+  <line x1="700" y1="60" x2="700" y2="610" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+  <line x1="100" y1="100" x2="295" y2="100" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+  <rect x="120" y="84" width="160" height="16" fill="white" opacity="0.9"/>
+  <text x="200" y="96" text-anchor="middle" font-size="11" fill="#333">1. กรอกเงื่อนไขค้นหา</text>
+  <rect x="278" y="118" width="54" height="30" fill="#ffe6cc" stroke="#d79b00" stroke-width="1" rx="3"/>
+  <text x="305" y="133" text-anchor="middle" dominant-baseline="central" font-size="10">VR-01,02</text>
+  <line x1="305" y1="165" x2="505" y2="165" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+  <rect x="335" y="149" width="140" height="16" fill="white" opacity="0.9"/>
+  <text x="405" y="161" text-anchor="middle" font-size="11" fill="#333">2. POST /nha/re/RE1P010 (ค้นหา)</text>
+  <line x1="515" y1="205" x2="690" y2="205" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+  <rect x="530" y="189" width="150" height="16" fill="white" opacity="0.9"/>
+  <text x="605" y="201" text-anchor="middle" font-size="11" fill="#333">3. queryRe1p010(projId,baCode,lookData)</text>
+  <line x1="690" y1="245" x2="525" y2="245" stroke="#666" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS2)"/>
+  <rect x="560" y="229" width="110" height="16" fill="white" opacity="0.9"/>
+  <text x="615" y="241" text-anchor="middle" font-size="11" fill="#333">4. return Collection</text>
+  <line x1="515" y1="285" x2="325" y2="285" stroke="#666" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS2)"/>
+  <rect x="345" y="269" width="150" height="16" fill="white" opacity="0.9"/>
+  <text x="420" y="281" text-anchor="middle" font-size="11" fill="#333">5. forward RE1P010.jsp (ตาราง)</text>
+  <line x1="305" y1="325" x2="115" y2="325" stroke="#666" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS2)"/>
+  <rect x="140" y="309" width="145" height="16" fill="white" opacity="0.9"/>
+  <text x="212" y="321" text-anchor="middle" font-size="11" fill="#333">6. แสดงตารางโครงการ</text>
+  <line x1="100" y1="365" x2="295" y2="365" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+  <rect x="130" y="349" width="140" height="16" fill="white" opacity="0.9"/>
+  <text x="200" y="361" text-anchor="middle" font-size="11" fill="#333">7. คลิก row โครงการ</text>
+  <line x1="305" y1="405" x2="505" y2="405" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+  <rect x="330" y="389" width="165" height="16" fill="white" opacity="0.9"/>
+  <text x="412" y="401" text-anchor="middle" font-size="11" fill="#333">8. executeTable() → queryRe1p010_1()</text>
+  <line x1="515" y1="445" x2="690" y2="445" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+  <rect x="535" y="429" width="150" height="16" fill="white" opacity="0.9"/>
+  <text x="610" y="441" text-anchor="middle" font-size="11" fill="#333">9. SELECT CL_MODEL + RE_CUST_BOOK</text>
+  <line x1="690" y1="485" x2="525" y2="485" stroke="#666" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS2)"/>
+  <rect x="550" y="469" width="130" height="16" fill="white" opacity="0.9"/>
+  <text x="615" y="481" text-anchor="middle" font-size="11" fill="#333">10. return แบบบ้าน + totals</text>
+  <line x1="515" y1="525" x2="325" y2="525" stroke="#666" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS2)"/>
+  <rect x="345" y="509" width="160" height="16" fill="white" opacity="0.9"/>
+  <text x="425" y="521" text-anchor="middle" font-size="11" fill="#333">11. redirect prepareRE1P010_1 → RE1P010_1.jsp</text>
+  <line x1="305" y1="565" x2="115" y2="565" stroke="#666" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS2)"/>
+  <rect x="130" y="549" width="160" height="16" fill="white" opacity="0.9"/>
+  <text x="210" y="561" text-anchor="middle" font-size="11" fill="#333">12. แสดงหน้า ประมวลผลตรวจสอบสิทธิ์</text>
+</svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th>
+          <th>Expected result</th><th>ชนิด</th><th>Covers</th>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ค้นหาโครงการสำเร็จ (ดูทั้งหมด)</td>
+          <td>มีโครงการ proj_status &lt;&gt; '02' ใน CL_PROJECT</td>
+          <td>1. กรอก baCode ที่มีในระบบ<br>2. กรอก projCode ของโครงการ<br>3. เลือก "ดูทั้งหมด"<br>4. กด ค้นหา</td>
+          <td>ตาราง RE1P010_Table แสดงโครงการพร้อมจำนวนผู้จอง</td>
+          <td>Positive</td>
+          <td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ค้นหา — projCode ว่าง</td>
+          <td>—</td>
+          <td>1. กรอก baCode<br>2. ไม่กรอก projCode<br>3. กด ค้นหา</td>
+          <td>แสดง alert ThE025 — หน้าไม่ submit</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ค้นหา — baCode ว่าง</td>
+          <td>—</td>
+          <td>1. ไม่กรอก baCode<br>2. กรอก projCode<br>3. กด ค้นหา</td>
+          <td>แสดง alert ThE025 — หน้าไม่ submit</td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>ค้นหา — ไม่พบข้อมูล</td>
+          <td>ไม่มีโครงการที่ตรงเงื่อนไข</td>
+          <td>1. กรอก baCode, projCode ที่ไม่มีผู้จอง<br>2. กด ค้นหา</td>
+          <td>แสดง error 00013 (ไม่พบข้อมูล)</td>
+          <td>Negative</td>
+          <td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>ค้นหาด้วย lookData='2' (เฉพาะที่ไม่ตรวจสอบ)</td>
+          <td>มีโครงการที่มีผู้จอง right_status='11'</td>
+          <td>1. กรอก baCode, projCode<br>2. เลือก "เฉพาะที่ไม่ตรวจสอบ"<br>3. กด ค้นหา</td>
+          <td>แสดงเฉพาะโครงการที่มี countRight11 &gt; 0</td>
+          <td>Positive</td>
+          <td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>LOV โครงการ filter ตามแท่ง</td>
+          <td>มีโครงการหลายแท่ง</td>
+          <td>1. กรอก baCode<br>2. คลิกปุ่ม LOV โครงการ</td>
+          <td>LOV แสดงเฉพาะโครงการในแท่งนั้น</td>
+          <td>Positive</td>
+          <td>BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>คลิก row → เปิดหน้า RE1P010_1</td>
+          <td>มีผลค้นหาในตาราง</td>
+          <td>1. ค้นหาสำเร็จ<br>2. คลิก row โครงการ</td>
+          <td>หน้า RE1P010_1 เปิดพร้อมตารางแบบบ้านและสถิติ</td>
+          <td>Positive</td>
+          <td>BR-01, BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>ตรวจสอบสิทธิ์สำเร็จ (ไม่มี Blacklist, รายได้ไม่เกิน, อายุ≥20)</td>
+          <td>มีผู้จอง right_status='11' ที่ผ่านเงื่อนไขทั้งหมด</td>
+          <td>1. เปิดหน้า RE1P010_1<br>2. กด "ตรวจสอบสิทธิ์"</td>
+          <td>แสดง "ทำการตรวจสอบสิทธิแล้ว"; RE_CUST_BOOK.RIGHT_STATUS อัปเดตเป็น '21'</td>
+          <td>Positive</td>
+          <td>BR-05, BR-06, BR-08, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>ตรวจสอบสิทธิ์ — ผู้จองอยู่ใน Blacklist</td>
+          <td>มีผู้จองที่ PERSONAL_ID ตรงกับ DM_BLACKLIST.STATUS='1'</td>
+          <td>1. เปิดหน้า RE1P010_1<br>2. กด "ตรวจสอบสิทธิ์"</td>
+          <td>RE_CUST_BOOK.RIGHT_STATUS อัปเดตเป็น '31'; countRightBlack เพิ่มขึ้น</td>
+          <td>Positive</td>
+          <td>BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>ตรวจสอบสิทธิ์ — รายได้เกิน RE_REV_MAX</td>
+          <td>OWN_INCOME+SPOUSE_INCOME &gt; REV_MAX (CANCEL_FLAG='0')</td>
+          <td>1. เปิดหน้า RE1P010_1<br>2. กด "ตรวจสอบสิทธิ์"</td>
+          <td>RIGHT_STATUS อัปเดตเป็น '35'; countRightBlack เพิ่มขึ้น</td>
+          <td>Positive</td>
+          <td>BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>ตรวจสอบสิทธิ์ — อายุน้อยกว่า 20 ปี</td>
+          <td>RE_CUST_BOOK.BIRTH_DATE ทำให้ calculateAgeEng &lt; 20</td>
+          <td>1. เปิดหน้า RE1P010_1<br>2. กด "ตรวจสอบสิทธิ์"</td>
+          <td>RIGHT_STATUS อัปเดตเป็น '36'</td>
+          <td>Positive</td>
+          <td>BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>กดยกเลิก → กลับหน้า RE1P010</td>
+          <td>อยู่ใน RE1P010_1</td>
+          <td>1. กด "ยกเลิก"</td>
+          <td>กลับหน้า RE1P010 พร้อม auto-query</td>
+          <td>Positive</td>
+          <td>BR-10</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>projName maxlength=254 vs DB VARCHAR2(200)</strong> — form รับได้ 254 ตัวอักษรแต่ DB เก็บได้ 200 ต้องยืนยัน maxlength ที่ถูกต้องในระบบใหม่</li>
+          <li><strong>สถานะ '33','34' ถูก comment out</strong> — โค้ดเดิม (ตรวจสอบสัญญา กคช. + จองซ้ำคู่สมรส) ถูก comment out ใน searchBlackList() ยืนยันว่าระบบใหม่ไม่ต้องตรวจสอบสถานะนี้</li>
+          <li><strong>RightProjectType01 ต้องถูก set ใน ServletContext</strong> — ค่านี้ถูกดึงจาก application context ต้องยืนยันว่าระบบใหม่ inject ค่านี้อย่างไร</li>
+          <li><strong>showModelessDialog (IE-specific)</strong> — RE1P010_1frm.jsp ใช้ <code>showModelessDialog</code> (IE-only) สำหรับ loading popup ระบบใหม่ต้องออกแบบ loading indicator ใหม่</li>
+          <li><strong>searchBlackList ใช้ Statement (SQL concat)</strong> — ไม่ใช่ PreparedStatement ควรแก้ไขใน MyBatis mapper เพื่อความปลอดภัย (SQL Injection risk)</li>
+          <li><strong>ไม่มี rollback</strong> — ถ้าประมวลผลครึ่งทางแล้วเกิด error บาง record อาจอัปเดตแล้วบาง record ยัง ยืนยัน behavior ที่ต้องการ</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0 Document Info</td><td>struts-config-re.xml</td><td>programID, form fields</td></tr>
+        <tr><td>1 Purpose</td><td>RE1P010Action.java, RE1P010_1Action.java</td><td>Javadoc + class description</td></tr>
+        <tr><td>2 Actors / Roles</td><td>struts-config-re.xml</td><td>programID</td></tr>
+        <tr><td>3 Pre-conditions</td><td>REQueryUtils.java, RE1P010_1Action.java</td><td>RightProjectType01, RE_REV_MAX usage</td></tr>
+        <tr><td>4 Field Specification</td><td>RE1P010frm.jsp, RE1P010_1frm.jsp, struts-config-re.xml, existing_schema.sql</td><td>fields, maxlength, DB columns</td></tr>
+        <tr><td>5 Business Rules</td><td>RE1P010Action.java, RE1P010_1Action.java, REQueryUtils.java, RECtrlBean.java</td><td>BR-01..BR-10</td></tr>
+        <tr><td>6 Validation Rules</td><td>RE1P010frm.jsp (validateForm), RE1P010Action.java</td><td>VR-01..VR-04</td></tr>
+        <tr><td>7 Process Flow</td><td>struts-config-re.xml forwards, RE1P010Action.java</td><td>—</td></tr>
+        <tr><td>8 Diagrams</td><td>synthesized</td><td>—</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived from Sections 5+6</td><td>TC-01..TC-12</td></tr>
+        <tr><td>Appendix A</td><td>REQueryUtils.java, RECtrlBean.java</td><td>SQL verbatim</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดจาก <code>nhaWEB/src/nha/re/action/query/utils/REQueryUtils.java</code> และ <code>nhaEJB/ejbModule/nha/re/session/RECtrlBean.java</code> — เป็น SQL ของระบบเดิม ระบบใหม่ยังไม่มี SQL; ใช้เป็น reference สำหรับ MyBatis mapper</p>
+
+      <h3>A.1 queryRe1p010 — SELECT (ค้นหาโครงการ + นับสถิติผู้จอง)</h3>
+      <pre>SELECT cl.proj_id      projId,
+       cl.proj_code    projCode,
+       cl.proj_name    projName,
+       sum(decode(re.right_status,'11',1,0)) countRight11,
+       count(re.right_status)               countRightTotal
+FROM   cl_project  cl,
+       re_cust_book re,
+       CL_BUSINESS_AREA    CBA,
+       CL_BUSINESS_PLACE   CBP
+WHERE  cl.proj_id    = re.proj_id(+)
+AND    cl.PROJ_STATUS &lt;&gt; '02'
+AND    CBP.BA_CODE   = CBA.BA_CODE(+)
+AND    cl.BP_CODE    = CBP.BP_CODE(+)
+-- ถ้า baCode ไม่ว่าง:
+AND    CBA.BA_CODE   = ?
+-- ถ้า projId ไม่ว่าง:
+AND    cl.proj_id    = ?
+GROUP BY cl.proj_id, cl.proj_code, cl.proj_name
+-- ถ้า lookData = '2':
+HAVING sum(decode(re.right_status,'11',1,0)) > 0
+ORDER BY cl.proj_code</pre>
+      <p class="note">? 1 = baCode (ถ้ามี); ? 2 = projId (ถ้ามี)</p>
+
+      <h3>A.2 queryAndUpdateRightStatus — SELECT (ดึง record ที่ต้องประมวลผล)</h3>
+      <pre>SELECT RE_YEAR, RESERVE_ID, PERSONAL_ID, SPOUSE_PER_ID,
+       AGE, OWN_INCOME, SPOUSE_INCOME,
+       MARITAL_STATUS, RESERVE_TYPE, BIRTH_DATE
+FROM   RE_CUST_BOOK
+WHERE  proj_id     = ?
+AND    right_status NOT IN ('41','42','43','51','61','62','63')
+ORDER BY last_date ASC</pre>
+      <p class="note">? 1 = projId</p>
+
+      <h3>A.3 updateRightStatus (RECtrlBean) — UPDATE (อัปเดตสถานะสิทธิ์)</h3>
+      <pre>UPDATE RE_CUST_BOOK
+SET    RIGHT_STATUS = ?,
+       LAST_DATE    = sysdate,
+       AGE          = ?
+WHERE  RESERVE_ID   = ?
+AND    RE_YEAR      = ?</pre>
+      <p class="note">? 1 = rightStatus (ผลจาก searchBlackList); ? 2 = age; ? 3 = reserveId; ? 4 = reYear</p>
+
+      <h3>A.4 searchBlackList — SELECT proj_type (ก่อนตรวจสอบ)</h3>
+      <pre>SELECT proj_type
+FROM   cl_project
+WHERE  1=1
+AND    proj_id = '{projId}'</pre>
+      <p class="note">String concatenation (ไม่ใช่ PreparedStatement) — ควรแก้เป็น bind param</p>
+
+      <h3>A.5 searchBlackList — SELECT Blacklist ผู้จอง</h3>
+      <pre>SELECT count(*) cc
+FROM   DM_BLACKLIST
+WHERE  1=1
+AND    STATUS    = '1'
+AND    PERSONAL_ID = '{personalId}'</pre>
+      <p class="note">String concat — ถ้า count &gt; 0 return rightStatus='31'</p>
+
+      <h3>A.6 searchBlackList — SELECT Blacklist คู่สมรส</h3>
+      <pre>SELECT count(*) cc
+FROM   DM_BLACKLIST
+WHERE  1=1
+AND    STATUS     = '1'
+AND    PERSONAL_ID = '{spousePerId}'</pre>
+      <p class="note">ทำเมื่อ marryStatus='2' และ spousePerId ≠ '3555555555555' — ถ้า count &gt; 0 return '32'</p>
+
+      <h3>A.7 searchBlackList — SELECT รายได้สูงสุด (RE_REV_MAX)</h3>
+      <pre>SELECT count(*) cc
+FROM   RE_REV_MAX
+WHERE  CANCEL_FLAG = '0'
+AND    {yy} > nvl(REV_MAX, 0)</pre>
+      <p class="note">yy = ownIncome (โสด) หรือ ownIncome+spouseIncome (สมรส) — ถ้า count &gt; 0 return '35'</p>
+
+      <h3>A.8 queryRe1p010_1 — SELECT (แบบบ้านในโครงการ + สถิติ)</h3>
+      <pre>SELECT clp.proj_code  projCode,
+       clp.proj_name  projName,
+       cl.proj_id     projId,
+       cl.model_id    modelId,
+       cl.model_code  modelCode,
+       cl.model_name  modelName,
+       sum(decode(re.right_status,'11',1,0))               countRight11,
+       sum(decode(re.right_status,'21',1,0))               countRight21,
+       sum(decode(substr(re.right_status,1,1),3,1,0))      countRightBlack,
+       count(re.right_status)                              countRightTotal
+FROM   cl_model    cl,
+       cl_project  clp,
+       re_cust_book re
+WHERE  cl.proj_id    = re.proj_id(+)
+AND    cl.model_id   = re.model_id(+)
+AND    clp.proj_id   = cl.proj_id(+)
+AND    cl.proj_id    = '{projId}'
+GROUP BY clp.proj_code, clp.proj_name, cl.proj_id, cl.model_id, cl.model_code, cl.model_name
+ORDER BY clp.proj_code, cl.model_code</pre>
+      <p class="note">String concat สำหรับ projId (ไม่ใช่ PreparedStatement)</p>
+
+      <h3>A.9 queryRe1p010_1Total — SELECT (รวมยอดทั้งโครงการ)</h3>
+      <pre>SELECT sum(decode(re.right_status,'11',1,0))               countRight11,
+       sum(decode(re.right_status,'21',1,0))               countRight21,
+       sum(decode(substr(re.right_status,1,1),3,1,0))      countRightBlack,
+       count(re.right_status)                              countRightTotal
+FROM   cl_model    cl,
+       cl_project  clp,
+       re_cust_book re
+WHERE  cl.proj_id  = re.proj_id(+)
+AND    cl.model_id = re.model_id(+)
+AND    clp.proj_id = cl.proj_id(+)
+AND    cl.proj_id  = '{projId}'</pre>
+      <p class="note">String concat สำหรับ projId — ใช้สำหรับ summary row ล่างตาราง</p>
+
+      <div class="doc-footer">
+        RE1P010 — ประมวลผลตรวจสอบสิทธิ์ · SA Document · Version 1.0 · 23/06/2569
+      </div>
+    </div>
+  </div>
+</body>
+</html>

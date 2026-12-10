@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IN3P010 - ประมวลการหยุดรับรู้รายได้ (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลการหยุดรับรู้รายได้</h1>
+      <p class="refid">Ref ID: IN3P010 &nbsp;|&nbsp; Module: IN</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>IN3P010 / IN3P010_1</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลการหยุดรับรู้รายได้</td></tr>
+        <tr><td>Module</td><td>IN</td></tr>
+        <tr><td>Program ID</td><td>IN3P010 / IN3P010_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>23/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/in/IN3P010frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/in/IN3P010_1frm.jsp</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-in.xml (lines 820–872)</li>
+        <li>nhaWEB/src/nha/in/action/IN3P010Action.java</li>
+        <li>nhaWEB/src/nha/in/action/IN3P010_1Action.java</li>
+        <li>nhaWEB/src/nha/in/action/query/utils/INQueryUtils.java</li>
+        <li>nhaWEB/src/nha/process/utils/ProcessStopIncomeUtils.java</li>
+        <li>nhaEJB/ejbModule/nha/ct/session/CTCtrlBean.java</li>
+        <li>nhaWEB/WebContent/WEB-INF/xml/in_menu.xml</li>
+        <li>../nha-backend/db/existing_schema.sql</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ IN3P010 ใช้สำหรับ <strong>ประมวลการหยุดรับรู้รายได้</strong> สำหรับลูกหนี้ที่มียอดค้างชำระเกินจำนวนเดือนที่กำหนด ระบบจะเปลี่ยนสถานะลูกค้า (cust_status_code) เป็น <code>D05</code> และบันทึกรายการหยุดรับรู้ลง CT_STOP_DUE_DI ผ่านการยกเลิกเอกสาร SAP (BAPI ZAR_I016)</p>
+      <p>จอนี้มี 2 โหมดการทำงาน: (1) Auto — ตั้งเวลาให้ระบบประมวลผลโดยอัตโนมัติทุกโครงการ และ (2) Manual — ประมวลผลเฉพาะโครงการที่เลือก พร้อมปุ่ม "ตรวจสอบผล" เพื่อดูรายการที่ประมวลผลไม่สำเร็จ</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>การกระทำ</th></tr>
+        <tr><td>เจ้าหน้าที่ IN</td><td>กรอกเงื่อนไข, กดยืนยันการประมวลผล, ตรวจสอบผล</td></tr>
+      </table>
+      <p class="note">programID = IN3P010 (ปรากฏใน in_menu.xml ภายใต้เมนู IN)</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้องมีสิทธิ์เข้าถึงเมนู IN3P010</li>
+        <li>มีข้อมูลสัญญาใน CT_CONTRACT ที่ contract_type_code IN ('20','22','30','40','80') และ ct_status_code IN ('A01','A03')</li>
+        <li>โหมด Manual: ต้องระบุโครงการก่อนประมวลผล</li>
+        <li>ระบบ SAP ต้องพร้อมรับการเรียก BAPI ZAR_I011 และ ZAR_I016</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 ฟิลด์ Input หน้าจอหลัก (IN3P010frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add/Edit editable</th>
+          <th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>สำหรับลูกหนี้ที่มียอดค้างชำระตั้งแต่ [N] เดือน</td>
+          <td>deptMonth</td>
+          <td>CT_STOP_DUE_DI_AUTO.DEPT_MONTH</td>
+          <td>text (number)</td>
+          <td>254</td>
+          <td>VARCHAR2(2)</td>
+          <td><span class="mismatch">mismatch (form=254, DB=2)</span></td>
+          <td><span class="required">Yes</span></td>
+          <td>manual</td>
+          <td>-</td>
+          <td>Yes</td>
+          <td>-</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td>วันที่ประมวลผล :</td>
+          <td>stopIncomeDate</td>
+          <td>CT_STOP_DUE_DI_AUTO.STOP_DI_DATE</td>
+          <td>DatePicker</td>
+          <td>-</td>
+          <td>VARCHAR2(8) yyyyMMdd</td>
+          <td>OK</td>
+          <td><span class="required">Yes</span></td>
+          <td>manual (calendar)</td>
+          <td>-</td>
+          <td>Yes</td>
+          <td>yyyyMMdd → dd/MM/yyyy (พ.ศ.)</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td>เลือกวิธีการประมวลผล</td>
+          <td>dueMode</td>
+          <td>-</td>
+          <td>radio</td>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td><span class="required">Yes</span></td>
+          <td>radio button</td>
+          <td>manual (2)</td>
+          <td>Yes</td>
+          <td>1=ทุกโครงการ, 2=รายโครงการ</td>
+          <td>ควบคุมการแสดง auto/manual block</td>
+        </tr>
+        <tr>
+          <td>วันที่ต้องการดำเนินการประมวลผล:</td>
+          <td>dueDate</td>
+          <td>CT_STOP_DUE_DI_AUTO.DUE_DATE</td>
+          <td>DatePicker</td>
+          <td>-</td>
+          <td>VARCHAR2(8)</td>
+          <td>OK</td>
+          <td>No</td>
+          <td>manual (calendar)</td>
+          <td>-</td>
+          <td>Yes</td>
+          <td>yyyyMMdd → dd/MM/yyyy (พ.ศ.)</td>
+          <td>แสดงเฉพาะ dueMode=1 (Auto)</td>
+        </tr>
+        <tr>
+          <td>โครงการ* :</td>
+          <td>projCode / projName</td>
+          <td>CT_CONTRACT.PROJ_ID (hidden projId)</td>
+          <td>text + LOV</td>
+          <td>10</td>
+          <td>-</td>
+          <td>-</td>
+          <td><span class="required">Yes (mode=2)</span></td>
+          <td>LOV callProLov()</td>
+          <td>-</td>
+          <td>Yes</td>
+          <td>-</td>
+          <td>แสดงเฉพาะ dueMode=2 (Manual); VR-03</td>
+        </tr>
+        <tr>
+          <td>แบบบ้าน :</td>
+          <td>modelCode / modelName</td>
+          <td>CT_CONTRACT.MODEL_ID (hidden modelId)</td>
+          <td>text + LOV</td>
+          <td>10</td>
+          <td>-</td>
+          <td>-</td>
+          <td>No</td>
+          <td>LOV checkCallLovModel()</td>
+          <td>-</td>
+          <td>Yes</td>
+          <td>-</td>
+          <td>แสดงเฉพาะ dueMode=2; ต้องระบุโครงการก่อน (VR-04)</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 ตารางผลลัพธ์ (IN3P010_1 — สัญญาที่ไม่สามารถหยุดรับรู้ได้)</h3>
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>เลขที่สัญญา</td><td>contractId</td><td>CT_DUE_LOG.CONTRACT_ID</td><td>-</td></tr>
+        <tr><td>1</td><td>รหัสลูกหนี้</td><td>custCode</td><td>CT_CONTRACT.CUST_CODE</td><td>JOIN CT_CONTRACT</td></tr>
+        <tr><td>2</td><td>ข้อผิดพลาดที่เกิดขึ้น</td><td>dueMessage</td><td>CT_DUE_LOG.DUE_MESSAGE</td><td>-</td></tr>
+        <tr><td>3</td><td>วันที่ดำเนินการ</td><td>docDate</td><td>CT_DUE_LOG.DOC_DATE</td><td>yyyyMMdd</td></tr>
+      </table>
+      <p class="note">ตาราง pageSize=14, disableClickRow=true, ไม่มีปุ่ม Edit/Add/Remove</p>
+
+      <h3>4.3 ปุ่มในจอ</h3>
+      <table>
+        <tr><th>ปุ่ม</th><th>Handler</th><th>Action</th></tr>
+        <tr><td>ยืนยันการประมวลผล</td><td>dodue()</td><td>validate → submitForm('auto') หรือ submitForm('connect') ตาม dueMode</td></tr>
+        <tr><td>ออก</td><td>window.close()</td><td>ปิดหน้าต่าง</td></tr>
+        <tr><td>ตรวจสอบผล</td><td>check()</td><td>submitForm('check') → query CT_DUE_LOG → แสดงใน IN3P010_1</td></tr>
+        <tr><td>ออก (IN3P010_1)</td><td>window.close()</td><td>ปิดหน้าต่าง popup</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>โหมด Auto (dueMode=1) — บันทึกตาราง schedule</strong><br>
+      เมื่อกด "ยืนยันการประมวลผล" และ dueMode=1 ระบบเรียก <code>CTCtrlBean.saveCtStopdueDiAuto(stopDiDate, deptMonth, dueDate, userId)</code>:
+      <ol>
+        <li>สร้าง seqNo โดย <code>SELECT NVL(MAX(TO_NUMBER(SEQ_NO)),0) FROM CT_STOP_DUE_DI_AUTO</code></li>
+        <li>INSERT CT_STOP_DUE_DI_AUTO (stop_di_date, seq_no, dept_month, due_date, last_date, user_id)</li>
+        <li>แสดง "บันทึกข้อมูลเรียบร้อยแล้ว" เมื่อสำเร็จ</li>
+      </ol>
+      โหมดนี้ไม่ได้ประมวลผลหยุดรับรู้ทันที แต่บันทึกเป็นตาราง schedule สำหรับ batch job อัตโนมัติ
+      (Cited: CTCtrlBean.java — saveCtStopdueDiAuto; CT_STOP_DUE_DI_AUTO)</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>โหมด Manual (dueMode=2) — deep-dive: ProcessStopIncomeUtils.process()</strong><br>
+      เมื่อกด "ยืนยันการประมวลผล" และ dueMode=2 ระบบเรียก <code>ProcessStopIncomeUtils.process(null, projId, null, null, deptMonth, stopIncomeDate, 0, programId, userId, null, ip)</code> ซึ่งมีขั้นตอนดังนี้:
+      <ol>
+        <li><strong>Query custCode list:</strong> SELECT DISTINCT t1.cust_code FROM CT_CONTRACT t1 WHERE contract_type_code IN ('20','22','30','40','80') AND SUBSTR(CONTRACT_CODE,1,3) IN ('102','221','105','108','109') AND ct_status_code IN ('A01','A03') AND cust_status_code NOT IN ('D05') AND cust_code IS NOT NULL [AND proj_id=?] ORDER BY t1.cust_code</li>
+        <li><strong>ต่อ custCode แต่ละรายการ:</strong> Query CT_CONTRACT เพื่อดึง contractNo, contractTypeCode, materialNumber (projCode)</li>
+        <li><strong>เรียก BAPI ZAR_I011:</strong> ดึง Open Item รายลูกค้าจาก SAP (เรียกใหม่เฉพาะเมื่อเปลี่ยน custCode)</li>
+        <li><strong>TRUNCATE CT_INCOME_TEMP_1</strong> (process=0) แล้ว INSERT รายการที่ผ่านเงื่อนไข: dbCrInd='S', contractTypeCode ตรงกัน, acc_code อยู่ใน PM_MAPPING</li>
+        <li><strong>นับ DN:</strong> SELECT FROM CT_INCOME_TEMP_1 WHERE doc_type IN ('DN','N1','N2','N3','N4') AND projCode=? AND due_date &lt; stopIncomeDate AND acc_code IN (...) GROUP BY cust_code,contract_no HAVING COUNT(*) &gt;= deptMonth</li>
+        <li><strong>สำหรับสัญญาที่ DN ≥ deptMonth:</strong> เรียก BAPI ZAR_I016 เพื่อยกเลิกเอกสาร SAP → INSERT CT_STOP_DUE_DI + CT_CANCEL_DOC</li>
+        <li><strong>UPDATE CT_CONTRACT:</strong> SET ct_status_code='A03', dm_status_code=DECODE(dm_status_code,NULL,'C01',dm_status_code), cust_status_code='D05', user_id=?, update_program_id=? WHERE contract_id=?</li>
+        <li><strong>LOG error:</strong> กรณี BAPI error → INSERT CT_DUE_LOG (contract_id, due_date, seq_no, due_message, due_type, ...)</li>
+      </ol>
+      (Cited: ProcessStopIncomeUtils.java — process())</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>UI Control — แสดง/ซ่อน block ตาม dueMode</strong><br>
+      JS function <code>getDetail()</code> / <code>getDetail1()</code> ควบคุม div#auto และ div#manual, div#manual2:
+      <ul>
+        <li>dueMode=1 (Auto): แสดง div#auto (dueDate field), ซ่อน div#manual, div#manual2</li>
+        <li>dueMode=2 (Manual): ซ่อน div#auto, แสดง div#manual (projCode), div#manual2 (modelCode)</li>
+      </ul>
+      ค่า default ของ displayFlag = "manual" (struts-config line 833)
+      (Cited: IN3P010frm.jsp — getDetail()/getDetail1())</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>Status code-logic — ไม่มี status column ที่เดียว</strong><br>
+      ระบบไม่มี "สถานะหยุดรับรู้" ในคอลัมน์เดียว แต่อ่านสถานะจาก:
+      <ul>
+        <li>CT_CONTRACT.cust_status_code = 'D05' → ลูกหนี้อยู่ในสถานะหยุดรับรู้แล้ว (ไม่ประมวลผลซ้ำ)</li>
+        <li>CT_CONTRACT.ct_status_code = 'A03' → สัญญา DMR</li>
+        <li>CT_DUE_LOG ← มี record → มี error ระหว่างประมวลผล</li>
+        <li>CT_STOP_DUE_DI_AUTO ← มี record → มีการตั้งเวลา Auto ไว้</li>
+      </ul>
+      (Cited: ProcessStopIncomeUtils.java — SQL_UPDATE_CT_CONTRACT; SQL_QUERY_MAX_SEQ_NO_CT_DUE_LOG)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>ตรวจสอบผล (check)</strong><br>
+      ปุ่ม "ตรวจสอบผล" เรียก <code>INQueryUtils.queryIN3P010ForChecked(programIDq, dueDate)</code>:
+      <ul>
+        <li>dueMode=1 → programIDq = 'AUTOSTOP'</li>
+        <li>dueMode=2 → programIDq = 'IN3P010'</li>
+      </ul>
+      SQL: SELECT a.contract_id, b.cust_code, a.due_message, doc_Date FROM CT_DUE_LOG a, CT_CONTRACT b WHERE a.contract_id = b.contract_id AND a.program_Id=? AND a.due_date=? ORDER BY a.contract_id
+      ผลแสดงในหน้า IN3P010_1 (popup window)
+      (Cited: INQueryUtils.java — queryIN3P010ForChecked)</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>LOV โครงการ</strong><br>
+      <code>callProLov()</code> เรียก LOV ด้วย lov_projCode=lov_fieldPROJ_CODE. ถ้า projCode ว่างแต่มี projName ให้ล้าง projName, modelCode, modelName ออก
+      (Cited: IN3P010frm.jsp — callProLov())</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>LOV แบบบ้าน — ต้องมีโครงการก่อน</strong><br>
+      <code>checkCallLovModel()</code>: ถ้า projCode ว่าง → alert "กรุณาใส่ข้อมูลโครงการก่อน" ไม่เปิด LOV
+      (Cited: IN3P010frm.jsp — checkCallLovModel())</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>SAP Integration</strong><br>
+      ProcessStopIncomeUtils.process() เรียก SAP BAPI 2 รายการ:
+      <ul>
+        <li><strong>BAPI ZAR_I011:</strong> ดึง Open Item รายลูกค้า — method CallBapiZar.getDataBapiZarI011(zarI011)</li>
+        <li><strong>BAPI ZAR_I016:</strong> ยกเลิก/reverse เอกสาร SAP — method CallBapiZar (ใน rollBackZar016List context)</li>
+      </ul>
+      กรณี CallSapException: บันทึก error ลง CT_DUE_LOG และข้ามไปยัง custCode ถัดไป
+      (Cited: ProcessStopIncomeUtils.java)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>Open Day calculation</strong><br>
+      ก่อนเรียก BAPI ZAR_I011 ระบบคำนวณ openDay:
+      <ul>
+        <li>ถ้าวันที่ปัจจุบัน (docDate) มี date ≤ 10 → openDay = docDate</li>
+        <li>ถ้า date &gt; 10 → openDay = docDate เปลี่ยนเป็นวันที่ 01 ของเดือนถัดไป (SELECT to_char(TO_DATE(?)+'yyyymmdd' + numtoyminterval(1,'month'),'yyyymmdd') FROM dual)</li>
+      </ul>
+      (Cited: ProcessStopIncomeUtils.java — process())</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>Popup loading dialog</strong><br>
+      เมื่อ dueMode=2 และ validation ผ่าน ก่อน submitForm('connect') จะเปิด popup <code>popupwait.html</code> (showModelessDialog) เพื่อแสดงสถานะ loading ระหว่างประมวลผล
+      (Cited: IN3P010frm.jsp — dodue())</p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>#</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>deptMonth</td>
+          <td>ว่างหรือเป็น blank</td>
+          <td><code>กรุณาระบุจำนวนเดือนที่ค้างชำระ</code></td>
+          <td>Client: dodue() ก่อน submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>stopIncomeDate</td>
+          <td>ว่าง (webuistopIncomeDate == "")</td>
+          <td><code>กรุณาใส่วันที่ประมวลผล</code></td>
+          <td>Client: dodue() ก่อน submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>projCode</td>
+          <td>dueMode=2 และ projCode.value == ""</td>
+          <td><code>กรุณาใส่ข้อมูลโครงการก่อน</code></td>
+          <td>Client: dodue() ก่อน submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>modelCode</td>
+          <td>กด LOV แบบบ้าน โดยที่ projCode ว่าง</td>
+          <td><code>กรุณาใส่ข้อมูลโครงการก่อน</code></td>
+          <td>Client: checkCallLovModel()</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้เปิดหน้าจอ IN3P010 → กรอกเงื่อนไข (จำนวนเดือนค้างชำระ, วันที่ประมวลผล, โหมด) → เลือก dueMode → กรอกโครงการ/แบบบ้าน (กรณี Manual) → กดปุ่ม "ยืนยันการประมวลผล" → validation client side (VR-01..VR-03) → ประมวลผลตาม mode:</p>
+      <ul>
+        <li><strong>Auto:</strong> INSERT CT_STOP_DUE_DI_AUTO → แสดงผลสำเร็จ</li>
+        <li><strong>Manual:</strong> เปิด popup loading → query CT_CONTRACT → loop custCode → BAPI ZAR_I011 → CT_INCOME_TEMP_1 → นับ DN → BAPI ZAR_I016 → CT_STOP_DUE_DI/CT_CANCEL_DOC → UPDATE CT_CONTRACT → log error CT_DUE_LOG → แสดงผล</li>
+      </ul>
+      <p>หลังประมวลผล ผู้ใช้กดปุ่ม "ตรวจสอบผล" เพื่อดูรายการสัญญาที่ไม่สามารถหยุดรับรู้ได้ (CT_DUE_LOG) ในหน้า IN3P010_1</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="620" height="820" viewBox="0 0 620 820"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M310,70 L310,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M310,170 L310,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M435,245 L460,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="441" y="239" font-size="11" fill="#444">ไม่ผ่าน</text>
+          <path d="M310,280 L310,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="315" y="306" font-size="11" fill="#444">ผ่าน</text>
+          <path d="M260,390 L120,390 L120,430" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="145" y="384" font-size="11" fill="#444">Yes (Auto)</text>
+          <path d="M360,390 L490,390 L490,430" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="380" y="384" font-size="11" fill="#444">No (Manual)</text>
+          <path d="M490,490 L490,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M490,630 L490,660" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M430,660 L285,660" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M120,490 L120,685 L185,685" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M285,685 L310,685 L310,750" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <rect x="210" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="310" y="45" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold">เริ่ม</text>
+          <rect x="160" y="110" width="300" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="310" y="134" text-anchor="middle" font-size="12">กรอกเงื่อนไข</text>
+          <text x="310" y="150" text-anchor="middle" font-size="11">(deptMonth, stopIncomeDate, dueMode)</text>
+          <polygon points="310,210 435,245 310,280 185,245" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="310" y="241" text-anchor="middle" font-size="12">VR-01/02/03 ผ่าน?</text>
+          <rect x="460" y="220" width="140" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="530" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">แสดง alert error</text>
+          <polygon points="310,320 435,355 310,390 185,355" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="310" y="351" text-anchor="middle" font-size="12">dueMode = 1 (Auto)?</text>
+          <rect x="20" y="430" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="120" y="454" text-anchor="middle" font-size="11">saveCtStopdueDiAuto()</text>
+          <text x="120" y="470" text-anchor="middle" font-size="11">→ INSERT CT_STOP_DUE_DI_AUTO</text>
+          <rect x="390" y="430" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="490" y="454" text-anchor="middle" font-size="11">ProcessStopIncomeUtils</text>
+          <text x="490" y="470" text-anchor="middle" font-size="11">.process() per projId</text>
+          <rect x="330" y="530" width="270" height="100" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="465" y="554" text-anchor="middle" font-size="11">Query CT_CONTRACT → loop custCode</text>
+          <text x="465" y="570" text-anchor="middle" font-size="11">→ BAPI ZAR_I011 (SAP Open Item)</text>
+          <text x="465" y="586" text-anchor="middle" font-size="11">→ CT_INCOME_TEMP_x → นับ DN ≥ deptMonth</text>
+          <text x="465" y="602" text-anchor="middle" font-size="11">→ BAPI ZAR_I016 → CT_STOP_DUE_DI</text>
+          <text x="465" y="618" text-anchor="middle" font-size="11">→ UPDATE CT_CONTRACT cust_status='D05'</text>
+          <rect x="330" y="660" width="200" height="50" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="430" y="685" text-anchor="middle" dominant-baseline="central" font-size="12">log error → CT_DUE_LOG</text>
+          <rect x="185" y="660" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="285" y="685" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงผลสำเร็จ / error</text>
+          <rect x="160" y="750" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="310" y="775" text-anchor="middle" dominant-baseline="central" font-size="12">กด ตรวจสอบผล → query CT_DUE_LOG → แสดง _1</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="600" height="560" viewBox="0 0 600 560"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M300,70 L300,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M425,135 L450,135" fill="none" stroke="#c00" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="428" y="129" font-size="11" fill="#c00">ว่าง</text>
+          <path d="M300,170 L300,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="305" y="196" font-size="11" fill="#444">ไม่ว่าง</text>
+          <path d="M425,245 L450,245" fill="none" stroke="#c00" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="428" y="239" font-size="11" fill="#c00">ว่าง</text>
+          <path d="M300,280 L300,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="305" y="306" font-size="11" fill="#444">ไม่ว่าง</text>
+          <path d="M300,390 L300,430" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="305" y="416" font-size="11" fill="#444">Manual</text>
+          <path d="M175,355 L100,355 L100,530 L200,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="108" y="349" font-size="11" fill="#444">Auto</text>
+          <path d="M425,465 L450,465" fill="none" stroke="#c00" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="428" y="459" font-size="11" fill="#c00">ว่าง</text>
+          <path d="M300,500 L300,510" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="305" y="508" font-size="11" fill="#444">ไม่ว่าง</text>
+          <rect x="200" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="300" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">dodue() ถูกเรียก</text>
+          <polygon points="300,100 425,135 300,170 175,135" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="131" text-anchor="middle" font-size="12">VR-01: deptMonth ว่าง?</text>
+          <rect x="450" y="110" width="130" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="515" y="129" text-anchor="middle" font-size="11">กรุณาระบุจำนวน</text>
+          <text x="515" y="145" text-anchor="middle" font-size="11">เดือนที่ค้างชำระ</text>
+          <polygon points="300,210 425,245 300,280 175,245" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="241" text-anchor="middle" font-size="12">VR-02: stopIncomeDate ว่าง?</text>
+          <rect x="450" y="220" width="130" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="515" y="239" text-anchor="middle" font-size="11">กรุณาใส่วันที่</text>
+          <text x="515" y="255" text-anchor="middle" font-size="11">ประมวลผล</text>
+          <polygon points="300,320 425,355 300,390 175,355" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="351" text-anchor="middle" font-size="12">dueMode = 2 (Manual)?</text>
+          <polygon points="300,430 425,465 300,500 175,465" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="300" y="461" text-anchor="middle" font-size="12">VR-03: projCode ว่าง?</text>
+          <rect x="450" y="440" width="130" height="50" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="515" y="459" text-anchor="middle" font-size="11">กรุณาใส่ข้อมูล</text>
+          <text x="515" y="475" text-anchor="middle" font-size="11">โครงการก่อน</text>
+          <rect x="200" y="510" width="200" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="300" y="530" text-anchor="middle" dominant-baseline="central" font-size="13">ส่ง submit</text>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="780" height="620" viewBox="0 0 780 620"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSret2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+            </marker>
+          </defs>
+          <rect x="60" y="20" width="120" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="120" y="45" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="bold">ผู้ใช้</text>
+          <line x1="120" y1="70" x2="120" y2="610" stroke="#999" stroke-dasharray="4 4" stroke-width="1.2"/>
+          <rect x="240" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="310" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">IN3P010 (หน้าจอ)</text>
+          <line x1="310" y1="70" x2="310" y2="610" stroke="#999" stroke-dasharray="4 4" stroke-width="1.2"/>
+          <rect x="440" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="510" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">Backend / Action</text>
+          <line x1="510" y1="70" x2="510" y2="610" stroke="#999" stroke-dasharray="4 4" stroke-width="1.2"/>
+          <rect x="640" y="20" width="120" height="50" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+          <text x="700" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">DB / SAP</text>
+          <line x1="700" y1="70" x2="700" y2="610" stroke="#999" stroke-dasharray="4 4" stroke-width="1.2"/>
+          <path d="M120,110 L310,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="215" y="104" text-anchor="middle" font-size="11">1. กรอก deptMonth, stopIncomeDate, dueMode</text>
+          <path d="M120,150 L310,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="215" y="144" text-anchor="middle" font-size="11">2. กด ยืนยันการประมวลผล (dodue())</text>
+          <rect x="235" y="195" width="150" height="30" rx="4" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="310" y="210" text-anchor="middle" font-size="11">3. VR-01/02/03 validate</text>
+          <path d="M310,240 L510,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="410" y="234" text-anchor="middle" font-size="11">4. submitForm(auto/connect)</text>
+          <path d="M510,280 L700,280" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="605" y="274" text-anchor="middle" font-size="11">5. [Manual] query CT_CONTRACT</text>
+          <path d="M510,315 L700,315" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="605" y="309" text-anchor="middle" font-size="11">6. BAPI ZAR_I011 (per custCode)</text>
+          <path d="M700,345 L510,345" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSret2)"/>
+          <text x="605" y="339" text-anchor="middle" font-size="11">7. open items list</text>
+          <path d="M510,375 L700,375" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="605" y="369" text-anchor="middle" font-size="11">8. INSERT CT_INCOME_TEMP_x</text>
+          <path d="M510,405 L700,405" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="605" y="399" text-anchor="middle" font-size="11">9. นับ DN ≥ deptMonth</text>
+          <path d="M510,435 L700,435" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="605" y="429" text-anchor="middle" font-size="11">10. BAPI ZAR_I016 (cancel)</text>
+          <path d="M510,465 L700,465" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="605" y="459" text-anchor="middle" font-size="11">11. UPDATE CT_CONTRACT / INSERT CT_STOP_DUE_DI</text>
+          <path d="M510,495 L700,495" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="605" y="489" text-anchor="middle" font-size="11">12. INSERT CT_DUE_LOG (errors)</text>
+          <path d="M510,530 L310,530" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSret2)"/>
+          <text x="410" y="524" text-anchor="middle" font-size="11">13. การประมวลผล เสร็จเรียบร้อยแล้ว</text>
+          <path d="M310,565 L120,565" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSret2)"/>
+          <text x="215" y="559" text-anchor="middle" font-size="11">14. กด ตรวจสอบผล → แสดง IN3P010_1 table</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th>
+          <th>Expected result</th><th>ชนิด</th><th>Covers</th>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ประมวลผล Auto สำเร็จ</td>
+          <td>มีสัญญาที่เข้าเงื่อนไข</td>
+          <td>1. กรอก deptMonth=6, stopIncomeDate=วันนี้<br>2. เลือก dueMode=1 (Auto)<br>3. กรอก dueDate<br>4. กดยืนยันการประมวลผล</td>
+          <td>"บันทึกข้อมูลเรียบร้อยแล้ว"; มี record ใน CT_STOP_DUE_DI_AUTO</td>
+          <td>Positive</td>
+          <td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ประมวลผล Manual รายโครงการสำเร็จ</td>
+          <td>มีสัญญาที่ค้างชำระ ≥ 6 เดือนในโครงการ</td>
+          <td>1. กรอก deptMonth=6, stopIncomeDate<br>2. เลือก dueMode=2 (Manual)<br>3. LOV เลือกโครงการ<br>4. กดยืนยัน</td>
+          <td>"การประมวลผล เสร็จเรียบร้อยแล้ว"; CT_CONTRACT.cust_status_code='D05' สำหรับสัญญาที่ตรงเงื่อนไข</td>
+          <td>Positive</td>
+          <td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>VR-01: ไม่กรอก deptMonth</td>
+          <td>-</td>
+          <td>1. ไม่กรอก deptMonth<br>2. กรอก stopIncomeDate<br>3. กดยืนยัน</td>
+          <td>alert "กรุณาระบุจำนวนเดือนที่ค้างชำระ"</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>VR-02: ไม่กรอก stopIncomeDate</td>
+          <td>-</td>
+          <td>1. กรอก deptMonth=6<br>2. ไม่กรอก stopIncomeDate<br>3. กดยืนยัน</td>
+          <td>alert "กรุณาใส่วันที่ประมวลผล"</td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>VR-03: Manual โดยไม่ระบุโครงการ</td>
+          <td>-</td>
+          <td>1. กรอก deptMonth=6, stopIncomeDate<br>2. เลือก dueMode=2<br>3. ไม่กรอก projCode<br>4. กดยืนยัน</td>
+          <td>alert "กรุณาใส่ข้อมูลโครงการก่อน"</td>
+          <td>Negative</td>
+          <td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>VR-04: LOV แบบบ้านโดยไม่ระบุโครงการ</td>
+          <td>dueMode=2</td>
+          <td>1. ไม่กรอก projCode<br>2. กดปุ่ม LOV แบบบ้าน</td>
+          <td>alert "กรุณาใส่ข้อมูลโครงการก่อน"; LOV ไม่เปิด</td>
+          <td>Negative</td>
+          <td>VR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>UI Control: สลับโหมด Auto/Manual</td>
+          <td>-</td>
+          <td>1. เลือก dueMode=1 → ตรวจสอบ div#auto แสดง<br>2. เลือก dueMode=2 → ตรวจสอบ div#manual แสดง</td>
+          <td>dueMode=1: แสดง dueDate, ซ่อน projCode/modelCode<br>dueMode=2: แสดง projCode/modelCode, ซ่อน dueDate</td>
+          <td>Positive</td>
+          <td>BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>ตรวจสอบผล — แสดง error list</td>
+          <td>มี record ใน CT_DUE_LOG สำหรับ program_id='IN3P010'</td>
+          <td>1. ประมวลผล Manual<br>2. กดปุ่ม "ตรวจสอบผล"</td>
+          <td>หน้า IN3P010_1 แสดงรายการสัญญาที่มี error (contract_id, cust_code, due_message, docDate)</td>
+          <td>Positive</td>
+          <td>BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>SAP BAPI error → log CT_DUE_LOG</td>
+          <td>SAP ไม่มี Open Item สำหรับลูกค้า</td>
+          <td>1. ประมวลผล Manual กับโครงการที่ลูกค้าไม่มี Open Item ใน SAP<br>2. ดูตรวจสอบผล</td>
+          <td>CT_DUE_LOG มี record ที่ due_message บันทึก error จาก BAPI; ลูกค้าอื่นยังประมวลผลต่อได้</td>
+          <td>Negative</td>
+          <td>BR-08</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>deptMonth maxlength มีความเสี่ยง:</strong> Form กำหนด maxlength=254 แต่ DB เก็บได้ VARCHAR2(2) — ต้องเพิ่ม server-side validation หรือลด maxlength เป็น 2 ในระบบใหม่</li>
+          <li><strong>โหมด Auto ≠ ประมวลผลทันที:</strong> การเลือก dueMode=1 บันทึกลง CT_STOP_DUE_DI_AUTO เท่านั้น ต้องยืนยันกับผู้ใช้ว่ามี batch job ที่รัน schedule นี้จริงในระบบใหม่</li>
+          <li><strong>CT_INCOME_TEMP_x หลายตาราง:</strong> process=0 → CT_INCOME_TEMP_1, process=1 → _2 ฯลฯ ระบบเดิมรองรับ 4 parallel process แต่จากโค้ดใน IN3P010Action.java ส่ง process=0 เสมอ — ยืนยันว่าระบบใหม่ต้องรองรับหรือไม่</li>
+          <li><strong>CT_INCOME_TEMP (ไม่มี _x) ใน INQueryUtils.queryIN3P010:</strong> มี SQL ที่ query จาก CT_INCOME_TEMP (ไม่มี suffix) แต่ process() ใช้ CT_INCOME_TEMP_1.._4 — ต้องยืนยัน query ใดที่ยังใช้งานอยู่</li>
+          <li><strong>SUBSTR(CONTRACT_CODE,1,3) IN ('102','221','105','108','109'):</strong> เงื่อนไขนี้ hardcode ใน ProcessStopIncomeUtils — ต้องยืนยันว่า contract code prefix ยังคงเดิมในระบบใหม่</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>Sections 1, 2</td><td>in_menu.xml, IN3P010frm.jsp</td><td>ชื่อจอ, programID</td></tr>
+        <tr><td>Section 4.1 Fields</td><td>IN3P010frm.jsp, struts-config-in.xml (lines 820-837)</td><td>field names, types, maxlength</td></tr>
+        <tr><td>Section 4.2 Table</td><td>struts-config-in.xml (lines 838-864)</td><td>column labels, fields</td></tr>
+        <tr><td>BR-01</td><td>CTCtrlBean.java — saveCtStopdueDiAuto()</td><td>Auto mode logic</td></tr>
+        <tr><td>BR-02</td><td>ProcessStopIncomeUtils.java — process()</td><td>Manual mode deep-dive</td></tr>
+        <tr><td>BR-03</td><td>IN3P010frm.jsp — getDetail()/getDetail1()</td><td>UI control</td></tr>
+        <tr><td>BR-04</td><td>ProcessStopIncomeUtils.java — SQL_UPDATE_CT_CONTRACT</td><td>Status code logic</td></tr>
+        <tr><td>BR-05</td><td>INQueryUtils.java — queryIN3P010ForChecked()</td><td>Check result SQL</td></tr>
+        <tr><td>BR-06, BR-07</td><td>IN3P010frm.jsp — callProLov(), checkCallLovModel()</td><td>LOV behavior</td></tr>
+        <tr><td>BR-08</td><td>ProcessStopIncomeUtils.java (BAPI calls)</td><td>SAP integration</td></tr>
+        <tr><td>BR-09</td><td>ProcessStopIncomeUtils.java — openDay calculation</td><td>Open day logic</td></tr>
+        <tr><td>BR-10</td><td>IN3P010frm.jsp — dodue() → showModelessDialog</td><td>Loading popup</td></tr>
+        <tr><td>VR-01..VR-04</td><td>IN3P010frm.jsp — dodue(), checkCallLovModel()</td><td>Client-side validation</td></tr>
+        <tr><td>DB sizes</td><td>../nha-backend/db/existing_schema.sql</td><td>CT_STOP_DUE_DI_AUTO, CT_DUE_LOG, CT_CONTRACT, CT_INCOME_TEMP, CT_STOP_DUE_DI</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดจาก <code>nhaWEB/src/nha/in/action/query/utils/INQueryUtils.java</code> และ <code>nhaWEB/src/nha/process/utils/ProcessStopIncomeUtils.java</code> — ใช้เป็น reference สำหรับ MyBatis mapper ในระบบใหม่</p>
+
+      <h3>A.1 queryIN3P010 — SELECT (ค้นหา custCode ที่ยังไม่ได้หยุดรับรู้ ตาม projId/modelId)</h3>
+      <pre>SELECT cust_code
+FROM ct_contract t1
+WHERE contract_type_code IN ('20','22','30','40')
+  AND SUBSTR(CONTRACT_CODE,1,3) IN ('102','322')
+  AND cust_status_code NOT IN ('D05')
+  AND cust_code IS NOT NULL
+  AND t1.contract_id NOT IN (
+      SELECT DISTINCT contract_id FROM ct_due_log WHERE program_id = 'IN3P010'
+  )
+  -- ถ้า projId ระบุ:
+  AND proj_id = ?
+  -- ถ้า modelId ระบุ:
+  AND model_id = ?</pre>
+      <p class="note">? 1 → projId (ถ้ามี), ? 2 → modelId (ถ้ามี) | INQueryUtils.java — queryIN3P010()</p>
+
+      <h3>A.2 queryIN3P010CtIncomeTemp — SELECT (นับ DN ค้างชำระจาก CT_INCOME_TEMP เดิม)</h3>
+      <pre>SELECT DISTINCT cust_code, contract_no, COUNT(*)
+FROM CT_INCOME_TEMP Z
+WHERE doc_type = 'DN'
+  AND contract_type_code IN ('20','22','30','40')
+  -- ถ้า projCode ระบุ:
+  AND proj_code = ?
+GROUP BY cust_code, contract_no
+HAVING COUNT(*) >= '[deptMonth]'</pre>
+      <p class="note">? 1 → projCode (ถ้ามี); deptMonth ถูก concat ตรง (ไม่ใช่ bind param) | INQueryUtils.java — queryIN3P010CtIncomeTemp()</p>
+
+      <h3>A.3 queryIN3P010ForChecked — SELECT (ตรวจสอบผลการประมวลผล)</h3>
+      <pre>SELECT a.contract_id, b.cust_code, a.due_message, doc_Date
+FROM CT_DUE_LOG a, CT_CONTRACT b
+WHERE a.contract_id = b.contract_id
+  -- ถ้า programId ระบุ:
+  AND a.program_Id = ?
+  -- ถ้า dueDate ระบุ:
+  AND a.due_date = ?
+ORDER BY a.contract_id</pre>
+      <p class="note">? 1 → programId ('IN3P010' หรือ 'AUTOSTOP'), ? 2 → dueDate (yyyyMMdd) | INQueryUtils.java — queryIN3P010ForChecked()</p>
+
+      <h3>A.4 queryIN3P010ForFindContractId — SELECT (ค้นหา contract_id จาก contract_no/cust_code)</h3>
+      <pre>SELECT CONTRACT_ID
+FROM CT_CONTRACT
+WHERE 1=1
+  -- ถ้า custCode ระบุ:
+  AND CUST_CODE = ?
+  -- ถ้า contractNo ระบุ:
+  AND CONTRACT_NO = ?</pre>
+      <p class="note">? 1 → custCode (ถ้ามี), ? 2 → contractNo (ถ้ามี) | INQueryUtils.java — queryIN3P010ForFindContractId()</p>
+
+      <h3>A.5 ProcessStopIncomeUtils — SELECT custCode list (main process loop)</h3>
+      <pre>SELECT DISTINCT t1.cust_code
+FROM ct_contract t1
+WHERE t1.contract_type_code IN ('20','22','30','40','80')
+  AND SUBSTR(t1.CONTRACT_CODE,1,3) IN ('102','221','105','108','109')
+  AND t1.ct_status_code IN ('A01','A03')
+  AND t1.cust_status_code NOT IN ('D05')
+  AND t1.cust_code IS NOT NULL
+  -- ถ้า projectId ระบุ:
+  AND t1.proj_id = ?
+  -- ถ้า beginCustCode และ endCustCode ระบุ:
+  AND t1.cust_code BETWEEN ? AND ?
+ORDER BY t1.cust_code</pre>
+      <p class="note">? 1 → projectId, ? 2 → beginCustCode, ? 3 → endCustCode | ProcessStopIncomeUtils.java — process()</p>
+
+      <h3>A.6 ProcessStopIncomeUtils — SELECT contractNo list per custCode</h3>
+      <pre>SELECT contract_no, contract_type_code, material_number
+FROM ct_contract
+WHERE 1=1
+  AND cust_code = ?
+  AND ct_status_code IN ('A01','A03')
+  AND contract_type_code IN ('20','22','30','40','80')
+ORDER BY SUBSTR(contract_code,1,3), contract_type_code</pre>
+      <p class="note">? 1 → custCode | ProcessStopIncomeUtils.java — SQL_FIND_CONTRACT_NO</p>
+
+      <h3>A.7 ProcessStopIncomeUtils — SELECT PM_MAPPING (map acc_code)</h3>
+      <pre>SELECT mapping_id
+FROM PM_MAPPING
+WHERE acc_code = ?
+  AND dr_cr = 'S'
+  AND (SUBSTR(MAPPING_ID,1,1) IN ('A','C','E'))</pre>
+      <p class="note">? 1 → accountCode | ProcessStopIncomeUtils.java — SQL_MAPPING_ACC_CODE</p>
+
+      <h3>A.8 ProcessStopIncomeUtils — SELECT count DN in CT_INCOME_TEMP_1</h3>
+      <pre>SELECT DISTINCT cust_code, contract_no, COUNT(*)
+FROM CT_INCOME_TEMP_1 Z
+WHERE doc_type IN ('DN','N1','N2','N3','N4')
+  AND contract_type_code IN ('20','22','30','40','80')
+  AND proj_code = ?
+  AND due_date &lt; ?
+  AND acc_code IN (
+      '0001133001','0001133003','0001134002','00001134001',
+      '0001133020','0001133010','0001133030'
+  )
+GROUP BY cust_code, contract_no
+HAVING COUNT(*) >= ?</pre>
+      <p class="note">? 1 → projCode, ? 2 → stopIncomeDate (yyyyMMdd), ? 3 → deptMonth | ProcessStopIncomeUtils.java — SQL_COUNT_DN_IN_CT_INCOME_TEMP_1</p>
+
+      <h3>A.9 ProcessStopIncomeUtils — INSERT CT_INCOME_TEMP_1</h3>
+      <pre>INSERT INTO CT_INCOME_TEMP_1 (
+    CUST_CODE, CONTRACT_NO, DUE_DATE, DUE_NO, DOC_NO, ACC_CODE,
+    ITEM_NUM, DOC_TYPE, FISC_YEAR, PROJ_CODE, BA_CODE, AMOUNT,
+    USER_ID, LAST_DATE, SEQ_NO, CONTRACT_TYPE_CODE
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">? 1→CUST_CODE, 2→CONTRACT_NO, 3→DUE_DATE, 4→DUE_NO, 5→DOC_NO, 6→ACC_CODE, 7→ITEM_NUM, 8→DOC_TYPE, 9→FISC_YEAR, 10→PROJ_CODE, 11→BA_CODE, 12→AMOUNT, 13→USER_ID, 14→LAST_DATE, 15→SEQ_NO, 16→CONTRACT_TYPE_CODE | ProcessStopIncomeUtils.java — SQL_INSERT_INTO_CT_INCOME_TEMP_1</p>
+
+      <h3>A.10 ProcessStopIncomeUtils — INSERT CT_STOP_DUE_DI</h3>
+      <pre>INSERT INTO CT_STOP_DUE_DI (
+    CONTRACT_TYPE, SEQ_NO, DUE_NO, DUE_DATE, ACC_CODE, FI_DOC,
+    USER_ID, LAST_DATE, CONTRACT_ID, DOC_TYPE, AMOUNT, FI_YEAR,
+    DELETE_FLAG, DOC_DATE, CUST_CODE, PROGRAM_ID, REF_FI_DOC, REF_FI_YEAR
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">? 1→CONTRACT_TYPE, 2→SEQ_NO, 3→DUE_NO, 4→DUE_DATE, 5→ACC_CODE, 6→FI_DOC, 7→USER_ID, 8→LAST_DATE, 9→CONTRACT_ID, 10→DOC_TYPE, 11→AMOUNT, 12→FI_YEAR, 13→DELETE_FLAG, 14→DOC_DATE, 15→CUST_CODE, 16→PROGRAM_ID, 17→REF_FI_DOC, 18→REF_FI_YEAR | ProcessStopIncomeUtils.java — SQL_INSERT_INTO_CT_STOP_DUE_DI</p>
+
+      <h3>A.11 ProcessStopIncomeUtils — UPDATE CT_CONTRACT (หยุดรับรู้)</h3>
+      <pre>UPDATE ct_contract
+SET ct_status_code = 'A03',
+    dm_status_code = DECODE(dm_status_code, NULL, 'C01', dm_status_code),
+    cust_status_code = 'D05',
+    user_id = ?,
+    update_program_id = ?
+WHERE contract_id = ?</pre>
+      <p class="note">? 1→userId, 2→programId, 3→contractId | ProcessStopIncomeUtils.java — SQL_UPDATE_CT_CONTRACT</p>
+
+      <h3>A.12 ProcessStopIncomeUtils — INSERT CT_DUE_LOG</h3>
+      <pre>INSERT INTO CT_DUE_LOG (
+    CONTRACT_ID, DUE_DATE, SEQ_NO, DUE_MESSAGE, DUE_TYPE,
+    LAST_DATE, USER_ID, ACC_CODE, DOC_DATE, PROGRAM_ID, BAPI_NAME
+) VALUES (?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">? 1→contractId, 2→due_date, 3→seq_no, 4→due_message, 5→due_type, 6→last_date, 7→userId, 8→acc_code, 9→doc_date, 10→programId, 11→bapiName | ProcessStopIncomeUtils.java — SQL_INSERT_INTO_CT_DUE_LOG</p>
+
+      <h3>A.13 ProcessStopIncomeUtils — INSERT CT_CANCEL_DOC</h3>
+      <pre>INSERT INTO CT_CANCEL_DOC (
+    FI_YEAR, FI_DOC, PROGRAM_ID, CONTRACT_ID, DOC_TYPE, DUE_NO, DUE_DATE, SEQ_NO
+) VALUES (?,?,?,?,?,?,?,?)</pre>
+      <p class="note">? 1→FI_YEAR, 2→FI_DOC, 3→PROGRAM_ID, 4→CONTRACT_ID, 5→DOC_TYPE, 6→DUE_NO, 7→DUE_DATE, 8→SEQ_NO | ProcessStopIncomeUtils.java — SQL_INSERT_INTO_CT_CANCEL_DOC</p>
+
+      <h3>A.14 ProcessStopIncomeUtils — SELECT max SEQ_NO CT_STOP_DUE_DI_AUTO (Auto mode)</h3>
+      <pre>SELECT NVL(MAX(TO_NUMBER(SEQ_NO)),0) FROM CT_STOP_DUE_DI_AUTO</pre>
+      <p class="note">ใช้ generate SEQ_NO ก่อน INSERT CT_STOP_DUE_DI_AUTO | CTCtrlBean.java — saveCtStopdueDiAuto() → genSeq()</p>
+
+      <h3>A.x SAP Integration</h3>
+      <table>
+        <tr><th>BAPI / RFC</th><th>Trigger</th><th>Input</th><th>Output ที่ใช้</th><th>Java method</th></tr>
+        <tr>
+          <td>BAPI ZAR_I011 (BapiZarI011Bean)</td>
+          <td>ทุก custCode ใน process loop ของ ProcessStopIncomeUtils.process()</td>
+          <td>openDay (yyyyMMdd), custCode</td>
+          <td>LineitemsTableBean: dbCrInd, refKey2 (contractTypeCode), hkont (accountCode), clrDocNo, allocNmbr (projCode), amount, dueNo, dueDate, fiDoc, fiYear, docType</td>
+          <td>CallBapiZar.getDataBapiZarI011(zarI011) | ProcessStopIncomeUtils.java</td>
+        </tr>
+        <tr>
+          <td>BAPI ZAR_I016 (BapiZarI016Bean)</td>
+          <td>สำหรับสัญญาที่นับ DN ≥ deptMonth — เรียกเพื่อ reverse/cancel document ใน SAP</td>
+          <td>fiDoc, fiYear, docType, contractId จาก CT_INCOME_TEMP_x</td>
+          <td>BapiZarI016BapiExportBean: oFiDoc, oFiYear</td>
+          <td>CallBapiZar (rollBackZar016List context) | ProcessStopIncomeUtils.java</td>
+        </tr>
+      </table>
+
+      <div class="doc-footer">
+        IN3P010 — ประมวลการหยุดรับรู้รายได้ · SA Document · Version 1.0 · 23/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

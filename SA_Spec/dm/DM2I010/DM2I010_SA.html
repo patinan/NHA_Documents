@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM2I010 - ประมวลผลบอกเลิกสัญญา (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ประมวลผลบอกเลิกสัญญา</h1>
+      <p class="refid">Ref ID: DM2I010 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM2I010 (จอหลัก) / DM2I010_1 (Popup ประมวลผล)</td></tr>
+        <tr><td>ชื่อจอ</td><td>ประมวลผลบอกเลิกสัญญา</td></tr>
+        <tr><td>Module</td><td>DM</td></tr>
+        <tr><td>Program ID</td><td>DM2I010 / DM2I010_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>20/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>20/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/dm/DM2I010.jsp, DM2I010frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/dm/DM2I010_1.jsp, DM2I010_1frm.jsp</li>
+        <li>nhaWEB/src/nha/dm/action/DM2I010Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/DM2I010_1Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/PrepareDM2I010Action.java, PrepareDM2I010_1Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java (DM2I010* methods)</li>
+        <li>nhaEJB/ejbModule/nha/dm/session/DMCtrlBean.java (DM2I010save* methods)</li>
+        <li>nhaEJB/ejbModule/bapiUtil/zar/CallBapiZar.java (BAPI_ZAR_I_003)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-dm.xml (DM2I010Form / DM2I010_1Form)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <strong>DM2I010 — ประมวลผลบอกเลิกสัญญา</strong> ใช้สำหรับเจ้าหน้าที่บริหารหนี้ค้าง (Module DM)
+        เพื่อ <strong>ประมวลผลบอกเลิกสัญญา</strong> ของลูกหนี้ที่ค้างชำระจนครบเงื่อนไข โดยระบบจะค้นหาสัญญาที่เข้าเงื่อนไข
+        เปลี่ยนสถานะบริหารหนี้ค้างเป็น <code>C04</code> (หรือ <code>C18</code> กรณีสถานะสัญญา A05) ส่งสถานะไปยังระบบ SAP
+        ผ่าน BAPI และบันทึกผลการประมวลผลลงตาราง Log รวมถึงนำลูกหนี้เข้าบัญชีดำ (Blacklist) เมื่อส่ง SAP สำเร็จ</p>
+      <p>จอนี้ประกอบด้วย 2 ส่วน:</p>
+      <ul>
+        <li><strong>จอหลัก (DM2I010)</strong> — ค้นหาด้วยหน่วยงาน (และโครงการ) เพื่อแสดงสรุปผลการประมวลผลบอกเลิกที่เคยทำไปแล้ว
+          (จำนวน Complete / Fail แยกตามโครงการ/ประจำเดือน/วันที่ประมวลผล) และมีปุ่ม "ประมวลผลบอกเลิกสัญญา"</li>
+        <li><strong>Popup (DM2I010_1)</strong> — ระบุโครงการและวันที่ประมวลผล แล้วกด "ตกลง" เพื่อสั่งประมวลผลจริง</li>
+      </ul>
+      <p class="note">อยู่ใน flow การบริหารหนี้ค้าง (Debt Management) ต่อจากกระบวนการบอกกล่าว/ทวงถาม (DM1*) —
+        เมื่อหนี้ค้างเกินจำนวนวันตามเงื่อนไข <code>DM_CONFIG.CANCEL_PERIOD</code> ระบบจะประมวลผลบอกเลิกสัญญา</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์ / การใช้งาน</th><th>ที่มา</th></tr>
+        <tr><td>เจ้าหน้าที่บริหารหนี้ค้าง (ผู้ใช้ที่ register Program DM2I010)</td>
+          <td>ค้นหาข้อมูล (query) และสั่งประมวลผลบอกเลิกสัญญา (process). จอนี้ไม่มีฟังก์ชัน แก้ไข/ลบ ข้อมูลโดยตรง</td>
+          <td>DM2I010.jsp: <code>programID = "DM2I010"</code>, <code>pageType = "q"</code>; FWStandard register</td></tr>
+      </table>
+      <p class="note">สิทธิ์รายปุ่ม (add/edit/delete) ควบคุมโดย Framework (FWStandard / FW_ACCESSRIGHT) ตาม Program ID —
+        เอกสารต้นฉบับ JSP ไม่ได้ระบุ role ระดับชื่อกลุ่มผู้ใช้ จึงระบุได้เพียงระดับ Program ID</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และมีสิทธิ์เข้าถึง Program <code>DM2I010</code></li>
+        <li>ต้องมีข้อมูล <strong>หน่วยงาน (BP_CODE)</strong> ในระบบ (เลือกผ่าน LOV <code>businessPlacePM5I040Lov</code>) — บังคับก่อนค้นหาและก่อนประมวลผล</li>
+        <li>ต้องมีข้อมูล <strong>โครงการ (PROJ_ID/PROJ_CODE)</strong> ภายใต้หน่วยงานนั้น (LOV <code>projLov</code> กรอง <code>BP_CODE</code>) — บังคับก่อนกดตกลงใน Popup</li>
+        <li>การประมวลผลจะได้ผลก็ต่อเมื่อมีสัญญาใน <code>CT_CONTRACT</code> ที่เข้าเงื่อนไขสถานะและจำนวนวันค้าง (ดู BR-02) และต้องมี config ที่ <code>DM_CONFIG.CANCEL_PERIOD</code> สำหรับประเภทโครงการนั้น</li>
+        <li>ระบบ SAP (BAPI_ZAR_I_003) ต้องออนไลน์ เพื่อปรับสถานะลูกหนี้ฝั่ง SAP</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 จอหลัก DM2I010 — เงื่อนไขค้นหา (Search)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน :</td><td>bpCode</td><td>CT_CONTRACT.BP_CODE</td><td>text + LOV</td><td>5 (ปุ่ม LOV maxlength=5)</td>
+          <td>5</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV businessPlacePM5I040Lov</td><td>-</td>
+          <td>แก้ไขได้ (จอหลัก)</td><td>-</td><td>เคลียร์ bpName/projId/projCode/projName เมื่อค่าว่าง</td>
+        </tr>
+        <tr>
+          <td>ชื่อหน่วยงาน :</td><td>bpName</td><td>(ชื่อหน่วยงานจาก LOV)</td><td>text readonly</td><td>-</td>
+          <td>-</td><td>OK</td><td>No</td><td>auto จาก LOV bpCode</td><td>-</td>
+          <td>readonly</td><td>-</td><td>มาจาก field BP_NAME ของ LOV</td>
+        </tr>
+        <tr>
+          <td>รหัสโครงการ :</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text + LOV</td><td>20</td>
+          <td>20</td><td>OK</td><td>No</td><td>LOV projLov (กรอง BP_CODE)</td><td>-</td>
+          <td>แก้ไขได้ (จอหลัก)</td><td>-</td><td>ถ้าว่าง = ค้นหาทุกโครงการของหน่วยงาน</td>
+        </tr>
+        <tr>
+          <td>ชื่อโครงการ :</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text readonly</td><td>-</td>
+          <td>200</td><td>OK</td><td>No</td><td>auto จาก LOV projCode</td><td>-</td>
+          <td>readonly</td><td>-</td><td>-</td>
+        </tr>
+        <tr>
+          <td>(hidden)</td><td>projId</td><td>CL_PROJECT.PROJ_ID</td><td>hidden</td><td>-</td>
+          <td>20</td><td>OK</td><td>No</td><td>auto จาก LOV projCode</td><td>-</td>
+          <td>-</td><td>-</td><td>ใช้เป็น bind param การค้นหา/ประมวลผล</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 จอหลัก DM2I010 — คอลัมน์ตารางผลลัพธ์ (DM2I010_Table)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field</th><th>แหล่งที่มา (SQL)</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>รหัสโครงการ</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>-</td><td>จัดกึ่งกลาง</td></tr>
+        <tr><td>1</td><td>โครงการ</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>-</td><td>-</td></tr>
+        <tr><td>2</td><td>ประจำเดือน</td><td>processMmYyyy</td><td>DM_CANCEL_LOG.PROCESS_MMYYYY</td><td><code>yyyyMM (ค.ศ.) -> MM/yyyy (พ.ศ.)</code> ผ่าน getGeneralThaiMMyyyyFormat</td><td>จัดกึ่งกลาง</td></tr>
+        <tr><td>3</td><td>วันที่ประมวลผล</td><td>processDate</td><td>DM_CANCEL_LOG.PROCESS_DATE</td><td><code>yyyyMMdd (ค.ศ.) -> dd/MM/yyyy (พ.ศ.)</code> ผ่าน getDateStringToDateWebThai</td><td>จัดกึ่งกลาง</td></tr>
+        <tr><td>4</td><td>จำนวน</td><td>totalComFail</td><td>complete + fail (คำนวณใน Bean)</td><td>-</td><td>จัดชิดขวา</td></tr>
+        <tr><td>5</td><td>สถานะ Complete</td><td>complete</td><td>COUNT(*) ของ CANCEL_STATUS IN ('S','W','I')</td><td>-</td><td>จัดชิดขวา</td></tr>
+        <tr><td>6</td><td>สถานะ Fail</td><td>fail</td><td>COUNT(*) ของ CANCEL_STATUS IN ('E','A')</td><td>-</td><td>จัดชิดขวา</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 Popup DM2I010_1 — ฟอร์มประมวลผล</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน :</td><td>bpCode</td><td>CT_CONTRACT.BP_CODE</td><td>text readonly</td><td>5</td>
+          <td>5</td><td>OK</td><td><span class="required">Yes</span></td><td>ส่งมาจากจอหลัก</td><td>-</td>
+          <td>readonly ทุก mode</td><td>-</td><td>ปุ่ม LOV ถูก disable</td>
+        </tr>
+        <tr>
+          <td>(ชื่อหน่วยงาน)</td><td>bpName</td><td>(ชื่อหน่วยงาน)</td><td>text readonly</td><td>-</td>
+          <td>-</td><td>OK</td><td>No</td><td>ส่งมาจากจอหลัก</td><td>-</td>
+          <td>readonly</td><td>-</td><td>แสดงคู่กับ bpCode (ไม่มี label แยก)</td>
+        </tr>
+        <tr>
+          <td>* โครงการ :</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text + LOV</td><td>20</td>
+          <td>20</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV projLov (กรอง BP_CODE)</td><td>-</td>
+          <td>mode add = แก้ไขได้ / mode edit,update = readonly</td><td>-</td><td>ใน mode add บังคับเลือกโครงการ</td>
+        </tr>
+        <tr>
+          <td>(ชื่อโครงการ)</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text readonly</td><td>-</td>
+          <td>200</td><td>OK</td><td>No</td><td>auto จาก LOV projCode</td><td>-</td>
+          <td>readonly</td><td>-</td><td>-</td>
+        </tr>
+        <tr>
+          <td>(hidden)</td><td>projId</td><td>CL_PROJECT.PROJ_ID</td><td>hidden</td><td>-</td>
+          <td>20</td><td>OK</td><td><span class="required">Yes</span></td><td>auto จาก LOV / ส่งมาจากจอหลัก</td><td>-</td>
+          <td>-</td><td>-</td><td>ใช้ validate VR-03 และเป็น bind param การประมวลผล</td>
+        </tr>
+        <tr>
+          <td>* วันที่ประมวลผล :</td><td>processDate</td><td>DM_CANCEL_LOG.PROCESS_DATE / DM_NOTICE_STATUS.STATUS_DATE</td><td>date (DatePicker)</td><td>size=10</td>
+          <td>CHAR(8)</td><td>OK</td><td><span class="required">Yes</span></td><td>manual (DatePicker)</td><td>วันที่ปัจจุบัน</td>
+          <td>แก้ไขได้</td><td><code>DatePicker (dd/MM/yyyy พ.ศ.) -> yyyyMMdd (ค.ศ.)</code> ผ่าน setDatePickerToDateDB / getGeneralEnglishFormat</td><td>default = currentDate (PrepareDM2I010_1Action)</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>การแสดงสรุปผลในตาราง (DM2I010QueryTable).</strong>
+          ตารางจอหลักรวมจำนวนผลการประมวลผลบอกเลิกล่าสุดของแต่ละสัญญา โดยใช้ <code>SEQ_NO</code> สูงสุดต่อ
+          <code>(CONTRACT_ID, PROCESS_DATE)</code> ใน <code>DM_CANCEL_LOG</code> แล้ว GROUP BY โครงการ/ประจำเดือน/วันที่ประมวลผล:
+          <code>COMPLETE</code> = นับ row ที่ <code>CANCEL_STATUS IN ('S','W','I')</code>, <code>FAIL</code> = นับ row ที่
+          <code>CANCEL_STATUS IN ('E','A')</code> (ทั้งสองส่วน UNION กัน). ที่มา: <code>DMQueryUtils.DM2I010QueryTable</code>.</li>
+
+        <li><span class="tag tag-br">BR-02</span> <strong>เงื่อนไขคัดเลือกสัญญาที่จะบอกเลิก (DM2I010QueryCancelContract — กรณีไม่ระบุ fromHouseNo).</strong>
+          ระบบเลือกสัญญาจาก <code>CT_CONTRACT</code> join <code>DM_NOTICE_STATUS</code> ตามเงื่อนไขทั้งหมดต่อไปนี้:
+          <ul>
+            <li>ตรงหน่วยงาน <code>BP_CODE = ?</code> และโครงการ <code>PROJ_ID = ?</code></li>
+            <li><code>CT_STATUS_CODE IN ('A01','A03','A05')</code> และ <code>DM_STATUS_CODE IN ('C01','C03','C17')</code></li>
+            <li><code>STATUS_DATE &lt;=</code> (วันที่ประมวลผลที่เลือก ลบจำนวนวันค้างจาก
+              <code>DM_CONFIG.CANCEL_PERIOD</code> โดยจับคู่ <code>PROJ_TYPE = SUBSTR(CONTRACT_CODE,2,2)</code>) — กล่าวคือสถานะต้องค้างเกิน CANCEL_PERIOD วัน</li>
+            <li><code>DM_STATUS_CODE IN ('C03','C17')</code> (เฉพาะ status_date ที่ถูกเทียบ)</li>
+            <li>เป็น STATUS_DATE ล่าสุดของสัญญาใน DM_NOTICE_STATUS (MAX subquery)</li>
+            <li>ประเภทสัญญาเข้าเงื่อนไข: <code>CONTRACT_TYPE_CODE IN ('30','40','50','60','70','80','90')</code> หรือ
+              <code>('10' และ SUBSTR(CONTRACT_NO,7,2) IN ('01','05','07'))</code> หรือ
+              <code>('20' และ SUBSTR(CONTRACT_NO,7,2) IN ('02','06','08'))</code></li>
+          </ul>
+          ถ้าไม่มีสัญญาเข้าเงื่อนไข -> ระบบ alert "ไม่สามารถประมวลผลได้". ที่มา: <code>DMQueryUtils.DM2I010QueryCancelContract</code>.</li>
+
+        <li><span class="tag tag-br">BR-03</span> <strong>การกำหนดรหัสสถานะบริหารหนี้ค้างใหม่.</strong>
+          สำหรับสัญญาที่เข้าเงื่อนไข ระบบตั้ง <code>DM_STATUS_CODE = "C04"</code> เป็นค่าตั้งต้น แต่ถ้าสถานะสัญญาเดิม
+          <code>CT_STATUS_CODE = "A05"</code> จะตั้งเป็น <code>"C18"</code> แทน. ที่มา: <code>DM2I010_1Action.fwProcess</code>.</li>
+
+        <li><span class="tag tag-br">BR-04</span> <strong>Insert หรือ Update DM_NOTICE_STATUS (deep-dive).</strong>
+          ลำดับการทำงานต่อสัญญาแต่ละรายการใน <code>fwProcess</code>:
+          <ol>
+            <li>ตรวจสอบว่ามี row C04 อยู่แล้วหรือไม่ ผ่าน <code>DM2I010QueryCheckDmNoticeStatus(contractId)</code> —
+              ถ้ามี row (DM_STATUS_CODE='C04') คืน <code>"update"</code>, ถ้าไม่มีคืน <code>"add"</code> (เก็บใน field flag).</li>
+            <li><code>DMCtrlBean.DM2I010saveDmNoticeStatus</code>: ถ้า flag = "add" -> <code>create(contractId, dmStatusCode, processMmYyyy)</code> (insert),
+              มิฉะนั้น -> <code>findByPrimaryKey</code> แล้ว update; ทั้งสองกรณี set <code>STATUS_DATE, USER_ID, LAST_DATE</code>.</li>
+          </ol>
+          ที่มา: <code>DM2I010_1Action.insertDmNoticeStatus</code> + <code>DMCtrlBean.DM2I010saveDmNoticeStatus</code>.</li>
+
+        <li><span class="tag tag-br">BR-05</span> <strong>ส่งสถานะไปยัง SAP แล้วบันทึก DM_CANCEL_LOG.</strong>
+          หลัง insert/update DM_NOTICE_STATUS ระบบเรียก SAP (BR-06) เพื่อปรับสถานะลูกหนี้ และนำผลลัพธ์
+          (<code>type</code>, <code>message</code>) มาตั้งค่า <code>CANCEL_STATUS</code> / <code>CANCEL_MESSAGE</code> แล้ว insert ลง
+          <code>DM_CANCEL_LOG</code> โดย generate <code>SEQ_NO</code> = MAX(SEQ_NO) ของ
+          <code>(CONTRACT_ID, PROCESS_DATE)</code> + 1 (<code>DM2I010QueryMaxSeqNo</code>).
+          ถ้า SAP สำเร็จ (<code>CANCEL_STATUS = "S"</code>) จะทำเพิ่ม 2 อย่าง:
+          (1) insert ลง <code>DM_BLACKLIST</code> (SEQ_NO = MAX ของ PERSONAL_ID + 1, <code>TYPE='1'</code>,
+          <code>DESCR='บอกเลิกสัญญา'</code>, <code>STATUS='1'</code>) และ
+          (2) update <code>CT_CONTRACT.DM_STATUS_CODE = "C04"</code> ของสัญญานั้น.
+          ที่มา: <code>DM2I010_1Action.insertDmCancelLog</code> + <code>DMCtrlBean.DM2I010saveDmCancelLog / DM2I010saveDmBlackList / DM2I010saveCtContract</code>.</li>
+
+        <li><span class="tag tag-br">BR-06</span> <strong>การเชื่อมต่อ SAP (BAPI_ZAR_I_003 — Update สถานะลูกหนี้).</strong>
+          ใน <code>connectBapi</code> ระบบ query สถานะปัจจุบันของสัญญา (<code>queryinBeanForCode(contractId)</code> —
+          อ่าน dmStatusCode/ctStatusCode/custStatusCode จาก CT_CONTRACT ที่ <code>CT_STATUS_CODE IN ('A01','A03','A05')</code>)
+          แล้วเรียก <code>getDataBapiZarI003(custCode, dmStatusCode, ctStatusCode, custStatusCode)</code> ส่งสถานะ
+          (STATUS A=สถานะสัญญา, STATUS C=สถานะบริหารหนี้ค้าง, STATUS D=สถานะลูกค้า) ไป SAP.
+          สำเร็จ -> คืน <code>["S","บันทึกเรียบร้อยแล้ว"]</code>; CallSapException -> คืน type/message ของ exception.
+          ที่มา: <code>DM2I010_1Action.connectBapi</code> + <code>CallBapiZar.getDataBapiZarI003</code>.</li>
+
+        <li><span class="tag tag-br">BR-07</span> <strong>ตรวจ duplicate ก่อนบันทึก (DM2I010checkDataDuplicate).</strong>
+          ก่อน insert DM_NOTICE_STATUS ระบบเรียก <code>DM2I010checkDataDuplicate(getCancelValue)</code> เพื่อหา row ที่มีอยู่แล้ว
+          (DM_NOTICE_STATUS.DM_STATUS_CODE='C04' join DM_CANCEL_LOG.CANCEL_STATUS='S' ตาม CONTRACT_ID + PROCESS_DATE)
+          ถ้าพบจะคืน bean ที่มี SEQ_NO และ mode = "update". ที่มา: <code>DMQueryUtils.DM2I010checkDataDuplicate</code>.</li>
+
+        <li><span class="tag tag-br">BR-08</span> <strong>การส่งทางเข้าจอ Popup (mode).</strong>
+          จากจอหลัก ปุ่ม "ประมวลผลบอกเลิกสัญญา" จะเปิด Popup ด้วย mode ต่างกัน:
+          ถ้า <code>projCode</code> ว่าง -> <code>mode=add</code> (ผู้ใช้ต้องเลือกโครงการเอง);
+          ถ้า <code>projCode</code> มีค่า -> <code>mode=edit</code> (ส่ง projId/projCode/projName ไปด้วย, โครงการ readonly);
+          การคลิกแถวในตาราง -> <code>mode=update</code> (อ่านค่าจาก row bean, วันที่ประมวลผล set จาก bean).
+          ที่มา: <code>DM2I010frm.jsp</code> (checkNullBeforeProcess / tableDM2I010_TableClickToRow) + <code>PrepareDM2I010_1Action</code>.</li>
+
+        <li><span class="tag tag-br">BR-09</span> <strong>UI control logic ใน Popup.</strong>
+          ฟอร์ม Popup แสดงสองรูปแบบตาม mode: mode add แสดง projCode เป็น input + LOV (แก้ไขได้);
+          mode อื่น (edit/update) แสดง projCode เป็น readonly (ปุ่ม LOV disable). field หน่วยงาน (bpCode/bpName) readonly เสมอ.
+          การ submit ทุก mode เรียก action เดียวกัน <code>submitForm('process')</code> -> <code>fwProcess</code>.
+          ที่มา: <code>DM2I010_1frm.jsp</code> (if mode.equals("add") {...} else {...}).</li>
+
+        <li><span class="tag tag-br">BR-10</span> <strong>สถานะของระบบมาจากการอ่านค่า code/flag (ไม่มีคอลัมน์ status เดี่ยว).</strong>
+          ระบบไม่มีคอลัมน์ "สถานะจอ" แต่ derive สถานะการประมวลผลจากหลายค่า:
+          <ul>
+            <li><code>DM_CANCEL_LOG.CANCEL_STATUS</code>: <code>S</code> = สำเร็จ (success), <code>E</code> = error,
+              และ W/I/A ใช้แยกกลุ่ม Complete (S,W,I) / Fail (E,A) ตอนสรุปผล (BR-01) — comment ใน schema ระบุ E=error, S=success</li>
+            <li><code>CT_CONTRACT.DM_STATUS_CODE</code>: ถูกตั้งเป็น <code>C04</code> เมื่อบอกเลิกสำเร็จ; ค่า C01/C03/C17 = สถานะก่อนบอกเลิก; C18 = กรณีสัญญา A05</li>
+            <li>การมีอยู่ของ row <code>DM_NOTICE_STATUS (DM_STATUS_CODE='C04')</code> ใช้ตัดสิน add vs update (BR-04)</li>
+            <li><code>DM_BLACKLIST.TYPE='1'/STATUS='1'</code> = ลูกหนี้ถูกขึ้นบัญชีดำจากการบอกเลิก</li>
+          </ul>
+          ที่มา: <code>DM2I010_1Action.fwProcess</code>, <code>DMCtrlBean.DM2I010save*</code>, existing_schema.sql comments.</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th><th>ที่มา</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td><td>bpCode (จอหลัก)</td>
+          <td>ต้องระบุหน่วยงานก่อนค้นหา (bpCode != "")</td>
+          <td><code>กรุณาระบุ "หน่วยงาน" ก่อน </code></td>
+          <td>กดปุ่ม "ค้นหา" (checkNullBeforQuery)</td><td>DM2I010frm.jsp</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td><td>bpCode (ก่อนเปิด Popup ประมวลผล)</td>
+          <td>ต้องระบุหน่วยงานก่อนกดประมวลผล (bpCode != "")</td>
+          <td><code>กรุณาระบุ "หน่วยงาน" ก่อน </code></td>
+          <td>กดปุ่ม "ประมวลผลบอกเลิกสัญญา" (checkNullBeforeProcess)</td><td>DM2I010frm.jsp</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td><td>projCode (ก่อนเปิด LOV โครงการ)</td>
+          <td>ต้องระบุหน่วยงานก่อนจึงจะเลือกโครงการได้ (bpCode != "")</td>
+          <td><code>กรุณาระบุ "หน่วยงาน" ก่อน </code></td>
+          <td>กดปุ่ม LOV โครงการ (checkProjIdLov)</td><td>DM2I010frm.jsp / DM2I010_1frm.jsp</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td><td>bpCode (Popup ก่อนตกลง)</td>
+          <td>ต้องมีหน่วยงาน (bpCode != "")</td>
+          <td><code>กรุณาระบุ "หน่วยงาน" </code></td>
+          <td>กดปุ่ม "ตกลง" (checkNullValueBeforeSubmit)</td><td>DM2I010_1frm.jsp</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td><td>projId (Popup ก่อนตกลง)</td>
+          <td>ต้องมีโครงการ (projId != "")</td>
+          <td><code>กรุณาระบุ "โครงการ" </code></td>
+          <td>กดปุ่ม "ตกลง" (checkNullValueBeforeSubmit)</td><td>DM2I010_1frm.jsp</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุ: field "วันที่ประมวลผล" ไม่พบการ validate ว่าง/รูปแบบที่ฝั่ง JS — มี default เป็นวันที่ปัจจุบันเสมอ
+        (PrepareDM2I010_1Action) จึงไม่ว่างในทางปฏิบัติ. หากต้องการบังคับ/ตรวจรูปแบบเพิ่ม ให้ยืนยันใน Section 10.</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p><strong>1) ค้นหา (จอหลัก):</strong> ผู้ใช้เลือกหน่วยงาน (บังคับ, VR-01) และอาจระบุโครงการ -> กด "ค้นหา" ->
+        ระบบเรียก <code>fwQuery</code> -> <code>DM2I010QueryTable</code> สรุป Complete/Fail แสดงในตาราง.
+        ถ้าไม่พบข้อมูล ระบบเรียก <code>handleException(..., "00007", ...)</code> (รหัสข้อความ "ไม่พบข้อมูล").</p>
+      <p><strong>2) ประมวลผล (Popup):</strong> ผู้ใช้กด "ประมวลผลบอกเลิกสัญญา" (บังคับหน่วยงาน, VR-02) ->
+        ระบบเปิด Popup ด้วย mode add/edit/update (BR-08) -> ผู้ใช้เลือกโครงการ (VR-05) และวันที่ประมวลผล -> กด "ตกลง" ->
+        <code>fwProcess</code> ค้นหาสัญญาเข้าเงื่อนไข (BR-02) -> ต่อสัญญา: กำหนดสถานะ (BR-03), insert/update DM_NOTICE_STATUS (BR-04),
+        ส่ง SAP (BR-06), insert DM_CANCEL_LOG (+ Blacklist/CT_CONTRACT ถ้าสำเร็จ) (BR-05) ->
+        ถ้ามีรายการอย่างน้อย 1 -> alert "ประมวลผลเสร็จสิ้น"; ถ้าไม่มีเลย -> alert "ไม่สามารถประมวลผลได้".</p>
+      <p class="note">ดู diagram ในหัวข้อ 8 ประกอบ (8.1 Flow, 8.2 Validation, 8.3 Sequence).</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="900" viewBox="0 0 560 900"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M230,70 L230,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,165 L230,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M340,245 L460,245 L460,270" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,280 L230,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,375 L230,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,470 L230,515" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,565 L230,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,660 L230,705" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,765 L230,810" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="350" y="226" width="46" height="16" fill="#ffffff"/>
+  <text x="373" y="234" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ระบุ</text>
+  <rect x="236" y="290" width="56" height="16" fill="#ffffff"/>
+  <text x="264" y="298" text-anchor="middle" dominant-baseline="central" font-size="11">ระบุแล้ว</text>
+  <rect x="130" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+  <rect x="130" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกหน่วยงาน (LOV) / โครงการ</text>
+  <polygon points="230,210 340,245 230,280 120,245" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">มีหน่วยงาน? (VR-01)</text>
+  <rect x="380" y="220" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="460" y="245" text-anchor="middle" dominant-baseline="central" font-size="11">alert: กรุณาระบุหน่วยงาน</text>
+  <polygon points="135,325 330,325 320,375 130,375" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="230" y="350" text-anchor="middle" dominant-baseline="central" font-size="12">ค้นหา: DM2I010QueryTable</text>
+  <rect x="130" y="420" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="445" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงผลในตาราง (Complete/Fail)</text>
+  <rect x="130" y="515" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="540" text-anchor="middle" dominant-baseline="central" font-size="12">กดประมวลผลบอกเลิกสัญญา</text>
+  <rect x="130" y="610" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="628" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="230" dy="0">Popup: เลือกโครงการ +</tspan><tspan x="230" dy="15">วันที่ประมวลผล (VR-02,VR-03)</tspan></text>
+  <polygon points="135,705 340,705 330,765 120,765" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="230" y="735" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="230" dy="-8">fwProcess: หาสัญญาเข้าเงื่อนไข</tspan><tspan x="230" dy="15">+ ส่ง SAP + บันทึก Log (BR-02..06)</tspan></text>
+  <rect x="130" y="810" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="835" text-anchor="middle" dominant-baseline="central" font-size="12">จบ (ประมวลผลเสร็จสิ้น)</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="640" height="760" viewBox="0 0 640 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M270,70 L270,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M380,155 L530,155 L530,180" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M270,190 L270,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M380,275 L530,275 L530,300" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M270,310 L270,360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M380,395 L530,395 L530,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M270,430 L270,480" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M270,530 L270,590" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="400" y="147" width="34" height="16" fill="#ffffff"/><text x="417" y="155" text-anchor="middle" dominant-baseline="central" font-size="11">ว่าง</text>
+  <rect x="276" y="205" width="44" height="16" fill="#ffffff"/><text x="298" y="213" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ว่าง</text>
+  <rect x="400" y="267" width="34" height="16" fill="#ffffff"/><text x="417" y="275" text-anchor="middle" dominant-baseline="central" font-size="11">ว่าง</text>
+  <rect x="276" y="325" width="44" height="16" fill="#ffffff"/><text x="298" y="333" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ว่าง</text>
+  <rect x="400" y="387" width="30" height="16" fill="#ffffff"/><text x="415" y="395" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่มี</text>
+  <rect x="276" y="445" width="24" height="16" fill="#ffffff"/><text x="288" y="453" text-anchor="middle" dominant-baseline="central" font-size="11">มี</text>
+  <rect x="160" y="20" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="270" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">กดตกลง (Popup ประมวลผล)</text>
+  <polygon points="270,120 380,155 270,190 160,155" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="270" y="155" text-anchor="middle" dominant-baseline="central" font-size="11">หน่วยงานว่าง? (VR-02)</text>
+  <polygon points="270,240 380,275 270,310 160,275" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="270" y="275" text-anchor="middle" dominant-baseline="central" font-size="11">โครงการ(projId)ว่าง? (VR-03)</text>
+  <polygon points="270,360 380,395 270,430 160,395" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="270" y="395" text-anchor="middle" dominant-baseline="central" font-size="11">มีสัญญาเข้าเงื่อนไข? (BR-02)</text>
+  <rect x="160" y="480" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="270" y="505" text-anchor="middle" dominant-baseline="central" font-size="11">ประมวลผล + ส่ง SAP + บันทึก Log</text>
+  <rect x="160" y="590" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="270" y="615" text-anchor="middle" dominant-baseline="central" font-size="12">alert: ประมวลผลเสร็จสิ้น</text>
+  <rect x="440" y="130" width="180" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="530" y="155" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุหน่วยงาน</text>
+  <rect x="440" y="250" width="180" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="530" y="275" text-anchor="middle" dominant-baseline="central" font-size="11">กรุณาระบุโครงการ</text>
+  <rect x="440" y="370" width="180" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="530" y="395" text-anchor="middle" dominant-baseline="central" font-size="11">alert: ไม่สามารถประมวลผลได้</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1040" height="620" viewBox="0 0 1040 620"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <line x1="110" y1="60" x2="110" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="310" y1="60" x2="310" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="530" y1="60" x2="530" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="760" y1="60" x2="760" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="950" y1="60" x2="950" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+  <rect x="40" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="110" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="230" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="310" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ DM2I010 (Frontend)</text>
+  <rect x="450" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="530" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Backend (Action/EJB)</text>
+  <rect x="680" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="760" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ฐานข้อมูล (DB)</text>
+  <rect x="890" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="950" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">SAP (BAPI_ZAR_I_003)</text>
+  <path d="M110,100 L310,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="115" y="92" font-size="11">1. ค้นหา (query) หน่วยงาน/โครงการ</text>
+  <path d="M310,140 L530,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="315" y="132" font-size="11">2. fwQuery -&gt; DM2I010QueryTable</text>
+  <path d="M530,180 L760,180" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="172" font-size="11">3. SELECT DM_CANCEL_LOG / CT_CONTRACT</text>
+  <path d="M760,220 L310,220" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="430" y="212" font-size="11">4. ผลรวม Complete/Fail</text>
+  <path d="M110,260 L310,260" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="115" y="252" font-size="11">5. กดประมวลผล -&gt; เปิด Popup -&gt; ตกลง</text>
+  <path d="M310,300 L530,300" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="315" y="292" font-size="11">6. fwProcess (วันที่/โครงการ)</text>
+  <path d="M530,340 L760,340" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="332" font-size="11">7. หาสัญญาเข้าเงื่อนไข (QueryCancelContract)</text>
+  <path d="M530,380 L760,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="372" font-size="11">8. INSERT/UPDATE DM_NOTICE_STATUS</text>
+  <path d="M530,420 L950,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="412" font-size="11">9. ส่งสถานะ (STATUSC = C04/C18)</text>
+  <path d="M950,460 L530,460" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="640" y="452" font-size="11">10. RETURN type/message</text>
+  <path d="M530,500 L760,500" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="492" font-size="11">11. INSERT DM_CANCEL_LOG (+BLACKLIST/CT_CONTRACT ถ้า S)</text>
+  <path d="M530,540 L310,540" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="320" y="532" font-size="11">12. ประมวลผลเสร็จสิ้น</text>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ค้นหาผลการประมวลผลของหน่วยงานที่มีข้อมูล</td>
+          <td>มี DM_CANCEL_LOG ของหน่วยงานที่จะค้นหา</td>
+          <td>1. เลือกหน่วยงาน (LOV) 2. กด "ค้นหา"</td>
+          <td>ตารางแสดงรายการสรุป Complete/Fail ตามโครงการ/ประจำเดือน/วันที่ประมวลผล วันที่/เดือนแสดงเป็น พ.ศ.</td>
+          <td>Positive</td><td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ค้นหาโดยไม่พบข้อมูล</td>
+          <td>หน่วยงานไม่มี DM_CANCEL_LOG</td>
+          <td>1. เลือกหน่วยงาน 2. กด "ค้นหา"</td>
+          <td>ระบบแสดงข้อความ "ไม่พบข้อมูล" (รหัส 00007), ตารางว่าง</td>
+          <td>Negative</td><td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ค้นหาโดยไม่ระบุหน่วยงาน</td>
+          <td>-</td>
+          <td>1. เว้นว่างหน่วยงาน 2. กด "ค้นหา"</td>
+          <td>alert <code>กรุณาระบุ "หน่วยงาน" ก่อน </code>, ไม่ส่ง query</td>
+          <td>Negative</td><td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>กดประมวลผลโดยไม่ระบุหน่วยงาน</td>
+          <td>-</td>
+          <td>1. เว้นว่างหน่วยงาน 2. กด "ประมวลผลบอกเลิกสัญญา"</td>
+          <td>alert <code>กรุณาระบุ "หน่วยงาน" ก่อน </code>, ไม่เปิด Popup</td>
+          <td>Negative</td><td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>เลือก LOV โครงการก่อนระบุหน่วยงาน</td>
+          <td>-</td>
+          <td>1. เว้นว่างหน่วยงาน 2. กดปุ่ม LOV โครงการ</td>
+          <td>alert <code>กรุณาระบุ "หน่วยงาน" ก่อน </code></td>
+          <td>Negative</td><td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>กดตกลงใน Popup โดยไม่เลือกโครงการ (mode add)</td>
+          <td>เปิด Popup mode add (projCode ว่างจากจอหลัก)</td>
+          <td>1. เว้นว่างโครงการ 2. กด "ตกลง"</td>
+          <td>alert <code>กรุณาระบุ "โครงการ" </code>, ไม่ submit</td>
+          <td>Negative</td><td>VR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ประมวลผลบอกเลิกสำเร็จ (มีสัญญาเข้าเงื่อนไข + SAP สำเร็จ)</td>
+          <td>มีสัญญาตามเงื่อนไข BR-02; SAP ออนไลน์</td>
+          <td>1. ระบุหน่วยงาน+โครงการ 2. ระบุวันที่ประมวลผล 3. กด "ตกลง"</td>
+          <td>alert "ประมวลผลเสร็จสิ้น"; DM_NOTICE_STATUS ได้สถานะ C04/C18; DM_CANCEL_LOG มี row CANCEL_STATUS='S'; DM_BLACKLIST เพิ่ม row; CT_CONTRACT.DM_STATUS_CODE='C04'</td>
+          <td>Positive</td><td>BR-02, BR-03, BR-04, BR-05, BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>ประมวลผลแต่ไม่มีสัญญาเข้าเงื่อนไข</td>
+          <td>ไม่มีสัญญาตรงเงื่อนไข BR-02</td>
+          <td>1. ระบุหน่วยงาน+โครงการ 2. กด "ตกลง"</td>
+          <td>alert "ไม่สามารถประมวลผลได้"; ไม่มีการบันทึก</td>
+          <td>Negative</td><td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>สัญญาสถานะ A05 ได้รหัสสถานะ C18</td>
+          <td>มีสัญญา CT_STATUS_CODE='A05' เข้าเงื่อนไข</td>
+          <td>1. ประมวลผลบอกเลิก</td>
+          <td>DM_NOTICE_STATUS ของสัญญานั้นได้ DM_STATUS_CODE='C18' (ไม่ใช่ C04)</td>
+          <td>Positive</td><td>BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>SAP ล้มเหลว (CallSapException)</td>
+          <td>SAP offline หรือ return error</td>
+          <td>1. ประมวลผลบอกเลิก</td>
+          <td>DM_CANCEL_LOG มี row CANCEL_STATUS = type ที่ SAP คืน (ไม่ใช่ 'S') + CANCEL_MESSAGE; ไม่ insert Blacklist และไม่ update CT_CONTRACT</td>
+          <td>Negative</td><td>BR-05, BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>เปิด Popup จากแถวในตาราง (mode update)</td>
+          <td>มีรายการในตารางผลลัพธ์</td>
+          <td>1. คลิกแถวในตาราง</td>
+          <td>Popup เปิด mode update, โครงการ readonly, วันที่ประมวลผล set จาก row bean</td>
+          <td>Positive</td><td>BR-08, BR-09</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>การลบ Blacklist หาก reprocess:</strong> โค้ดบันทึก Blacklist ใหม่ทุกครั้งที่ SAP สำเร็จ (SEQ_NO+1)
+            ไม่พบ logic ลบ row Blacklist เดิม — ต้องยืนยันว่าการประมวลผลซ้ำวันเดียวกันควรเพิ่ม Blacklist ซ้ำหรือไม่.</li>
+          <li><strong>วันที่ประมวลผลไม่มี validation:</strong> ฝั่ง JS ไม่ตรวจว่าง/รูปแบบของ "วันที่ประมวลผล"
+            (มี default = วันที่ปัจจุบัน) — ต้องยืนยันว่าระบบใหม่ต้องบังคับ/จำกัดช่วงวันที่หรือไม่.</li>
+          <li><strong>การจัดกลุ่ม CANCEL_STATUS:</strong> Complete = ('S','W','I'), Fail = ('E','A') แต่ schema comment ระบุเพียง
+            E=error, S=success — ต้องยืนยันความหมายของ W, I, A (และค่าที่เป็นไปได้ทั้งหมดของ CANCEL_STATUS).</li>
+          <li><strong>ตาราง/คอลัมน์ที่อ้างใน query แต่ไม่พบใน existing_schema.sql:</strong> ทุกตารางหลัก
+            (CT_CONTRACT, DM_CANCEL_LOG, DM_NOTICE_STATUS, DM_BLACKLIST, CL_PROJECT, DM_CONFIG) มีใน schema.
+            ฟิลด์ที่ดึงในการ query (เช่น CUST_CODE, PERSONAL_ID1, CUST_FIRST_NAME1, CUST_LAST_NAME1, CONTRACT_CODE,
+            CONTRACT_TYPE_CODE, CONTRACT_NO, HOUSE_NO_STD) มีครบใน CT_CONTRACT — ไม่พบ mismatch ขนาด/ชนิด.</li>
+          <li><strong>การเชื่อมต่อ SAP (BAPI_ZAR_I_003):</strong> จอนี้พึ่งพา SAP โดยตรง — ต้องยืนยันว่าระบบใหม่ยังคงเรียก BAPI เดิม
+            หรือเปลี่ยนเป็นวิธีอื่น และต้อง mock อย่างไรในการทดสอบ.</li>
+          <li><strong>เงื่อนไขซับซ้อนใน DM2I010QueryCancelContract:</strong> มี comment เก่าถูก comment-out หลายชุด
+            (เงื่อนไข CT_STATUS/DM_STATUS เวอร์ชันก่อน) — เงื่อนไขที่ใช้จริงคือชุดที่ active (ดู BR-02).
+            ควรยืนยันกับผู้ใช้ว่าเงื่อนไขสถานะและประเภทสัญญายังถูกต้องตาม business ปัจจุบัน.</li>
+          <li><strong>editRowClass ใน struts-config:</strong> DM2I010_Table ระบุ <code>editRowClass = "nha.re.bean.DM2I0100Bean"</code>
+            (ดูเหมือนพิมพ์ผิด ควรเป็น DM2I010Bean) — เป็นข้อสังเกตจาก config เดิม ไม่กระทบ flow หลัก (table edit ปิดอยู่).</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>DM2I010.jsp, DM2I010frm.jsp, DM2I010_1frm.jsp, DM2I010_1Action.java</td><td>title + การทำงานหลัก</td></tr>
+        <tr><td>2 Actors</td><td>DM2I010.jsp (programID/pageType), FWStandard</td><td>register program</td></tr>
+        <tr><td>3 Pre-conditions</td><td>DM2I010frm.jsp (LOV), PrepareDM2I010_1Action.java, DMQueryUtils (CANCEL_PERIOD)</td><td>-</td></tr>
+        <tr><td>4 Field Spec</td><td>DM2I010frm.jsp, DM2I010_1frm.jsp, struts-config-dm.xml, existing_schema.sql</td><td>field + คอลัมน์ตาราง</td></tr>
+        <tr><td>5 Business Rules</td><td>DM2I010Action.java, DM2I010_1Action.java, DMQueryUtils.java, DMCtrlBean.java, CallBapiZar.java</td><td>BR-01..BR-10</td></tr>
+        <tr><td>6 Validation</td><td>DM2I010frm.jsp, DM2I010_1frm.jsp (JS)</td><td>VR-01..VR-05</td></tr>
+        <tr><td>7 Process Flow</td><td>DM2I010frm.jsp, DM2I010Action.java, DM2I010_1Action.java, struts-config-dm.xml</td><td>forward mapping</td></tr>
+        <tr><td>8 Diagrams</td><td>synthesized จาก Action/JSP/Query</td><td>flow/validation/sequence</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Section 5 + 6</td><td>-</td></tr>
+        <tr><td>10 Remarks</td><td>gap analysis</td><td>-</td></tr>
+        <tr><td>Appendix A</td><td>DMQueryUtils.java, DMCtrlBean.java, CallBapiZar.java</td><td>verbatim SQL + SAP</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดถอดมา verbatim จาก <code>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</code>
+        (จัด format เพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/JOIN/WHERE/`?`). การ insert/update ใช้ Entity EJB
+        ใน <code>DMCtrlBean.java</code> (บรรยายเป็น operation ในแต่ละหัวข้อ).</p>
+
+      <h3>A.1 DM2I010QueryTable — SELECT (สรุปผลการบอกเลิก Complete/Fail ในตารางจอหลัก)</h3>
+      <pre>
+SELECT PROJ_ID, PROJ_CODE, PROJ_NAME, PROCESS_MMYYYY, PROCESS_DATE
+     , SUM(COMPLETE) COMPLETE, SUM(FAIL) FAIL
+FROM (
+    SELECT T1.PROJ_ID, T1.PROJ_CODE, T1.PROJ_NAME, T2.PROCESS_MMYYYY, T2.PROCESS_DATE
+         , COUNT(*) COMPLETE, 0 FAIL
+    FROM CL_PROJECT T1, DM_CANCEL_LOG T2, CT_CONTRACT T3
+    WHERE T1.PROJ_ID = T3.PROJ_ID
+      AND T3.CONTRACT_ID = T2.CONTRACT_ID AND T3.BP_CODE = ?
+      AND T3.PROJ_ID = ?                                   -- ถ้า projId ไม่ว่าง
+      AND T2.CANCEL_STATUS IN ('S','W','I')
+      AND T2.SEQ_NO = (SELECT MAX(T4.SEQ_NO) FROM DM_CANCEL_LOG T4
+                       WHERE T4.CONTRACT_ID = T2.CONTRACT_ID AND T4.PROCESS_DATE = T2.PROCESS_DATE)
+    GROUP BY T1.PROJ_ID, T1.PROJ_CODE, T1.PROJ_NAME, T2.PROCESS_MMYYYY, T2.PROCESS_DATE
+    UNION
+    SELECT T1.PROJ_ID, T1.PROJ_CODE, T1.PROJ_NAME, T2.PROCESS_MMYYYY, T2.PROCESS_DATE
+         , 0 COMPLETE, COUNT(*) FAIL
+    FROM CL_PROJECT T1, DM_CANCEL_LOG T2, CT_CONTRACT T3
+    WHERE T1.PROJ_ID = T3.PROJ_ID AND T3.CONTRACT_ID = T2.CONTRACT_ID
+      AND T3.BP_CODE = ?
+      AND T3.PROJ_ID = ?                                   -- ถ้า projId ไม่ว่าง
+      AND T2.CANCEL_STATUS IN ('E','A') AND T2.SEQ_NO =
+          (SELECT MAX(T4.SEQ_NO) FROM DM_CANCEL_LOG T4
+           WHERE T4.CONTRACT_ID = T2.CONTRACT_ID AND T4.PROCESS_DATE = T2.PROCESS_DATE)
+    GROUP BY T1.PROJ_ID, T1.PROJ_CODE, T1.PROJ_NAME, T2.PROCESS_MMYYYY, T2.PROCESS_DATE )
+GROUP BY PROJ_ID, PROJ_CODE, PROJ_NAME, PROCESS_MMYYYY, PROCESS_DATE
+      </pre>
+      <p class="note">Bind: <code>? 1</code> -> bpCode; <code>? 2</code> -> projId (เฉพาะถ้า projId ไม่ว่าง);
+        <code>? 3</code> -> bpCode; <code>? 4</code> -> projId (เฉพาะถ้า projId ไม่ว่าง). หมายเหตุ: ในต้นฉบับ literal เขียนติดกันเป็น
+        <code>0COMPLETE</code> ในส่วน UNION ที่สอง.</p>
+
+      <h3>A.2 DM2I010QueryCancelContract — SELECT (คัดเลือกสัญญาเข้าเงื่อนไขบอกเลิก)</h3>
+      <pre>
+SELECT distinct T1.STATUS_DATE statusDate, T2.house_no_std houseNoStd, T1.CONTRACT_ID,
+       T1.PROCESS_MMYYYY, T2.CUST_CODE, T2.DM_STATUS_CODE, T2.PERSONAL_ID1,
+       T2.CUST_FIRST_NAME1, T2.CUST_LAST_NAME1, T2.CT_STATUS_CODE,
+       T2.CUST_FIRST_NAME1||'   '||T2.CUST_LAST_NAME1 CUST_NAME
+FROM DM_NOTICE_STATUS T1, CT_CONTRACT T2
+WHERE T1.CONTRACT_ID = T2.CONTRACT_ID
+  AND T2.BP_CODE = ?
+  AND T2.PROJ_ID = ?
+  -- กรณีระบุ fromHouseNo:
+  AND T2.HOUSE_NO_STD = ?                                  -- ถ้า fromHouseNo ไม่ว่าง
+  AND T2.CT_STATUS_CODE in ('A01','A03','A05') and T2.DM_STATUS_CODE in ('C01','C03','C17')
+  -- กรณีไม่ระบุ fromHouseNo (เส้นทางหลักของจอ):
+  AND T2.CT_STATUS_CODE in ('A01','A03','A05') and T2.DM_STATUS_CODE in ('C01','C03','C17')
+  AND T1.STATUS_DATE &lt;=
+      (SELECT TO_CHAR(TO_DATE(?,'YYYYMMDD') -
+              (SELECT DISTINCT config.CANCEL_PERIOD
+               FROM CT_CONTRACT contract, DM_CONFIG config
+               WHERE config.PROJ_TYPE = SUBSTR(contract.CONTRACT_CODE, 2,2)
+                 AND contract.BP_CODE = ? AND contract.PROJ_ID = ?),'YYYYMMDD') FROM DUAL)
+  AND T1.DM_STATUS_CODE in ('C03','C17')
+  -- เงื่อนไขร่วม:
+  AND T1.STATUS_DATE = (SELECT MAX(T3.STATUS_DATE) FROM DM_NOTICE_STATUS T3
+                        WHERE T1.CONTRACT_ID = T3.CONTRACT_ID
+                          AND T2.DM_STATUS_CODE = T3.DM_STATUS_CODE)
+  AND T2.contract_id in (SELECT contract_id FROM ct_contract
+        WHERE T2.contract_id = contract_id
+          AND ( contract_type_code in ('30','40','50','60','70','80','90')
+             or contract_type_code ='10' and substr(contract_no,7,2) in ('01','05','07')
+             or contract_type_code ='20' and substr(contract_no,7,2) in ('02','06','08') ))
+      </pre>
+      <p class="note">Bind (เส้นทางไม่ระบุ fromHouseNo): <code>? 1</code> -> bpCode; <code>? 2</code> -> projId;
+        <code>? 3</code> -> processDate (yyyyMMdd); <code>? 4</code> -> bpCode; <code>? 5</code> -> projId.
+        กรณีระบุ fromHouseNo: <code>? 1</code> bpCode, <code>? 2</code> projId, <code>? 3</code> fromHouseNo (ใช้ branch HOUSE_NO_STD).
+        บล็อกที่ comment ในต้นฉบับ (เงื่อนไขสถานะเวอร์ชันก่อน) ไม่ได้รวมไว้เพราะถูก comment-out.</p>
+
+      <h3>A.3 DM2I010QueryCheckDmNoticeStatus — SELECT (ตรวจ row C04 เพื่อกำหนด add/update)</h3>
+      <pre>
+SELECT * FROM DM_NOTICE_STATUS notice, CT_CONTRACT contract
+WHERE notice.CONTRACT_ID = contract.CONTRACT_ID AND notice.DM_STATUS_CODE = 'C04'
+  AND notice.CONTRACT_ID = ?
+      </pre>
+      <p class="note">Bind: <code>? 1</code> -> contractId. ถ้าพบ row -> คืน "update"; ถ้าไม่พบ -> คืน "add".</p>
+
+      <h3>A.4 queryinBeanForCode(contractId) — SELECT (อ่านสถานะปัจจุบันก่อนส่ง SAP)</h3>
+      <pre>
+select dm_status_code dmStatusCode, ct_status_code ctStatusCode, cust_status_code custStatusCode
+from ct_contract
+where contract_id = ? and ct_status_code in ('A01','A03','A05')
+      </pre>
+      <p class="note">Bind: <code>? 1</code> -> contractId (เป็น String). ใช้ใน connectBapi เพื่อนำ custStatusCode ส่ง SAP.</p>
+
+      <h3>A.5 DM2I010QueryMaxSeqNo — SELECT (หา SEQ_NO ล่าสุดของ DM_CANCEL_LOG)</h3>
+      <pre>
+SELECT MAX(T4.SEQ_NO) SEQ_NO FROM DM_CANCEL_LOG T4
+WHERE T4.CONTRACT_ID = ? AND T4.PROCESS_DATE = ?
+      </pre>
+      <p class="note">Bind: <code>? 1</code> -> contractId; <code>? 2</code> -> processDate. คืน max+1 ใช้เป็น SEQ_NO ใหม่ตอน insert.</p>
+
+      <h3>A.6 DM2I010QueryMaxSeqNoBlackList — SELECT (หา SEQ_NO ล่าสุดของ DM_BLACKLIST)</h3>
+      <pre>
+SELECT MAX(SEQ_NO) SEQ_NO FROM DM_BLACKLIST
+WHERE PERSONAL_ID = ?
+      </pre>
+      <p class="note">Bind: <code>? 1</code> -> personalId. ใน DMCtrlBean.DM2I010saveDmBlackList จะใช้ค่านี้ +1 เป็น SEQ_NO ของ Blacklist ใหม่.</p>
+
+      <h3>A.7 DM2I010checkDataDuplicate — SELECT (ตรวจ row ซ้ำก่อนบันทึก)</h3>
+      <pre>
+SELECT DISTINCT notice.CONTRACT_ID, notice.DM_STATUS_CODE, MAX(can.SEQ_NO) SEQ_NO
+FROM DM_NOTICE_STATUS notice, DM_CANCEL_LOG can
+WHERE notice.CONTRACT_ID = can.CONTRACT_ID
+  AND (notice.DM_STATUS_CODE = 'C04')
+  AND can.CANCEL_STATUS = 'S'
+  AND notice.CONTRACT_ID = ?
+  AND can.PROCESS_DATE = ?
+GROUP BY notice.CONTRACT_ID, notice.DM_STATUS_CODE, SEQ_NO
+      </pre>
+      <p class="note">Bind: <code>? 1</code> -> contractId; <code>? 2</code> -> processDate. ถ้าพบ -> คืน bean (SEQ_NO + mode "update").</p>
+
+      <h3>A.8 DM2I010saveDmNoticeStatus — INSERT/UPDATE (Entity EJB: DM_NOTICE_STATUS)</h3>
+      <p class="note">ทำผ่าน Entity Bean (ไม่ใช่ SQL ดิบ). ถ้า flag="add" -> <code>create(CONTRACT_ID, DM_STATUS_CODE, PROCESS_MMYYYY)</code> (insert);
+        มิฉะนั้น -> <code>findByPrimaryKey(CONTRACT_ID, DM_STATUS_CODE, PROCESS_MMYYYY)</code> (update). ทั้งสองกรณี set:
+        STATUS_DATE, USER_ID, LAST_DATE. PK = (CONTRACT_ID, PROCESS_MMYYYY, DM_STATUS_CODE). ที่มา: DMCtrlBean.DM2I010saveDmNoticeStatus.</p>
+
+      <h3>A.9 DM2I010saveDmCancelLog — INSERT (Entity EJB: DM_CANCEL_LOG)</h3>
+      <p class="note"><code>create(CONTRACT_ID, PROCESS_DATE, SEQ_NO)</code> แล้ว set: PROCESS_MMYYYY, CANCEL_STATUS, CANCEL_MESSAGE, USER_ID, LAST_DATE.
+        PK = (PROCESS_DATE, CONTRACT_ID, SEQ_NO). ที่มา: DMCtrlBean.DM2I010saveDmCancelLog.</p>
+
+      <h3>A.10 DM2I010saveDmBlackList — INSERT (Entity EJB: DM_BLACKLIST) — เฉพาะเมื่อ SAP สำเร็จ</h3>
+      <p class="note"><code>create(PERSONAL_ID, SEQ_NO+1)</code> แล้ว set: FIRST_NAME, LAST_NAME, LIST_DATE(=statusDate),
+        CUST_CODE, CONTRACT_ID, TYPE='1', DESCR='บอกเลิกสัญญา', STATUS='1', BP_CODE, USER_ID, LAST_DATE.
+        PK = (PERSONAL_ID, SEQ_NO). ที่มา: DMCtrlBean.DM2I010saveDmBlackList.</p>
+
+      <h3>A.11 DM2I010saveCtContract — UPDATE (Entity EJB: CT_CONTRACT) — เฉพาะเมื่อ SAP สำเร็จ</h3>
+      <p class="note"><code>findByPrimaryKey(CONTRACT_ID)</code> แล้ว set <code>DM_STATUS_CODE = "C04"</code>. ที่มา: DMCtrlBean.DM2I010saveCtContract.</p>
+
+      <h3>A.12 SAP Integration</h3>
+      <p class="note">จอนี้เรียก SAP ผ่าน BAPI ตอนประมวลผลบอกเลิก รายละเอียดดังนี้:</p>
+      <table>
+        <tr><th>รายการ</th><th>ค่า (verbatim)</th></tr>
+        <tr><td>BAPI/RFC function</td><td><code>BAPI_ZAR_I_003</code> (Update สถานะลูกหนี้)</td></tr>
+        <tr><td>Trigger</td><td>กดปุ่ม "ตกลง" ใน Popup -> fwProcess -> connectBapi ต่อสัญญาแต่ละรายการ</td></tr>
+        <tr><td>Java method ที่เรียก</td><td><code>DM2I010_1Action.connectBapi</code> -> <code>new DM1I030_1Action().getDataBapiZarI003(custCode, dmStatusCode, ctStatusCode, custStatusCode)</code> -> <code>CallBapiZar.getDataBapiZarI003(iCustomer, inPut)</code></td></tr>
+        <tr><td>Input parameters (per BapiZarI003Bean)</td><td>ICustomer = custCode; รายการ Name/Value: <code>STATUS_A</code> = ctStatusCode (สถานะสัญญา), <code>STATUS_C</code> = dmStatusCode (สถานะบริหารหนี้ค้าง C04/C18), <code>STATUS_D</code> = custStatusCode (สถานะลูกค้า) — ส่งเฉพาะค่าที่ไม่เป็น null</td></tr>
+        <tr><td>Output / return</td><td>สำเร็จ -> <code>["S","บันทึกเรียบร้อยแล้ว"]</code>; CallSapException -> <code>[ex.getType(), ex.getMessage()]</code> นำไปเก็บใน DM_CANCEL_LOG.CANCEL_STATUS / CANCEL_MESSAGE</td></tr>
+        <tr><td>Source file</td><td>nhaWEB/src/nha/dm/action/DM2I010_1Action.java; nhaWEB/src/nha/dm/action/DM1I030_1Action.java; nhaEJB/ejbModule/bapiUtil/zar/CallBapiZar.java</td></tr>
+      </table>
+
+      <div class="doc-footer">
+        DM2I010 — ประมวลผลบอกเลิกสัญญา · SA Document · Version 1.0 · 20/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

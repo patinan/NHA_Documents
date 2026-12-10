@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CL2I010 - กำหนดช่องรับชำระที่ counter (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>กำหนดช่องรับชำระที่ counter</h1>
+      <p class="refid">Ref ID: CL2I010 &nbsp;|&nbsp; Module: CL</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>CL2I010</td></tr>
+        <tr><td>ชื่อจอ</td><td>กำหนดช่องรับชำระที่ counter</td></tr>
+        <tr><td>Module</td><td>CL</td></tr>
+        <tr><td>Program ID</td><td>CL2I010 / CL2I010_1 / CL2I010_2</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>20/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>20/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/WebContent/nha/cl/CL2I010frm.jsp</code> (หน้าค้นหา + ตาราง)</li>
+        <li><code>nhaWEB/WebContent/nha/cl/CL2I010_1frm.jsp</code> (หน้า popup เพิ่ม/แก้ไข)</li>
+        <li><code>nhaWEB/WebContent/nha/cl/CL2I010_2frm.jsp</code> (popup LOV เสมือน เลือกหน่วยงาน)</li>
+        <li><code>nhaWEB/src/nha/cl/action/CL2I010Action.java</code></li>
+        <li><code>nhaWEB/src/nha/cl/action/CL2I010_1Action.java</code></li>
+        <li><code>nhaWEB/src/nha/cl/action/CL2I010_2Action.java</code></li>
+        <li><code>nhaWEB/src/nha/cl/action/PrepareCL2I010Action.java / PrepareCL2I010_1Action.java / PrepareCL2I010_2Action.java</code></li>
+        <li><code>nhaWEB/src/nha/cl/action/query/utils/CLQueryUtils.java</code> (บรรทัด 1041–1340)</li>
+        <li><code>nhaEJB/ejbModule/nha/cl/session/CLCtrlBean.java</code> (บรรทัด 1858–2020)</li>
+        <li><code>nhaWEB/WebContent/WEB-INF/struts-config-cl.xml</code> (บรรทัด 953–1035, 1798–1820)</li>
+        <li><code>nhaWEB/WebContent/WEB-INF/xml/cl_menu.xml</code> (ชื่อเมนู)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>CL2I010</code> ใช้สำหรับ <strong>กำหนดช่องรับชำระที่ counter</strong> โดยผูกความสัมพันธ์ระหว่าง
+      หน่วยงาน (สช.) กับช่องบริการรับชำระ (counter channel) และ Mac Address ของเครื่องรับชำระ ณ ช่องนั้น
+      เพื่อระบุว่าเครื่อง (NIC ของเครื่องรับชำระ) แต่ละเครื่องประจำอยู่ที่หน่วยงานใดและช่องบริการที่เท่าใด
+      (อ้างจาก comment ตาราง <code>CL_COUNTER_PAYMENT_CHANNEL</code>: "กำหนดช่องรับชำระที่ counter")</p>
+      <p>หน้าจอประกอบด้วย 3 ส่วน:</p>
+      <ul>
+        <li><strong>CL2I010</strong> — หน้าหลัก: ค้นหาด้วยหน่วยงาน/Mac Address และแสดงรายการในตาราง พร้อมปุ่มเพิ่ม/ลบ</li>
+        <li><strong>CL2I010_1</strong> — popup สำหรับเพิ่ม (add) / แก้ไข (update) ข้อมูลช่องรับชำระ 1 รายการ</li>
+        <li><strong>CL2I010_2</strong> — popup LOV เสมือน สำหรับค้นหาและเลือกหน่วยงาน (BP_CODE/BP_NAME) ป้อนกลับไปยัง CL2I010_1</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>ระบบเดิมควบคุมสิทธิ์ผ่าน framework มาตรฐาน (<code>FWStandard</code>) และเมนู (<code>cl_menu.xml</code>)
+      โดยไม่พบ logic การแยกบทบาทเฉพาะภายในโค้ดของจอนี้ จึงระบุได้เท่าที่ปรากฏ:</p>
+      <table>
+        <tr><th>Actor / Role</th><th>สิทธิ์</th><th>หมายเหตุ (ที่มา)</th></tr>
+        <tr><td>ผู้ใช้งานระบบ CL ที่เข้าถึงเมนู "กำหนดช่องรับชำระที่ counter"</td>
+            <td>ค้นหา (query), เพิ่ม (add), แก้ไข (update), ลบ (delete)</td>
+            <td>เมนู <code>cl_menu.xml</code> &rarr; <code>nha/cl/prepareCL2I010.do</code>; ตาราง webui เปิด displayAddButton=true, displayRemoveButton=true</td></tr>
+      </table>
+      <div class="warn-box">การจำกัดสิทธิ์รายบทบาท (เช่น ใครเพิ่ม/ลบได้) ไม่ปรากฏในโค้ดจอนี้ — ต้องยืนยันกับผู้ใช้ (ดู Section 10)</div>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีข้อมูลหน่วยงานในตาราง <code>CL_BUSINESS_PLACE</code> อยู่ก่อน เพื่อให้เลือก (LOV) ในตอนเพิ่มข้อมูลได้
+        (อ้าง <code>CL2I010QueryForGetBpName</code>)</li>
+        <li>ผู้ใช้ต้อง log in และเข้าถึงเมนูได้ (มี <code>User</code> ใน session — ใช้ตอนบันทึก <code>setUserId</code>)</li>
+        <li>การเพิ่ม/แก้ไข 1 รายการต้องเลือกหน่วยงานก่อน ระบบจึงคำนวณค่า "ช่องที่" เริ่มต้น (max+1) ให้
+        (อ้าง <code>CL2I010QueryGetMaxCounterChannel</code>)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+      <p class="note">DB Column อ้างอิงแบบ <code>TABLE.COLUMN</code>. ตาราง <code>CL_COUNTER_PAYMENT_CHANNEL</code> และ
+      <code>CL_BUSINESS_PLACE</code> มีอยู่จริงใน <code>existing_schema.sql</code>.</p>
+
+      <h3>4.1 หน้าค้นหา (CL2I010frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน :</td><td>bpCode</td><td>CL_BUSINESS_PLACE.BP_CODE</td><td>text + LOV</td><td>5</td>
+          <td>VARCHAR2(5)</td><td>OK</td><td>No (เงื่อนไขค้นหา)</td><td>LOV <code>lovPM5I040businessPlace</code></td><td>-</td>
+          <td>-</td><td>-</td><td>onkeypress=upperCase; เปิด LOV เมื่อ onchange/กดปุ่ม</td>
+        </tr>
+        <tr>
+          <td>(ชื่อหน่วยงาน, แสดงข้าง bpCode)</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>-</td>
+          <td>VARCHAR2(100)</td><td>OK</td><td>No</td><td>เติมจาก LOV</td><td>-</td>
+          <td>-</td><td>-</td><td>readonly; แสดงผลอย่างเดียว</td>
+        </tr>
+        <tr>
+          <td>Mac Address :</td><td>mac1..mac6</td><td>CL_COUNTER_PAYMENT_CHANNEL.MAC_ADDRESS</td><td>text x6</td><td>2 ต่อช่อง</td>
+          <td>VARCHAR2(30)</td><td>OK</td><td>No (เงื่อนไขค้นหา)</td><td>manual</td><td>-</td>
+          <td>-</td><td>6 ช่องต่อด้วย "-" &rarr; <code>mac1-mac2-...-mac6</code> (17 ตัวอักษร)</td><td>autoTab + บังคับ uppercase; เก็บใน DB เป็นรูปแบบมี "-"</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 หน้าเพิ่ม/แก้ไข (CL2I010_1frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>หน่วยงาน * :</td><td>bpCode</td><td>CL_COUNTER_PAYMENT_CHANNEL.BP_CODE</td><td>text + LOV</td><td>5</td>
+          <td>VARCHAR2(5)</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV / popup CL2I010_2</td><td>-</td>
+          <td>add: แก้ได้ / edit, update: readonly</td><td>-</td><td>PK ส่วนแรก; ในโหมด edit/update ล็อก</td>
+        </tr>
+        <tr>
+          <td>(ชื่อหน่วยงาน)</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>-</td>
+          <td>VARCHAR2(100)</td><td>OK</td><td>No</td><td>เติมจาก LOV</td><td>-</td>
+          <td>readonly เสมอ</td><td>-</td><td>แสดงผลอย่างเดียว</td>
+        </tr>
+        <tr>
+          <td>ช่องที่ * :</td><td>counterChannel</td><td>CL_COUNTER_PAYMENT_CHANNEL.COUNTER_CHANNEL</td><td>text (ตัวเลข)</td><td>3</td>
+          <td>NUMBER(3)</td><td>OK</td><td><span class="required">Yes</span></td><td>manual (default = max+1)</td><td>max(channel)+1 ของหน่วยงาน</td>
+          <td>add/edit: แก้ได้ / update: readonly</td><td>-</td><td>onchange=checkCounterChannel (บังคับเป็นตัวเลข + ต้องเลือกหน่วยงานก่อน); PK ส่วนที่สอง</td>
+        </tr>
+        <tr>
+          <td>Mac Address * :</td><td>mac1stPos..mac6thPos</td><td>CL_COUNTER_PAYMENT_CHANNEL.MAC_ADDRESS</td><td>text x6</td><td>2 ต่อช่อง</td>
+          <td>VARCHAR2(30)</td><td>OK</td><td><span class="required">Yes</span></td><td>manual</td><td>-</td>
+          <td>add/edit/update: แก้ได้</td><td>6 ช่องต่อด้วย "-" &rarr; 17 ตัวอักษร</td><td>autoTab + uppercase; ใน update แยกค่ากลับเป็น 6 ช่องด้วย substring</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.3 popup เลือกหน่วยงาน (CL2I010_2frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>หมายเหตุ</th></tr>
+        <tr><td>ค้นหา :</td><td>search</td><td>CL_BUSINESS_PLACE.BP_CODE</td><td>text</td><td>4</td>
+          <td>VARCHAR2(5)</td><td>OK</td><td>No</td><td>manual</td><td>ค้นแบบ <code>like %?%</code> บน BP_CODE</td></tr>
+      </table>
+      </div>
+
+      <h3>4.4 คอลัมน์ตาราง (struts-config CL2I010_Table)</h3>
+      <table>
+        <tr><th>ลำดับ</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>หน่วยงาน</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text-align:center</td></tr>
+        <tr><td>1</td><td>ช่อง</td><td>counterChannel</td><td>CL_COUNTER_PAYMENT_CHANNEL.COUNTER_CHANNEL</td><td>text-align:center</td></tr>
+        <tr><td>2</td><td>Mac Address</td><td>macAddress</td><td>CL_COUNTER_PAYMENT_CHANNEL.MAC_ADDRESS</td><td>text-align:center</td></tr>
+      </table>
+      <p class="note">ตารางมีปุ่มเพิ่ม (displayAddButton=true) และปุ่มลบ (displayRemoveButton=true), pageSize=15, editMode=manual.</p>
+
+      <h3>4.5 คอลัมน์ตาราง popup เลือกหน่วยงาน (CL2I010_2Table)</h3>
+      <table>
+        <tr><th>ลำดับ</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th></tr>
+        <tr><td>0</td><td>รหัสหน่วยงาน</td><td>bpCode</td><td>CL_BUSINESS_PLACE.BP_CODE</td></tr>
+        <tr><td>1</td><td>ชื่อหน่วยงาน</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>คีย์หลักของข้อมูล</strong>: ตาราง
+        <code>CL_COUNTER_PAYMENT_CHANNEL</code> มี Primary Key เป็น <code>(BP_CODE, COUNTER_CHANNEL)</code>
+        (อ้าง schema และ EJB <code>ClCounterPaymentChannelPK(bpCode, counterChannel)</code>) — หนึ่งหน่วยงาน + หนึ่งช่อง ต้องไม่ซ้ำกัน</li>
+
+        <li><span class="tag tag-br">BR-02</span> <strong>ค่าเริ่มต้นของ "ช่องที่" (default counter channel)</strong>:
+        เมื่อเลือกหน่วยงานในหน้าเพิ่ม ระบบ query หาช่องที่มากที่สุดของหน่วยงานนั้นแล้ว +1 เป็นค่าเริ่มต้น
+        — <code>maxCounterChannel = max(COUNTER_CHANNEL) + 1</code>. ถ้าหน่วยงานยังไม่มีช่องเลย ค่าจะเป็น <code>null</code>
+        (ไม่มีแถวคืนค่า). อ้าง <code>CLQueryUtils.CL2I010QueryGetMaxCounterChannel</code> (line 1125–1167)
+        เรียกจาก <code>CL2I010_2Action.fwOk</code> และ <code>PrepareCL2I010_1Action</code> (mode edit).</li>
+
+        <li><span class="tag tag-br">BR-03</span> <strong>ตรวจซ้ำก่อนบันทึก (deep-dive ของ fwSave)</strong>
+        — <code>CL2I010_1Action.fwSave</code>:
+        <ol>
+          <li>เตรียมข้อมูลจากฟอร์ม (<code>getDataForm</code>): ประกอบ Mac Address จาก 6 ช่องเป็น <code>mac1-...-mac6</code>,
+          set <code>userId</code> จาก User ใน session และ <code>lastDate</code> = เวลาปัจจุบัน</li>
+          <li>ถ้า mode เป็น <code>add</code> หรือ <code>edit</code> &rarr; เรียก
+          <code>CL2I010QueryCheckCounterChannel(bpCode, counterChannel)</code> เพื่อตรวจว่าช่องนี้มีในหน่วยงานนี้แล้วหรือไม่
+          (ใน mode <code>update</code> จะไม่ตรวจ counter channel เพราะกำลังแก้รายการเดิม)</li>
+          <li>เรียก <code>CL2I010QueryCheckMacAddress(bpCode, macAddress)</code> เสมอ — แต่ SQL จริงตรวจ
+          <code>MAC_ADDRESS</code> ทั้งระบบ (ไม่กรองด้วย BP_CODE — โค้ดที่กรอง BP_CODE ถูก comment ไว้)</li>
+          <li>ถ้า <code>checkCounterChannel == false &amp;&amp; checkMacAddress == false</code> (ไม่ซ้ำทั้งคู่) &rarr; เรียก
+          <code>cllocal.CL2I010save</code> แล้วแจ้งผล: add &rarr; "00001 บันทึกข้อมูลเรียบร้อย", update &rarr; "00003 ปรับปรุงข้อมูลเรียบร้อย"</li>
+          <li>ถ้าซ้ำ แจ้งข้อความตามกรณี: ซ้ำทั้งสอง &rarr; <code>"มีข้อมูล ช่องบริการ และ Mac Address นี้อยู่แล้ว"</code>;
+          ซ้ำเฉพาะช่อง &rarr; <code>"มีข้อมูล ช่องบริการ นี้อยู่แล้ว"</code>;
+          ซ้ำเฉพาะ Mac &rarr; <code>"มีข้อมูล Mac Address นี้อยู่แล้ว"</code></li>
+        </ol></li>
+
+        <li><span class="tag tag-br">BR-04</span> <strong>logic การบันทึก (CL2I010save ใน CLCtrlBean)</strong>:
+        ใช้ EJB Entity (CMP) ผ่าน <code>ClCounterPaymentChannelLocalHome</code>:
+        <ul>
+          <li>mode <code>add</code> หรือ <code>edit</code> &rarr; <code>home.create(bpCode, counterChannel, macAddress)</code>
+          แล้ว set <code>userId</code>, <code>lastDate</code> (เป็นการ INSERT แถวใหม่)</li>
+          <li>mode <code>update</code> &rarr; <code>findByPrimaryKey(bpCode, counterChannel)</code> แล้ว
+          <code>setMacAddress</code>, <code>setUserId</code>, <code>setLastDate</code> (เป็นการ UPDATE)</li>
+        </ul>
+        หมายเหตุ: mode "edit" ทำงานเหมือน "add" คือสร้างแถวใหม่ (INSERT) ไม่ใช่ UPDATE — เป็น path ของการเพิ่มช่องใหม่ให้หน่วยงานที่มีข้อมูลอยู่แล้ว</li>
+
+        <li><span class="tag tag-br">BR-05</span> <strong>logic การลบ (deep-dive ของ CL2I010DeleteTable)</strong>
+        — <code>CLCtrlBean.CL2I010DeleteTable</code> (line 1858):
+        <ol>
+          <li>วนทุกแถวที่ถูกเลือก: <code>SELECT distinct BP_CODE, COUNTER_CHANNEL, MAC_ADDRESS ... WHERE BP_CODE=? and COUNTER_CHANNEL=? and MAC_ADDRESS=?</code> เพื่อยืนยันว่ามีข้อมูลจริง</li>
+          <li>ถ้าพบอย่างน้อย 1 แถว (<code>checkFlag=true</code>) &rarr; ลบทุกแถวที่เลือกผ่าน EJB
+          <code>home.remove(ClCounterPaymentChannelPK(bpCode, counterChannel))</code> โดยใช้คีย์ <code>(BP_CODE, COUNTER_CHANNEL)</code></li>
+          <li>ถ้าไม่พบเลย คืนค่า false &rarr; Action แจ้ง <code>"ไม่สามารถลบข้อมูลได้"</code>; ถ้าลบสำเร็จแจ้ง "00002 ลบข้อมูลเรียบร้อย"</li>
+        </ol></li>
+
+        <li><span class="tag tag-br">BR-06</span> <strong>การเลือกหน่วยงาน (popup CL2I010_2)</strong>:
+        เมื่อกดเพิ่มและยังไม่มีหน่วยงาน หน้าเพิ่มจะเปิด popup เสมือน LOV (CL2I010_2) ค้นหาหน่วยงานจาก
+        <code>CL_BUSINESS_PLACE</code> (<code>BP_CODE like %?%</code>). เมื่อเลือกแถวหนึ่ง ระบบเก็บ
+        <code>CL2I010BpCode/BpName</code> ลง session และคำนวณ <code>CL2I010CounterChannel</code> = max+1 (BR-02)
+        แล้วส่งกลับมาเติมในหน้าเพิ่ม. อ้าง <code>CL2I010_2Action.fwOk</code> + <code>PrepareCL2I010_2Action</code>.</li>
+
+        <li><span class="tag tag-br">BR-07</span> <strong>การประกอบ/แยก Mac Address</strong>:
+        จัดเก็บใน DB เป็นสตริงเดียวรูปแบบ <code>XX-XX-XX-XX-XX-XX</code> (6 คู่ คั่นด้วย "-" รวม 17 ตัวอักษร).
+        ตอนค้นหา/บันทึก ประกอบจาก 6 ช่อง (Action <code>fwQuery</code>/<code>getDataForm</code>);
+        ตอนเปิดแก้ไข แยกกลับเป็น 6 ช่องด้วย <code>substring(0,2),(3,5),(6,8),(9,11),(12,14),(15)</code>
+        (อ้าง <code>PrepareCL2I010_1Action</code> mode update).</li>
+
+        <li><span class="tag tag-br">BR-08</span> <strong>ไม่มีคอลัมน์สถานะ (status)</strong>:
+        ตาราง <code>CL_COUNTER_PAYMENT_CHANNEL</code> ไม่มีคอลัมน์สถานะ การมีอยู่ของแถว = ช่องรับชำระนั้นถูกกำหนดแล้ว;
+        การลบแถว = ยกเลิกการกำหนด. คอลัมน์ <code>USER_ID</code>/<code>LAST_DATE</code> เก็บผู้บันทึกและเวลาแก้ไขล่าสุด
+        (set ทุกครั้งที่ create/update). ไม่มี state diagram เพราะไม่มี state column.</li>
+
+        <li><span class="tag tag-br">BR-09</span> <strong>UI control ตาม mode (add / edit / update)</strong>
+        — หน้า CL2I010_1 ปรับ component ตาม mode:
+        <ul>
+          <li><code>add</code>: <code>bpCode</code> แก้ได้ + ปุ่ม LOV ใช้ได้; <code>counterChannel</code> แก้ได้</li>
+          <li><code>edit</code>: <code>bpCode</code> readonly + ปุ่ม LOV disabled; <code>counterChannel</code> แก้ได้
+          (สำหรับเพิ่มช่องใหม่ให้หน่วยงานเดิม)</li>
+          <li><code>update</code> (คลิกแถวในตาราง): <code>bpCode</code> และ <code>counterChannel</code> readonly ทั้งคู่ (แก้ได้เฉพาะ Mac Address)</li>
+        </ul>
+        ทุก mode เรียก save method เดียวกัน (<code>checkNullBeforeSubmit('save')</code> &rarr; <code>fwSave</code>) โดย mode ถูกส่งผ่าน hidden field.</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field / จุดตรวจ</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th><th>ที่มา</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>Mac Address (หน้าค้นหา)</td>
+            <td>ถ้ากรอก Mac บางช่อง ต้องกรอกครบทั้ง 6 ช่อง; ถ้าไม่ครบ &rarr; เตือน; ถ้าว่างทั้งหมด &rarr; ค้นหาได้</td>
+            <td><code>กรุณาระบุ "Mac Address" ให้ครบถ้วน</code></td><td>กดปุ่ม "ค้นหา" (checkBeforeSubmit)</td>
+            <td>CL2I010frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>Mac Address (หน้าค้นหา)</td>
+            <td>แต่ละช่องต้องเป็น 0-9 หรือ A-Z (validateAlpha "alphaNumEN")</td>
+            <td><code>กรุณาระบุ"กรุณาระบุ 0-9 หรือ A-Z เท่านั้น"</code></td><td>กดปุ่ม "ค้นหา"</td>
+            <td>CL2I010frm.jsp (ข้อความ verbatim ตามต้นฉบับ ซ้ำคำว่า "กรุณาระบุ")</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>หน่วยงาน (หน้าเพิ่ม/แก้ไข)</td>
+            <td>ต้องไม่ว่าง</td>
+            <td><code>กรุณาระบุ "หน่วยงาน"</code></td><td>กดปุ่ม "บันทึก" (checkNullBeforeSubmit('save'))</td>
+            <td>CL2I010_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>ช่องที่ (หน้าเพิ่ม/แก้ไข)</td>
+            <td>ต้องไม่ว่าง</td>
+            <td><code>กรุณาระบุ "ช่องที่"</code></td><td>กดปุ่ม "บันทึก"</td>
+            <td>CL2I010_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>ช่องที่ (หน้าเพิ่ม/แก้ไข)</td>
+            <td>ต้องเป็นตัวเลข (isNaN); และถ้าระบุค่าไม่เป็น 0 ต้องเลือกหน่วยงานก่อน</td>
+            <td>ไม่เป็นตัวเลข: <code>กรณุาระบุตัวเลข</code> &nbsp;|&nbsp; ยังไม่เลือกหน่วยงาน: <code>กรุณาระบุ "หน่วยงาน" ก่อน</code></td>
+            <td>onchange ของช่องที่ (checkCounterChannel)</td>
+            <td>CL2I010_1frm.jsp (ข้อความ "กรณุาระบุตัวเลข" สะกดตามต้นฉบับ)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>Mac Address (หน้าเพิ่ม/แก้ไข)</td>
+            <td>ทั้ง 6 ช่องต้องไม่ว่าง</td>
+            <td><code>กรุณาระบุ "Mac Address" ให้ครบถ้วน</code></td><td>กดปุ่ม "บันทึก"</td>
+            <td>CL2I010_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>Mac Address (หน้าเพิ่ม/แก้ไข)</td>
+            <td>แต่ละช่องต้องเป็น 0-9 หรือ A-Z (validateAlpha "alphaNumEN")</td>
+            <td><code>กรุณาระบุ"กรุณาระบุ 0-9 หรือ A-Z เท่านั้น"</code></td><td>กดปุ่ม "บันทึก"</td>
+            <td>CL2I010_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td><td>การลบในตาราง</td>
+            <td>ต้องเลือกอย่างน้อย 1 แถว ก่อนกดลบ</td>
+            <td><code>กรุณาเลือกรายการ</code> (ThE018)</td><td>กดปุ่มลบในตาราง (removeRow)</td>
+            <td>CL2I010frm.jsp + validate.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td><td>ยืนยันการลบ</td>
+            <td>ต้องยืนยันก่อนลบ</td>
+            <td><code>ต้องการลบข้อมูลหรือไม่</code> (ThW004, confirm)</td><td>กดปุ่มลบในตาราง</td>
+            <td>CL2I010frm.jsp + main-js.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-10</span></td><td>เลือกข้อมูลใน popup เลือกหน่วยงาน (CL2I010_2)</td>
+            <td>ต้อง check แถวก่อนกดตกลง</td>
+            <td><code>กรุณาเลือกข้อมูล</code></td><td>กดปุ่ม "ตกลง" (checkCheckBoxBeforOk)</td>
+            <td>CL2I010_2frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-11</span></td><td>ผลการค้นหา (server)</td>
+            <td>ถ้า query แล้วไม่พบข้อมูล</td>
+            <td><code>ไม่พบข้อมูล</code> (00007)</td><td>หลังกดค้นหา (fwQuery)</td>
+            <td>CL2I010Action / CL2I010_2Action</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>ผู้ใช้เปิดหน้า CL2I010 กรอกเงื่อนไข (หน่วยงาน และ/หรือ Mac Address) แล้วกดค้นหา ระบบตรวจ Mac Address
+      (VR-01/VR-02) ถ้าผ่านจึง query <code>CL_COUNTER_PAYMENT_CHANNEL</code> join <code>CL_BUSINESS_PLACE</code>
+      มาแสดงในตาราง. จากตารางผู้ใช้สามารถ:</p>
+      <ul>
+        <li><strong>เพิ่ม</strong>: กดปุ่มเพิ่ม &rarr; เปิด popup CL2I010_1 (mode add/edit) — เลือกหน่วยงาน (ผ่าน CL2I010_2),
+        ระบบ default ช่องที่ = max+1, กรอก Mac Address แล้วบันทึก (ตรวจ VR-03..VR-07 + ตรวจซ้ำ BR-03)</li>
+        <li><strong>แก้ไข</strong>: คลิกแถวในตาราง &rarr; เปิด popup CL2I010_1 (mode update) — แก้ได้เฉพาะ Mac Address แล้วบันทึก (UPDATE)</li>
+        <li><strong>ลบ</strong>: เลือกแถว (VR-08) ยืนยัน (VR-09) แล้วระบบลบตามคีย์ (BR-05)</li>
+      </ul>
+      <p>ดูแผนภาพประกอบใน Section 8 (flow / validation / sequence)</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="760" height="900" viewBox="0 0 760 900"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M280,70 L280,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,165 L280,205" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M385,245 L580,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,285 L280,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,385 L280,430" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,480 L280,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M210,580 L165,580 L165,640" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M350,580 L605,580 L605,640" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M165,690 L165,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M275,775 L330,770" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M165,820 L165,845" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M275,865 L500,865" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M605,690 L605,845" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <g font-size="11" fill="#444">
+    <rect x="430" y="232" width="46" height="14" fill="#fff"/><text x="453" y="243" text-anchor="middle">ไม่ครบ</text>
+    <rect x="288" y="298" width="50" height="14" fill="#fff"/><text x="313" y="309" text-anchor="middle">ครบ/ว่าง</text>
+    <rect x="120" y="600" width="60" height="14" fill="#fff"/><text x="150" y="611" text-anchor="middle">เพิ่ม/แก้ไข</text>
+    <rect x="555" y="600" width="30" height="14" fill="#fff"/><text x="570" y="611" text-anchor="middle">ลบ</text>
+    <rect x="280" y="748" width="48" height="14" fill="#fff"/><text x="304" y="759" text-anchor="middle">ไม่ผ่าน</text>
+    <rect x="120" y="826" width="36" height="14" fill="#fff"/><text x="138" y="837" text-anchor="middle">ผ่าน</text>
+  </g>
+  <rect x="180" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="280" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดหน้า CL2I010</text>
+  <rect x="180" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="133" text-anchor="middle" font-size="12">กรอกเงื่อนไข: หน่วยงาน /</text>
+  <text x="280" y="149" text-anchor="middle" font-size="12">Mac Address</text>
+  <polygon points="280,205 385,245 280,285 175,245" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">Mac ครบ 6 ช่อง? (VR-01)</text>
+  <rect x="480" y="220" width="200" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="580" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">แจ้งเตือน Mac Address</text>
+  <polygon points="170,355 190,325 390,325 370,355 390,385 190,385" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="280" y="348" text-anchor="middle" font-size="11">Query CL_COUNTER_PAYMENT_CHANNEL</text>
+  <text x="280" y="363" text-anchor="middle" font-size="11">JOIN CL_BUSINESS_PLACE</text>
+  <rect x="180" y="430" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="448" text-anchor="middle" font-size="12">แสดงผลตาราง</text>
+  <text x="280" y="464" text-anchor="middle" font-size="12">(หน่วยงาน/ช่อง/Mac)</text>
+  <polygon points="280,520 380,560 280,600 180,560" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="560" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกการทำงาน</text>
+  <rect x="60" y="640" width="210" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="165" y="658" text-anchor="middle" font-size="12">กดเพิ่ม / คลิกแถว:</text>
+  <text x="165" y="674" text-anchor="middle" font-size="12">เปิด popup CL2I010_1</text>
+  <polygon points="165,730 275,775 165,820 55,775" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="165" y="769" text-anchor="middle" font-size="11">ตรวจ required +</text>
+  <text x="165" y="784" text-anchor="middle" font-size="11">ช่อง/Mac ซ้ำ?</text>
+  <rect x="330" y="745" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="410" y="770" text-anchor="middle" dominant-baseline="central" font-size="12">แจ้งซ้ำ/ไม่ครบ</text>
+  <polygon points="55,865 75,845 275,845 255,865 275,885 75,885" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="165" y="868" text-anchor="middle" font-size="11">Insert/Update CL_COUNTER_PAYMENT_CHANNEL</text>
+  <rect x="500" y="640" width="210" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="605" y="658" text-anchor="middle" font-size="12">กดลบ: ยืนยัน แล้ว</text>
+  <text x="605" y="674" text-anchor="middle" font-size="12">Delete ตาม key</text>
+  <rect x="500" y="845" width="210" height="40" rx="20" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="605" y="865" text-anchor="middle" dominant-baseline="central" font-size="12">จบ / reload ตาราง</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic (หน้าบันทึก)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="720" height="860" viewBox="0 0 720 860"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,70 L260,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,180 L260,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,290 L260,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,400 L260,440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,510 L260,550" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M260,630 L260,680" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M360,145 L470,145" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M360,255 L470,255" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M360,365 L470,365" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M360,475 L470,475" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M360,590 L470,590" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <g font-size="11" fill="#444">
+    <rect x="268" y="192" width="26" height="14" fill="#fff"/><text x="281" y="203" text-anchor="middle">Yes</text>
+    <rect x="268" y="302" width="26" height="14" fill="#fff"/><text x="281" y="313" text-anchor="middle">Yes</text>
+    <rect x="268" y="412" width="26" height="14" fill="#fff"/><text x="281" y="423" text-anchor="middle">Yes</text>
+    <rect x="268" y="522" width="26" height="14" fill="#fff"/><text x="281" y="533" text-anchor="middle">Yes</text>
+    <rect x="268" y="648" width="40" height="14" fill="#fff"/><text x="288" y="659" text-anchor="middle">ไม่ซ้ำ</text>
+    <rect x="395" y="130" width="24" height="14" fill="#fff"/><text x="407" y="141" text-anchor="middle">No</text>
+    <rect x="395" y="240" width="24" height="14" fill="#fff"/><text x="407" y="251" text-anchor="middle">No</text>
+    <rect x="395" y="350" width="24" height="14" fill="#fff"/><text x="407" y="361" text-anchor="middle">No</text>
+    <rect x="395" y="460" width="24" height="14" fill="#fff"/><text x="407" y="471" text-anchor="middle">No</text>
+    <rect x="395" y="575" width="28" height="14" fill="#fff"/><text x="409" y="586" text-anchor="middle">ซ้ำ</text>
+  </g>
+  <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดบันทึก (CL2I010_1)</text>
+  <polygon points="260,110 360,145 260,180 160,145" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="145" text-anchor="middle" dominant-baseline="central" font-size="12">มีหน่วยงาน? (VR-03)</text>
+  <polygon points="260,220 360,255 260,290 160,255" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="255" text-anchor="middle" dominant-baseline="central" font-size="12">มีช่องที่? (VR-04)</text>
+  <polygon points="260,330 360,365 260,400 160,365" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="365" text-anchor="middle" dominant-baseline="central" font-size="12">Mac ครบ 6 ช่อง? (VR-06)</text>
+  <polygon points="260,440 360,475 260,510 160,475" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="475" text-anchor="middle" dominant-baseline="central" font-size="12">Mac เป็น 0-9/A-Z? (VR-07)</text>
+  <polygon points="260,550 360,590 260,630 160,590" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="590" text-anchor="middle" dominant-baseline="central" font-size="12">ช่อง/Mac ซ้ำใน DB? (BR-03)</text>
+  <rect x="160" y="680" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="705" text-anchor="middle" dominant-baseline="central" font-size="13">บันทึก + แจ้งสำเร็จ</text>
+  <rect x="470" y="120" width="220" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="580" y="145" text-anchor="middle" dominant-baseline="central" font-size="12">กรุณาระบุ "หน่วยงาน"</text>
+  <rect x="470" y="230" width="220" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="580" y="255" text-anchor="middle" dominant-baseline="central" font-size="12">กรุณาระบุ "ช่องที่"</text>
+  <rect x="470" y="340" width="220" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="580" y="365" text-anchor="middle" dominant-baseline="central" font-size="12">กรุณาระบุ "Mac Address" ให้ครบถ้วน</text>
+  <rect x="470" y="450" width="220" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="580" y="475" text-anchor="middle" dominant-baseline="central" font-size="12">กรุณาระบุ 0-9 หรือ A-Z เท่านั้น</text>
+  <rect x="470" y="565" width="220" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="580" y="590" text-anchor="middle" dominant-baseline="central" font-size="12">แจ้งมีข้อมูลซ้ำ (ช่อง/Mac)</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &harr; System &harr; DB)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="900" height="720" viewBox="0 0 900 720"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="40" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="115" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">ผู้ใช้ (User)</text>
+  <rect x="250" y="20" width="180" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="340" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ CL2I010 / CL2I010_1</text>
+  <rect x="500" y="20" width="180" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="590" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Backend (Action/Service)</text>
+  <rect x="770" y="20" width="100" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="820" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">DB</text>
+  <line x1="115" y1="60" x2="115" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="340" y1="60" x2="340" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="590" y1="60" x2="590" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="820" y1="60" x2="820" y2="700" stroke="#999" stroke-dasharray="4 4"/>
+  <g font-size="12" fill="#1f2d3d">
+    <text x="120" y="92">1. กรอกเงื่อนไข (หน่วยงาน/Mac) แล้วกดค้นหา</text>
+    <line x1="115" y1="98" x2="340" y2="98" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="122">2. CL2I010QueryTable(bpCode, macAddress)</text>
+    <line x1="340" y1="128" x2="590" y2="128" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="595" y="152">3. SELECT ... JOIN CL_BUSINESS_PLACE</text>
+    <line x1="590" y1="158" x2="820" y2="158" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="595" y="182">4. rows</text>
+    <line x1="820" y1="188" x2="590" y2="188" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="345" y="212">5. แสดงตาราง / ไม่พบข้อมูล (00007)</text>
+    <line x1="590" y1="218" x2="340" y2="218" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="120" y="252">6. กดเพิ่ม / คลิกแถว -&gt; เปิด popup CL2I010_1</text>
+    <line x1="115" y1="258" x2="340" y2="258" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="120" y="292">7. (กดเพิ่ม) เลือกหน่วยงานผ่าน popup CL2I010_2</text>
+    <line x1="115" y1="298" x2="340" y2="298" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="322">8. CL2I010QueryGetMaxCounterChannel(bpCode)</text>
+    <line x1="340" y1="328" x2="590" y2="328" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="595" y="352">9. SELECT max(COUNTER_CHANNEL)+1</text>
+    <line x1="590" y1="358" x2="820" y2="358" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="382">10. default ช่องที่ = max+1</text>
+    <line x1="590" y1="388" x2="340" y2="388" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="120" y="422">11. กรอก ช่อง/Mac แล้วกดบันทึก (ผ่าน VR)</text>
+    <line x1="115" y1="428" x2="340" y2="428" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="452">12. CL2I010_1 fwSave -&gt; CheckCounterChannel / CheckMacAddress</text>
+    <line x1="340" y1="458" x2="590" y2="458" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="595" y="482">13. SELECT ตรวจช่อง/Mac ซ้ำ</text>
+    <line x1="590" y1="488" x2="820" y2="488" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="595" y="512">14. INSERT/UPDATE CL_COUNTER_PAYMENT_CHANNEL</text>
+    <line x1="590" y1="518" x2="820" y2="518" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="542">15. แจ้งผล (00001/00003 หรือ ข้อความซ้ำ)</text>
+    <line x1="590" y1="548" x2="340" y2="548" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="120" y="582">16. (กดลบ) เลือกแถว ยืนยัน แล้วกดลบ</text>
+    <line x1="115" y1="588" x2="340" y2="588" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="612">17. CL2I010DeleteTable(bpCode, channel, mac)</text>
+    <line x1="340" y1="618" x2="590" y2="618" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="595" y="642">18. ตรวจ key + DELETE</text>
+    <line x1="590" y1="648" x2="820" y2="648" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="672">19. ลบสำเร็จ (00002) / ไม่สามารถลบได้</text>
+    <line x1="590" y1="678" x2="340" y2="678" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  </g>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาทั้งหมด (ไม่ระบุเงื่อนไข)</td>
+            <td>มีข้อมูลใน CL_COUNTER_PAYMENT_CHANNEL</td><td>เปิดหน้า &rarr; กด "ค้นหา" โดยไม่กรอกอะไร</td>
+            <td>แสดงรายการทั้งหมด เรียงตาม BP_CODE, COUNTER_CHANNEL</td><td>Positive</td><td>BR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>ค้นหาด้วยหน่วยงาน + Mac Address ครบ</td>
+            <td>มีข้อมูลตรงเงื่อนไข</td><td>เลือกหน่วยงาน, กรอก Mac ครบ 6 ช่อง &rarr; ค้นหา</td>
+            <td>แสดงเฉพาะแถวที่ตรง</td><td>Positive</td><td>VR-01, VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>ค้นหาด้วย Mac ไม่ครบ</td>
+            <td>-</td><td>กรอก Mac เพียงบางช่อง &rarr; ค้นหา</td>
+            <td>แจ้ง <code>กรุณาระบุ "Mac Address" ให้ครบถ้วน</code> และไม่ค้นหา</td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>กรอก Mac ด้วยอักขระไม่ถูกต้อง</td>
+            <td>-</td><td>กรอก Mac ที่มีอักขระพิเศษ/ภาษาไทย &rarr; ค้นหา</td>
+            <td>แจ้ง <code>กรุณาระบุ"กรุณาระบุ 0-9 หรือ A-Z เท่านั้น"</code></td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>ค้นหาแล้วไม่พบข้อมูล</td>
+            <td>เงื่อนไขที่ไม่มีในฐานข้อมูล</td><td>กรอกหน่วยงานที่ไม่มีข้อมูล &rarr; ค้นหา</td>
+            <td>แจ้ง <code>ไม่พบข้อมูล</code> (00007)</td><td>Negative</td><td>VR-11</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>เพิ่มข้อมูลใหม่สำเร็จ</td>
+            <td>มีหน่วยงานใน CL_BUSINESS_PLACE</td><td>กดเพิ่ม &rarr; เลือกหน่วยงาน &rarr; ระบบ default ช่องที่ &rarr; กรอก Mac ครบ &rarr; บันทึก</td>
+            <td>INSERT สำเร็จ; แจ้ง <code>บันทึกข้อมูลเรียบร้อย</code> (00001); ตารางมีแถวใหม่</td><td>Positive</td><td>BR-02, BR-03, BR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>เพิ่มโดยไม่ระบุหน่วยงาน</td>
+            <td>-</td><td>กดเพิ่ม &rarr; ไม่เลือกหน่วยงาน &rarr; บันทึก</td>
+            <td>แจ้ง <code>กรุณาระบุ "หน่วยงาน"</code></td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>เพิ่มโดยไม่ระบุช่องที่</td>
+            <td>เลือกหน่วยงานแล้ว</td><td>ลบค่าช่องที่ออก &rarr; บันทึก</td>
+            <td>แจ้ง <code>กรุณาระบุ "ช่องที่"</code></td><td>Negative</td><td>VR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>ระบุช่องที่ไม่เป็นตัวเลข</td>
+            <td>เลือกหน่วยงานแล้ว</td><td>กรอกช่องที่เป็นตัวอักษร แล้ว blur</td>
+            <td>แจ้ง <code>กรณุาระบุตัวเลข</code> และล้างค่า</td><td>Negative</td><td>VR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>เพิ่มโดย Mac ไม่ครบ</td>
+            <td>เลือกหน่วยงาน + ช่องที่แล้ว</td><td>กรอก Mac ไม่ครบ 6 ช่อง &rarr; บันทึก</td>
+            <td>แจ้ง <code>กรุณาระบุ "Mac Address" ให้ครบถ้วน</code></td><td>Negative</td><td>VR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>บันทึกช่องบริการซ้ำ</td>
+            <td>มีช่องที่นี้ในหน่วยงานนี้แล้ว</td><td>เพิ่มด้วยหน่วยงาน+ช่องที่ที่มีอยู่ &rarr; บันทึก</td>
+            <td>แจ้ง <code>มีข้อมูล ช่องบริการ นี้อยู่แล้ว</code> และไม่บันทึก</td><td>Negative</td><td>BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td><td>บันทึก Mac Address ซ้ำ</td>
+            <td>มี Mac Address นี้อยู่ในระบบแล้ว</td><td>เพิ่มด้วย Mac ที่มีอยู่ (ช่องไม่ซ้ำ) &rarr; บันทึก</td>
+            <td>แจ้ง <code>มีข้อมูล Mac Address นี้อยู่แล้ว</code></td><td>Negative</td><td>BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td><td>ซ้ำทั้งช่องและ Mac</td>
+            <td>มีทั้งช่องและ Mac นี้อยู่แล้ว</td><td>เพิ่มด้วยช่อง+Mac ที่มีอยู่ &rarr; บันทึก</td>
+            <td>แจ้ง <code>มีข้อมูล ช่องบริการ และ Mac Address นี้อยู่แล้ว</code></td><td>Negative</td><td>BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-14</span></td><td>แก้ไข Mac Address ของแถวเดิม (update)</td>
+            <td>มีแถวข้อมูลในตาราง</td><td>คลิกแถว &rarr; แก้ Mac Address &rarr; บันทึก</td>
+            <td>UPDATE สำเร็จ; แจ้ง <code>ปรับปรุงข้อมูลเรียบร้อย</code> (00003); bpCode/ช่องที่ readonly</td><td>Positive</td><td>BR-04, BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-15</span></td><td>ลบโดยไม่เลือกแถว</td>
+            <td>มีข้อมูลในตาราง</td><td>กดปุ่มลบโดยไม่ติ๊กแถวใด</td>
+            <td>แจ้ง <code>กรุณาเลือกรายการ</code></td><td>Negative</td><td>VR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-16</span></td><td>ลบข้อมูลสำเร็จ</td>
+            <td>มีข้อมูลในตาราง</td><td>ติ๊กแถว &rarr; กดลบ &rarr; ยืนยัน "ต้องการลบข้อมูลหรือไม่"</td>
+            <td>DELETE สำเร็จ; แจ้ง <code>ลบข้อมูลเรียบร้อย</code> (00002); แถวหายจากตาราง</td><td>Positive</td><td>VR-09, BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-17</span></td><td>default ช่องที่ = max+1</td>
+            <td>หน่วยงานมีช่องสูงสุด = N</td><td>เลือกหน่วยงานในหน้าเพิ่ม</td>
+            <td>ช่องที่ default = N+1</td><td>Positive</td><td>BR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-18</span></td><td>เลือกหน่วยงานใน popup โดยไม่ติ๊ก</td>
+            <td>popup CL2I010_2 เปิดอยู่</td><td>กดตกลงโดยไม่ติ๊กแถว</td>
+            <td>แจ้ง <code>กรุณาเลือกข้อมูล</code></td><td>Negative</td><td>VR-10</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+      <ol>
+        <li><strong>การตรวจ Mac Address ซ้ำเป็นแบบทั้งระบบ ไม่ใช่ต่อหน่วยงาน</strong>: ใน
+        <code>CL2I010QueryCheckMacAddress</code> SQL จริงคือ <code>WHERE cpc.MAC_ADDRESS = ?</code>
+        (เงื่อนไข <code>BP_CODE</code> ถูก comment ออก) — แปลว่า Mac Address หนึ่งห้ามซ้ำในทุกหน่วยงาน.
+        ต้องยืนยันว่านี่คือเจตนา (เครื่อง 1 เครื่อง = 1 ช่องเท่านั้นทั้งระบบ) หรือควรซ้ำได้ข้ามหน่วยงาน.</li>
+
+        <li><strong>mode "edit" สร้างแถวใหม่ (INSERT) ไม่ใช่แก้ไข</strong>: ใน <code>CL2I010save</code> ทั้ง add และ edit
+        เรียก <code>home.create(...)</code> เหมือนกัน — "edit" เป็น path สำหรับเพิ่มช่องใหม่ให้หน่วยงานที่มีข้อมูลอยู่แล้ว
+        (ล็อก bpCode ไว้). มีเพียง mode "update" (คลิกแถว) ที่เป็นการแก้ไขจริง. ต้องยืนยันความเข้าใจ flow นี้กับผู้ใช้
+        ว่าจอใหม่ควรคงพฤติกรรม add/edit/update แบบเดิมหรือรวมให้เรียบง่ายขึ้น.</li>
+
+        <li><strong>ความไม่สอดคล้องของคีย์ตอนลบ</strong>: <code>CL2I010DeleteTable</code> ตรวจด้วยคีย์ 3 ส่วน
+        (BP_CODE + COUNTER_CHANNEL + MAC_ADDRESS) แต่ตอนลบจริงผ่าน EJB ใช้เพียง PK 2 ส่วน
+        (BP_CODE + COUNTER_CHANNEL). เนื่องจาก PK ของตารางคือ 2 ส่วน จึงทำงานได้ถูกต้อง แต่ควรยืนยันว่าจอใหม่ลบด้วย PK 2 ส่วน.</li>
+
+        <li><strong>LOV หน่วยงาน (PM5I040)</strong>: หน้าใช้ LOV <code>lovPM5I040businessPlace</code> และ popup เสมือน
+        CL2I010_2 (query <code>BP_CODE like %?%</code> เท่านั้น ไม่ค้นด้วยชื่อ). ต้องยืนยันว่าจอใหม่จะใช้ LOV หน่วยงานมาตรฐาน
+        (modal-lov) และค้นด้วยทั้งรหัส/ชื่อ หรือคงพฤติกรรมเดิม.</li>
+
+        <li><strong>สิทธิ์ตามบทบาท</strong>: ไม่พบ logic จำกัดสิทธิ์ add/edit/delete รายบทบาทในโค้ดจอนี้ —
+        ต้องยืนยันว่าใครมีสิทธิ์ทำรายการใดบ้าง.</li>
+
+        <li><strong>Bean ข้ามแพ็กเกจ</strong>: struts-config CL2I010_2Table ระบุ
+        <code>editRowClass = nha.pm.bean.CL2I010Bean</code> ขณะที่ส่วนอื่นใช้ <code>nha.cl.bean.CL2I010Bean</code>
+        เป็นความไม่สอดคล้องในต้นฉบับ (อาจเป็น typo). แจ้งเพื่อทราบ; จอใหม่ใช้ model เดียว.</li>
+
+        <li><strong>ปุ่ม "ยกเลิก" หน้าค้นหา</strong>: เรียก <code>submitForm('cancel')</code> &rarr; <code>fwCancel</code>
+        ล้างฟอร์มและตาราง (ไม่ใช่ปิดหน้า). ยืนยันพฤติกรรม "ยกเลิกค่าที่เคยค้นหา" บนจอใหม่.</li>
+      </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0 Document Info / ชื่อจอ</td><td>cl_menu.xml; CL2I010.jsp</td><td>"กำหนดช่องรับชำระที่ counter"</td></tr>
+        <tr><td>1 Purpose</td><td>CL2I010frm.jsp; CL2I010_1frm.jsp; CL2I010_2frm.jsp; schema comment</td><td>-</td></tr>
+        <tr><td>2 Actors</td><td>cl_menu.xml; struts-config-cl.xml (table buttons)</td><td>ไม่มี role logic ในโค้ด</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PrepareCL2I010_1Action; CL2I010QueryForGetBpName; CL2I010_1Action.getDataForm (User)</td><td>-</td></tr>
+        <tr><td>4 Field Spec</td><td>CL2I010frm.jsp / CL2I010_1frm.jsp / CL2I010_2frm.jsp; struts-config-cl.xml; existing_schema.sql</td><td>cross-check DB ครบ</td></tr>
+        <tr><td>5 Business Rules</td><td>CL2I010_1Action.fwSave; CLCtrlBean.CL2I010save / CL2I010DeleteTable; CLQueryUtils (Max/Check); CL2I010_2Action; PrepareCL2I010_1Action</td><td>-</td></tr>
+        <tr><td>6 Validation Rules</td><td>CL2I010frm.jsp (checkBeforeSubmit); CL2I010_1frm.jsp (checkNullBeforeSubmit/checkCounterChannel); CL2I010_2frm.jsp; validate.js; main-js.js; message.properties</td><td>ข้อความ verbatim</td></tr>
+        <tr><td>7 Process Flow / 8 Diagrams</td><td>struts-config-cl.xml (forwards); Action methods</td><td>สังเคราะห์จากโค้ด</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Section 5 + 6</td><td>-</td></tr>
+        <tr><td>A Appendix SQL</td><td>CLQueryUtils.java (1041–1340); CLCtrlBean.java (1858–1920)</td><td>verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดถอดแบบ verbatim จาก <code>nhaWEB/src/nha/cl/action/query/utils/CLQueryUtils.java</code>
+      และ <code>nhaEJB/ejbModule/nha/cl/session/CLCtrlBean.java</code> (จัดบรรทัด/ย่อหน้าเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/เงื่อนไข).
+      การ INSERT/UPDATE/DELETE จริงทำผ่าน EJB Entity (CMP) <code>ClCounterPaymentChannel</code> จึงไม่มีสตริง SQL ตรง ๆ — อธิบายเป็น operation แทน.</p>
+
+      <h3>A.1 CL2I010QueryTable — SELECT (ค้นหารายการช่องรับชำระมาแสดงตาราง)</h3>
+      <pre>select bp.BP_CODE, bp.BP_NAME, cpc.COUNTER_CHANNEL, cpc.MAC_ADDRESS
+from CL_COUNTER_PAYMENT_CHANNEL cpc inner join CL_BUSINESS_PLACE bp
+on cpc.BP_CODE = bp.BP_CODE
+where bp.BP_CODE = ?          -- ถ้า bpCode ไม่ว่าง
+and cpc.MAC_ADDRESS = ?       -- ถ้า macAddress ไม่ว่าง
+order by bp.BP_CODE, cpc.COUNTER_CHANNEL</pre>
+      <p class="note">Bind: <code>? 1</code> = bpCode (เมื่อมี), <code>? 2</code> = macAddress (เมื่อมี). WHERE เป็น dynamic ตามเงื่อนไขที่กรอก
+      (หมายเหตุ: ในต้นฉบับต่อสตริง "where..." กับ "and..." ติดกันโดยไม่มีช่องว่างนำ).</p>
+
+      <h3>A.2 CL2I010QueryGetMaxCounterChannel — SELECT (หาค่า max ช่อง + 1 เป็น default)</h3>
+      <pre>select max(cpc.COUNTER_CHANNEL) MAX_COUNTER_CHANNEL
+from CL_COUNTER_PAYMENT_CHANNEL cpc inner join CL_BUSINESS_PLACE bp
+on cpc.BP_CODE = bp.BP_CODE
+where bp.BP_CODE = ?</pre>
+      <p class="note">Bind: <code>? 1</code> = bpCode. โค้ดคืนค่า <code>max + 1</code> (ถ้าไม่มีแถว คืน null).</p>
+
+      <h3>A.3 CL2I010QueryCheckCounterChannel — SELECT (ตรวจช่องที่ซ้ำในหน่วยงาน)</h3>
+      <pre>select cpc.COUNTER_CHANNEL
+from CL_COUNTER_PAYMENT_CHANNEL cpc inner join CL_BUSINESS_PLACE bp
+on cpc.BP_CODE = bp.BP_CODE
+where bp.BP_CODE = ? and cpc.COUNTER_CHANNEL = ?</pre>
+      <p class="note">Bind: <code>? 1</code> = bpCode, <code>? 2</code> = counterChannel. คืน true เมื่อพบแถว (= ซ้ำ).</p>
+
+      <h3>A.4 CL2I010QueryCheckMacAddress — SELECT (ตรวจ Mac Address ซ้ำทั้งระบบ)</h3>
+      <pre>select cpc.MAC_ADDRESS
+from CL_COUNTER_PAYMENT_CHANNEL cpc inner join CL_BUSINESS_PLACE bp
+on cpc.BP_CODE = bp.BP_CODE
+where cpc.MAC_ADDRESS = ?</pre>
+      <p class="note">Bind: <code>? 1</code> = macAddress. คืน true เมื่อพบ. หมายเหตุ: เงื่อนไข <code>bp.BP_CODE = ?</code> ถูก comment ออกในต้นฉบับ (ดู Section 10 ข้อ 1).</p>
+
+      <h3>A.5 CL2I010QueryForGetBpName — SELECT (ค้นหน่วยงานสำหรับ popup เลือก/หาชื่อ)</h3>
+      <pre>SELECT BP_CODE, BP_NAME FROM CL_BUSINESS_PLACE
+WHERE BP_CODE like ?          -- ถ้า bpCode ไม่ว่าง
+ORDER BY BP_CODE</pre>
+      <p class="note">Bind: <code>? 1</code> = <code>'%' + bpCode + '%'</code> (เมื่อมีค่า). ถ้า bpCode ว่าง จะคืนหน่วยงานทั้งหมด.</p>
+
+      <h3>A.6 CL2I010DeleteTable (ตรวจก่อนลบ) — SELECT</h3>
+      <pre>select distinct BP_CODE, COUNTER_CHANNEL, MAC_ADDRESS
+from CL_COUNTER_PAYMENT_CHANNEL
+where BP_CODE = ? and COUNTER_CHANNEL = ? and MAC_ADDRESS = ?</pre>
+      <p class="note">Bind: <code>? 1</code> = bpCode[i], <code>? 2</code> = counterChannel[i], <code>? 3</code> = macAddress[i].
+      วนทุกแถวที่เลือก; พบอย่างน้อย 1 แถวจึงไปลบจริง (CLCtrlBean.java line 1858–1908).</p>
+
+      <h3>A.7 CL2I010DeleteTable (ลบจริง) — DELETE (ผ่าน EJB Entity)</h3>
+      <pre>-- ลบผ่าน EJB CMP:
+-- home.remove( ClCounterPaymentChannelPK(BP_CODE, COUNTER_CHANNEL) )
+-- เทียบเท่า:
+DELETE FROM CL_COUNTER_PAYMENT_CHANNEL
+WHERE BP_CODE = ? and COUNTER_CHANNEL = ?</pre>
+      <p class="note">ลบทีละแถวที่เลือก โดยใช้ PK 2 ส่วน (BP_CODE, COUNTER_CHANNEL).</p>
+
+      <h3>A.8 CL2I010save (Insert) — INSERT (ผ่าน EJB Entity, mode add/edit)</h3>
+      <pre>-- home.create(BP_CODE, COUNTER_CHANNEL, MAC_ADDRESS) แล้ว set USER_ID, LAST_DATE
+-- เทียบเท่า:
+INSERT INTO CL_COUNTER_PAYMENT_CHANNEL
+  (BP_CODE, COUNTER_CHANNEL, MAC_ADDRESS, USER_ID, LAST_DATE)
+VALUES (?, ?, ?, ?, ?)</pre>
+      <p class="note">Bind: bpCode, counterChannel, macAddress (รูปแบบ XX-XX-XX-XX-XX-XX), userId (จาก User session), lastDate (เวลาปัจจุบัน). CLCtrlBean.java line 1918.</p>
+
+      <h3>A.9 CL2I010save (Update) — UPDATE (ผ่าน EJB Entity, mode update)</h3>
+      <pre>-- findByPrimaryKey(BP_CODE, COUNTER_CHANNEL) แล้ว setMacAddress/setUserId/setLastDate
+-- เทียบเท่า:
+UPDATE CL_COUNTER_PAYMENT_CHANNEL
+SET MAC_ADDRESS = ?, USER_ID = ?, LAST_DATE = ?
+WHERE BP_CODE = ? and COUNTER_CHANNEL = ?</pre>
+      <p class="note">Bind: macAddress, userId, lastDate, bpCode, counterChannel. แก้เฉพาะ Mac Address (PK ไม่เปลี่ยน).</p>
+
+      <div class="doc-footer">
+        CL2I010 — กำหนดช่องรับชำระที่ counter · SA Document · Version 1.0 · 20/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

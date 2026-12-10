@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OD1I010 - บันทึกข้อมูลรายละเอียดลูกหนี้ซื้อคืนจากธนาคาร (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>บันทึกข้อมูลรายละเอียดลูกหนี้ซื้อคืนจากธนาคาร</h1>
+      <p class="refid">Ref ID: OD1I010 &nbsp;|&nbsp; Module: OD</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>OD1I010</td></tr>
+        <tr><td>ชื่อจอ</td><td>บันทึกข้อมูลรายละเอียดลูกหนี้ซื้อคืนจากธนาคาร</td></tr>
+        <tr><td>Module</td><td>OD</td></tr>
+        <tr><td>Program ID</td><td>OD1I010 / OD1I010_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>21/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>21/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/od/OD1I010Frm.jsp (จอค้นหา)</li>
+        <li>nhaWEB/WebContent/nha/od/OD1I010_1Frm.jsp (จอรายละเอียด)</li>
+        <li>nhaWEB/WebContent/nha/od/OD1I010.js, OD1I010_1.js (client logic)</li>
+        <li>nhaWEB/src/nha/od/action/OD1I010Action.java, OD1I010_1Action.java</li>
+        <li>nhaWEB/src/nha/od/action/PrepareOD1I010Action.java, PrepareOD1I010_1Action.java</li>
+        <li>nhaWEB/src/nha/od/action/bean/OD1I010Bean.java</li>
+        <li>nhaWEB/src/nha/od/action/query/utils/ODQueryUtils.java</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-od.xml</li>
+        <li>../nha-backend/db/existing_schema.sql (DB cross-check)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>OD1I010</code> ใช้สำหรับ <strong>บันทึกข้อมูลรายละเอียดลูกหนี้ซื้อคืนจากธนาคาร</strong> (Overdraft / ซื้อคืนสินเชื่อจากธนาคาร) โดยเป็นจอแบบ Master-Detail:</p>
+      <ul>
+        <li><strong>จอค้นหา (OD1I010)</strong> — ค้นหาสัญญา/ลูกค้าตามเงื่อนไข (สำนักงานเคหะชุมชน, โครงการ, บ้านเลขที่, รหัส/ชื่อลูกค้า, วันที่แจ้งซื้อคืน, ช่วงวันที่ซื้อคืน/ขายใหม่) และเลือกกรองตามสถานะการดำเนินการด้วย checkbox 4 ตัว แล้วแสดงผลในตาราง</li>
+        <li><strong>จอรายละเอียด (OD1I010_1)</strong> — เปิดเมื่อคลิกแถวในตาราง แสดง 3 ส่วน: (A) รายละเอียดสัญญาจากธนาคารของลูกค้า, (B) รายละเอียดการดำเนินการซื้อคืน, (C) กรณียกเลิกการขอซื้อคืน/ยกเลิกการซื้อคืน ผู้ใช้บันทึกการซื้อคืน หรือยกเลิกการขอซื้อคืนได้</li>
+      </ul>
+      <p>จอนี้รองรับ 3 บทบาทผ่านค่า <code>userStatus</code> ที่ส่งมากับ URL parameter: <code>b</code> = บล. บันทึกซื้อคืน, <code>be</code> = บล. แก้ไขซื้อคืน, <code>q</code> = สอบถาม (อ่านอย่างเดียว) ซึ่งจอจะเปลี่ยน label และความสามารถในการแก้ไขตามบทบาท (ดู BR-05/BR-06)</p>
+      <div class="info-box">
+        <strong>หมายเหตุสำคัญ:</strong> ใน Action ของจอค้นหา (<code>OD1I010Action.fwQuery</code>) มีคอมเมนต์ "ขณะนี้เป็น prototype" และ method <code>insert/update/delete</code> ของ <code>OD1I010Action</code> ถูก comment ออก แต่ <strong>การค้นหา (queryOD1I010Table)</strong> และ <strong>การบันทึกในจอรายละเอียด (OD1I010_1Action)</strong> ทำงานจริงเต็มรูปแบบ (insert/update OD_OVERDRAFT + เรียก BAPI SAP) จึงถือเป็นจอ Production
+      </div>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>Program ID: <code>OD1I010</code> (จอค้นหา) และ <code>OD1I010_1</code> (จอรายละเอียด) ระบบกำหนดบทบาทผ่าน session attribute <code>sessionUserStatus</code> (ตั้งจาก URL parameter <code>userStatus</code> ใน <code>PrepareOD1I010Action.initForm</code>)</p>
+      <table>
+        <tr><th>userStatus</th><th>บทบาท</th><th>พฤติกรรมจอ (verbatim label)</th><th>สิทธิ์</th></tr>
+        <tr><td><code>b</code></td><td>บล. (บันทึกข้อมูลซื้อคืน)</td><td>"บันทึกข้อมูลรายละเอียดลูกหนี้ซื้อคืนจากธนาคาร (บล.)" — default check "เฉพาะอยู่ระหว่างซื้อคืน", ซ่อน checkbox อื่นและตัวกรองวันที่/แหล่งเงิน</td><td>บันทึก (Part A + B)</td></tr>
+        <tr><td><code>be</code></td><td>บล. (แก้ไขซื้อคืน)</td><td>"บันทึกข้อมูลรายละเอียดลูกหนี้ซื้อคืนจากธนาคาร (บล. แก้ไขซื้อคืน)" — default check "เฉพาะซื้อคืน"</td><td>แก้ไข/ยกเลิกซื้อคืน</td></tr>
+        <tr><td><code>q</code> (อื่น ๆ)</td><td>สอบถาม</td><td>"สอบถามข้อมูลรายละเอียดลูกหนี้ซื้อคืนจากธนาคาร" — default check "เฉพาะยังไม่ได้ดำเนินการ/ยกเลิก…"</td><td>อ่านอย่างเดียว (caseStatus 10-12 ซ่อนปุ่ม)</td></tr>
+      </table>
+      <p class="note">ที่มา: <code>PrepareOD1I010Action.initForm</code>, <code>OD1I010.js (doLabelProgram / setDisplayFor_บล)</code>, <code>PrepareOD1I010_1Action.initForm (caseStatus)</code></p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และเข้าจอผ่านเมนูที่ส่ง <code>userStatus</code> (b / be / q) มากับ URL — ระบบเก็บลง session (<code>sessionUserStatus</code>)</li>
+        <li>ต้องมีข้อมูลสัญญาในตาราง <code>CT_CONTRACT</code> ที่เข้าเงื่อนไข: <code>CONTRACT_TYPE_CODE in ('10','20','30','40')</code> และ <code>SUBSTR(CONTRACT_NO,7,1) = '0'</code></li>
+        <li>การเปิดจอรายละเอียดต้อง <strong>คลิกแถว</strong> ในตารางผลค้นหา (ไม่มีปุ่มเพิ่มข้อมูลในจอนี้ — การ "เพิ่ม" เกิดเมื่อสัญญายังไม่มี record ใน <code>OD_OVERDRAFT</code>)</li>
+        <li>LOV ที่ต้องมีข้อมูลรองรับ: สำนักงานเคหะชุมชน (CL_BUSINESS_PLACE), โครงการ (CL_PROJECT), ธนาคาร/สาขา (CL_BANK), เงื่อนไขการรับซื้อคืน (OD_RETURN_COND), แหล่งเงิน (OD_SOURCE_INVESTMENT), เหตุผลยกเลิก (OD_CANCEL_REASON)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 จอค้นหา (OD1I010Frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>สำนักงานเคหะชุมชน</td><td>bpCode / bpName</td><td>CL_BUSINESS_PLACE.BP_CODE / BP_NAME</td><td>lov</td><td>10</td><td>—</td><td>OK</td><td>No</td><td>LOV (businessPlaceLov)</td><td>—</td><td>—</td><td>เปลี่ยน bpCode จะ clear projCode</td></tr>
+        <tr><td>โครงการ</td><td>projCode / projName (projID)</td><td>CL_PROJECT.PROJ_CODE / PROJ_NAME / PROJ_ID</td><td>lov</td><td>10</td><td>—</td><td>OK</td><td>No</td><td>LOV (projLov, filter BP_CODE)</td><td>—</td><td>—</td><td>query ใช้ projID</td></tr>
+        <tr><td>บ้านเลขที่ตามผัง :</td><td>houseNumber</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text</td><td>8</td><td>—</td><td>OK</td><td>No</td><td>manual (เลขเท่านั้น)</td><td>—</td><td>—</td><td>onKeyPressAllDigitNoDot</td></tr>
+        <tr><td>บ้านเลขที่จริง :</td><td>realHouseNumber</td><td>CT_CONTRACT.HOUSE_NO_ACT</td><td>text</td><td>8</td><td>—</td><td>OK</td><td>No</td><td>manual (เลขเท่านั้น)</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>รหัสลูกค้า :</td><td>custCode</td><td>CT_CONTRACT.CUST_CODE</td><td>text</td><td>10</td><td>VARCHAR2(20)</td><td>OK</td><td>No</td><td>manual (เลขเท่านั้น)</td><td>—</td><td>—</td><td>JS เดิม comment: ถ้าระบุต้องครบ 10 หลัก</td></tr>
+        <tr><td>ชื่อลูกค้า :</td><td>custName</td><td>CT_CONTRACT.CUST_FIRST_NAME1+LAST_NAME1</td><td>text+lov</td><td>50</td><td>—</td><td>OK</td><td>No</td><td>LOV (OdCtContractLov)</td><td>—</td><td>—</td><td>ค้นด้วย LIKE '%name%'</td></tr>
+        <tr><td>เฉพาะยังไม่ได้ดำเนินการ/ยกเลิกการขอซื้อคืน/ยกเลิกการซื้อคืน</td><td>overCaseOnly</td><td>(filter: OD_OVERDRAFT.OD_STATUS in 4,5 หรือ ยังไม่มี record)</td><td>checkbox</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>checkbox</td><td>check ถ้า userStatus=q</td><td>—</td><td>ซ่อนเมื่อ userStatus=b/be</td></tr>
+        <tr><td>เฉพาะอยู่ระหว่างซื้อคืน</td><td>waitBuyOnly</td><td>(filter: OD_STATUS = '1')</td><td>checkbox</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>checkbox</td><td>check + disable ถ้า userStatus=b</td><td>—</td><td>—</td></tr>
+        <tr><td>เฉพาะซื้อคืน</td><td>buyOnly</td><td>(filter: OD_STATUS = '2')</td><td>checkbox</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>checkbox</td><td>check + disable ถ้า userStatus=be</td><td>—</td><td>—</td></tr>
+        <tr><td>เฉพาะขายใหม่</td><td>sellOnly</td><td>(filter: OD_STATUS = '3')</td><td>checkbox</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>checkbox</td><td>—</td><td>—</td><td>ซ่อนเมื่อ userStatus=b/be</td></tr>
+        <tr><td>แหล่งเงินที่ใช้ในการซื้อคืน</td><td>investNo / sourceInvestment</td><td>OD_SOURCE_INVESTMENT.INVEST_NO / SOURCE_INVESTMENT</td><td>lov</td><td>10</td><td>NUMBER(5)</td><td>OK</td><td>No</td><td>LOV (sourceInvestmentInODLov)</td><td>—</td><td>—</td><td>ซ่อนเมื่อ userStatus=b/be</td></tr>
+        <tr><td>แจ้งซื้อคืนวันที่ :</td><td>tellDate</td><td>OD_OVERDRAFT.TELL_DATE</td><td>date</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td><td>No</td><td>date picker</td><td>—</td><td>พ.ศ. (จอ) -> yyyyMMdd ค.ศ. (DB, -543)</td><td>—</td></tr>
+        <tr><td>ซื้อคืนตั้งแต่วันที่ … ถึงวันที่ :</td><td>buyDateFrom / buyDateTo</td><td>OD_OVERDRAFT.RETURN_DATE (BETWEEN)</td><td>date</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td><td>No</td><td>date picker</td><td>—</td><td>พ.ศ. -> ค.ศ. yyyyMMdd</td><td>ต้องระบุครบคู่ (VR-01)</td></tr>
+        <tr><td>ขายใหม่ตั้งแต่วันที่ … ถึงวันที่ :</td><td>sellDateFrom / sellDateTo</td><td>OD_OVERDRAFT.SELL_DATE (BETWEEN)</td><td>date</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td><td>No</td><td>date picker</td><td>—</td><td>พ.ศ. -> ค.ศ. yyyyMMdd</td><td>ต้องระบุครบคู่ (VR-02)</td></tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุ: ฟิลด์ "สถานะลูกหนี้" (custStatusCode/Name) ถูก comment ออกใน JSP — ไม่แสดงในจอจริง</p>
+
+      <h3>4.2 จอรายละเอียด (OD1I010_1Frm.jsp) — ส่วนแสดงข้อมูลลูกค้า + Part A/B/C</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>สำนักงานเคหะชุมชน</td><td>bpCode / bpName</td><td>CL_BUSINESS_PLACE.BP_CODE / BP_NAME</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>—</td></tr>
+        <tr><td>โครงการ</td><td>projCode / projName</td><td>CL_PROJECT.PROJ_CODE / PROJ_NAME</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>—</td></tr>
+        <tr><td>แบบบ้าน/อาคาร</td><td>houseTypeCode / houseTypeName</td><td>CL_MODEL.MODEL_CODE / MODEL_NAME</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>—</td></tr>
+        <tr><td>ขื่อสัญญา</td><td>contractTypeName</td><td>CT_CONTRACT_TYPE.CONTRACT_TYPE</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>verbatim label มีพิมพ์ผิด "ขื่อ"</td></tr>
+        <tr><td>บ้านเลขที่ตามผัง</td><td>houseNumber</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>—</td></tr>
+        <tr><td>บ้านเลขที่จริง</td><td>realHouseNumber</td><td>CT_CONTRACT.HOUSE_NO_ACT</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>—</td></tr>
+        <tr><td>รหัสลูกค้า</td><td>custCode</td><td>CT_CONTRACT.CUST_CODE</td><td>text readonly</td><td>—</td><td>VARCHAR2(20)</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>—</td></tr>
+        <tr><td>เลขที่สัญญา:</td><td>contractId</td><td>CT_CONTRACT.CONTRACT_ID</td><td>text readonly</td><td>—</td><td>NUMBER</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>PK ของ OD_OVERDRAFT</td></tr>
+        <tr><td>สถานะสัญญา</td><td>contractStatusName (contractStatusCode)</td><td>CT_CONTRACT_STATUS.CT_STATUS_NAME / CT_CONTRACT.CT_STATUS_CODE</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>code A04 = สัญญาปิด (VR-13)</td></tr>
+        <tr><td>เลขที่บัตรประชาชน</td><td>idCard</td><td>CT_CONTRACT.PERSONAL_ID1</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>—</td></tr>
+        <tr><td>เลขที่บัญชีเงินกู้</td><td>loanNo</td><td>PO_CUST_POST.LOAN_NO</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>DELETE_FLAG is null</td></tr>
+        <tr><td>ชื่อ-นามสกุล</td><td>custFullName</td><td>CT_CONTRACT (TITLE+FIRST+LAST รวมกัน)</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>—</td><td>—</td></tr>
+        <tr><td>สถานะลูกหนี้</td><td>custStatusName (custStatusCode)</td><td>CUST_STATUS.CUST_STATUS_NAME / CT_CONTRACT.CUST_STATUS_CODE</td><td>text readonly</td><td>—</td><td>—</td><td>OK</td><td>No</td><td>จาก query</td><td>No</td><td>D08 = ลูกหนี้ซื้อคืนธนาคาร</td><td>—</td></tr>
+        <tr><td>สถานะการดำเนินการ</td><td>odStatusDesc</td><td>OD_OVERDRAFT.OD_STATUS</td><td>text readonly</td><td>—</td><td>VARCHAR2(1)</td><td>OK</td><td>No</td><td>derived</td><td>No</td><td>1=อยู่ระหว่างซื้อคืน,2=ซื้อคืนแล้ว,3=ขายใหม่แล้ว,4=ยกเลิกการขอซื้อคืน,5=ยกเลิกการซื้อคืน</td><td>BR-05</td></tr>
+        <tr><td>วันที่แจ้งซื้อคืน</td><td>tellDateUserFormat (tellDateDatabaseFormat)</td><td>OD_OVERDRAFT.TELL_DATE</td><td>text readonly</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td><td>No</td><td>derived</td><td>No</td><td>yyyyMMdd -> dd/MM/yyyy (พ.ศ.)</td><td>—</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 Part A: รายละเอียดสัญญาจากธนาคารของลูกค้า</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen</th><th>DB Size</th><th>Match?</th><th>Required (caseStatus&lt;4)</th><th>Source</th><th>Editable</th><th>หมายเหตุ</th></tr>
+        <tr><td>กู้เงินจากธนาคาร</td><td>bankCode / bankName</td><td>OD_OVERDRAFT.BANK_CODE / CL_BANK.BANK_NAME</td><td>lov</td><td>10</td><td>VARCHAR2(3)</td><td><span class="mismatch">mismatch</span></td><td><span class="required">Yes</span> (VR-03)</td><td>LOV (bankLov)</td><td>case 1,2</td><td>form maxlength 10 &gt; DB 3</td></tr>
+        <tr><td>สาขา</td><td>bankBrCode / bankBrName</td><td>OD_OVERDRAFT.BANK_BR_CODE / CL_BANK.BANK_BR_NAME</td><td>lov</td><td>10</td><td>VARCHAR2(4)</td><td><span class="mismatch">mismatch</span></td><td>No (JS check comment ออก)</td><td>LOV (bankBrLov, filter BANK_CODE)</td><td>case 1,2</td><td>form maxlength 10 &gt; DB 4</td></tr>
+        <tr><td>เงื่อนไขการรับซื้อคืน</td><td>returnNo / returnCondDesc</td><td>OD_OVERDRAFT.RETURN_NO / OD_RETURN_COND.RETURN_COND_DESC</td><td>lov</td><td>10</td><td>NUMBER(5)</td><td>OK</td><td><span class="required">Yes</span> (VR-06)</td><td>LOV (odReturnCondLov)</td><td>case 1,2</td><td>—</td></tr>
+        <tr><td>วันที่ปิดบัญชี</td><td>processAmtDate</td><td>OD_OVERDRAFT.AMT_DATE</td><td>date</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td><td><span class="required">Yes</span> (VR-07)</td><td>date picker</td><td>case 1,2</td><td>พ.ศ.->ค.ศ. yyyyMMdd</td></tr>
+        <tr><td>เงินต้นคงเหลือ</td><td>loanPrinciple</td><td>OD_OVERDRAFT.LOAN_PRINCIPLE</td><td>number</td><td>—</td><td>NUMBER(10,2)</td><td>OK</td><td><span class="required">Yes</span> (VR-04)</td><td>manual</td><td>case 1,2</td><td>addCommas; รวม PartA = loanPrinciple+loanInt</td></tr>
+        <tr><td>ดอกเบี้ยค้างชำระ</td><td>loanInt</td><td>OD_OVERDRAFT.LOAN_INT</td><td>number</td><td>—</td><td>NUMBER(10,2)</td><td>OK</td><td><span class="required">Yes</span> (VR-05)</td><td>manual</td><td>case 1,2</td><td>—</td></tr>
+        <tr><td>รวมเป็นเงิน</td><td>totalAmtPartA</td><td>(คำนวณ; ไม่เก็บ DB)</td><td>readonly</td><td>—</td><td>—</td><td>—</td><td>No</td><td>คำนวณ JS</td><td>No</td><td>calcTotalPartA (BR-07)</td></tr>
+      </table>
+      </div>
+
+      <h3>4.4 Part B: รายละเอียดการดำเนินการซื้อคืนลูกหนี้จากธนาคาร</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen</th><th>DB Size</th><th>Match?</th><th>Required (caseStatus&gt;=4)</th><th>Source</th><th>Editable</th><th>หมายเหตุ</th></tr>
+        <tr><td>แหล่งเงินที่ใช้ในการซื้อคืน</td><td>investNo / sourceInvestment</td><td>OD_OVERDRAFT.INVEST_NO / OD_SOURCE_INVESTMENT.SOURCE_INVESTMENT</td><td>lov</td><td>10</td><td>NUMBER(5)</td><td>OK</td><td><span class="required">Yes</span> (VR-08)</td><td>LOV (sourceInvestmentInODLov)</td><td>case 5,8,9</td><td>—</td></tr>
+        <tr><td>วันที่บันทึกซื้อคืน/ยกเลิกการขอซื้อคืน</td><td>approveDateUserFormat (approveDateDatabaseFormat)</td><td>OD_OVERDRAFT.APPROVE_DATE</td><td>text readonly</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td><td>No</td><td>derived</td><td>No</td><td>set วันปัจจุบันเมื่อบันทึก (BR-04)</td></tr>
+        <tr><td>ซื้อคืนเมื่อวันที่</td><td>returnDate</td><td>OD_OVERDRAFT.RETURN_DATE</td><td>date</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td><td><span class="required">Yes</span> (VR-09)</td><td>date picker</td><td>case 5,8,9</td><td>พ.ศ.->ค.ศ.</td></tr>
+        <tr><td>ณ วันที่ซื้อคืน เงินต้นคงเหลือ</td><td>returnPrinciple</td><td>OD_OVERDRAFT.RETURN_PRINCIPLE</td><td>number</td><td>—</td><td>NUMBER(10,2)</td><td>OK</td><td><span class="required">Yes</span> (VR-10)</td><td>manual</td><td>case 5,8,9</td><td>calcTotalPartB (BR-07)</td></tr>
+        <tr><td>ดอกเบี้ยค้างชำระ</td><td>returnInt</td><td>OD_OVERDRAFT.RETURN_INT</td><td>number</td><td>—</td><td>NUMBER(10,2)</td><td>OK</td><td><span class="required">Yes</span> (VR-11)</td><td>manual</td><td>case 5,8,9</td><td>—</td></tr>
+        <tr><td>รวมเป็นเงิน</td><td>totalAmtPartB</td><td>(คำนวณ; ไม่เก็บ DB)</td><td>readonly</td><td>—</td><td>—</td><td>—</td><td>No</td><td>คำนวณ JS</td><td>No</td><td>—</td></tr>
+        <tr><td>ขายใหม่เมื่อวันที่</td><td>sellDate</td><td>OD_OVERDRAFT.SELL_DATE</td><td>date readonly</td><td>—</td><td>VARCHAR2(8)</td><td>OK</td><td>No</td><td>derived</td><td>No (ปุ่มซ่อนใน doFirst)</td><td>—</td></tr>
+        <tr><td>จำนวนเงิน (ขายใหม่)</td><td>sellAmt</td><td>OD_OVERDRAFT.SELL_AMT</td><td>number readonly</td><td>—</td><td>NUMBER(10,2)</td><td>OK</td><td>No</td><td>derived</td><td>No</td><td>—</td></tr>
+      </table>
+      </div>
+
+      <h3>4.5 Part C: กรณียกเลิกการขอซื้อคืน/ยกเลิกการซื้อคืน</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Editable</th><th>หมายเหตุ</th></tr>
+        <tr><td>เหตุผล</td><td>cancelSelect (cancelNo)</td><td>OD_OVERDRAFT.CANCEL_NO / OD_CANCEL_REASON.CANCEL_NAME</td><td>select</td><td>—</td><td>NUMBER(3)</td><td>OK</td><td><span class="required">Yes</span> (VR-12)</td><td>dropdown (OD_CANCEL_REASON)</td><td>case 5,8,9</td><td>—</td></tr>
+        <tr><td>อื่น ๆ ระบุ</td><td>cancelDesc</td><td>OD_OVERDRAFT.CANCEL_DESC</td><td>text</td><td>—</td><td>VARCHAR2(300)</td><td>OK</td><td>No</td><td>manual</td><td>case 5,8,9</td><td>ไม่มี maxlength ใน JSP</td></tr>
+      </table>
+      </div>
+
+      <h3>4.6 คอลัมน์ตารางผลค้นหา (struts-config OD1I010Table)</h3>
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field</th><th>Display conversion</th></tr>
+        <tr><td>0</td><td>รหัสโครงการ</td><td>projCode</td><td>—</td></tr>
+        <tr><td>1</td><td>เลขที่สัญญา</td><td>contractId</td><td>—</td></tr>
+        <tr><td>2</td><td>บ้านเลขที่ตามผัง</td><td>houseNumber</td><td>—</td></tr>
+        <tr><td>3</td><td>รหัสลูกค้า</td><td>custCode</td><td>—</td></tr>
+        <tr><td>4</td><td>ชื่อลูกค้า</td><td>custFullName</td><td>—</td></tr>
+        <tr><td>5</td><td>สถานะลูกหนี้</td><td>custStatusName</td><td>—</td></tr>
+        <tr><td>6</td><td>สถานะการดำเนินการ</td><td>odStatusDesc</td><td>OD_STATUS -> คำอธิบาย (BR-05)</td></tr>
+        <tr><td>7</td><td>แหล่งเงิน</td><td>sourceInvestment</td><td>—</td></tr>
+        <tr><td>8</td><td>วันที่ซื้อคืน</td><td>returnDateThaiFormat</td><td>yyyyMMdd -> dd/MM/yyyy (พ.ศ.)</td></tr>
+        <tr><td>9</td><td>วันที่ขายใหม่</td><td>sellDateThaiFormat</td><td>yyyyMMdd -> dd/MM/yyyy (พ.ศ.)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>การกรองข้อมูลค้นหา (queryOD1I010Table).</strong> ดึงเฉพาะสัญญาที่ <code>CT_CONTRACT.CONTRACT_TYPE_CODE in ('10','20','30','40')</code> และ <code>SUBSTR(CONTRACT_NO,7,1)='0'</code> เงื่อนไข checkbox 4 ตัวควบคุม join และค่า <code>OD_OVERDRAFT.OD_STATUS</code> ที่แสดง: overCaseOnly -> สถานะ '4','5' (และผ่าน NOT IN เพื่อรวมสัญญาที่ยังไม่มี record), waitBuyOnly -> '1', buyOnly -> '2', sellOnly -> '3'. ถ้าเลือกอย่างน้อยหนึ่งใน sell/buy/waitBuy (และไม่ใช่ overCaseOnly) ระบบใช้ INNER JOIN กับ OD_OVERDRAFT มิฉะนั้น LEFT OUTER JOIN (ที่มา: <code>ODQueryUtils.queryOD1I010Table</code>)</li>
+        <li><span class="tag tag-br">BR-02</span> <strong>เปิดจอรายละเอียดได้เมื่อคลิกแถวเท่านั้น.</strong> <code>OD1I010Action.executeOD1I010Table</code> ตรวจ <code>table.isClickedRow()</code> แล้ว forward "edit" ไป <code>prepareOD1I010_1.do</code> (redirect)</li>
+        <li><span class="tag tag-br">BR-03</span> <strong>บันทึกซื้อคืนครั้งแรก (odStatus ว่าง -> '1').</strong> เมื่อ odStatus เดิมว่าง ระบบ set เป็น '1' (อยู่ระหว่างซื้อคืน) และตั้ง approveDate = วันปัจจุบัน (JS confirmBeforeSave). กรณี caseStatus &gt; 4 และ odStatus='1' ระบบ set odStatus='2' (ซื้อคืนแล้ว). เมื่อ odStatus='2' set odStatusDesc="ซื้อคืนแล้ว" (ที่มา: <code>OD1I010_1.js confirmBeforeSave</code>)</li>
+        <li><span class="tag tag-br">BR-04</span> <strong>ยกเลิกการขอซื้อคืน/ยกเลิกการซื้อคืน.</strong> ใน <code>confirmBeforeSaveCaseCancelBuyReturn</code>: ถ้า odStatus='2' (ซื้อคืนแล้ว) -> set odStatus='5' (ยกเลิกการซื้อคืน), desc="ยกเลิกการซื้อคืน"; มิฉะนั้น -> odStatus='4' (ยกเลิกการขอซื้อคืน), desc="ยกเลิกการขอซื้อคืน". เมื่อยกเลิก ระบบ clear Part B + ค่า overdraft (investNo, returnDate, sellDate ฯลฯ). ถ้าต่อมาบันทึกซ้ำหลังเคยยกเลิก (odStatus 4 หรือ 5) ระบบจะ reset กลับเป็น '1' พร้อม set tellDate = วันปัจจุบัน</li>
+        <li><span class="tag tag-br">BR-05</span> <strong>สถานะการดำเนินการเป็น Code Logic (ไม่มีคอลัมน์ status แยก).</strong> ระบบไม่มีตาราง/คอลัมน์ "สถานะ" แบบ enum แต่อ่านจาก <code>OD_OVERDRAFT.OD_STATUS</code> (VARCHAR2(1)) แล้วแปลงเป็นข้อความใน <code>OD1I010Bean.getOdStatusDesc()</code>:
+          <ul>
+            <li>null / ไม่มี record = "ยังไม่มีการซื้อคืน"</li>
+            <li>'1' = "อยู่ระหว่างซื้อคืน"</li>
+            <li>'2' = "ซื้อคืนแล้ว"</li>
+            <li>'3' = "ขายใหม่แล้ว"</li>
+            <li>'4' = "ยกเลิกการขอซื้อคืน"</li>
+            <li>'5' = "ยกเลิกการซื้อคืน"</li>
+          </ul>
+        </li>
+        <li><span class="tag tag-br">BR-06</span> <strong>UI Control: การคำนวณ caseStatus และการ show/hide/lock Part A/B/C.</strong> <code>PrepareOD1I010_1Action.initForm</code> คำนวณ <code>caseStatus</code> จาก odStatus + userStatus:
+          <ul>
+            <li>ฐาน: ถ้า odStatus ว่าง/'4'/'5' -> base "1" มิฉะนั้น base "3"</li>
+            <li>ถ้า userStatus='b' -> caseStatus="8"; ='be' -> odStatus='2'? "9" : base+6; ='q' -> base+9 (และถ้าได้ "10" บังคับเป็น "11")</li>
+          </ul>
+          จากนั้น JS <code>doCaseStatus()</code> ใช้ caseStatus ควบคุมการแสดง (showPartA/B/C, enable/disable, hidden ปุ่ม ok/cancelOk):
+          <ul>
+            <li>case "1","2" = แสดง Part A แก้ไขได้, ซ่อนปุ่มยกเลิก</li>
+            <li>case "3" = แสดง A+B+C แก้ไขไม่ได้, ซ่อนปุ่มทั้งหมด</li>
+            <li>case "5" = แสดง A (อ่าน) + B+C (แก้ไขได้)</li>
+            <li>case "8","9" = แสดง A (disablePartA8) + B+C (แก้ไขได้)</li>
+            <li>case "10","11","12" (สอบถาม) = แสดงทั้งหมด แก้ไขไม่ได้, ซ่อนปุ่ม</li>
+          </ul>
+          นอกจากนี้ JSP script ท้ายไฟล์: ถ้า odStatus='2' และ caseStatus!='9' -> ซ่อนปุ่ม cancelOk; ถ้า odStatus='4' -> ซ่อนปุ่ม ok (ที่มา: <code>OD1I010_1.js doCaseStatus</code>, <code>OD1I010_1Frm.jsp</code> script ท้าย)</li>
+        <li><span class="tag tag-br">BR-07</span> <strong>การคำนวณยอดรวม.</strong> Part A: totalAmtPartA = loanPrinciple + loanInt (round 2 ตำแหน่ง). Part B: totalAmtPartB = (returnPrinciple*100 + returnInt*100)/100 (round 2 ตำแหน่ง) (ที่มา: <code>calcTotalPartA / calcTotalPartB</code>)</li>
+        <li><span class="tag tag-br">BR-08</span> <strong>Deep-dive: SAP Goods Movement เมื่อบันทึก/ยกเลิกซื้อคืน (OD1I010_1Action.update).</strong> ตามค่า odStatus:
+          <ol>
+            <li><strong>บันทึกครั้งแรก</strong> (odStatus='2' และ tempOdStatus='1'): query BA code/Sloc (queryBacodeSloc) -> เรียก BAPI 991 (รับสินค้า, จำนวน = returnPrinciple+returnInt) แล้ว 322 (เปลี่ยนเป็นว่างไม่พร้อมขาย, จำนวน 0) -> update CL_STOCK_ITEM.STOCK_STATUS='3'</li>
+            <li><strong>แก้ไข</strong> (odStatus='2' และ tempOdStatus='2'): ยกเลิกของเดิมก่อน (queryMatDoc 321/992 -> callBapiGoodSmvtCancel) -> update STOCK='2' -> แล้วทำซื้อคืนใหม่ 991+322</li>
+            <li><strong>ยกเลิกการซื้อคืน</strong> (odStatus='5'): เช็ค postDate vs tellDate; cancel movement 321 และ 992; insert OD_OVERDRAFT_CANCEL; แล้ว: upDateCustStatusCode (คืนสถานะปกติ), upDateStockItem='2', deleteCTHouseReturn, deleteDMBankReturn, deleteDMBlackList</li>
+          </ol>
+          (ที่มา: <code>OD1I010_1Action.update / callBapiGoodSmvt / callBapiGoodSmvtCancel</code>)</li>
+        <li><span class="tag tag-br">BR-09</span> <strong>Process DM1I070 เมื่อบันทึกซื้อคืนสำเร็จ (userStatus='b').</strong> เมื่อ userDepart='b' และ odStatus='2' และ tempOdStatus='1' ระบบเรียก process DM1I070_1 (doWithDM1I070Save): บันทึก DM_BLACKLIST, loop contractId ของลูกค้า -> updateSourceOfInvestment + saveDmBankReturn + insert CT_HOUSE_RETURN, set custStatusCode='D08' ("ลูกหนี้ซื้อคืนธนาคาร") และ update SAP cust status (ที่มา: <code>OD1I010_1Action.doAdd/doUpdate/doWithDM1I070Save</code>)</li>
+        <li><span class="tag tag-br">BR-10</span> <strong>การยกเลิกจาก Part C ตรวจ contractStatus.</strong> ถ้าจะยกเลิกการซื้อคืน (odStatus='2') แต่ <code>contractStatusCode='A04'</code> (สัญญาถูกปิด) ระบบไม่อนุญาต (VR-13) (ที่มา: <code>confirmBeforeSaveCaseCancelBuyReturn</code>)</li>
+        <li><span class="tag tag-br">BR-11</span> <strong>Refresh = re-query.</strong> <code>OD1I010_1Action.fwRefresh</code> เรียก fwQuery ซ้ำ; <code>fwCancel</code> ของจอค้นหา reset form + ตาราง (ที่มา: <code>OD1I010Action.fwCancel / OD1I010_1Action.fwRefresh</code>)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field / เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th><th>ที่มา</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>ระบุวันที่ซื้อคืน (buyDateFrom/To) ต้องครบทั้งคู่ (XOR)</td><td><code>กรณีที่ต้องการระบุวันที่ซื้อคืน ต้องระบุวันที่ซื้อคืนให้ครบทั้ง 2 ช่อง</code></td><td>กดค้นหา (checkCondition)</td><td>OD1I010.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>ระบุวันที่ขายใหม่ (sellDateFrom/To) ต้องครบทั้งคู่ (XOR)</td><td><code>กรณีที่ต้องการระบุวันที่ขายใหม่ ต้องระบุวันที่ขายใหม่ให้ครบทั้ง 2 ช่อง</code></td><td>กดค้นหา (checkCondition)</td><td>OD1I010.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>bankCode ว่าง (caseStatus&lt;4)</td><td><code>กรุณาเลือกข้อมูลชื่อธนาคาร</code></td><td>กดบันทึกซื้อคืน (isCompleteData)</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>loanPrinciple ว่าง (caseStatus&lt;4)</td><td><code>กรุณาระบุจำนวนเงินต้นคงเหลือ</code></td><td>กดบันทึกซื้อคืน</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>loanInt ว่าง (caseStatus&lt;4)</td><td><code>กรุณาระบุจำนวนเงินดอกเบี้ยค้างขำระ</code></td><td>กดบันทึกซื้อคืน</td><td>OD1I010_1.js (สะกด "ขำระ" verbatim)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>returnNo ว่าง (caseStatus&lt;4)</td><td><code>กรุณาระบุเงื่อนไขการรับซื้อคืน</code></td><td>กดบันทึกซื้อคืน</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>processAmtDate (วันที่ปิดบัญชี) ว่าง (caseStatus&lt;4)</td><td><code>กรุณาระบุวันที่ปิดบัญชี</code></td><td>กดบันทึกซื้อคืน</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td><td>investNo (แหล่งเงิน) ว่าง (caseStatus&gt;=4)</td><td><code>กรุณาเลือกข้อมูลแหล่งเงินที่ใช้ในการซื้อคืน</code></td><td>กดบันทึกซื้อคืน</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td><td>returnDate (วันที่ซื้อคืน) ว่าง (caseStatus&gt;=4)</td><td><code>กรุณาระบุวันที่ซื้อคืน</code></td><td>กดบันทึกซื้อคืน</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-10</span></td><td>returnPrinciple ว่าง (caseStatus&gt;=4)</td><td><code>กรุณาระบุจำนวนเงินต้นคงเหลือ</code></td><td>กดบันทึกซื้อคืน</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-11</span></td><td>returnInt ว่าง (caseStatus&gt;=4)</td><td><code>กรุณาระบุจำนวนเงินดอกเบี้ยค้างขำระ</code></td><td>กดบันทึกซื้อคืน</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-12</span></td><td>cancelSelect (เหตุผล) ว่าง</td><td><code>กรุณาระบุเหตุผลการยกเลิกขอซื้อคืน</code></td><td>กดยกเลิกการขอซื้อคืน (confirmBeforeSaveCaseCancelBuyReturn)</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-13</span></td><td>ยกเลิกการซื้อคืน (odStatus='2') แต่ contractStatusCode='A04'</td><td><code>สัญญาถูกปิด ไม่สามารถยกเลิกการซื้อคืนได้</code></td><td>กดยกเลิกการขอซื้อคืน</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-14</span></td><td>เลือกสาขาก่อนเลือกธนาคาร (bankCode ว่าง)</td><td><code>กรุณาระบุชื่อธนาคารก่อน</code></td><td>กดเลือกสาขา (callStepOfBankBrLov)</td><td>OD1I010_1.js</td></tr>
+        <tr><td><span class="tag tag-vr">VR-15</span></td><td>ยืนยันก่อนบันทึก (confirm)</td><td><code>ThW003</code> (ข้อความ confirm มาตรฐานระบบ)</td><td>กดบันทึก / กดยกเลิก</td><td>OD1I010_1.js</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักของจอ OD1I010 มี 2 ช่วง:</p>
+      <ol>
+        <li><strong>ค้นหา:</strong> ผู้ใช้กรอกเงื่อนไข + เลือก checkbox สถานะ -> กดค้นหา -> JS ตรวจช่วงวันที่ครบคู่ (VR-01/VR-02) -> submitForm('query') -> <code>OD1I010Action.fwQuery</code> ประกอบ beanQuery แล้วเรียก <code>queryOD1I010Table</code> -> แสดงตาราง (ถ้าไม่พบ alert "ไม่พบข้อมูล")</li>
+        <li><strong>บันทึก/ยกเลิกซื้อคืน:</strong> คลิกแถว -> <code>executeOD1I010Table</code> forward ไป <code>prepareOD1I010_1</code> -> <code>PrepareOD1I010_1Action</code> query <code>queryOD1I010_1Form</code> + คำนวณ caseStatus -> JS doCaseStatus แสดง/ล็อก Part A/B/C -> ผู้ใช้กรอกข้อมูล -> กด "บันทึกซื้อคืน" (ผ่าน isCompleteData) หรือ "ยกเลิกการขอซื้อคืน" -> submitForm('ok') -> <code>OD1I010_1Action.fwOk</code> -> doAdd/doUpdate -> insert/update OD_OVERDRAFT + เรียก BAPI SAP + (ถ้า b) process DM1I070 -> alert "บันทึกข้อมูลเรียบร้อย" -> กลับหน้าค้นหา + reload</li>
+      </ol>
+      <p>ดูแผนภาพประกอบใน Section 8 (Flow / Validation / Sequence)</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="900" viewBox="0 0 560 900"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M280,70 L280,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,165 L280,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M390,245 L485,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,280 L280,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,375 L280,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,470 L280,515" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,565 L280,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,670 L280,710" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,770 L280,810" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M380,840 L430,840" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="395" y="232" width="34" height="16" fill="#ffffff"/>
+  <text x="412" y="240" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ครบ</text>
+  <rect x="288" y="290" width="30" height="16" fill="#ffffff"/>
+  <text x="303" y="298" text-anchor="middle" dominant-baseline="central" font-size="11">ผ่าน</text>
+  <rect x="180" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="280" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดจอ OD1I010</text>
+  <rect x="180" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="132" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกเงื่อนไขค้นหา</text>
+  <text x="280" y="148" text-anchor="middle" dominant-baseline="central" font-size="12">+ เลือก checkbox สถานะ</text>
+  <polygon points="280,210 390,245 280,280 170,245" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="238" text-anchor="middle" dominant-baseline="central" font-size="11">ช่วงวันที่ครบคู่?</text>
+  <text x="280" y="253" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-01/VR-02)</text>
+  <rect x="430" y="220" width="110" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="485" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">แสดง alert error</text>
+  <polygon points="180,325 380,325 360,375 160,375" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="270" y="350" text-anchor="middle" dominant-baseline="central" font-size="12">Query DB (queryOD1I010Table)</text>
+  <rect x="180" y="420" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="445" text-anchor="middle" dominant-baseline="central" font-size="13">แสดงตารางผลลัพธ์</text>
+  <rect x="180" y="515" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="532" text-anchor="middle" dominant-baseline="central" font-size="12">คลิกแถว -&gt; เปิดจอรายละเอียด</text>
+  <text x="280" y="548" text-anchor="middle" dominant-baseline="central" font-size="12">OD1I010_1</text>
+  <polygon points="200,610 380,610 360,670 180,670" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="280" y="632" text-anchor="middle" dominant-baseline="central" font-size="11">คำนวณ caseStatus จาก</text>
+  <text x="280" y="648" text-anchor="middle" dominant-baseline="central" font-size="11">odStatus + userStatus (BR-06)</text>
+  <rect x="180" y="710" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="732" text-anchor="middle" dominant-baseline="central" font-size="12">บันทึกซื้อคืน / ยกเลิก</text>
+  <text x="280" y="748" text-anchor="middle" dominant-baseline="central" font-size="12">การขอซื้อคืน (BR-03/BR-04)</text>
+  <polygon points="200,810 380,810 360,870 180,870" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="280" y="832" text-anchor="middle" dominant-baseline="central" font-size="11">เรียก BAPI Goods Movement (SAP)</text>
+  <text x="280" y="848" text-anchor="middle" dominant-baseline="central" font-size="11">+ update OD_OVERDRAFT (BR-08)</text>
+  <rect x="430" y="815" width="110" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="485" y="833" text-anchor="middle" dominant-baseline="central" font-size="11">จบ: กลับหน้าค้นหา</text>
+  <text x="485" y="848" text-anchor="middle" dominant-baseline="central" font-size="11">+ reload</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="640" height="780" viewBox="0 0 640 780"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M310,70 L310,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M250,165 L170,165 L170,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M370,165 L470,165 L470,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M170,320 L170,405 L210,405" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M470,320 L470,405 L410,405" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M310,540 L310,580" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M310,650 L310,670" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M420,615 L470,615" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M200,705 L180,705" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="252" y="155" width="20" height="16" fill="#ffffff"/>
+  <text x="262" y="163" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+  <rect x="372" y="155" width="20" height="16" fill="#ffffff"/>
+  <text x="382" y="163" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่</text>
+  <rect x="425" y="607" width="40" height="16" fill="#ffffff"/>
+  <text x="445" y="615" text-anchor="middle" dominant-baseline="central" font-size="11">ว่าง</text>
+  <rect x="180" y="697" width="22" height="16" fill="#ffffff"/>
+  <text x="191" y="705" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่</text>
+  <rect x="200" y="20" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="310" y="38" text-anchor="middle" dominant-baseline="central" font-size="12">กดบันทึกซื้อคืน</text>
+  <text x="310" y="54" text-anchor="middle" dominant-baseline="central" font-size="12">(confirmBeforeSave)</text>
+  <polygon points="310,110 420,145 310,180 200,145" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="310" y="145" text-anchor="middle" dominant-baseline="central" font-size="12">caseStatus &lt; 4 (Part A)?</text>
+  <polygon points="170,230 280,275 170,320 60,275" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="170" y="262" text-anchor="middle" dominant-baseline="central" font-size="10">VR-03..VR-07: bankCode,</text>
+  <text x="170" y="276" text-anchor="middle" dominant-baseline="central" font-size="10">loanPrinciple, loanInt,</text>
+  <text x="170" y="290" text-anchor="middle" dominant-baseline="central" font-size="10">returnNo, processAmtDate?</text>
+  <polygon points="470,230 580,275 470,320 360,275" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="470" y="262" text-anchor="middle" dominant-baseline="central" font-size="10">VR-08..VR-11: investNo,</text>
+  <text x="470" y="276" text-anchor="middle" dominant-baseline="central" font-size="10">returnDate, returnPrinciple,</text>
+  <text x="470" y="290" text-anchor="middle" dominant-baseline="central" font-size="10">returnInt?</text>
+  <rect x="210" y="380" width="200" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="310" y="398" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ครบ -&gt; รวมข้อความ</text>
+  <text x="310" y="414" text-anchor="middle" dominant-baseline="central" font-size="11">+ alert(messageError)</text>
+  <polygon points="310,470 420,505 310,540 200,505" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="310" y="505" text-anchor="middle" dominant-baseline="central" font-size="11">กดยกเลิกการขอซื้อคืน?</text>
+  <polygon points="310,580 420,615 310,650 200,615" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="310" y="608" text-anchor="middle" dominant-baseline="central" font-size="11">VR-12: cancelSelect</text>
+  <text x="310" y="622" text-anchor="middle" dominant-baseline="central" font-size="11">(เหตุผล) ระบุ?</text>
+  <polygon points="310,670 420,705 310,740 200,705" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="310" y="698" text-anchor="middle" dominant-baseline="central" font-size="10">VR-13: contractStatus</text>
+  <text x="310" y="712" text-anchor="middle" dominant-baseline="central" font-size="10">= A04 (สัญญาปิด)?</text>
+  <rect x="470" y="590" width="150" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="545" y="615" text-anchor="middle" dominant-baseline="central" font-size="11">alert ข้อความเฉพาะ</text>
+  <rect x="30" y="680" width="150" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="105" y="698" text-anchor="middle" dominant-baseline="central" font-size="11">submitForm(ok) -&gt;</text>
+  <text x="105" y="714" text-anchor="middle" dominant-baseline="central" font-size="11">doUpdate (server)</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User ↔ System ↔ DB ↔ SAP)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1020" height="640" viewBox="0 0 1020 640"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+    <marker id="arrowSopen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6" fill="none" stroke="#444"/>
+    </marker>
+  </defs>
+  <line x1="105" y1="60" x2="105" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="295" y1="60" x2="295" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="495" y1="60" x2="495" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="705" y1="60" x2="705" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="915" y1="60" x2="915" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <rect x="40" y="20" width="130" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="105" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">ผู้ใช้ (User)</text>
+  <rect x="230" y="20" width="130" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="295" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">หน้าจอ (JSP/JS)</text>
+  <rect x="430" y="20" width="130" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="495" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">Action (Struts)</text>
+  <rect x="640" y="20" width="130" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="705" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">DB (Oracle)</text>
+  <rect x="850" y="20" width="130" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="915" y="40" text-anchor="middle" dominant-baseline="central" font-size="13">SAP (BAPI)</text>
+  <path d="M105,95 L295,95" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="200" y="88" text-anchor="middle" font-size="12">1. ค้นหา (checkCondition + ตรวจช่วงวันที่)</text>
+  <path d="M295,130 L495,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="395" y="123" text-anchor="middle" font-size="12">2. submitForm('query')</text>
+  <path d="M495,165 L705,165" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="600" y="158" text-anchor="middle" font-size="12">3. queryOD1I010Table (SELECT)</text>
+  <path d="M705,200 L495,200" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSopen)"/>
+  <text x="600" y="193" text-anchor="middle" font-size="12">4. List&lt;OD1I010Bean&gt;</text>
+  <path d="M495,235 L295,235" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSopen)"/>
+  <text x="395" y="228" text-anchor="middle" font-size="12">5. แสดงตาราง</text>
+  <path d="M105,275 L295,275" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="200" y="268" text-anchor="middle" font-size="12">6. คลิกแถว</text>
+  <path d="M295,310 L495,310" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="395" y="303" text-anchor="middle" font-size="12">7. prepareOD1I010_1</text>
+  <path d="M495,345 L705,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="600" y="338" text-anchor="middle" font-size="12">8. queryOD1I010_1Form + คำนวณ caseStatus</text>
+  <path d="M705,380 L295,380" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSopen)"/>
+  <text x="430" y="373" text-anchor="middle" font-size="12">9. แสดงจอรายละเอียด (Part A/B/C ตาม caseStatus)</text>
+  <path d="M105,420 L295,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="200" y="413" text-anchor="middle" font-size="12">10. กดบันทึกซื้อคืน (ผ่าน VR)</text>
+  <path d="M295,455 L495,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="395" y="448" text-anchor="middle" font-size="12">11. submitForm('ok')</text>
+  <path d="M495,490 L915,490" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="700" y="483" text-anchor="middle" font-size="12">12. callBapiGoodSmvt (991/322/321/992)</text>
+  <path d="M915,525 L495,525" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSopen)"/>
+  <text x="700" y="518" text-anchor="middle" font-size="12">13. matDoc/matYear</text>
+  <path d="M495,560 L705,560" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="600" y="553" text-anchor="middle" font-size="12">14. update OD_OVERDRAFT + helper SQL</text>
+  <path d="M495,600 L295,600" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSopen)"/>
+  <text x="395" y="593" text-anchor="middle" font-size="12">15. "บันทึกข้อมูลเรียบร้อย" + reload</text>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาด้วยเงื่อนไขถูกต้อง</td><td>มีข้อมูลสัญญาที่เข้าเงื่อนไข BR-01</td><td>เลือกโครงการ + ติ๊ก checkbox สถานะ -> กดค้นหา</td><td>แสดงตารางผลลัพธ์ 10 คอลัมน์ตาม 4.6; สถานะการดำเนินการแปลตาม BR-05</td><td>Positive</td><td>BR-01, BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>ค้นหาไม่พบข้อมูล</td><td>เงื่อนไขที่ไม่มีข้อมูล</td><td>กรอกรหัสลูกค้าที่ไม่มี -> ค้นหา</td><td>alert "ไม่พบข้อมูล" และตารางว่าง</td><td>Negative</td><td>BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>ระบุวันที่ซื้อคืนไม่ครบคู่</td><td>—</td><td>กรอก buyDateFrom แต่ไม่กรอก buyDateTo -> ค้นหา</td><td>alert "<code>กรณีที่ต้องการระบุวันที่ซื้อคืน ต้องระบุวันที่ซื้อคืนให้ครบทั้ง 2 ช่อง</code>"</td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>ระบุวันที่ขายใหม่ไม่ครบคู่</td><td>—</td><td>กรอก sellDateTo แต่ไม่กรอก sellDateFrom -> ค้นหา</td><td>alert "<code>กรณีที่ต้องการระบุวันที่ขายใหม่ ต้องระบุวันที่ขายใหม่ให้ครบทั้ง 2 ช่อง</code>"</td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>เปิดจอรายละเอียดโดยคลิกแถว</td><td>มีผลค้นหา</td><td>คลิกแถวในตาราง</td><td>เปิดจอ OD1I010_1 แสดงข้อมูลลูกค้า + Part A/B/C ตาม caseStatus (BR-06)</td><td>Positive</td><td>BR-02, BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>บันทึกซื้อคืน Part A ไม่ครบ (ไม่เลือกธนาคาร)</td><td>caseStatus &lt; 4</td><td>เว้น bankCode -> กดบันทึกซื้อคืน</td><td>alert มีบรรทัด "<code>กรุณาเลือกข้อมูลชื่อธนาคาร</code>"</td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>บันทึกซื้อคืน Part A ไม่ระบุเงินต้น/ดอกเบี้ย/เงื่อนไข/วันปิดบัญชี</td><td>caseStatus &lt; 4</td><td>เว้น loanPrinciple, loanInt, returnNo, processAmtDate -> บันทึก</td><td>alert มีข้อความ VR-04..VR-07 ตามฟิลด์ที่ว่าง</td><td>Negative</td><td>VR-04, VR-05, VR-06, VR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>บันทึกซื้อคืน Part A ครบถ้วน (บันทึกครั้งแรก)</td><td>caseStatus 1/2, odStatus ว่าง, userStatus=b</td><td>กรอก Part A ครบ -> บันทึกซื้อคืน -> confirm</td><td>odStatus set '1' แล้วเปลี่ยน flow เป็นซื้อคืน; เรียก BAPI 991+322; alert "บันทึกข้อมูลเรียบร้อย"; process DM1I070 ทำงาน</td><td>Positive</td><td>BR-03, BR-07, BR-08, BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>บันทึก Part B ไม่ระบุแหล่งเงิน/วันที่ซื้อคืน/เงินต้น/ดอกเบี้ย</td><td>caseStatus &gt;= 4</td><td>เว้น investNo, returnDate, returnPrinciple, returnInt -> บันทึก</td><td>alert มีข้อความ VR-08..VR-11 ตามฟิลด์ที่ว่าง</td><td>Negative</td><td>VR-08, VR-09, VR-10, VR-11</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>ยกเลิกการขอซื้อคืนโดยไม่เลือกเหตุผล</td><td>แสดง Part C</td><td>กดยกเลิกการขอซื้อคืนโดยไม่เลือก cancelSelect</td><td>alert "<code>กรุณาระบุเหตุผลการยกเลิกขอซื้อคืน</code>"</td><td>Negative</td><td>VR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>ยกเลิกการซื้อคืนเมื่อสัญญาปิด (A04)</td><td>odStatus='2', contractStatusCode='A04'</td><td>เลือกเหตุผล -> กดยกเลิกการขอซื้อคืน</td><td>alert "<code>สัญญาถูกปิด ไม่สามารถยกเลิกการซื้อคืนได้</code>" และไม่บันทึก</td><td>Negative</td><td>VR-13, BR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td><td>ยกเลิกการซื้อคืนสำเร็จ (odStatus 2 -> 5)</td><td>odStatus='2', สัญญาไม่ปิด, userStatus=be</td><td>เลือกเหตุผล -> ยกเลิกการขอซื้อคืน -> confirm</td><td>odStatus set '5'; cancel BAPI 321/992; insert OD_OVERDRAFT_CANCEL; upDateCustStatusCode, stock='2', delete CT_HOUSE_RETURN/DM_BANK_RETURN/DM_BLACKLIST; alert "บันทึกข้อมูลเรียบร้อย"</td><td>Positive</td><td>BR-04, BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td><td>เลือกสาขาก่อนเลือกธนาคาร</td><td>เปิด Part A แก้ไขได้</td><td>กดปุ่มเลือกสาขาโดย bankCode ว่าง</td><td>alert "<code>กรุณาระบุชื่อธนาคารก่อน</code>"</td><td>Negative</td><td>VR-14</td></tr>
+        <tr><td><span class="tag tag-tc">TC-14</span></td><td>บทบาทสอบถาม (q) อ่านอย่างเดียว</td><td>userStatus=q</td><td>เปิดจอรายละเอียด</td><td>caseStatus 10-12; Part A/B/C แสดงแต่แก้ไขไม่ได้; ซ่อนปุ่ม ok/cancelOk; label "สอบถาม…"</td><td>Positive</td><td>BR-06</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>DB mismatch (bankCode):</strong> form maxlength = 10 แต่ <code>OD_OVERDRAFT.BANK_CODE = VARCHAR2(3)</code> และ <code>CL_BANK.BANK_CODE</code> — ในระบบใหม่ควรจำกัด maxlength = 3 (โปรดยืนยันขนาดที่ถูกต้อง)</li>
+          <li><strong>DB mismatch (bankBrCode/สาขา):</strong> form maxlength = 10 แต่ <code>OD_OVERDRAFT.BANK_BR_CODE = VARCHAR2(4)</code> — ควรจำกัด maxlength = 4 (โปรดยืนยัน)</li>
+          <li><strong>SAP integration:</strong> การบันทึก/ยกเลิกซื้อคืนเรียก BAPI Goods Movement (movement type 991/322/321/992) ผ่าน <code>CallBapiGoodSmvt</code> ซึ่งเป็นกระบวนการนอกจอ (external) — ระบบใหม่ต้องเตรียม connector SAP เดียวกัน โปรดยืนยันว่ายังต้องเชื่อม SAP จริง หรือเปลี่ยนเป็น mock/ปิดในเฟสแรก</li>
+          <li><strong>Process DM1I070 (BR-09):</strong> เมื่อ userStatus='b' บันทึกซื้อคืนสำเร็จ ระบบเรียก process ของจอ DM1I070 (บันทึก DM_BLACKLIST, DM_BANK_RETURN, CT_HOUSE_RETURN, update cust_status='D08' + update SAP) — เป็น cross-screen process ที่ต้อง migrate ร่วมกัน โปรดยืนยันขอบเขต</li>
+          <li><strong>insert/update OD_OVERDRAFT ผ่าน EJB (ODCtrlLocal):</strong> SQL จริงของ <code>insertOdOverdraft / updateOdOverdraft / insertOdOverdraftCancel / findByPrimaryOdOverdraft</code> อยู่ใน EJB session/DTO (container-managed) ไม่อยู่ใน QueryUtils — Appendix จึงครอบคลุมเฉพาะ SQL ที่ถอดได้จาก ODQueryUtils โปรดยืนยัน column mapping ตอน implement mapper จากโครงสร้าง OD_OVERDRAFT (Section 4.3-4.5)</li>
+          <li><strong>ไม่มีปุ่มลบ:</strong> จอนี้ไม่มี action ลบในทางปฏิบัติ (<code>OD1I010_1Action.delete</code> เป็น empty body) — การ "ลบ"/คืนสถานะทำผ่านการยกเลิกการซื้อคืน (odStatus 5) โปรดยืนยันว่าไม่ต้องมีปุ่มลบในระบบใหม่</li>
+          <li><strong>ตาราง CT_HOUSE_RETURN, DM_BANK_RETURN, DM_BLACKLIST, CL_STOCK_ITEM, PO_CUST_POST, CT_PAY_FR:</strong> ถูกอ้างใน flow บันทึก/ยกเลิก ทุกตารางพบใน existing_schema.sql โปรดยืนยันว่าระบบใหม่จัดการตารางเหล่านี้ครบ</li>
+          <li><strong>caseStatus logic ซับซ้อน (1-12):</strong> การ show/hide/lock Part A/B/C อิง caseStatus ที่คำนวณจาก odStatus×userStatus (BR-06) — โปรดให้ user ยืนยัน matrix การแสดงผลแต่ละ case ก่อน implement UI</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>OD1I010Frm.jsp, OD1I010_1Frm.jsp, OD1I010.js (doLabelProgram)</td><td>title + บทบาท</td></tr>
+        <tr><td>2 Actors</td><td>PrepareOD1I010Action.initForm, OD1I010_1.js, PrepareOD1I010_1Action.initForm</td><td>userStatus / caseStatus</td></tr>
+        <tr><td>3 Pre-conditions</td><td>OD1I010Action.executeOD1I010Table, ODQueryUtils.queryOD1I010Table (WHERE)</td><td>—</td></tr>
+        <tr><td>4 Fields</td><td>OD1I010Frm.jsp, OD1I010_1Frm.jsp, struts-config-od.xml (column[]), existing_schema.sql</td><td>cross-check</td></tr>
+        <tr><td>5 Business Rules</td><td>OD1I010_1Action.java (update/doAdd/doUpdate/doWithDM1I070Save), OD1I010_1.js, OD1I010Bean.getOdStatusDesc, PrepareOD1I010_1Action.initForm</td><td>BR-01..BR-11</td></tr>
+        <tr><td>6 Validation</td><td>OD1I010.js (checkCondition), OD1I010_1.js (isCompleteData, confirmBeforeSaveCaseCancelBuyReturn, callStepOfBankBrLov)</td><td>VR-01..VR-15</td></tr>
+        <tr><td>7 Process Flow</td><td>struts-config-od.xml (forward edit/back/ok), Action methods</td><td>—</td></tr>
+        <tr><td>8 Diagrams</td><td>synthesized จาก 5+6+7</td><td>—</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Section 5+6</td><td>—</td></tr>
+        <tr><td>Appendix A</td><td>ODQueryUtils.java</td><td>SQL_VERBATIM</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดถอดมา verbatim จาก <code>nhaWEB/src/nha/od/action/query/utils/ODQueryUtils.java</code> (จัดรูปแบบเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/JOIN/WHERE/เครื่องหมาย ?). SQL ของ insert/update OD_OVERDRAFT อยู่ใน EJB session bean (ODCtrlLocal) ไม่อยู่ใน QueryUtils จึงไม่ปรากฏที่นี่ (ดู Remarks ข้อ 5)</p>
+
+      <h3>A.1 queryOD1I010Table — SELECT (ค้นหาตารางลูกหนี้ซื้อคืน)</h3>
+      <pre>SELECT queryDM1I070.*, CCT.CONTRACT_TYPE, CM.MODEL_CODE, CM.MODEL_NAME, CCS.CT_STATUS_NAME,
+       OOD.APPROVE_DATE, OOD.CANCEL_NO, OOD.CANCEL_NAME, OOD.CANCEL_DESC, OOD.OD_STATUS,
+       OOD.INVEST_NO, OOD.SOURCE_INVESTMENT, OOD.RETURN_DATE, OOD.SELL_DATE, OOD.TELL_DATE,
+       OOD.LAST_DATE OOD_LAST_DATE, PO.LOAN_NO
+FROM (
+  SELECT CTC.HOUSE_NO_ACT, CTC.CONTRACT_TYPE_CODE, CTC.MODEL_ID, CTC.CT_STATUS_CODE, CTC.CUST_CODE,
+         CTC.CONTRACT_ID, CTC.CONTRACT_NO, CTC.HOUSE_NO_STD, CTC.PERSONAL_ID1, CTC.BP_CODE,
+         CTC.MATERIAL_NUMBER, CTC.PROJ_ID,
+         CTC.CUST_FIRST_NAME1, CTC.CUST_LAST_NAME1,
+         CLT.TITLE_NAME||CTC.CUST_FIRST_NAME1||' '||CTC.CUST_LAST_NAME1||decode(CTC.CUST_FIRST_NAME1,'','',', '||CLT2.TITLE_NAME||CTC.CUST_FIRST_NAME2||' '||CTC.CUST_LAST_NAME2) CUST_NAME,
+         CTC.PAY_FR_FLAG,
+         CTC.CUST_STATUS_CODE, CSC.CUST_STATUS_NAME, DBR.SOURCE_OF_INVESTMENT, DBR.RECORD_DATE,
+         (SELECT CLP.BP_NAME   FROM CL_BUSINESS_PLACE CLP WHERE CTC.BP_CODE = CLP.BP_CODE) BP_NAME,
+         (SELECT CLP.PROJ_CODE FROM CL_PROJECT CLP        WHERE CTC.PROJ_ID = CLP.PROJ_ID)  PROJ_CODE,
+         (SELECT CLP.PROJ_NAME FROM CL_PROJECT CLP        WHERE CTC.PROJ_ID = CLP.PROJ_ID)  PROJ_NAME,
+         (SELECT CSM.SUB_MODEL_NAME FROM CL_SUB_MODEL CSM WHERE CTC.PROJ_ID = CSM.PROJ_ID AND CTC.SUB_MODEL_ID = CSM.SUB_MODEL_ID) SUB_MODEL_NAME
+  FROM CT_CONTRACT CTC,
+       CL_TITLE CLT, CL_TITLE CLT2,
+       CUST_STATUS CSC,
+       DM_BANK_RETURN DBR
+  WHERE CTC.TITLE_ID1 = CLT.TITLE_CODE (+) and CTC.TITLE_ID2 = CLT2.TITLE_CODE (+)
+    AND CTC.CUST_STATUS_CODE = CSC.CUST_STATUS_CODE (+)
+    AND (CTC.BP_CODE = ? )                                    -- ถ้า bpCode ไม่ว่าง
+    AND (CTC.CUST_CODE = ? )                                  -- ถ้า custCode ไม่ว่าง
+    AND (CLT.TITLE_NAME || CTC.CUST_FIRST_NAME1 || ' ' || CTC.CUST_LAST_NAME1 like ? )  -- ถ้า custName ไม่ว่าง ('%name%')
+    AND (CTC.PROJ_ID = ? )                                    -- ถ้า projId ไม่ว่าง
+    AND CTC.CONTRACT_ID NOT IN (SELECT CONTRACT_ID FROM OD_OVERDRAFT WHERE (OD_STATUS IN (&lt;doNotShowStatus&gt;)))  -- ถ้า overCaseOnly และ chk
+    AND (CTC.HOUSE_NO_STD = ? )                               -- ถ้า houseNumber ไม่ว่าง
+    AND (CTC.HOUSE_NO_ACT = ? )                               -- ถ้า realHouseNumber ไม่ว่าง
+    AND (CTC.CUST_STATUS_CODE = ? )                           -- ถ้า custStatusCode ไม่ว่าง
+    AND (CTC.PERSONAL_ID1 = ? )                               -- ถ้า idCard ไม่ว่าง
+    AND (CTC.CONTRACT_TYPE_CODE in ('10','20','30','40')) AND SUBSTR(CTC.CONTRACT_NO,7,1) = '0'
+    AND CTC.CONTRACT_ID = DBR.CONTRACT_ID(+)
+    and (ctc.pay_fr_flag in (select pay_fr_flag from ct_pay_fr where guarantee_flag = 'Y')
+         or ctc.cust_status_code in (&lt;showCustStatus&gt;))   -- ถ้า overCaseOnly หรือ waitBuyOnly
+) queryDM1I070
+left outer join po_cust_post po on po.CONTRACT_ID = queryDM1I070.CONTRACT_ID and po.DELETE_FLAG is null
+LEFT OUTER JOIN CL_PROJECT CP        ON (queryDM1I070.PROJ_ID = CP.PROJ_ID)
+LEFT JOIN CT_CONTRACT_TYPE CCT       ON (CCT.CONTRACT_TYPE_CODE = queryDM1I070.CONTRACT_TYPE_CODE)
+LEFT JOIN CT_CONTRACT_STATUS CCS     ON (queryDM1I070.CT_STATUS_CODE = CCS.CT_STATUS_CODE)
+LEFT JOIN CL_MODEL CM                ON (querydm1i070.PROJ_ID = CM.PROJ_ID) AND (querydm1i070.MODEL_ID = CM.MODEL_ID)
+&lt;inner join | left outer join&gt;      -- inner ถ้าเลือก sell/buy/waitBuy (และไม่ใช่ overCaseOnly) หรือมี tellDate/investNo/ช่วงวันที่
+  (SELECT OO.*, OCR.CANCEL_NAME, OSI.SOURCE_INVESTMENT
+   FROM OD_OVERDRAFT OO
+   LEFT JOIN OD_SOURCE_INVESTMENT OSI ON (OO.INVEST_NO = OSI.INVEST_NO)
+   LEFT JOIN OD_CANCEL_REASON OCR     ON (OCR.CANCEL_NO = OO.CANCEL_NO)
+   WHERE (OO.INVEST_NO = ? )                                  -- ถ้า investNo ไม่ null
+     AND (OO.TELL_DATE = ?)                                   -- ถ้า tellDate ไม่ว่าง
+     AND (OO.RETURN_DATE BETWEEN ? AND ?)                     -- ถ้า returnDate + returnDateTo ไม่ว่าง
+     AND (OO.SELL_DATE BETWEEN ? AND ?)                       -- ถ้า sellDate + sellDateTo ไม่ว่าง
+     AND (OO.CUST_CODE = ? )                                  -- ถ้า custCode ไม่ว่าง
+     AND (OO.OD_STATUS IN (&lt;'temp',...&gt;))                  -- ตาม checkbox over/wait/buy/sell
+  ) OOD
+ON (queryDM1I070.CONTRACT_ID = OOD.CONTRACT_ID)
+ORDER BY return_date, queryDM1I070.PROJ_CODE, querydm1i070.house_no_std, querydm1i070.house_no_act</pre>
+      <p class="note">Bind params (ตามลำดับเงื่อนไขที่ active): ? bpCode, ? custCode, ? '%custName%', ? projId, ? houseNumber, ? realHouseNumber, ? custStatusCode, ? idCard, ? investNo, ? tellDate, ? returnDate, ? returnDateTo, ? sellDate, ? sellDateTo, ? custCode. คอลัมน์ดึง: CONTRACT_ID, CONTRACT_NO, HOUSE_NO_STD, HOUSE_NO_ACT, CUST_FIRST_NAME1, CUST_LAST_NAME1, CUST_NAME, CUST_STATUS_CODE, CUST_STATUS_NAME, SOURCE_OF_INVESTMENT, BP_CODE, BP_NAME, PROJ_ID, PROJ_CODE, PROJ_NAME, MODEL_CODE, MODEL_NAME, SUB_MODEL_NAME, PERSONAL_ID1, CUST_CODE, MATERIAL_NUMBER, RECORD_DATE, CT_STATUS_CODE, CT_STATUS_NAME, CONTRACT_TYPE_CODE, CONTRACT_TYPE, TELL_DATE, OD_STATUS, INVEST_NO, SOURCE_INVESTMENT, RETURN_DATE, SELL_DATE, OOD_LAST_DATE, APPROVE_DATE, CANCEL_NO, CANCEL_NAME, CANCEL_DESC, LOAN_NO (ที่มา: ODQueryUtils.java บรรทัด 237-571)</p>
+
+      <h3>A.2 queryOD1I010_1Form — SELECT (ดึงรายละเอียด overdraft ของสัญญา)</h3>
+      <pre>select OO.*, OCA.CANCEL_NAME, CB.BANK_NAME, CBR.BANK_BR_NAME, ORC.RETURN_COND_DESC,
+       OSI.SOURCE_INVESTMENT, CT.LOAN_NO
+FROM OD_OVERDRAFT OO
+LEFT JOIN (SELECT DISTINCT bank_code, bank_name FROM cl_bank) CB ON (OO.BANK_CODE = CB.BANK_CODE)
+LEFT JOIN CL_BANK CBR ON (OO.BANK_BR_CODE = CBR.BANK_BR_CODE) AND (CBR.BANK_CODE = CB.BANK_CODE)
+LEFT JOIN OD_RETURN_COND ORC ON (OO.RETURN_NO = ORC.RETURN_NO)
+LEFT JOIN OD_SOURCE_INVESTMENT OSI ON (OO.INVEST_NO = OSI.INVEST_NO)
+LEFT JOIN OD_CANCEL_REASON OCA ON (OO.CANCEL_NO = OCA.CANCEL_NO)
+LEFT OUTER JOIN PO_CUST_POST CT ON (CT.CONTRACT_ID = OO.CONTRACT_ID AND CT.DELETE_FLAG IS NULL)
+WHERE (OO.CONTRACT_ID = ?)</pre>
+      <p class="note">Bind params: ? 1 -> contractId. ที่มา: ODQueryUtils.java บรรทัด 572-646</p>
+
+      <h3>A.3 queryMatDoc — SELECT (อ่าน material document สำหรับ cancel SAP)</h3>
+      <pre>-- ถ้า movementType = '321'
+select material_number, mat_doc_322, mat_year_322 from od_overdraft a where contract_id = ?
+-- มิฉะนั้น
+select material_number, mat_doc_991, mat_year_991 from od_overdraft a where contract_id = ?</pre>
+      <p class="note">Bind params: ? 1 -> contractId. ที่มา: ODQueryUtils.java บรรทัด 1740-1784</p>
+
+      <h3>A.4 queryBacodeSloc — SELECT (อ่าน BA code / Storage Location สำหรับ SAP)</h3>
+      <pre>select b.cl_material_no, a.ba_code,
+       decode(a.ba_code,'1001','1101','1002','1201','1003','1301','1004','1401','1005','1501','1006','1601','1007','1701') sloc
+from v_cl_project a, cl_stock_item b
+where a.proj_id = b.proj_id and cl_material_no = ?</pre>
+      <p class="note">Bind params: ? 1 -> matNo. ที่มา: ODQueryUtils.java บรรทัด 1785-1821</p>
+
+      <h3>A.5 upDateCustStatusCode — UPDATE (คืนสถานะลูกหนี้เมื่อยกเลิกการซื้อคืน)</h3>
+      <pre>update ct_contract
+   set cust_status_code = ( select case when pay_fr_flag is not null
+                                        then (select cust_status_code from ct_pay_fr b where a.pay_fr_flag = b.pay_fr_flag)
+                                        else 'D07' end
+                            from ct_contract a where contract_id = ? )
+     , source_of_investment = ''
+ where cust_code = ?</pre>
+      <p class="note">Bind params: ? 1 -> contractId, ? 2 -> custCode. ที่มา: ODQueryUtils.java บรรทัด 1822-1853</p>
+
+      <h3>A.6 upDateStockItem — UPDATE (เปลี่ยนสถานะ stock)</h3>
+      <pre>UPDATE CL_STOCK_ITEM set STOCK_STATUS = ? where CL_MATERIAL_NO = ?</pre>
+      <p class="note">Bind params: ? 1 -> stockStatus, ? 2 -> materialNo. ที่มา: ODQueryUtils.java บรรทัด 1646-1675</p>
+
+      <h3>A.7 upDateMatDoc991 — UPDATE (บันทึก material doc 991)</h3>
+      <pre>UPDATE OD_OVERDRAFT set MAT_DOC_991 = ?, MAT_YEAR_991 = ? where MATERIAL_NUMBER = ? AND RETURN_DATE = ?</pre>
+      <p class="note">Bind params: ? 1 -> matDoc, ? 2 -> matYear, ? 3 -> matNo, ? 4 -> returnDate. ที่มา: ODQueryUtils.java บรรทัด 1676-1707</p>
+
+      <h3>A.8 upDateMatDoc322 — UPDATE (บันทึก material doc 322)</h3>
+      <pre>UPDATE OD_OVERDRAFT set MAT_DOC_322 = ?, MAT_YEAR_322 = ? where MATERIAL_NUMBER = ? AND RETURN_DATE = ?</pre>
+      <p class="note">Bind params: ? 1 -> matDoc, ? 2 -> matYear, ? 3 -> matNo, ? 4 -> returnDate. ที่มา: ODQueryUtils.java บรรทัด 1708-1739</p>
+
+      <h3>A.9 deleteCTHouseReturn — DELETE (ลบ CT_HOUSE_RETURN เมื่อยกเลิก)</h3>
+      <pre>delete FROM CT_HOUSE_RETURN where CUST_CODE = ?</pre>
+      <p class="note">Bind params: ? 1 -> custCode. ที่มา: ODQueryUtils.java บรรทัด 1616-1645</p>
+
+      <h3>A.10 deleteDMBankReturn — DELETE (ลบ DM_BANK_RETURN เมื่อยกเลิก)</h3>
+      <pre>delete FROM DM_BANK_RETURN where CONTRACT_ID = ?</pre>
+      <p class="note">Bind params: ? 1 -> contractId. ที่มา: ODQueryUtils.java บรรทัด 1586-1615</p>
+
+      <h3>A.11 deleteDMBlackList — DELETE (ลบ DM_BLACKLIST เมื่อยกเลิก)</h3>
+      <pre>delete FROM DM_BLACKLIST where CUST_CODE = ?</pre>
+      <p class="note">Bind params: ? 1 -> custCode. ที่มา: ODQueryUtils.java บรรทัด 1557-1585</p>
+
+      <h3>A.12 SAP Integration</h3>
+      <p class="note">จอ OD1I010_1 เรียก SAP ผ่าน BAPI Goods Movement (Goods Movement Create / Cancel) ใน <code>OD1I010_1Action</code> ผ่าน utility <code>bapiUtil.goodSmvt.CallBapiGoodSmvt</code></p>
+      <table>
+        <tr><th>BAPI / RFC</th><th>Trigger</th><th>Input (สำคัญ)</th><th>Output</th><th>Java method ที่เรียก</th></tr>
+        <tr><td>BAPI Goods Movement Create (CallBapiGoodSmvt.getDataBapiGoodsmvtCreate)</td><td>บันทึกซื้อคืน (odStatus 2, tempOdStatus 1) หรือแก้ไข — movement type <code>991</code> (รับสินค้า, amountLc = returnPrinciple+returnInt) และ <code>322</code> (ว่างไม่พร้อมขาย, amount 0)</td><td>material, plant (baCode), stgeLoc (sloc), moveType, entryQnt=1, entryUom='UNI', amountLc, pstngDate=returnDate; gmCode 04 (321/322) / 05 (991/992)</td><td>materialdocument, matdocumentyear -> upDateMatDoc991 / upDateMatDoc322</td><td>OD1I010_1Action.callBapiGoodSmvt</td></tr>
+        <tr><td>BAPI Goods Movement Cancel (CallBapiGoodSmvt.getDataBapiGoodsmvtCencel)</td><td>ยกเลิกการซื้อคืน (odStatus 5) หรือแก้ไข — cancel movement <code>321</code> และ <code>992</code></td><td>matDoc, matYear, postingDate (postDate / tellDate)</td><td>—</td><td>OD1I010_1Action.callBapiGoodSmvtCancel</td></tr>
+      </table>
+      <p class="note">หมายเหตุ: เมื่อ BAPI error ระบบบันทึก log ลง CtDueLog (saveIN2P010ctDueLogBean) แล้ว throw ต่อ. ที่มา: OD1I010_1Action.java บรรทัด 207-500</p>
+
+      <div class="doc-footer">
+        OD1I010 — บันทึกข้อมูลรายละเอียดลูกหนี้ซื้อคืนจากธนาคาร · SA Document · Version 1.0 · 21/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

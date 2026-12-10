@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM1I080 - บันทึกข้อมูล ลูกหนี้ Black list (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>บันทึกข้อมูล ลูกหนี้ Black list</h1>
+      <p class="refid">Ref ID: DM1I080 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM1I080</td></tr>
+        <tr><td>ชื่อจอ</td><td>บันทึกข้อมูล ลูกหนี้ Black list (popup: สอบถาม/ยกเลิก ข้อมูล ลูกหนี้ Black list)</td></tr>
+        <tr><td>Module</td><td>DM</td></tr>
+        <tr><td>Program ID</td><td>DM1I080 / DM1I080_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>20/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>20/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/dm/DM1I080.jsp, DM1I080frm.jsp (จอค้นหา + ตาราง)</li>
+        <li>nhaWEB/WebContent/nha/dm/DM1I080_1.jsp, DM1I080_1frm.jsp (popup เพิ่ม/แก้ไข)</li>
+        <li>nhaWEB/src/nha/dm/action/DM1I080Action.java, DM1I080_1Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/PrepareDM1I080Action.java, PrepareDM1I080_1Action.java</li>
+        <li>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java (ค้นหา/insert/update/delete)</li>
+        <li>nhaEJB/ejbModule/nha/dm/session/DMCtrlBean.java (insertDmBlackList / updateDmBlackList / dm1I080_1updateBlacklist)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-dm.xml (form-bean + column config)</li>
+        <li>../nha-backend/db/existing_schema.sql (DB cross-check)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <strong>DM1I080 — บันทึกข้อมูล ลูกหนี้ Black list</strong> ใช้สำหรับ <strong>สอบถาม / เพิ่ม / แก้ไข / ยกเลิก</strong> ข้อมูลลูกหนี้ที่ติด Black list ของ กคช. โดยรองรับลูกค้าทั้ง 2 ประเภท คือ <strong>บุคคลธรรมดา</strong> และ <strong>นิติบุคคล</strong> (มีกรรมการได้สูงสุด 5 คน)</p>
+      <p>จอประกอบด้วย 2 ส่วน:</p>
+      <ul>
+        <li><strong>จอหลัก DM1I080</strong> — ค้นหารายการ Black list ตามหน่วยงาน / เลขประจำตัวประชาชน / เลขที่นิติบุคคล แล้วแสดงผลในตาราง</li>
+        <li><strong>popup DM1I080_1</strong> — เปิดเป็นหน้าต่างใหม่เพื่อ <strong>เพิ่ม</strong> (กดปุ่มเพิ่มบนตาราง) หรือ <strong>แก้ไข/ยกเลิก Blacklist</strong> (คลิกแถวบนตาราง) ชื่อหัวข้อ popup คือ "สอบถาม/ยกเลิก ข้อมูล ลูกหนี้ Black list"</li>
+      </ul>
+      <p>ข้อมูลถูกเก็บที่ตาราง <code>DM_BLACKLIST</code> (รายลูกหนี้) และ <code>DM_BLACKLIST_CORPORATION</code> (รายละเอียดนิติบุคคล/กรรมการ) เมื่อมีการบันทึก Blacklist ของลูกหนี้ที่มีสัญญา ระบบจะอัปเดตสถานะสิทธิที่ <code>RE_CUST_BOOK</code> ด้วย (อ้าง BR-09)</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>ที่มา (โค้ดอ้างอิง)</th></tr>
+        <tr><td>เจ้าหน้าที่ กคช. (ผู้ใช้ทั่วไป)</td><td>ค้นหา (query) และ <strong>เพิ่ม (add)</strong> ข้อมูล Black list ได้</td><td>DM1I080frm.jsp / PrepareDM1I080_1Action (mode=add)</td></tr>
+        <tr><td>เจ้าหน้าที่ระดับสูง (userLevel &gt;= 40)</td><td>นอกจากเพิ่มแล้ว สามารถ <strong>แก้ไข + ยกเลิก Blacklist</strong> (เปลี่ยนสถานะ + บันทึกรายละเอียดการยกเลิก) ได้</td><td>DM1I080_1frm.jsp: <code>var canEdit = userLevel &gt;= 40</code>; <code>lockStatus()</code> / <code>lockSave()</code> ปิด radio สถานะ และปุ่มตกลง เมื่อ mode=edit และ !canEdit</td></tr>
+      </table>
+      <p class="note">หมายเหตุ: programID = DM1I080 (pageType "u" — update screen) จาก DM1I080.jsp; การจัดการสิทธิ์เมนู/role ระดับระบบอยู่นอกขอบเขตไฟล์อ้างอิงนี้ (ดู Section 10).</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login เข้าระบบ (มี User object ใน session — ใช้ <code>user.getUserID()</code> ตอนบันทึก และ <code>user.getUserLevel()</code> ตอนคุมสิทธิ์แก้ไข)</li>
+        <li>ต้องมีข้อมูลหน่วยงาน (<code>CL_BUSINESS_PLACE</code>) สำหรับเลือกผ่าน LOV "businessPlaceLov" (PrepareDM1I080Action.mapLovDM1I080)</li>
+        <li>การ <strong>แก้ไข/ยกเลิก</strong> ต้องมีรายการ Black list อยู่แล้ว (ค้นหาพบและคลิกแถว) และผู้ใช้ต้องมี userLevel &gt;= 40</li>
+        <li>การบันทึกใหม่โดยไม่ผ่านการค้นหา: หน้า popup ต้องเลือกหน่วยงานจาก LOV ก่อน (เพราะหน้า opener ต้องมีค่า bpCode/bpName มิฉะนั้นโปรแกรมจะ error — ดู <code>beforSubmitForm()</code> และ BR-08)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 จอค้นหา (DM1I080frm.jsp)</h3>
+      <div class="scroll-x"><table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>หน่วยงาน :</td><td>bpCode</td><td>CT_CONTRACT.BP_CODE / DM_BLACKLIST.BP_CODE</td><td>text + LOV</td><td>5</td><td>5</td><td>OK</td><td>No</td><td>LOV (businessPlaceLov)</td><td>-</td><td>-</td><td>เลือกจาก LOV → ล้าง bpName/personalId; onchange เรียก callbpCodeLov()</td></tr>
+        <tr><td>ชื่อหน่วยงาน :</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>LOV (auto)</td><td>-</td><td>-</td><td>readonly (Input-readOnly)</td></tr>
+        <tr><td>เลขประจำตัวประชาชน :</td><td>personalId</td><td>DM_BLACKLIST.PERSONAL_ID</td><td>text</td><td>17</td><td>13</td><td><span class="mismatch">mismatch</span></td><td>No</td><td>manual</td><td>-</td><td>เก็บ 13 หลัก; ค้นหาตัด "-" ออก แล้ว LIKE %..%</td><td>form maxlength 17 (รวมขีด) แต่ DB 13; onkeypress=checkKeyId</td></tr>
+        <tr><td>เลขที่นิติบุคคล :</td><td>corporationNo</td><td>DM_BLACKLIST_CORPORATION.CORPORATION_NO</td><td>text</td><td>17</td><td>13</td><td><span class="mismatch">mismatch</span></td><td>No</td><td>manual</td><td>-</td><td>ตัด "-" ออก แล้ว LIKE %..%</td><td>ใช้เมื่อ personalId ว่าง (BR-01); form 17 vs DB 13</td></tr>
+      </table></div>
+
+      <h3>4.2 popup เพิ่ม/แก้ไข (DM1I080_1frm.jsp)</h3>
+      <div class="scroll-x"><table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>เลขประจำตัวประชาชน* :</td><td>personalId1</td><td>DM_BLACKLIST.PERSONAL_ID</td><td>text</td><td>17</td><td>13</td><td><span class="mismatch">mismatch</span></td><td><span class="required">Yes (add)</span></td><td>manual</td><td>-</td><td>add: แก้ได้ / edit: readonly</td><td>17 หลักมีขีด ↔ เก็บ 13 หลัก (substr decode)</td><td>onblur=checkID; PK ร่วมกับ seqNo</td></tr>
+        <tr><td>ชื่อ* :</td><td>firstName</td><td>DM_BLACKLIST.FIRST_NAME</td><td>text</td><td>50</td><td>50</td><td>OK</td><td><span class="required">Yes (add)</span></td><td>manual</td><td>-</td><td>add: แก้ได้ / edit: readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>นามสกุล* :</td><td>lastName</td><td>DM_BLACKLIST.LAST_NAME</td><td>text</td><td>50</td><td>50</td><td>OK</td><td><span class="required">Yes (add)</span></td><td>manual</td><td>-</td><td>add: แก้ได้ / edit: readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>หน่วยงาน* :</td><td>bpCode</td><td>DM_BLACKLIST.BP_CODE</td><td>text + LOV</td><td>5</td><td>5</td><td>OK</td><td><span class="required">Yes (add)</span></td><td>LOV</td><td>จาก opener (ถ้าค้นหามาก่อน)</td><td>add: LOV ได้ / edit: readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>ชื่อหน่วยงาน (ช่องถัดจาก LOV)</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>LOV (auto)</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>เลขที่สัญญา :</td><td>contractNo</td><td>CT_CONTRACT.CONTRACT_NO</td><td>text (readonly)</td><td>13</td><td>13</td><td>OK</td><td>No</td><td>query (auto)</td><td>-</td><td>readonly</td><td>-</td><td>ถ้ามีค่า → listDate ห้ามแก้ (BR-06)</td></tr>
+        <tr><td>โครงการ :</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text (readonly)</td><td>20</td><td>20</td><td>OK</td><td>No</td><td>query (auto)</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>โครงการ (ชื่อ)</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td><td>200</td><td>200</td><td>OK</td><td>No</td><td>query (auto)</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>แบบบ้าน/อาคาร :</td><td>modelName</td><td>CL_MODEL.MODEL_NAME</td><td>text (readonly)</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>query (auto)</td><td>-</td><td>readonly</td><td>-</td><td>modelId เป็น hidden</td></tr>
+        <tr><td>ทำเล/ชั้น :</td><td>subModelName</td><td>CL_SUB_MODEL.SUB_MODEL_NAME</td><td>text (readonly)</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>query (auto)</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>บ้านเลขที่ตามผัง :</td><td>houseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text (readonly)</td><td>12</td><td>12</td><td>OK</td><td>No</td><td>query (auto)</td><td>-</td><td>readonly</td><td>-</td><td>-</td></tr>
+        <tr><td>ประเภทลูกค้า :</td><td>custType</td><td>(ไม่เก็บคอลัมน์ตรง — ควบคุมการเขียน DM_BLACKLIST_CORPORATION)</td><td>radio</td><td>-</td><td>-</td><td>n/a</td><td>No</td><td>manual</td><td>1 (บุคคลธรรมดา)</td><td>add/edit: แก้ได้</td><td>1=บุคคลธรรมดา, 2=นิติบุคคล</td><td>เลือก 2 → แสดงบล็อกนิติบุคคล (BR-10)</td></tr>
+        <tr><td>เลขที่นิติบุคคล* :</td><td>corporationNo</td><td>DM_BLACKLIST_CORPORATION.CORPORATION_NO</td><td>text</td><td>13</td><td>13</td><td>OK</td><td><span class="required">Yes (นิติบุคคล)</span></td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>ชื่อนิติบุคคล* :</td><td>corporationName</td><td>DM_BLACKLIST_CORPORATION.CORPORATION_NAME</td><td>text</td><td>100</td><td>255</td><td>OK</td><td><span class="required">Yes (นิติบุคคล)</span></td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>form 100 ≤ DB 255 (ไม่ตัดเกิน)</td></tr>
+        <tr><td>เลขที่บัตรประชาชนกรรมการคนที่1* :</td><td>committeeId1</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_ID1</td><td>text</td><td>13</td><td>13</td><td>OK</td><td><span class="required">Yes (นิติบุคคล)</span></td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>ชื่อกรรมการคนที่1* :</td><td>committeeName1</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_NAME1</td><td>text</td><td>100</td><td>100</td><td>OK</td><td><span class="required">Yes (นิติบุคคล)</span></td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>เลขที่บัตรประชาชนกรรมการคนที่2 :</td><td>committeeId2</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_ID2</td><td>text</td><td>13</td><td>13</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>ชื่อกรรมการคนที่2 :</td><td>committeeName2</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_NAME2</td><td>text</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>เลขที่บัตรประชาชนกรรมการคนที่3 :</td><td>committeeId3</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_ID3</td><td>text</td><td>13</td><td>13</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>ชื่อกรรมการคนที่3 :</td><td>committeeName3</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_NAME3</td><td>text</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>เลขที่บัตรประชาชนกรรมการคนที่4 :</td><td>committeeId4</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_ID4</td><td>text</td><td>13</td><td>13</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>ชื่อกรรมการคนที่4 :</td><td>committeeName4</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_NAME4</td><td>text</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>เลขที่บัตรประชาชนกรรมการคนที่5 :</td><td>committeeId5</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_ID5</td><td>text</td><td>13</td><td>13</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>ชื่อกรรมการคนที่5 :</td><td>committeeName5</td><td>DM_BLACKLIST_CORPORATION.COMMITTEE_NAME5</td><td>text</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add/edit: แก้ได้</td><td>-</td><td>-</td></tr>
+        <tr><td>วันที่ Black list* :</td><td>listDate</td><td>DM_BLACKLIST.LIST_DATE</td><td>date (webui)</td><td>-</td><td>CHAR(8)</td><td>OK</td><td><span class="required">Yes (add)</span></td><td>date picker</td><td>-</td><td>add: แก้ได้ / edit: แก้ได้เมื่อไม่มี contractNo</td><td>DB เก็บ yyyyMMdd (getGeneralEnglishFormat) → แสดง dd/MM/yyyy (พ.ศ.)</td><td>onClick=checkDate</td></tr>
+        <tr><td>สาเหตุ :</td><td>descr</td><td>DM_BLACKLIST.DESCR</td><td>textarea</td><td>-</td><td>200</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>add: แก้ได้ / edit: readonly</td><td>-</td><td>ไม่กำหนด maxlength บนฟอร์ม (ดู Section 10)</td></tr>
+        <tr><td>สถานะ Black list :</td><td>status</td><td>DM_BLACKLIST.STATUS</td><td>radio</td><td>-</td><td>CHAR(1)</td><td>OK</td><td>No</td><td>manual</td><td>1 (ติด Blacklist)</td><td>add: ล็อก (=1) / edit: แก้ได้เฉพาะ userLevel&gt;=40</td><td>1=ติด Blacklist, 0=ยกเลิก Blacklist</td><td>เลือก 0 → แสดงบล็อกรายละเอียดการยกเลิก (BR-07)</td></tr>
+        <tr><td>วันที่ยกเลิก Black list* :</td><td>cancelDate</td><td>DM_BLACKLIST.CANCEL_DATE</td><td>date (webui)</td><td>-</td><td>CHAR(8)</td><td>OK</td><td><span class="required">Yes (ยกเลิก)</span></td><td>date picker</td><td>-</td><td>edit เท่านั้น</td><td>yyyyMMdd → dd/MM/yyyy (พ.ศ.)</td><td>-</td></tr>
+        <tr><td>เลขที่เอกสารยกเลิก Black list* :</td><td>cancelDocId</td><td>DM_BLACKLIST.CANCEL_DOC_ID</td><td>text</td><td>50</td><td>50</td><td>OK</td><td><span class="required">Yes (ยกเลิก)</span></td><td>manual</td><td>-</td><td>edit เท่านั้น</td><td>-</td><td>-</td></tr>
+        <tr><td>ผู้อนุมัติ* :</td><td>cancelApprove</td><td>DM_BLACKLIST.CANCEL_APPROVE</td><td>text</td><td>50</td><td>50</td><td>OK</td><td><span class="required">Yes (ยกเลิก)</span></td><td>manual</td><td>-</td><td>edit เท่านั้น</td><td>-</td><td>-</td></tr>
+        <tr><td>ตำแหน่ง :</td><td>cancelApprPos</td><td>DM_BLACKLIST.CANCEL_APPR_POS</td><td>text</td><td>50</td><td>50</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>edit เท่านั้น</td><td>-</td><td>-</td></tr>
+        <tr><td>เลขที่ใบเสร็จ / หมายเหตุ :</td><td>cancelCause</td><td>DM_BLACKLIST.CANCEL_CAUSE</td><td>textarea</td><td>-</td><td>200</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>edit เท่านั้น</td><td>-</td><td>ไม่กำหนด maxlength บนฟอร์ม</td></tr>
+      </table></div>
+
+      <h3>4.3 คอลัมน์ตาราง (DM1I080Table — struts-config column[i])</h3>
+      <div class="scroll-x"><table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>(hidden)</td><td>personalId</td><td>renderType=hidden</td></tr>
+        <tr><td>1</td><td>เลขที่บัตรประชาชน</td><td>personalId1</td><td>13 หลักฟอร์แมตด้วยขีด (substr decode)</td></tr>
+        <tr><td>2</td><td>(hidden)</td><td>seqNo</td><td>renderType=hidden; ส่วนหนึ่งของ PK</td></tr>
+        <tr><td>3</td><td>ชื่อลูกค้า</td><td>flName</td><td>firstName + " " + lastName</td></tr>
+        <tr><td>4</td><td>ชื่อนิติบุคคล</td><td>corporationName</td><td>จาก DM_BLACKLIST_CORPORATION (outer join)</td></tr>
+        <tr><td>5</td><td>เลขที่สัญญา</td><td>contractNo</td><td>จาก CT_CONTRACT</td></tr>
+        <tr><td>6</td><td>สาเหตุ</td><td>descr</td><td>-</td></tr>
+        <tr><td>7</td><td>สถานะ</td><td>statusName</td><td>1→"ติด Blacklist", 0→"ยกเลิก Blacklist"</td></tr>
+      </table></div>
+      <p class="note">ตารางตั้งค่า: displayAddButton=true (มีปุ่มเพิ่ม), displayEditButton=false, displayRemoveButton=false (ไม่มีปุ่มลบ), pageSize=14, editMode=manual, editRowClass=nha.dm.bean.DM1I080Bean</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><p><span class="tag tag-br">BR-01</span> <strong>เลือก query ตามเงื่อนไขที่กรอก:</strong> ที่ <code>DM1I080Action.fwQuery</code> ตัด "-" ออกจาก personalId และ corporationNo แล้ว ถ้า <code>personalId1</code> ไม่ว่าง → เรียก <code>queryDM1i080(bpCode, personalId1)</code> มิฉะนั้นเรียก <code>queryDM1i080_2(bpCode, corporationNo1)</code> (เลขประชาชนมาก่อนเลขนิติบุคคล)</p></li>
+        <li><p><span class="tag tag-br">BR-02</span> <strong>ไม่พบข้อมูล:</strong> ถ้า returnList ว่าง → แสดงข้อความ <code>ไม่พบข้อมูล : กรุณาตรวจสอบ</code> (DM1I080Action.fwQuery)</p></li>
+        <li><p><span class="tag tag-br">BR-03</span> <strong>โครงสร้าง query แบบ UNION:</strong> ทั้ง queryDM1i080 และ queryDM1i080_2 เป็น 2 SELECT ต่อด้วย UNION — ส่วนแรก join <code>DM_BLACKLIST a</code> กับ <code>CT_CONTRACT b</code> (ลูกหนี้ที่มีสัญญา) และ <code>DM_BLACKLIST_CORPORATION c</code> (outer join), ส่วนที่สองดึงเฉพาะ <code>DM_BLACKLIST a</code> ที่ <code>contract_id is null</code> (ลูกหนี้ที่เพิ่มเองไม่ผูกสัญญา)</p></li>
+        <li><p><span class="tag tag-br">BR-04</span> <strong>การ gen seqNo ตอนเพิ่ม:</strong> ที่ <code>DMCtrlBean.insertDmBlackList</code> sequence number คำนวณจาก <code>select max(seq_no) from dm_blacklist where personal_id = '...'</code> แล้ว +1 (genSeq) — PK ของ DM_BLACKLIST คือ (PERSONAL_ID, SEQ_NO) ดังนั้นบุคคลเดียวกันมีได้หลายรายการ Black list</p></li>
+        <li><p><span class="tag tag-br">BR-05</span> <strong>วันที่ Blacklist default เป็นวันปัจจุบันถ้าว่าง:</strong> ตอน insert/update ถ้า <code>bean.getListDate()==null</code> ระบบใช้ <code>nowTimestamp</code> แทน แล้วแปลงเป็นรูปแบบ yyyyMMdd (NhaDateTimeUtil.getGeneralEnglishFormat) ก่อนเก็บลง LIST_DATE</p></li>
+        <li><p><span class="tag tag-br">BR-06</span> <strong>ล็อกวันที่ Blacklist เมื่อมีสัญญา:</strong> ใน popup mode=edit ถ้า <code>tempContractNo</code> มีค่า (รายการมีเลขที่สัญญา) → <code>listDate</code> และปุ่มเลือกวันที่ถูกปิด (readonly/disabled) ที่ <code>onLoadEvent()</code>; ฝั่ง server ตอน update ถ้า <code>bean.getContractNo()</code> ว่างเท่านั้นจึงรับ listDate ใหม่จากฟอร์ม</p></li>
+        <li><p><span class="tag tag-br">BR-07</span> <strong>เงื่อนไขการบันทึก "ยกเลิก Blacklist" (status=0):</strong> ที่ <code>DM1I080_1Action.fwSave</code> เมื่อ mode=edit และ status="0" → set CANCEL_DATE, CANCEL_DOC_ID, CANCEL_APPROVE, CANCEL_APPR_POS, CANCEL_CAUSE, STATUS=0 ลง bean แล้วเรียก <code>dm1I080_1updateBlacklist(personalId, projId, userId)</code> เพิ่มเติม (ดู BR-09); หาก status="1" (ติด Blacklist) → เคลียร์ค่ารายละเอียดการยกเลิกทั้งหมดเป็น null</p></li>
+        <li><p><span class="tag tag-br">BR-08</span> <strong>ฝากค่าหน่วยงานกลับ opener ก่อน save:</strong> ที่ <code>beforSubmitForm()</code> ถ้า bpCode มีค่า จะ copy bpCode/bpName กลับไปยังฟอร์มของหน้า opener (DM1I080) ก่อนเรียก submitForm('save') เพื่อกันโปรแกรม error เมื่อบันทึกข้อมูลใหม่ที่ไม่ได้ผ่านการค้นหา</p></li>
+        <li><p><span class="tag tag-br">BR-09</span> <strong>(Code logic) อัปเดตสถานะสิทธิที่ RE_CUST_BOOK เมื่อยกเลิก:</strong> <code>DMCtrlBean.dm1I080_1updateBlacklist</code> รัน <code>update re_cust_book set right_status = '11', user_id=?, last_date=? where personal_id = ?</code> — ตั้งสถานะสิทธิเป็น '11' ให้ผู้จองที่มี personal_id ตรงกัน (เรียกในกรณี status=0 / ยกเลิก Blacklist)</p></li>
+        <li><p><span class="tag tag-br">BR-10</span> <strong>(Deep-dive) การเขียน/ลบข้อมูลนิติบุคคล DM_BLACKLIST_CORPORATION ตาม custType:</strong> ที่ <code>DM1I080_1Action.fwSave</code>:
+          <ol>
+            <li><strong>mode=add:</strong> หลัง insert DM_BLACKLIST ถ้า <code>bean.getCorporationNo()==null</code> → เรียก <code>DMQueryUtils.insertDmBlackListCor(bean)</code> (หมายเหตุ: เงื่อนไขในโค้ดเป็น == null — ดู Section 10)</li>
+            <li><strong>mode=edit + เดิมไม่ใช่นิติบุคคล แต่เลือกใหม่เป็นนิติบุคคล</strong> (<code>corporationNameOld</code> ว่าง และ custType="2") → <code>insertDmBlackListCor(bean)</code></li>
+            <li><strong>mode=edit + เดิมเป็นนิติบุคคล แต่เปลี่ยนเป็นบุคคลธรรมดา</strong> (<code>corporationNameOld</code> ไม่ว่าง และ custType="1") → <code>deleteBlackListCor(personalId, corporationNo, seqNo)</code> ลบแถวนิติบุคคลออก</li>
+          </ol></p></li>
+        <li><p><span class="tag tag-br">BR-11</span> <strong>(Status code-logic) ระบบไม่มีคอลัมน์ status workflow แยก แต่ใช้ค่า STATUS + วันที่:</strong> <code>DM_BLACKLIST.STATUS</code> เก็บ '1'=ติด Blacklist / '0'=ยกเลิก Blacklist; การ "ยกเลิก" ไม่ลบแถวแต่ set STATUS='0' พร้อมกรอก CANCEL_DATE/CANCEL_DOC_ID/CANCEL_APPROVE/CANCEL_USER_ID. การมีค่า CANCEL_* บ่งบอกว่าเป็นรายการที่ถูกยกเลิกแล้ว. ตอนแสดงผลในตารางแปลงเป็นข้อความ statusName ("ติด Blacklist"/"ยกเลิก Blacklist")</p></li>
+        <li><p><span class="tag tag-br">BR-12</span> <strong>(UI control) การซ่อน/แสดงบล็อกและการล็อกฟิลด์ตาม mode + custType + status:</strong>
+          <ul>
+            <li><code>showProcessCor(true)</code> = ซ่อนบล็อกนิติบุคคล (custType=บุคคลธรรมดา/usualStatus2=1), <code>showProcessCor(false)</code> = แสดงบล็อก (นิติบุคคล/usualStatus2=2)</li>
+            <li><code>showProcessTag(true)</code> = ซ่อนบล็อกรายละเอียดการยกเลิก (status ปกติ/usualStatus=1), <code>showProcessTag(false)</code> = แสดงบล็อก (ยกเลิก/usualStatus=0)</li>
+            <li><strong>mode=add:</strong> ปิด radio "ยกเลิก Blacklist" (status[1].disabled), set status=1, bpName readonly; ถ้ามาจากการค้นหา (มี bpCodeDM1I080/bpNameDM1I080 ใน session) จะ readonly bpCode + ปิดปุ่ม LOV</li>
+            <li><strong>mode=edit:</strong> personalId1/firstName/lastName/descr readonly, bpCode + bpName + ปุ่ม LOV ปิด; ถ้ามี contractNo → listDate readonly</li>
+            <li><code>lockStatus()</code>: ถ้า mode=add หรือ (mode=edit และ !canEdit) → ปิด radio status ทั้งหมด; <code>lockSave()</code>: ถ้า mode=edit และ !canEdit → ปิดปุ่มตกลง</li>
+          </ul></p></li>
+        <li><p><span class="tag tag-br">BR-13</span> <strong>Concurrent update check ตอน update:</strong> <code>DMCtrlBean.updateDmBlackList</code> เทียบ oldTimestamp (LAST_DATE จาก bean) กับ LAST_DATE ปัจจุบันใน DB ถ้าไม่ตรง → throw <code>RowWasUpdatedException</code> และ rollback (กันการแก้ทับกัน)</p></li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x"><table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>personalId1</td><td>required (mode=add)</td><td><code>กรุณาระบุเลขประจำตัวประชาชน</code> (validateFormField required)</td><td>กดตกลง mode=add</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>firstName</td><td>required (mode=add)</td><td><code>กรุณาระบุชื่อ</code></td><td>กดตกลง mode=add</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>lastName</td><td>required (mode=add)</td><td><code>กรุณาระบุนามสกุล</code></td><td>กดตกลง mode=add</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>bpCode (หน่วยงาน)</td><td>required (mode=add)</td><td><code>กรุณาระบุหน่วยงาน</code></td><td>กดตกลง mode=add</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>listDate (วันที่ Blacklist)</td><td>required (mode=add; และ mode=edit เมื่อไม่มี contractNo)</td><td><code>กรุณาระบุวันที่ Blacklist</code></td><td>กดตกลง</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>corporationName</td><td>required เมื่อ custType=นิติบุคคล (add หรือ edit)</td><td><code>กรุณาระบุชื่อนิติบุคคล</code></td><td>กดตกลง เมื่อเลือกนิติบุคคล</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>corporationNo</td><td>required เมื่อ custType=นิติบุคคล</td><td><code>กรุณาระบุเลขที่นิติบุคคล</code></td><td>กดตกลง เมื่อเลือกนิติบุคคล</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td><td>committeeId1</td><td>required เมื่อ custType=นิติบุคคล</td><td><code>กรุณาระบุเลขประจำตัวประชาชนกรรมการคนที่ 1</code></td><td>กดตกลง เมื่อเลือกนิติบุคคล</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td><td>committeeName1</td><td>required เมื่อ custType=นิติบุคคล</td><td><code>กรุณาระบุชื่อกรรมการคนที่ 1</code></td><td>กดตกลง เมื่อเลือกนิติบุคคล</td></tr>
+        <tr><td><span class="tag tag-vr">VR-10</span></td><td>cancelDate (วันที่ยกเลิก)</td><td>required เมื่อ status=ยกเลิก Blacklist (validateFormEdit)</td><td><code>กรุณาระบุวันที่ยกเลิก Blacklist</code></td><td>กดตกลง mode=edit + status=0</td></tr>
+        <tr><td><span class="tag tag-vr">VR-11</span></td><td>cancelDocId (เลขที่เอกสารยกเลิก)</td><td>required เมื่อ status=ยกเลิก Blacklist</td><td><code>กรุณาระบุเลขที่เอกสารยกเลิก Black list</code></td><td>กดตกลง mode=edit + status=0</td></tr>
+        <tr><td><span class="tag tag-vr">VR-12</span></td><td>cancelApprove (ผู้อนุมัติ)</td><td>required เมื่อ status=ยกเลิก Blacklist</td><td><code>กรุณาระบุผู้อนุมัติ</code></td><td>กดตกลง mode=edit + status=0</td></tr>
+        <tr><td><span class="tag tag-vr">VR-13</span></td><td>personalId / corporationNo (จอค้นหา)</td><td>onkeypress = checkKeyId (รับเฉพาะรูปแบบเลขบัตร)</td><td>(ไม่มีข้อความ — บล็อกการพิมพ์อักขระที่ไม่ใช่ตัวเลข/ขีด)</td><td>ขณะพิมพ์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-14</span></td><td>personalId1 (popup)</td><td>onblur = checkID (ตรวจรูปแบบเลขบัตรประชาชน)</td><td>(ขึ้นกับ checkID ใน validate.js)</td><td>ออกจากช่อง</td></tr>
+      </table></div>
+      <p class="note">ข้อความ error ของ required มาจาก pattern <code>validateFormField(field, "{label}", "required")</code> + <code>alertMsg()</code> ในระบบเดิม ซึ่งประกอบเป็น "กรุณาระบุ{label}" โดย {label} คือสตริงที่ส่งเข้าไป (verbatim ตามคอลัมน์ Field/ข้อความข้างต้น). ดู Section 10 หากต้องการยืนยันรูปแบบข้อความที่แสดงจริง.</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p><strong>ค้นหา (จอหลัก DM1I080):</strong> ผู้ใช้กรอกหน่วยงาน (LOV) และ/หรือ เลขประจำตัวประชาชน หรือ เลขที่นิติบุคคล แล้วกด "ค้นหา" → <code>fwQuery</code> ตัด "-" ออก แล้วเลือก query ตาม BR-01 → ถ้าพบแสดงในตาราง DM1I080Table มิฉะนั้นแจ้ง "ไม่พบข้อมูล : กรุณาตรวจสอบ" (BR-02). ปุ่ม "ยกเลิก" (cancel) ล้างฟอร์ม+ตาราง และลบ bpCodeDM1I080/bpNameDM1I080 ออกจาก session.</p>
+      <p><strong>เพิ่ม:</strong> กดปุ่มเพิ่มบนตาราง → <code>openDGDialog('prepareDM1I080_1.do?mode=add')</code> เปิด popup เปล่า (ดึงหน่วยงานจาก session ถ้าเคยค้นหา) → กรอกข้อมูล → กดตกลง (ผ่าน validateForm) → <code>fwSave</code> insert DM_BLACKLIST (+ DM_BLACKLIST_CORPORATION ถ้าเป็นนิติบุคคล) → ปิด popup + reload ตาราง opener.</p>
+      <p><strong>แก้ไข/ยกเลิก:</strong> คลิกแถว → <code>openDGDialog('prepareDM1I080_1.do?mode=edit&amp;row=N')</code> → <code>PrepareDM1I080_1Action</code> เลือก query (มี contractNo → queryDM1I080_1, ไม่มี → queryAddDM1I080_1; นิติบุคคล → queryCorDM1I080_1 เพิ่มข้อมูลกรรมการ) แสดงใน popup → ถ้าเลือกสถานะ "ยกเลิก Blacklist" กรอกรายละเอียดการยกเลิก → กดตกลง → <code>fwSave</code> update DM_BLACKLIST + เรียก dm1I080_1updateBlacklist (RE_CUST_BOOK) + insert/delete DM_BLACKLIST_CORPORATION ตาม BR-10.</p>
+      <p>รายละเอียดดูแผนภาพในหัวข้อ 8.</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="900" viewBox="0 0 560 900"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M240,70 L240,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,165 L240,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M180,245 L130,245 L130,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M300,245 L410,245 L410,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M130,380 L130,455 L140,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M410,380 L410,455 L340,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M340,455 L380,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,490 L240,540" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,590 L240,630" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,700 L240,740" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M240,800 L240,840" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <g font-size="11" fill="#333">
+    <rect x="218" y="183" width="44" height="14" fill="#fff"/><text x="240" y="193" text-anchor="middle">ค้นหา</text>
+    <rect x="148" y="278" width="24" height="14" fill="#fff"/><text x="160" y="288" text-anchor="middle">มี</text>
+    <rect x="300" y="278" width="34" height="14" fill="#fff"/><text x="317" y="288" text-anchor="middle">ไม่มี</text>
+    <rect x="350" y="448" width="34" height="14" fill="#fff"/><text x="367" y="458" text-anchor="middle">ไม่พบ</text>
+    <rect x="222" y="508" width="26" height="14" fill="#fff"/><text x="235" y="518" text-anchor="middle">พบ</text>
+  </g>
+  <rect x="140" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดจอ DM1I080</text>
+  <rect x="140" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="133" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="240" dy="0">กรอกเงื่อนไข (หน่วยงาน/</tspan><tspan x="240" dy="15">เลขประชาชน/เลขนิติบุคคล)</tspan></text>
+  <polygon points="240,210 340,245 240,280 140,245" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">มี personalId? (BR-01)</text>
+  <polygon points="130,330 230,330 230,380 130,380 110,355" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="135" y="355" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="135" dy="-7">queryDM1i080</tspan><tspan x="135" dy="14">(personalId)</tspan></text>
+  <polygon points="320,330 520,330 500,380 300,380" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="410" y="355" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="410" dy="-7">queryDM1i080_2</tspan><tspan x="410" dy="14">(corporationNo)</tspan></text>
+  <polygon points="240,420 340,455 240,490 140,455" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="455" text-anchor="middle" dominant-baseline="central" font-size="12">พบข้อมูล? (BR-02)</text>
+  <rect x="380" y="430" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="460" y="455" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="460" dy="-7">แสดง: ไม่พบข้อมูล :</tspan><tspan x="460" dy="14">กรุณาตรวจสอบ</tspan></text>
+  <rect x="140" y="540" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="565" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงผลในตาราง DM1I080Table</text>
+  <polygon points="240,630 340,665 240,700 140,665" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="665" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="240" dy="-7">กดเพิ่ม (addRow) /</tspan><tspan x="240" dy="14">คลิกแถว (clickRow)</tspan></text>
+  <rect x="140" y="740" width="200" height="60" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="770" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="240" dy="-7">เปิด popup DM1I080_1</tspan><tspan x="240" dy="14">บันทึก/ยกเลิก Blacklist</tspan></text>
+  <rect x="140" y="840" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="865" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="240" dy="-7">ปิด popup →</tspan><tspan x="240" dy="14">reload ตารางหน้า opener</tspan></text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic (Save)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="640" height="940" viewBox="0 0 640 940"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M260,70 L260,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M200,145 L130,145 L130,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M320,145 L470,145 L470,390 L400,425" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M130,320 L130,425 L200,425" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M200,425 L130,425 L130,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M400,425 L520,425 L520,680 L400,715" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M130,610 L130,715 L200,715" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M200,715 L130,715 L130,800" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M400,715 L520,715 L520,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M230,845 L430,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M230,565 L430,480" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowV)"/>
+  <g font-size="11" fill="#333">
+    <rect x="150" y="138" width="30" height="14" fill="#fff"/><text x="165" y="148" text-anchor="middle">add</text>
+    <rect x="324" y="138" width="30" height="14" fill="#fff"/><text x="339" y="148" text-anchor="middle">edit</text>
+    <rect x="110" y="370" width="30" height="14" fill="#fff"/><text x="125" y="380" text-anchor="middle">ครบ</text>
+    <rect x="120" y="478" width="56" height="14" fill="#fff"/><text x="148" y="488" text-anchor="middle">นิติบุคคล</text>
+    <rect x="402" y="500" width="80" height="14" fill="#fff"/><text x="442" y="510" text-anchor="middle">บุคคลธรรมดา</text>
+    <rect x="110" y="660" width="30" height="14" fill="#fff"/><text x="125" y="670" text-anchor="middle">ครบ</text>
+    <rect x="120" y="768" width="40" height="14" fill="#fff"/><text x="140" y="778" text-anchor="middle">ยกเลิก</text>
+    <rect x="402" y="790" width="30" height="14" fill="#fff"/><text x="417" y="800" text-anchor="middle">ปกติ</text>
+    <rect x="110" y="858" width="30" height="14" fill="#fff"/><text x="125" y="868" text-anchor="middle">ครบ</text>
+    <rect x="300" y="510" width="44" height="14" fill="#fff"/><text x="322" y="520" text-anchor="middle">ไม่ครบ</text>
+  </g>
+  <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดปุ่ม ตกลง (save)</text>
+  <polygon points="260,110 360,145 260,180 160,145" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="145" text-anchor="middle" dominant-baseline="central" font-size="13">mode = add?</text>
+  <polygon points="130,230 230,275 130,320 30,275" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="130" y="275" text-anchor="middle" dominant-baseline="central" font-size="10"><tspan x="130" dy="-14">required VR-01..05</tspan><tspan x="130" dy="13">personalId/ชื่อ/นามสกุล</tspan><tspan x="130" dy="13">/หน่วยงาน/วันที่ BL</tspan></text>
+  <polygon points="300,390 400,425 300,460 200,425" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="300" y="425" text-anchor="middle" dominant-baseline="central" font-size="11">custType = นิติบุคคล?</text>
+  <polygon points="130,520 230,565 130,610 30,565" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="130" y="565" text-anchor="middle" dominant-baseline="central" font-size="10"><tspan x="130" dy="-14">required VR-06..09</tspan><tspan x="130" dy="13">เลข/ชื่อนิติบุคคล</tspan><tspan x="130" dy="13">+กรรมการคนที่1</tspan></text>
+  <polygon points="300,680 400,715 300,750 200,715" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="300" y="715" text-anchor="middle" dominant-baseline="central" font-size="10"><tspan x="300" dy="-7">สถานะ = ยกเลิก</tspan><tspan x="300" dy="14">Blacklist?</tspan></text>
+  <polygon points="130,800 230,845 130,890 30,845" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="130" y="845" text-anchor="middle" dominant-baseline="central" font-size="10"><tspan x="130" dy="-14">required VR-10..12</tspan><tspan x="130" dy="13">วันที่ยกเลิก/เลขเอกสาร</tspan><tspan x="130" dy="13">/ผู้อนุมัติ</tspan></text>
+  <rect x="430" y="420" width="180" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="520" y="450" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="520" dy="-7">alertMsg():</tspan><tspan x="520" dy="14">กรุณาระบุ {ชื่อฟิลด์}</tspan></text>
+  <rect x="430" y="800" width="180" height="60" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="520" y="830" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="520" dy="-7">submitForm(save)</tspan><tspan x="520" dy="14">→ fwSave</tspan></text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System &lt;-&gt; DB)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="900" height="640" viewBox="0 0 900 640"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="40" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="110" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="250" y="20" width="180" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="340" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">หน้าจอ DM1I080 (JSP)</text>
+  <rect x="500" y="20" width="200" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="600" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">Action / QueryUtils / EJB</text>
+  <rect x="770" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="830" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">DB (Oracle)</text>
+  <line x1="110" y1="60" x2="110" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="340" y1="60" x2="340" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="600" y1="60" x2="600" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="830" y1="60" x2="830" y2="620" stroke="#999" stroke-dasharray="4 4"/>
+  <g font-size="11" fill="#222">
+    <text x="115" y="90">1. กรอกเงื่อนไข + กดค้นหา (query)</text>
+    <line x1="110" y1="98" x2="340" y2="98" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="125">2. fwQuery (ตัด '-' ออกจาก id)</text>
+    <line x1="340" y1="133" x2="600" y2="133" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="605" y="160">3. queryDM1i080 / queryDM1i080_2 (UNION)</text>
+    <line x1="600" y1="168" x2="830" y2="168" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="605" y="195">4. rows (DM_BLACKLIST + ...)</text>
+    <line x1="830" y1="203" x2="600" y2="203" stroke="#444" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="345" y="230">5. setRows(table) / ไม่พบ → error</text>
+    <line x1="600" y1="238" x2="340" y2="238" stroke="#444" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="115" y="265">6. แสดงตาราง → กดเพิ่ม/คลิกแถว</text>
+    <line x1="340" y1="273" x2="110" y2="273" stroke="#444" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="115" y="300">7. openDGDialog(prepareDM1I080_1)</text>
+    <line x1="110" y1="308" x2="340" y2="308" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="335">8. PrepareDM1I080_1Action (queryDM1I080_1 / queryAddDM1I080_1 / queryCorDM1I080_1)</text>
+    <line x1="340" y1="343" x2="600" y2="343" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="605" y="370">9. SELECT รายละเอียด blacklist</text>
+    <line x1="600" y1="378" x2="830" y2="378" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="405">10. แสดง popup DM1I080_1</text>
+    <line x1="600" y1="413" x2="340" y2="413" stroke="#444" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="115" y="440">11. กดตกลง (validateForm → save)</text>
+    <line x1="110" y1="448" x2="340" y2="448" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="345" y="475">12. fwSave (add: insert / edit: update)</text>
+    <line x1="340" y1="483" x2="600" y2="483" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="605" y="510">13. insert/update DM_BLACKLIST (+CORPORATION) + update RE_CUST_BOOK</text>
+    <line x1="600" y1="518" x2="830" y2="518" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <text x="605" y="545">14. commit</text>
+    <line x1="830" y1="553" x2="600" y2="553" stroke="#444" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+    <text x="115" y="580">15. ปิด popup → reload ตาราง opener</text>
+    <line x1="600" y1="588" x2="110" y2="588" stroke="#444" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  </g>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x"><table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาด้วยเลขประจำตัวประชาชน</td><td>มีข้อมูล Black list ของ personalId นั้น</td><td>กรอก personalId → กดค้นหา</td><td>ตาราง DM1I080Table แสดงรายการที่ตรง (LIKE), สถานะแปลงเป็น "ติด/ยกเลิก Blacklist"</td><td>Positive</td><td>BR-01, BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>ค้นหาด้วยเลขที่นิติบุคคล (ไม่กรอก personalId)</td><td>มีข้อมูลนิติบุคคล</td><td>เว้น personalId, กรอก corporationNo → ค้นหา</td><td>ระบบเรียก queryDM1i080_2 และแสดงผลตาม corporationNo (LIKE)</td><td>Positive</td><td>BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>ค้นหาไม่พบ</td><td>ไม่มีข้อมูลตรงเงื่อนไข</td><td>กรอกค่าที่ไม่มี → ค้นหา</td><td>แสดง <code>ไม่พบข้อมูล : กรุณาตรวจสอบ</code></td><td>Negative</td><td>BR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>เพิ่ม Black list บุคคลธรรมดา</td><td>เลือกหน่วยงานแล้ว</td><td>กดเพิ่ม → กรอก personalId/ชื่อ/นามสกุล/หน่วยงาน/วันที่ Blacklist → ตกลง</td><td>insert DM_BLACKLIST (seqNo gen จาก max+1), STATUS=1, ปิด popup + reload ตาราง</td><td>Positive</td><td>BR-04, BR-05, BR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>เพิ่ม Black list นิติบุคคล</td><td>เลือกหน่วยงานแล้ว</td><td>กดเพิ่ม → custType=นิติบุคคล → กรอกข้อมูลนิติบุคคล + กรรมการคนที่1 → ตกลง</td><td>insert DM_BLACKLIST และ DM_BLACKLIST_CORPORATION (กรรมการ 1-5)</td><td>Positive</td><td>BR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>ยกเลิก Blacklist (userLevel&gt;=40)</td><td>มีรายการ + ผู้ใช้สิทธิ์สูง</td><td>คลิกแถว → เลือกสถานะ "ยกเลิก Blacklist" → กรอกวันที่ยกเลิก/เลขเอกสาร/ผู้อนุมัติ → ตกลง</td><td>update DM_BLACKLIST STATUS=0 + CANCEL_*; เรียก update RE_CUST_BOOK right_status='11'</td><td>Positive</td><td>BR-07, BR-09, BR-11</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>ผู้ใช้สิทธิ์ต่ำกว่า 40 แก้ไขไม่ได้</td><td>userLevel &lt; 40</td><td>คลิกแถวเปิด popup mode=edit</td><td>radio สถานะถูกปิด (lockStatus) และปุ่มตกลงถูกปิด (lockSave)</td><td>Negative</td><td>BR-12 (canEdit)</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>เพิ่มโดยไม่กรอกเลขประจำตัวประชาชน</td><td>mode=add</td><td>เว้น personalId → ตกลง</td><td>แจ้งเตือน required เลขประจำตัวประชาชน, ไม่ submit</td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>เพิ่มโดยไม่กรอกชื่อ</td><td>mode=add</td><td>เว้น firstName → ตกลง</td><td>แจ้งเตือน required ชื่อ</td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>เพิ่มโดยไม่กรอกนามสกุล</td><td>mode=add</td><td>เว้น lastName → ตกลง</td><td>แจ้งเตือน required นามสกุล</td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>เพิ่มโดยไม่เลือกหน่วยงาน</td><td>mode=add</td><td>เว้น bpCode → ตกลง</td><td>แจ้งเตือน required หน่วยงาน</td><td>Negative</td><td>VR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td><td>เพิ่มโดยไม่กรอกวันที่ Blacklist</td><td>mode=add</td><td>เว้น listDate → ตกลง</td><td>แจ้งเตือน required วันที่ Blacklist</td><td>Negative</td><td>VR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td><td>นิติบุคคล แต่ไม่กรอกชื่อ/เลขนิติบุคคล/กรรมการคนที่1</td><td>custType=นิติบุคคล</td><td>เว้นช่องนิติบุคคล → ตกลง</td><td>แจ้งเตือน required ตามฟิลด์ (ชื่อนิติบุคคล/เลขที่นิติบุคคล/กรรมการคนที่1)</td><td>Negative</td><td>VR-06, VR-07, VR-08, VR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-14</span></td><td>ยกเลิก Blacklist แต่ไม่กรอกรายละเอียดการยกเลิก</td><td>mode=edit, status=0</td><td>เว้นวันที่ยกเลิก/เลขเอกสาร/ผู้อนุมัติ → ตกลง</td><td>แจ้งเตือน required ตามฟิลด์ (validateFormEdit)</td><td>Negative</td><td>VR-10, VR-11, VR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-15</span></td><td>แก้ไขรายการที่มีเลขที่สัญญา</td><td>รายการมี contractNo</td><td>คลิกแถว เปิด popup edit</td><td>ช่องวันที่ Blacklist (listDate) ถูกปิดแก้ไข (readonly + ปุ่มปฏิทิน disabled)</td><td>Positive</td><td>BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-16</span></td><td>เปลี่ยนประเภทลูกค้าจากนิติบุคคลเป็นบุคคลธรรมดา</td><td>edit, เดิมเป็นนิติบุคคล</td><td>เปลี่ยน custType=บุคคลธรรมดา → ตกลง</td><td>ระบบเรียก deleteBlackListCor ลบแถว DM_BLACKLIST_CORPORATION</td><td>Positive</td><td>BR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-17</span></td><td>บันทึกชน concurrent (LAST_DATE ไม่ตรง)</td><td>มีผู้อื่นแก้ระหว่างทาง</td><td>เปิด popup → ระหว่างนั้น record ถูกแก้ → กดตกลง</td><td>throw RowWasUpdatedException + rollback (บันทึกไม่สำเร็จ)</td><td>Negative</td><td>BR-13</td></tr>
+      </table></div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box"><ol>
+        <li><strong>maxlength เลขบัตรประชาชน/นิติบุคคลบนจอค้นหายาว 17 แต่ DB เก็บ 13:</strong> ฟิลด์ <code>personalId</code>, <code>corporationNo</code> (จอค้นหา) และ <code>personalId1</code> (popup) ตั้ง maxlength=17 (รวมขีดคั่น) ขณะที่ DM_BLACKLIST.PERSONAL_ID / DM_BLACKLIST_CORPORATION.CORPORATION_NO เป็น VARCHAR2(13). ระบบเดิมตัด "-" ออกก่อนบันทึก/ค้นหา. ในระบบใหม่ขอยืนยันใช้ Validators.maxLength(13) + directive จัดรูปแบบ (ไม่ตั้ง maxlength HTML=17).</li>
+        <li><strong>ฟิลด์ "สาเหตุ" (descr) และ "เลขที่ใบเสร็จ/หมายเหตุ" (cancelCause) ไม่กำหนด maxlength บนฟอร์ม</strong> แต่ DB เป็น VARCHAR2(200). ขอยืนยันให้ใส่ maxlength=200 ในระบบใหม่เพื่อกันข้อมูลเกิน.</li>
+        <li><strong>เงื่อนไข insert นิติบุคคลตอน add ดูสวนทาง:</strong> ใน <code>DM1I080_1Action.fwSave</code> (mode=add) โค้ดเรียก <code>insertDmBlackListCor</code> เมื่อ <code>bean.getCorporationNo()==null</code> (ค่าเป็น null) ทั้งที่ logically ควรเป็น "ไม่ null" (มีเลขนิติบุคคล). ขอยืนยันพฤติกรรมที่ถูกต้องของ requirement (น่าจะเป็น != null) ก่อน implement ใหม่.</li>
+        <li><strong>DM_BLACKLIST มีคอลัมน์ CUST_CODE, TYPE, OLD_PROJ_CODE, OLD_HOUSE_NO_STD ในสคีมา แต่จอ/โค้ดนี้ไม่ใช้:</strong> ขอยืนยันว่าไม่ต้อง map ฟิลด์เหล่านี้ในระบบใหม่ของจอนี้.</li>
+        <li><strong>การกำหนดสิทธิ์ด้วย userLevel &gt;= 40:</strong> ค่า 40 เป็น hardcode ใน JSP เดิม. ขอยืนยันการ map สิทธิ์ (role/permission) ในระบบใหม่ และความหมายของ "ระดับ 40".</li>
+        <li><strong>right_status = '11' ใน RE_CUST_BOOK:</strong> โค้ด dm1I080_1updateBlacklist ตั้งสถานะสิทธิเป็น '11' โดยอ้างตาราง RE_RIGHT_STATUS (ตาม comment คอลัมน์). ขอยืนยันความหมายของรหัส '11' และว่าการยกเลิก Blacklist ต้อง reset สิทธินี้จริงหรือไม่.</li>
+        <li><strong>ข้อความ error ของ required:</strong> สร้างจากฟังก์ชัน <code>validateFormField</code> + <code>alertMsg</code> ใน validate.js (ไฟล์ framework กลาง ไม่ได้อยู่ในไฟล์อ้างอิงของจอนี้). label ที่ส่งเข้าไปเป็น verbatim ตาม Section 6 แต่รูปแบบประโยคสุดท้ายที่แสดงผลควรยืนยันจาก validate.js จริง.</li>
+        <li><strong>ไม่มีปุ่มลบ (delete) ในจอนี้:</strong> struts-config ตั้ง displayRemoveButton=false และไม่มี action ลบ DM_BLACKLIST. การ "ยกเลิก Blacklist" ทำผ่านการ update STATUS=0 ไม่ใช่ลบแถว. ขอยืนยันว่าระบบใหม่ไม่ต้องมีฟังก์ชันลบ.</li>
+      </ol></div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>DM1I080.jsp, DM1I080frm.jsp, DM1I080_1frm.jsp (header "สอบถาม/ยกเลิก ข้อมูล ลูกหนี้ Black list")</td><td>ชื่อจอ + โครงสร้าง 2 ส่วน</td></tr>
+        <tr><td>2 Actors</td><td>DM1I080_1frm.jsp (canEdit/userLevel&gt;=40, lockStatus, lockSave)</td><td>สิทธิ์แก้ไข</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PrepareDM1I080Action.mapLovDM1I080, beforSubmitForm()</td><td>LOV + ฝากค่าหน่วยงาน</td></tr>
+        <tr><td>4 Fields</td><td>DM1I080frm.jsp, DM1I080_1frm.jsp, struts-config-dm.xml (form-bean + column), existing_schema.sql</td><td>label/maxlength/DB cross-check</td></tr>
+        <tr><td>5 Business Rules</td><td>DM1I080Action.java, DM1I080_1Action.java, PrepareDM1I080_1Action.java, DMCtrlBean.java, DM1I080_1frm.jsp</td><td>insert/update/cancel/UI control</td></tr>
+        <tr><td>6 Validation</td><td>DM1I080_1frm.jsp (validateForm/validateFormEdit), DM1I080frm.jsp (checkKeyId)</td><td>required + format</td></tr>
+        <tr><td>7 Flow / 8 Diagrams</td><td>DM1I080frm.jsp (beforeDM1I080TableSubmit), DM1I080Action/DM1I080_1Action</td><td>flow ค้นหา/เพิ่ม/แก้ไข</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Section 5 + 6</td><td>-</td></tr>
+        <tr><td>10 Remarks</td><td>gap analysis (form vs DB, hardcode userLevel, logic ==null)</td><td>-</td></tr>
+        <tr><td>Appendix A SQL</td><td>DMQueryUtils.java (บรรทัด 3991-4560, 7610-7670), DMCtrlBean.java (1160-1300, 1887-1908)</td><td>SQL verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ด้านล่างถอดแบบ verbatim จาก <code>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</code> และ <code>nhaEJB/ejbModule/nha/dm/session/DMCtrlBean.java</code> (จัดรูปแบบเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column/JOIN/WHERE/`?`).</p>
+
+      <h3>A.1 queryDM1i080 — SELECT (ค้นหา Black list ด้วยเลขประจำตัวประชาชน)</h3>
+      <pre>Select a.personal_id,a.seq_no,a.first_name,a.last_name , a.descr,b.contract_no,a.status , corporation_name,
+       decode(a.personal_id,null,'',
+         substr(a.personal_id,1,1)||'-'||
+         substr(a.personal_id,2,4)||'-'||
+         substr(a.personal_id,6,5)||'-'||
+         substr(a.personal_id,11,2)||'-'||
+         substr(a.personal_id,13,1)) personal_id1
+From dm_blacklist a, ct_contract b ,dm_blacklist_corporation c
+Where a.contract_id = b.contract_id  and a.personal_id = c.personal_id(+)  and a.contract_id = c.contract_id(+)
+and b.bp_code = ?              -- ถ้า bpCode ไม่ว่าง
+and a.personal_id like ?       -- ถ้า personalId ไม่ว่าง (ค่าถูกห่อด้วย %..%)
+UNION
+Select a.personal_id,a.seq_no,a.first_name,a.last_name ,a.descr,null,a.status , corporation_name,
+       decode(a.personal_id,null,'',
+         substr(a.personal_id,1,1)||'-'||
+         substr(a.personal_id,2,4)||'-'||
+         substr(a.personal_id,6,5)||'-'||
+         substr(a.personal_id,11,2)||'-'||
+         substr(a.personal_id,13,1)) personal_id1
+From dm_blacklist a  ,dm_blacklist_corporation c
+Where a.contract_id is null and a.personal_id = c.personal_id(+)
+and bp_code = ?                -- ถ้า bpCode ไม่ว่าง
+and a.personal_id like ?       -- ถ้า personalId ไม่ว่าง</pre>
+      <p class="note">Binds (ตามที่ set): ? 1 → bpCode, ? 2 → personalId (%..%), ? 3 → bpCode, ? 4 → personalId (%..%) — เฉพาะเงื่อนไขที่มีค่า. DMQueryUtils.java ~บรรทัด 4116-4245.</p>
+
+      <h3>A.2 queryDM1i080_2 — SELECT (ค้นหา Black list ด้วยเลขที่นิติบุคคล)</h3>
+      <pre>Select a.personal_id,a.seq_no,a.first_name,a.last_name , a.descr,b.contract_no,a.status , corporation_name,
+       decode(a.personal_id,null,'',
+         substr(a.personal_id,1,1)||'-'||
+         substr(a.personal_id,2,4)||'-'||
+         substr(a.personal_id,6,5)||'-'||
+         substr(a.personal_id,11,2)||'-'||
+         substr(a.personal_id,13,1)) personal_id1
+From dm_blacklist a, ct_contract b ,dm_blacklist_corporation c
+Where a.contract_id = b.contract_id  and a.personal_id = c.personal_id(+)  and a.contract_id = c.contract_id(+)
+and b.bp_code = ?                -- ถ้า bpCode ไม่ว่าง
+and c.corporation_no like ?     -- ถ้า corporationNo ไม่ว่าง (%..%)
+UNION
+Select a.personal_id,a.seq_no,a.first_name,a.last_name ,a.descr,null,a.status , corporation_name,
+       decode(a.personal_id,null,'',
+         substr(a.personal_id,1,1)||'-'||
+         substr(a.personal_id,2,4)||'-'||
+         substr(a.personal_id,6,5)||'-'||
+         substr(a.personal_id,11,2)||'-'||
+         substr(a.personal_id,13,1)) personal_id1
+From dm_blacklist a  ,dm_blacklist_corporation c
+Where a.contract_id is null and a.personal_id = c.personal_id(+)
+and bp_code = ?                 -- ถ้า bpCode ไม่ว่าง
+and c.corporation_no like ?    -- ถ้า corporationNo ไม่ว่าง</pre>
+      <p class="note">Binds: ? 1 → bpCode, ? 2 → corporationNo (%..%), ? 3 → bpCode, ? 4 → corporationNo (%..%). DMQueryUtils.java ~บรรทัด 3991-4115.</p>
+
+      <h3>A.3 queryDM1I080_1 — SELECT (ดึงรายละเอียด Black list ที่มีสัญญา CT_CONTRACT)</h3>
+      <pre>Select a.personal_id, a.first_name, a.last_name, b.bp_code, c.bp_name,
+       d.proj_code, d.proj_name, x.model_name, y.sub_model_name, b.house_no_std ,
+       b.contract_id, b.contract_no, a.list_date, a.descr , a.status,b.proj_id,
+       a.cancel_date, a.cancel_doc_id , a.cancel_approve , a.cancel_user_id ,
+       a.cancel_appr_pos, a.cancel_cause , a.last_date ,
+       decode(a.personal_id,null,'',
+         substr(a.personal_id,1,1)||'-'||
+         substr(a.personal_id,2,4)||'-'||
+         substr(a.personal_id,6,5)||'-'||
+         substr(a.personal_id,11,2)||'-'||
+         substr(a.personal_id,13,1)) personal_id1
+From dm_blacklist a, ct_contract b, cl_business_place c,
+     cl_project d, cl_model x ,cl_sub_model y
+Where  a.contract_id = b.contract_id(+)
+and b.bp_code = c.bp_code
+and b.proj_id = d.proj_id
+and b.model_id = x.model_id
+and b.sub_model_id = y.sub_model_id(+)
+and a.personal_id(+) =  ?       -- ถ้า personalId ไม่ null
+and a.seq_no(+)  = ?            -- ถ้า seqNo ไม่ null</pre>
+      <p class="note">Binds: ? 1 → personalId, ? 2 → seqNo. DMQueryUtils.java ~บรรทัด 4246-4347.</p>
+
+      <h3>A.4 queryAddDM1I080_1 — SELECT (ดึงรายละเอียด Black list ที่ไม่มีสัญญา)</h3>
+      <pre>Select a.personal_id, a.first_name, a.last_name, a.bp_code,
+       b.bp_name,a.list_date, a.descr , a.status,  a.cancel_date,
+       a.cancel_doc_id , a.cancel_approve , a.cancel_user_id ,
+       a.cancel_appr_pos, a.cancel_cause , a.last_date ,
+       decode(a.personal_id,null,'',
+         substr(a.personal_id,1,1)||'-'||
+         substr(a.personal_id,2,4)||'-'||
+         substr(a.personal_id,6,5)||'-'||
+         substr(a.personal_id,11,2)||'-'||
+         substr(a.personal_id,13,1)) personal_id1
+From dm_blacklist a, cl_business_place b
+Where  a.bp_code = b.bp_code
+and a.personal_id(+) =  ?       -- ถ้า personalId ไม่ null
+and a.seq_no(+)  = ?            -- ถ้า seqNo ไม่ null</pre>
+      <p class="note">Binds: ? 1 → personalId, ? 2 → seqNo. DMQueryUtils.java ~บรรทัด 4348-4429.</p>
+
+      <h3>A.5 queryCorDM1I080_1 — SELECT (ดึงรายละเอียดนิติบุคคล + กรรมการ)</h3>
+      <pre>Select a.personal_id, a.first_name, a.last_name, a.bp_code,
+       b.bp_name,a.list_date, a.descr , a.status,  a.cancel_date,
+       a.cancel_doc_id , a.cancel_approve , a.cancel_user_id ,
+       a.cancel_appr_pos, a.cancel_cause , a.last_date ,
+       decode(a.personal_id,null,'',
+         substr(a.personal_id,1,1)||'-'||
+         substr(a.personal_id,2,4)||'-'||
+         substr(a.personal_id,6,5)||'-'||
+         substr(a.personal_id,11,2)||'-'||
+         substr(a.personal_id,13,1)) personal_id1,
+       CORPORATION_NO,CORPORATION_NAME,COMMITTEE_ID1,COMMITTEE_ID2,COMMITTEE_ID3,COMMITTEE_ID4,COMMITTEE_ID5,
+       COMMITTEE_NAME1,COMMITTEE_NAME2,COMMITTEE_NAME3,COMMITTEE_NAME4,COMMITTEE_NAME5
+From dm_blacklist a, DM_BLACKLIST_CORPORATION c,cl_business_place b
+Where  a.bp_code = b.bp_code and a.personal_id = c.personal_id and a.seq_no = c.seq_no
+and a.personal_id(+) =  ?       -- ถ้า personalId ไม่ null
+and a.seq_no(+)  = ?            -- ถ้า seqNo ไม่ null</pre>
+      <p class="note">Binds: ? 1 → personalId, ? 2 → seqNo. DMQueryUtils.java ~บรรทัด 4430-4520.</p>
+
+      <h3>A.6 insertDmBlackListCor — INSERT (เพิ่มรายละเอียดนิติบุคคล/กรรมการ)</h3>
+      <pre>insert into dm_blacklist_corporation values( ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,sysdate)</pre>
+      <p class="note">Binds (ตามลำดับคอลัมน์ของตาราง): ? 1 → SEQ_NO, ? 2 → PERSONAL_ID, ? 3 → CONTRACT_ID (ถ้า null ใส่ค่าว่าง), ? 4 → CORPORATION_NO, ? 5 → CORPORATION_NAME, ? 6 → COMMITTEE_ID1, ? 7 → COMMITTEE_NAME1, ? 8 → COMMITTEE_ID2, ? 9 → COMMITTEE_NAME2, ? 10 → COMMITTEE_ID3, ? 11 → COMMITTEE_NAME3, ? 12 → COMMITTEE_ID4, ? 13 → COMMITTEE_NAME4, ? 14 → COMMITTEE_ID5, ? 15 → COMMITTEE_NAME5, CREATE_DATE = sysdate. DMQueryUtils.java ~บรรทัด 7632-7669.</p>
+
+      <h3>A.7 deleteBlackListCor — DELETE (ลบรายละเอียดนิติบุคคล)</h3>
+      <pre>delete dm_blacklist_corporation  where personal_id = ? and corporation_no = ? and  seq_no =?</pre>
+      <p class="note">Binds: ? 1 → personalId (pid), ? 2 → corporationNo (CorNo), ? 3 → seqNo. DMQueryUtils.java ~บรรทัด 7610-7629.</p>
+
+      <h3>A.8 genSeq (insertDmBlackList) — SELECT MAX (gen seqNo ก่อน insert)</h3>
+      <pre>select max(seq_no) from dm_blacklist where personal_id = '&lt;personalId&gt;'</pre>
+      <p class="note">ค่า personalId ต่อสตริงเข้าไปโดยตรง (ไม่ใช่ bind). DMCtrlBean.insertDmBlackList ~บรรทัด 1168. INSERT DM_BLACKLIST ทำผ่าน EJB Entity (DmBlacklistLocal) ไม่ใช่ SQL ตรง — set: FIRST_NAME, LAST_NAME, BP_CODE, LIST_DATE (yyyyMMdd), DESCR, STATUS, USER_ID, LAST_DATE.</p>
+
+      <h3>A.9 dm1I080_1updateBlacklist — UPDATE (ตั้งสถานะสิทธิ RE_CUST_BOOK เมื่อยกเลิก)</h3>
+      <pre>update  re_cust_book set right_status = '11',user_id=? ,last_date=? where personal_id =?</pre>
+      <p class="note">Binds: ? 1 → userId, ? 2 → now timestamp, ? 3 → personalId. DMCtrlBean.dm1I080_1updateBlacklist ~บรรทัด 1894. UPDATE DM_BLACKLIST (mode=edit) ทำผ่าน EJB Entity (updateDmBlackList) พร้อม concurrent check ด้วย LAST_DATE — set: LIST_DATE, CANCEL_DATE, CANCEL_DOC_ID, CANCEL_APPROVE, CANCEL_USER_ID, CANCEL_APPR_POS, CANCEL_CAUSE, STATUS, USER_ID, LAST_DATE.</p>
+
+      <div class="doc-footer">
+        DM1I080 — บันทึกข้อมูล ลูกหนี้ Black list · SA Document · Version 1.0 · 20/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

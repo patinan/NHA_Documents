@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHADEV-177 - วิเคราะห์การพัฒนา: ปรับปรุงรายได้ค่าเช่าเป็นค่าเสียหาย</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Sarabun", "Tahoma", "Segoe UI", sans-serif;
+    background: #f4f6f9;
+    color: #263238;
+    margin: 0;
+    padding: 24px;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header.doc {
+    background: linear-gradient(135deg, #1565c0, #29b6f6);
+    color: #fff;
+    border-radius: 10px;
+    padding: 22px 26px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15);
+  }
+  header.doc h1 { margin: 0 0 4px; font-size: 22px; }
+  header.doc .key { font-size: 13px; letter-spacing: .5px; opacity: .9; }
+  header.doc a { color: #fff; }
+  header.doc .verdict {
+    margin-top: 14px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 14px; font-size: 13px; }
+  .meta div span { opacity: .85; }
+  .meta div b { font-weight: 600; }
+  section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 24px 24px;
+    margin-top: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  }
+  h2 {
+    font-size: 18px;
+    color: #1565c0;
+    border-bottom: 2px solid #e3f2fd;
+    padding-bottom: 8px;
+    margin: 0 0 14px;
+  }
+  h3 { font-size: 15px; color: #ad1457; margin: 20px 0 8px; }
+  ol, ul { padding-left: 22px; margin: 8px 0; }
+  li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 13.5px; }
+  th, td { border: 1px solid #cfd8dc; padding: 8px 10px; vertical-align: top; }
+  th { background: #eceff1; text-align: center; font-weight: 600; }
+  td.c { text-align: center; }
+  .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag-ok    { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+  .tag-none  { background: #eceff1; color: #455a64; border: 1px solid #b0bec5; }
+  .tag-block { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+  .tag-wait  { background: #fff8e1; color: #e65100; border: 1px solid #ffcc80; }
+  tr.row-ok td    { background: #f4fbf5; }
+  tr.row-none td  { background: #f7f9fa; }
+  tr.row-block td { background: #fff5f5; }
+  tr.row-wait td  { background: #fffcf2; }
+  a { color: #1565c0; }
+  .note {
+    background: #e3f2fd;
+    border-left: 4px solid #1565c0;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    margin: 12px 0;
+  }
+  .warn {
+    background: #fff3e0;
+    border-left: 4px solid #ef6c00;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+    margin: 12px 0;
+  }
+  code { background: #eef2f6; color: #0f172a; padding: 1px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12.5px; }
+  header.doc code { background: rgba(255,255,255,.92); color: #0d47a1; }
+  pre {
+    background: #263238;
+    color: #eceff1;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  pre .hl { color: #ffb74d; font-weight: 700; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 12px 0; }
+  .flow .step {
+    flex: 1 1 150px;
+    background: #f5f9ff;
+    border: 1px solid #bbdefb;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .flow .step b { display: block; color: #1565c0; margin-bottom: 4px; }
+  .flow .arrow { align-self: center; color: #90a4ae; font-weight: 700; }
+  .legend { font-size: 12.5px; color: #546e7a; margin-top: 8px; }
+  blockquote {
+    margin: 10px 0;
+    padding: 10px 14px;
+    background: #fafafa;
+    border-left: 4px solid #b0bec5;
+    font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="key"><a href="https://locustelecom.atlassian.net/browse/NHADEV-177">NHADEV-177</a> &middot; Task &middot; การประมวลผลอัตโนมัติ (Batch) &middot; วิเคราะห์การพัฒนา</div>
+  <h1>[Dev] การประมวลผลอัตโนมัติ - ปรับปรุงการบันทึกรหัสบัญชีย้อนหลัง กรณีไม่ต่อสัญญาและบอกเลิกสัญญา</h1>
+  <div class="meta">
+    <div><span>โมดูล:</span> <b>รับชำระ (Payment) - PM</b></div>
+    <div><span>สถานะ:</span> <b>NEW</b></div>
+    <div><span>Assignee:</span> <b>Chawala Phonsanong</b></div>
+    <div><span>สร้างเมื่อ:</span> <b>15/09/2026</b></div>
+    <div><span>ที่มา:</span> <b>RSD Payment ข้อ 2.5.4</b></div>
+    <div><span>วันที่วิเคราะห์:</span> <b>30/09/2026</b></div>
+  </div>
+  <div class="verdict">
+    <b>ผลวิเคราะห์: พัฒนาได้บางส่วน</b><br>
+    ส่วนในระบบ ได้แก่ Batch Job ตั้งเวลาสิ้นเดือน, query เลือกรายการรับชำระ, ตาราง log กันประมวลผลซ้ำ และการลงทะเบียนใน <code>TB_SCHEDULER</code>
+    ทำได้ตามรูปแบบ Batch ที่มีอยู่แล้ว ใช้เวลาประมาณ <b>3-4 วัน</b> หลังจากได้คำตอบจาก BA
+    <b>ส่วนที่ติด</b> คือการบันทึกบัญชีปรับปรุงเข้า SAP ซึ่งต้องให้ทีม SAP ยืนยันวิธี และน่าจะต้องให้ทีม SAP เพิ่ม action code ใหม่สำหรับโอนรายได้ค่าเช่าไปเป็นรายได้ค่าเสียหาย (ใช้กับ <code>BAPI_ZAR_I_009</code>)
+    และยังมี <b>7 ประเด็นที่ต้องให้ BA ยืนยัน</b> ซึ่ง 4 ข้อต้องได้คำตอบก่อนเริ่มเขียน query
+    ตอนนี้ช่อง description ใน Jira ยังเป็นแบบฟอร์มเปล่า เอกสารนี้จึงอ้างอิงความต้องการจาก RSD โดยตรง
+  </div>
+</header>
+
+<section>
+  <h2>1. ภาพรวมผลวิเคราะห์</h2>
+
+  <h3>1.1 ความต้องการ (RSD ข้อ 2.5.4)</h3>
+  <blockquote>
+    การปรับปรุงรายได้ค่าเช่าเป็นค่าเสียหาย กรณีลูกหนี้ไม่ต่อสัญญาเช่าและบอกเลิกสัญญาให้สอดคล้องกับสัญญาเช่าและเช่าซื้อ<br>
+    เป็นการพัฒนาการประมวลผลอัตโนมัติ เพื่อปรับปรุงรหัสบัญชีจากรายได้ค่าเช่าตามประเภทสัญญาเป็นค่าเสียหาย ให้สอดคล้องกับสัญญาเช่าและเช่าซื้อและรองรับการตรวจพบของ สตง.<br>
+    1) ประมวลผลทุกสิ้นเดือน<br>
+    2) เงื่อนไขของรายการชำระเงินที่ต้องปรับปรุงรายได้ค่าเช่าตามประเภทสัญญาเป็นค่าเสียหาย<br>
+    &nbsp;&nbsp;&nbsp;- ตรวจสอบเฉพาะประเภทสัญญาเช่าที่มีสถานะสัญญาเป็น ปิดสัญญา (A04)<br>
+    &nbsp;&nbsp;&nbsp;- รายการรับชำระเงินทั้งหมดที่มี วันที่รับชำระเงิน มากกว่าหรือเท่ากับ วันที่สิ้นสุดสัญญาหรือวันที่บอกเลิกสัญญา<br>
+    3) เมื่อถึงวันและเวลาที่กำหนด ระบบประมวลผลรายการรับชำระเงินทั้งหมดที่เข้าเงื่อนไข ปรับปรุงการบันทึกคู่บัญชีจากเดิมเป็นรายได้ค่าเช่าตามประเภทสัญญา เป็นรายได้ค่าเสียหาย
+  </blockquote>
+  <div class="warn">
+    ในเอกสาร RSD มีคำบรรยาย "Figure 27 การประมวลผลปรับปรุงการบันทึกรหัสบัญชีอัตโนมัติ" แต่ไม่มีรูปแผนภาพแนบอยู่
+    และช่อง description ของ NHADEV-177 ใน Jira ยังเป็นแบบฟอร์มเปล่า (<code>[รหัสหน้าจอ] ชื่อหน้าจอ</code>, <code>&lt;Link Design Screen - Program ID&gt;</code>)
+  </div>
+
+  <h3>1.2 ความสัมพันธ์กับ RSD ข้อ 2.5.5 (การออกใบเสร็จค่าเสียหาย)</h3>
+  <p>ข้อ 2.5.4 และ 2.5.5 เป็นขั้นตอนต่อเนื่องกัน ข้อ 2.5.5 มีอยู่ในระบบแล้ว ส่วนงานนี้คือข้อ 2.5.4</p>
+  <div class="flow">
+    <div class="step"><b>1. รับชำระหลังสิ้นสุด/บอกเลิกสัญญา</b>ลูกหนี้ยังไม่ปิดสัญญา มาชำระหนี้ค้างที่หน้าจอ PM2I020</div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>2. ใบเสร็จแสดง "ค่าเสียหาย"</b><code>PM_BILL.DAMAGE_FLAG = 'Y'</code> แต่ยังบันทึกบัญชีเป็นรายได้ค่าเช่า (RSD 2.5.5 หมายเหตุ) <span class="tag tag-none">มีอยู่แล้ว</span></div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>3. ปิดสัญญา</b>สัญญาถูกปรับเป็น <code>CT_STATUS_CODE = 'A04'</code> (หน้าจอ CT5I011)</div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>4. Batch สิ้นเดือน</b>ปรับปรุงบัญชีจากรายได้ค่าเช่าเป็นรายได้ค่าเสียหาย <span class="tag tag-wait">งานนี้</span></div>
+  </div>
+
+  <h3>1.3 สรุปสถานะแต่ละส่วน</h3>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:20%">ส่วนงาน</th><th style="width:11%">สถานะ</th><th>เหตุผล</th></tr>
+    <tr class="row-none"><td class="c">1</td><td>Frontend</td><td class="c"><span class="tag tag-none">ไม่ต้องแก้</span></td><td>ความต้องการเป็นการประมวลผลอัตโนมัติ ไม่มีหน้าจอใหม่ ถ้า BA ต้องการหน้าจอดูผลการประมวลผล ให้ดูประเด็นข้อ 7 ในหัวข้อ 5</td></tr>
+    <tr class="row-ok"><td class="c">2</td><td>Batch Job และการตั้งเวลา</td><td class="c"><span class="tag tag-ok">ทำได้</span></td><td>ใช้รูปแบบเดียวกับ <code>AutoProcessDamageDueJob</code> (Job &rarr; BatchService &rarr; TxnService) และลงทะเบียนใน <code>TB_SCHEDULER</code> ผ่าน <code>../nha-backend/db/TB_SCHEDULER_JOBS.sql</code></td></tr>
+    <tr class="row-wait"><td class="c">3</td><td>Query เลือกรายการรับชำระ</td><td class="c"><span class="tag tag-wait">รอยืนยัน</span></td><td>โครงสร้างข้อมูลพร้อมแล้ว แต่ยังไม่รู้ความหมายที่แท้จริงของ A04, ไม่รู้ว่าจะเอา "วันที่บอกเลิกสัญญา" มาจากคอลัมน์ไหน, ยังไม่มีรายการรหัสประเภทสัญญาเช่า และยังไม่มีรายการรหัสบัญชีรายได้ค่าเช่า (หัวข้อ 5 ข้อ 1-4)</td></tr>
+    <tr class="row-ok"><td class="c">4</td><td>Database (ตาราง log)</td><td class="c"><span class="tag tag-ok">ทำได้</span></td><td>ยังไม่มีตารางบันทึกว่ารายการใดปรับปรุงไปแล้ว ต้องสร้างตารางใหม่ เพื่อกันการลงบัญชีซ้ำเพราะ Job ทำงานทุกเดือน</td></tr>
+    <tr class="row-block"><td class="c">5</td><td>บันทึกบัญชีปรับปรุงเข้า SAP</td><td class="c"><span class="tag tag-block">ติด</span></td><td>BAPI ลงบัญชีที่มีอยู่ (<code>BAPI_ZAR_I_008</code>, <code>BAPI_ZAR_I_009</code>) ไม่รับรหัสบัญชีแยกประเภทโดยตรง แต่ใช้ action code ที่ SAP กำหนดไว้ ต้องให้ทีม SAP ยืนยันวิธี และเพิ่ม action code (หัวข้อ 4)</td></tr>
+    <tr class="row-none"><td class="c">6</td><td>ใบเสร็จแสดง "ค่าเสียหาย" (RSD 2.5.5)</td><td class="c"><span class="tag tag-none">ไม่ต้องแก้</span></td><td>มีแล้วใน <code>Pm2i020PrintService.isDamageBill()</code> และตอนบันทึก <code>Pm2i020SaveTxnService</code> ไม่อยู่ในขอบเขตงานนี้</td></tr>
+    <tr class="row-none"><td class="c">7</td><td>ระบบเดิม (SourceCode)</td><td class="c"><span class="tag tag-none">ไม่ต้องแก้</span></td><td>ระบบเดิมไม่มี batch ลักษณะนี้ ใน <code>nhaWEB/src/nha/process/auto/</code> (49 ไฟล์) ไม่มีตัวที่ปรับปรุงบัญชีรายได้ค่าเช่าเป็นค่าเสียหาย งานนี้จึงเป็นงานใหม่ ไม่มีส่วนที่ต้องย้ายมาจากระบบเดิม</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. ส่วนที่ทำได้ทันที</h2>
+  <p>ทุกไฟล์ในตารางนี้เป็นไฟล์ใหม่ ส่วนคอลัมน์ "ต้นแบบ" คือไฟล์ที่มีอยู่แล้วและให้คัดลอกวิธีการมาปรับใช้</p>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:36%">ไฟล์ (ใหม่)</th><th style="width:30%">ต้นแบบ</th><th>สิ่งที่ทำ</th></tr>
+    <tr class="row-ok"><td class="c">1</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/scheduler/jobs/AutoProcessRentToDamageJob.java</code></td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/scheduler/jobs/AutoProcessDamageDueJob.java</code></td><td>Quartz Job (<code>@DisallowConcurrentExecution</code>) รับ <code>processDate</code> (yyyyMMdd) ผ่าน JobDataMap ได้ ถ้าไม่ส่งมาจะใช้วันที่ปัจจุบัน</td></tr>
+    <tr class="row-ok"><td class="c">2</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/batch/RentToDamageBatchService.java</code> + <code>RentToDamageBatchServiceImpl.java</code></td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/batch/ReEnableReceiptBatchServiceImpl.java</code></td><td>ดึงรายการที่เข้าเงื่อนไข จัดกลุ่มตามใบเสร็จ แล้ววนเรียก TxnService ทีละใบ ถ้าใบหนึ่ง error ให้บันทึก log แล้วทำใบถัดไปต่อ</td></tr>
+    <tr class="row-ok"><td class="c">3</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/batch/RentToDamageTxnService.java</code></td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/batch/ReEnableReceiptTxnService.java</code></td><td>1 ใบเสร็จต่อ 1 transaction: เรียก SAP แล้วบันทึกผลลงตาราง log (และแก้ <code>PM_BILL_ITEM.ACCOUNT_CODE</code> ถ้า BA ยืนยันในหัวข้อ 5 ข้อ 6)</td></tr>
+    <tr class="row-ok"><td class="c">4</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/batch/mapper/oracle/rent-to-damage-mapper.xml</code> และ <code>mapper/mysql/</code></td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/in/batch/mapper/oracle/damage-due-mapper.xml</code></td><td>query เลือกรายการ (ด้านล่าง), insert/update ตาราง log และอ่าน <code>INITIAL_PROGRAM_CONFIG</code></td></tr>
+    <tr class="row-ok"><td class="c">5</td><td><code>../nha-backend/db/TB_SCHEDULER_JOBS.sql</code> (เพิ่ม 1 แถว)</td><td>แถว <code>AutoProcessDamageDue</code> บรรทัด 49</td><td>ลงทะเบียน Job ด้วย cron สิ้นเดือน <code>0 0 1 L * ?</code> และ <code>USE_YN = 'N'</code> ตามข้อกำหนดที่หัวไฟล์</td></tr>
+    <tr class="row-ok"><td class="c">6</td><td>DDL ตาราง log ใหม่ (เช่น <code>PM_BILL_DAMAGE_ADJ</code>)</td><td><code>DM_CANCEL_LOG</code> (เก็บสถานะ S/E และข้อความที่ได้กลับจาก BAPI)</td><td>ดูโครงสร้างที่เสนอในหัวข้อ 3.2</td></tr>
+  </table>
+
+  <h3>2.1 รูปแบบ Job</h3>
+<pre><code>/**
+ * Auto Batch: ปรับปรุงรายได้ค่าเช่าเป็นค่าเสียหาย กรณีไม่ต่อสัญญาเช่าและบอกเลิกสัญญา (NHADEV-177)
+ * ทำงานทุกสิ้นเดือน (RSD Payment 2.5.4)
+ */
+@Slf4j
+@PersistJobDataAfterExecution
+@DisallowConcurrentExecution
+@Component
+public class AutoProcessRentToDamageJob extends BaseQuartzJob implements InterruptableJob {
+    private static final String APPLICATION_CONTEXT_KEY = "applicationContext";
+    private static final String PROCESS_DATE_KEY = "processDate";
+    private RentToDamageBatchService rentToDamageBatchService;
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) {
+        rentToDamageBatchService = applicationContext.getBean(RentToDamageBatchService.class);
+    }
+
+    @Override
+    protected void executeInternal(JobExecutionContext jec) throws JobExecutionException {
+        try {
+            setApplicationContext((ApplicationContext) jec.getScheduler().getContext().get(APPLICATION_CONTEXT_KEY));
+            rentToDamageBatchService.autoRentToDamage(jec.getMergedJobDataMap().getString(PROCESS_DATE_KEY));
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw new JobExecutionException(e);
+        }
+    }
+    ...
+}</code></pre>
+
+  <h3>2.2 รูปแบบ query เลือกรายการ (รอค่าจาก BA ในส่วน &lt;...&gt;)</h3>
+  <p>บรรทัดที่เป็น<span style="color:#e65100;font-weight:700">ตัวหนาสีส้ม</span> (กลุ่ม C) คือเงื่อนไขที่บอกว่าสัญญาเป็นกรณี "ไม่ต่อสัญญาเช่า" หรือ "บอกเลิกสัญญา" ส่วนเงื่อนไขอื่นใช้กรองขอบเขตเท่านั้น</p>
+<pre><code>SELECT b.BILL_NO, b.BILL_DATE, b.FIDOC, b.FIYEAR,
+       i.SEQ, i.ACCOUNT_CODE, i.AMOUNT, i.MAPPING_ID,
+       ct.CONTRACT_ID, ct.CONTRACT_NO, ct.CONTRACT_TYPE_CODE, ct.DM_STATUS_CODE,
+       ns.CANCEL_DATE
+FROM PM_BILL b
+JOIN PM_BILL_ITEM i ON i.BILL_NO = b.BILL_NO              -- รายการย่อยในใบเสร็จ (1 ใบมีได้หลายรายการ)
+JOIN CT_CONTRACT ct ON ct.CUST_CODE = b.CUSTOMER_CODE      -- ใบเสร็จของลูกหนี้รายนี้ (วิธีเดียวกับ ct3q040 / dm7i010)
+<span class="hl">JOIN (SELECT CONTRACT_ID, DM_STATUS_CODE, MAX(STATUS_DATE) AS CANCEL_DATE
+      FROM DM_NOTICE_STATUS                                -- ประวัติขั้นตอนบริหารหนี้ค้าง
+      WHERE DM_STATUS_CODE IN ('C04', 'C18')               -- แถวที่บันทึกตอนเลิกสัญญา (DM8R010)
+      GROUP BY CONTRACT_ID, DM_STATUS_CODE) ns
+  ON ns.CONTRACT_ID = ct.CONTRACT_ID
+ AND ns.DM_STATUS_CODE = ct.DM_STATUS_CODE                 -- STATUS_DATE ของแถวนี้ = วันที่เลิกสัญญา</span>
+WHERE
+  -- [A] ใบเสร็จที่ต้องพิจารณา
+      b.STATUS = '1'                                       -- ใบเสร็จที่ใช้งาน (ไม่รวมยกเลิก 2x / คืนเงิน 3x / โอนเงิน 4)
+
+  -- [B] สัญญาเช่าที่ปิดแล้ว : บอกแค่ว่า "ปิดแล้ว" ยังไม่บอกว่าเป็นกรณีใด
+  AND ct.CT_STATUS_CODE = 'A04'                            -- ปิดสัญญาแล้ว (CT5I011) - หัวข้อ 5 ข้อ 1
+                                                           --   A04 มาได้หลายทาง เช่น โอนสิทธิ์ (CT5I040 : A04/D11/E03)
+                                                           --   จึงใช้ A04 อย่างเดียวแยกกรณีไม่ได้
+  AND ct.CONTRACT_TYPE_CODE IN (&lt;ประเภทสัญญาเช่า&gt;)        -- เฉพาะสัญญาเช่า - หัวข้อ 5 ข้อ 3
+
+  -- [C] ตัวบอกกรณี : สถานะบริหารหนี้ค้างที่ค้างอยู่ในสัญญาหลังปิด
+<span class="hl">  AND ct.DM_STATUS_CODE IN ('C04', 'C18')                  -- C18 = เลิกสัญญา กรณีไม่ต่อสัญญาเช่า (มาจาก A05 -&gt; C17 -&gt; C18)
+                                                           -- C04 = บอกเลิกสัญญา                (มาจาก A03 -&gt; C03 -&gt; C04)
+                                                           -- CT5I011 ตอนปิดสัญญาไม่ได้แก้ DM_STATUS_CODE ค่านี้จึงยังอยู่หลัง A04</span>
+
+  -- [D] ช่วงวันที่รับชำระ : รับเงินตั้งแต่วันที่เลิกสัญญาเป็นต้นไป = ค่าเสียหาย
+<span class="hl">  AND b.BILL_DATE &gt;= ns.CANCEL_DATE                         -- วันที่รับชำระ &gt;= วันที่เลิกสัญญา - หัวข้อ 5 ข้อ 2</span>
+  AND b.BILL_DATE &lt;= #{processDate}                        -- ไม่เกินวันที่ประมวลผล (สิ้นเดือน)
+  AND b.BILL_DATE &gt;= &lt;วันที่เริ่มปรับปรุง&gt;                -- ขอบเขตย้อนหลัง - หัวข้อ 5 ข้อ 6
+
+  -- [E] เฉพาะรายการที่ลงบัญชีเป็นรายได้ค่าเช่า
+  AND i.ACCOUNT_CODE IN (&lt;รหัสรายได้ค่าเช่าตามประเภทสัญญา&gt;)  -- รหัสรายการ (PM_MAPPING) - หัวข้อ 5 ข้อ 4
+
+  -- [F] กันปรับปรุงซ้ำ (Job ทำงานทุกเดือน)
+  AND NOT EXISTS (SELECT 1 FROM PM_BILL_DAMAGE_ADJ a
+                  WHERE a.BILL_NO = i.BILL_NO AND a.SEQ = i.SEQ
+                    AND a.STATUS = 'S')                    -- ข้ามรายการที่ปรับปรุงสำเร็จแล้ว (รายการ error ทำซ้ำได้)
+ORDER BY ct.CONTRACT_ID, b.BILL_DATE, b.BILL_NO, i.SEQ</code></pre>
+
+  <h3>2.3 เงื่อนไขใดบอกว่าเป็นกรณีไม่ต่อสัญญาหรือบอกเลิกสัญญา</h3>
+  <p>ทั้งสองกรณีผ่านขั้นตอนบริหารหนี้ค้าง (DM) ก่อนปิดสัญญา ระบบจึงบันทึกร่องรอยไว้ใน <code>CT_CONTRACT.DM_STATUS_CODE</code> และ <code>DM_NOTICE_STATUS</code></p>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:16%">กรณี</th><th>ลำดับสถานะของสัญญา</th><th style="width:22%">เงื่อนไขที่บอกกรณี</th><th style="width:20%">วันที่ใช้เทียบ</th></tr>
+    <tr><td class="c">1</td><td>ไม่ต่อสัญญาเช่า</td><td><code>CT_STATUS_CODE = 'A05'</code> (ไม่ต่อสัญญาเช่า)
+      &rarr; ออกหนังสือที่ DM1I040 ได้ <code>DM_STATUS_CODE = 'C17'</code>
+      &rarr; ครบ <code>DM_CONFIG.CANCEL_PERIOD</code> Batch DM8R010 เปลี่ยนเป็น <code>C18</code> และบันทึก <code>DM_NOTICE_STATUS</code>
+      &rarr; ปิดสัญญาที่ CT5I011 ได้ <code>A04</code> (ค่า <code>C18</code> ยังอยู่)</td><td><code>DM_STATUS_CODE = 'C18'</code></td><td><code>DM_NOTICE_STATUS.STATUS_DATE</code> ของแถว <code>C18</code></td></tr>
+    <tr><td class="c">2</td><td>บอกเลิกสัญญา</td><td><code>CT_STATUS_CODE = 'A03'</code>
+      &rarr; ออกหนังสือที่ DM1I040 ได้ <code>DM_STATUS_CODE = 'C03'</code>
+      &rarr; ครบ <code>CANCEL_PERIOD</code> Batch DM8R010 เปลี่ยนเป็น <code>C04</code> และบันทึก <code>DM_NOTICE_STATUS</code>
+      &rarr; ปิดสัญญาที่ CT5I011 ได้ <code>A04</code> (ค่า <code>C04</code> ยังอยู่)</td><td><code>DM_STATUS_CODE = 'C04'</code></td><td><code>DM_NOTICE_STATUS.STATUS_DATE</code> ของแถว <code>C04</code></td></tr>
+    <tr class="row-none"><td class="c">3</td><td>ปิดสัญญากรณีอื่น (เช่น โอนสิทธิ์ CT5I040 : A04/D11/E03)</td><td>ไม่ผ่านขั้นตอนเลิกสัญญาของ DM</td><td>ไม่เข้าเงื่อนไข [C]</td><td>-</td></tr>
+  </table>
+  <div class="warn">
+    <b>ข้อจำกัดที่ต้องให้ BA ยืนยัน:</b>
+    <ul>
+      <li>ถ้าลูกหนี้ไม่ต่อสัญญาเช่าแต่ไม่เคยผ่านขั้นตอน DM (ไม่มี <code>C17</code>/<code>C18</code>) เงื่อนไข [C] จะหาไม่เจอ
+        เพราะหลังปิดสัญญา <code>CT_STATUS_CODE</code> ถูกเปลี่ยนจาก <code>A05</code> เป็น <code>A04</code> และ <code>END_DATE</code> ถูกเขียนทับด้วยวันปิดสัญญา (<code>ct5i011-mapper.xml:232-241</code>) วันสิ้นสุดสัญญาเดิมจึงหายไป</li>
+      <li>RSD ให้เทียบกับ "วันที่สิ้นสุดสัญญาหรือวันที่บอกเลิกสัญญา" แต่ query นี้ใช้วันที่เลิกสัญญาจาก DM (<code>STATUS_DATE</code>) ทั้งสองกรณี ถ้า BA ต้องการใช้วันสิ้นสุดสัญญาเดิมสำหรับกรณีไม่ต่อสัญญา ต้องหาที่เก็บวันที่นั้นเพิ่ม</li>
+      <li><code>STATUS_DATE</code> ถูกสร้างจาก <code>new SimpleDateFormat("yyyyMMdd")</code> (<code>DM8R010BatchServiceImpl.java:55</code>) จึงเป็นปี ค.ศ. เหมือน <code>BILL_DATE</code> ถ้าเครื่อง server ไม่ได้ตั้ง locale เป็นไทย</li>
+    </ul>
+  </div>
+  <div class="note">
+    การเชื่อมใบเสร็จกับสัญญาใช้ <code>PM_BILL.CUSTOMER_CODE = CT_CONTRACT.CUST_CODE</code> ตามที่หน้าจอ CT3Q040 (<code>ct3q040-mapper.xml:216-218</code>) และ DM7I010 (<code>dm7i010-mapper.xml:304-306</code>) ใช้อยู่
+    ส่วน <code>PM_BILL_ITEM.ACCOUNT_CODE</code> เป็นรหัสรายการ (เช่น <code>A0211</code>) ที่ผูกกับ <code>PM_MAPPING.MAPPING_ID</code> ส่วนรหัสบัญชีแยกประเภทจริงอยู่ที่ <code>PM_MAPPING.ACC_CODE</code>
+  </div>
+  <div class="note">
+    <code>PM_BILL.BILL_DATE</code> และ <code>CT_CONTRACT.END_DATE</code> เก็บเป็นข้อความ yyyymmdd ปี ค.ศ. ทั้งคู่
+    (ดูจาก comment ของคอลัมน์ <code>BILL_DATE</code> และจาก <code>ct5i011-mapper.xml</code> ที่แปลง <code>TO_DATE(END_DATE,'YYYYMMDD')</code> แล้วค่อยบวก 543 ตอนแสดงผล)
+    จึงเทียบกันด้วยข้อความได้ตรง ๆ โดยไม่ต้องแปลงปี และ <code>DM_NOTICE_STATUS.STATUS_DATE</code> ที่ใช้ใน query ก็เป็น yyyymmdd ปี ค.ศ. เช่นกัน (ดูข้อจำกัดในหัวข้อ 2.3)
+  </div>
+</section>
+
+<section>
+  <h2>3. ข้อมูลใน Database</h2>
+  <h3>3.1 ความต้องการเทียบกับข้อมูลที่มีอยู่</h3>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:22%">ความต้องการ</th><th style="width:28%">ตาราง / คอลัมน์</th><th style="width:11%">สถานะ</th><th>หมายเหตุ</th></tr>
+    <tr class="row-ok"><td class="c">1</td><td>วันที่รับชำระเงิน</td><td><code>PM_BILL.BILL_DATE</code></td><td class="c"><span class="tag tag-ok">พร้อม</span></td><td>yyyymmdd ค.ศ.</td></tr>
+    <tr class="row-ok"><td class="c">2</td><td>เฉพาะใบเสร็จที่ยังใช้งาน</td><td><code>PM_BILL.STATUS = '1'</code></td><td class="c"><span class="tag tag-ok">พร้อม</span></td><td>สถานะ 20/21/23/24 คือยกเลิก, 31/32 คือคืนเงิน, 4 คือโอนเงิน ซึ่งไม่ควรนำมาปรับปรุง</td></tr>
+    <tr class="row-ok"><td class="c">3</td><td>รายการรับชำระและรหัสบัญชี</td><td><code>PM_BILL_ITEM.ACCOUNT_CODE</code>, <code>AMOUNT</code>, <code>CONTRACT_NO</code>, <code>MAPPING_ID</code></td><td class="c"><span class="tag tag-ok">พร้อม</span></td><td>1 ใบเสร็จมีได้หลายรายการ ปรับปรุงเฉพาะรายการที่เป็นรายได้ค่าเช่า</td></tr>
+    <tr class="row-ok"><td class="c">4</td><td>เอกสาร SAP เดิมของใบเสร็จ</td><td><code>PM_BILL.FIDOC</code>, <code>FIYEAR</code>, <code>PM_BILL_POST</code></td><td class="c"><span class="tag tag-ok">พร้อม</span></td><td>ใช้อ้างอิงเอกสารเดิมตอนลงเอกสารปรับปรุงหรือกลับรายการ</td></tr>
+    <tr class="row-wait"><td class="c">5</td><td>สถานะ "ปิดสัญญา (A04)"</td><td><code>CT_CONTRACT.CT_STATUS_CODE</code></td><td class="c"><span class="tag tag-wait">รอยืนยัน</span></td><td>มีข้อมูล แต่ในโค้ดใช้ชื่อเรียก A04 สองแบบ: หน้าจอ CT5I011 เรียก "ปิดสัญญา" ส่วน <code>dm-check-debt-all-mapper.xml</code> เรียก "ยกเลิกสัญญา" (หัวข้อ 5 ข้อ 1)</td></tr>
+    <tr class="row-wait"><td class="c">6</td><td>สัญญาเช่า</td><td><code>CT_CONTRACT.CONTRACT_TYPE_CODE</code> &rarr; <code>CT_CONTRACT_TYPE</code></td><td class="c"><span class="tag tag-wait">รอยืนยัน</span></td><td>ไม่มี flag ที่บอกว่าเป็นสัญญาเช่า (<code>RENT_FLAG</code> หมายถึงการตั้ง due เดือนแรก ไม่ใช่ประเภทสัญญา) ต้องได้รายการรหัสประเภทสัญญาจาก BA</td></tr>
+    <tr class="row-ok"><td class="c">7</td><td>วันที่สิ้นสุดสัญญา</td><td><code>CT_CONTRACT.END_DATE</code></td><td class="c"><span class="tag tag-ok">พร้อม</span></td><td>yyyymmdd ค.ศ. ตอนปิดสัญญาที่หน้าจอ CT5I011 ระบบจะเขียนทับคอลัมน์นี้ด้วยวันที่ปิดสัญญา (<code>ct5i011-mapper.xml:237</code>)</td></tr>
+    <tr class="row-wait"><td class="c">8</td><td>วันที่บอกเลิกสัญญา</td><td>ไม่มีคอลัมน์โดยตรง</td><td class="c"><span class="tag tag-wait">รอยืนยัน</span></td><td>ใช้ <code>DM_NOTICE_STATUS.STATUS_DATE</code> ของแถว <code>C04</code> / <code>C18</code> ซึ่ง Batch DM8R010 บันทึกตอนเลิกสัญญา (ดูหัวข้อ 2.3) ตัวเลือกอื่นคือ <code>CT_DAMAGE.START_DAMAGE_DATE</code> (หัวข้อ 5 ข้อ 2)</td></tr>
+    <tr class="row-ok"><td class="c">9</td><td>ตัวบอกกรณีไม่ต่อสัญญา / บอกเลิกสัญญา</td><td><code>CT_CONTRACT.DM_STATUS_CODE</code></td><td class="c"><span class="tag tag-ok">พร้อม</span></td><td><code>C18</code> = เลิกสัญญากรณีไม่ต่อสัญญาเช่า, <code>C04</code> = บอกเลิกสัญญา (DM8R010) ค่าคงอยู่หลังปิดสัญญา A04</td></tr>
+    <tr class="row-ok"><td class="c">10</td><td>รหัสบัญชีรายได้ค่าเสียหาย</td><td><code>INITIAL_PROGRAM_CONFIG</code> <code>NAME = 'DamageAccountCode'</code></td><td class="c"><span class="tag tag-ok">พร้อม</span></td><td>มีอยู่แล้วและถูกใช้ใน IN4P030 (<code>in4p030-mapper.xml:201</code>) ต้องยืนยันว่าใช้รหัสเดียวกับทุกประเภทสัญญาได้ไหม (หัวข้อ 5 ข้อ 4)</td></tr>
+    <tr class="row-wait"><td class="c">11</td><td>รหัสบัญชีรายได้ค่าเช่าตามประเภทสัญญา</td><td><code>PM_MAPPING</code> / <code>PM_ACCOUNT_DET</code></td><td class="c"><span class="tag tag-wait">รอยืนยัน</span></td><td>ต้องมีตาราง mapping ระหว่างรหัสรายได้ค่าเช่ากับรหัสรายได้ค่าเสียหาย</td></tr>
+    <tr class="row-ok"><td class="c">12</td><td>วันที่เริ่มพิมพ์ใบเสร็จค่าเสียหาย (อ้างอิง)</td><td><code>INITIAL_PROGRAM_CONFIG</code> <code>NAME = 'StartBillDamage'</code></td><td class="c"><span class="tag tag-ok">พร้อม</span></td><td>ใช้เป็นค่าตั้งต้นของวันที่เริ่มปรับปรุงย้อนหลังได้ ถ้า BA เห็นด้วย (หัวข้อ 5 ข้อ 6)</td></tr>
+    <tr class="row-ok"><td class="c">13</td><td>บันทึกว่ารายการใดปรับปรุงแล้ว</td><td>ไม่มี</td><td class="c"><span class="tag tag-ok">ต้องสร้างใหม่</span></td><td>ดูข้อ 3.2</td></tr>
+  </table>
+
+  <h3>3.2 ตาราง log ที่เสนอ</h3>
+<pre><code>create table PM_BILL_DAMAGE_ADJ (
+  BILL_NO        VARCHAR2(25) not null,   -- PM_BILL_ITEM.BILL_NO
+  SEQ            NUMBER(3)    not null,   -- PM_BILL_ITEM.SEQ
+  PROCESS_DATE   VARCHAR2(8)  not null,   -- วันที่ประมวลผล yyyymmdd ค.ศ.
+  CONTRACT_ID    NUMBER,
+  ACC_CODE_OLD   VARCHAR2(10),            -- รหัสรายได้ค่าเช่าเดิม
+  ACC_CODE_NEW   VARCHAR2(10),            -- รหัสรายได้ค่าเสียหาย
+  AMOUNT         NUMBER(14,2),
+  FIDOC_ADJ      VARCHAR2(30),            -- เลขเอกสารปรับปรุงจาก SAP
+  FIYEAR_ADJ     VARCHAR2(4),
+  STATUS         VARCHAR2(1),             -- S = สำเร็จ, E = error (ทำซ้ำได้ในรอบถัดไป)
+  MESSAGE        VARCHAR2(500),           -- ข้อความที่ได้กลับจาก BAPI
+  USER_ID        VARCHAR2(15),
+  LAST_DATE      TIMESTAMP(6),
+  constraint PK_PM_BILL_DAMAGE_ADJ primary key (BILL_NO, SEQ)
+);</code></pre>
+</section>
+
+<section>
+  <h2>4. ส่วนที่ทำไม่ได้ในงาน Application</h2>
+  <p>
+    "ปรับปรุงการบันทึกคู่บัญชี" หมายถึงต้องแก้รายการบัญชีใน SAP ด้วย เพราะใบเสร็จทุกใบถูกส่งไปลงบัญชีที่ SAP ผ่าน <code>BAPI_ZAR_I_005</code> แล้ว
+    (<code>PM_BILL_POST</code> = "บันทึกการส่งข้อมูล Interface BAPI_ZAR_I_005") ถ้าแก้แค่ <code>PM_BILL_ITEM.ACCOUNT_CODE</code> ในฐานข้อมูลของระบบ งบการเงินใน SAP จะไม่เปลี่ยน
+  </p>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:22%">ทางเลือก</th><th style="width:22%">BAPI</th><th style="width:11%">สถานะ</th><th>ข้อสังเกต</th></tr>
+    <tr class="row-block"><td class="c">1</td><td>A. กลับรายการเอกสารเดิม แล้วลงใหม่ด้วยรหัสบัญชีค่าเสียหาย</td><td><code>BAPI_ZAR_I_016</code> / <code>BAPI_ZAR_I_024</code> (กลับรายการ) แล้ว <code>BAPI_ZAR_I_005</code> (ลงใหม่)</td><td class="c"><span class="tag tag-block">ติด</span></td><td>ใช้ BAPI ที่มีอยู่ได้ แต่เอกสารรับชำระที่ clear หนี้ไปแล้วอาจกลับรายการไม่ได้ และถ้าเอกสารอยู่ในปีบัญชีที่ปิดแล้วก็กลับรายการไม่ได้ ต้องให้ทีม SAP ยืนยัน</td></tr>
+    <tr class="row-block"><td class="c">2</td><td>B. ลงเอกสารปรับปรุง (Dr รายได้ค่าเช่า / Cr รายได้ค่าเสียหาย)</td><td><code>BAPI_ZAR_I_009</code> (<code>ZarBapiService.createCustomerDocument</code>) พร้อม action code ใหม่</td><td class="c"><span class="tag tag-block">ติด</span></td><td>
+      <code>BAPI_ZAR_I_009</code> (<code>ZarI009ItemBean</code>) และ <code>BAPI_ZAR_I_008</code> (<code>ZarI008InputBean</code>, <code>ZarI008SapTabBean</code>) ไม่มีช่องรหัสบัญชีแยกประเภท
+      แต่ลงบัญชีตาม <code>action</code> ที่ SAP ผูกคู่บัญชีไว้ เหมือนที่หน้าจอ IN4P030 ใช้ <code>DamageActionCode</code>
+      ทีม SAP ต้องสร้าง action code ใหม่ (Dr รายได้ค่าเช่า / Cr รายได้ค่าเสียหาย) หรือเสนอ BAPI ใหม่ ส่วน <code>BAPI_ZGL_I_001</code>-<code>003</code> (<code>ZglBapiService</code>) ใช้อ่านข้อมูลได้อย่างเดียว
+    </td></tr>
+  </table>
+  <div class="note">
+    <b>ข้อเสนอ:</b> ให้ถามทีม SAP ก่อนว่าทำทางเลือก B ได้หรือไม่ เพราะเป็นวิธีมาตรฐานของการปรับปรุงบัญชี ไม่ไปแตะเอกสารรับชำระเดิม และไม่กระทบการ clear หนี้ที่ทำไปแล้ว
+    ระหว่างรอคำตอบ ให้ทำ Job, query และตาราง log ไปก่อน โดยแยกขั้นตอนเรียก SAP ไว้ในเมธอดเดียวใน <code>RentToDamageTxnService</code> เพื่อให้เปลี่ยนวิธีได้ภายหลัง
+  </div>
+</section>
+
+<section>
+  <h2>5. ประเด็นที่ต้องให้ BA ยืนยัน</h2>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:20%">ประเด็น</th><th>รายละเอียด / ค่าตั้งต้นที่แนะนำ</th><th style="width:22%">ผลกระทบ</th></tr>
+    <tr class="row-wait"><td class="c">1</td><td>ความหมายของ A04</td><td>RSD และหน้าจอ CT5I011 เรียก A04 ว่า "ปิดสัญญา" แต่ Batch ตรวจหนี้ค้างเรียก "ยกเลิกสัญญา" (<code>dm-check-debt-all-mapper.xml:16</code>)
+      ในหน้าจอ CT5I011 การปิดสัญญาทั่วไปจะตั้ง A04 คู่กับ <code>CUST_STATUS_CODE</code> ที่ผู้ใช้ส่งมา (เช่น D12) ส่วนกรณีคืนบ้านจากค้ำประกันจะตั้ง A04 คู่กับ D08
+      และ LOV บางตัวนับ A04 เฉพาะ D11/D12 จึงต้องยืนยันว่า A04 ทุกกรณีเข้าเงื่อนไข หรือเฉพาะบางสถานะลูกหนี้<br><b>ค่าตั้งต้น:</b> ใช้ A04 ทุกรายการโดยไม่กรอง <code>CUST_STATUS_CODE</code></td><td><b>ต้องได้คำตอบก่อนเริ่ม</b> เพราะเป็นตัวกำหนดว่าสัญญาไหนจะถูกปรับปรุง</td></tr>
+    <tr class="row-wait"><td class="c">2</td><td>ที่มาของ "วันที่บอกเลิกสัญญา"</td><td><code>CT_CONTRACT</code> มีแค่ <code>END_DATE</code> ซึ่งถูกเขียนทับด้วยวันปิดสัญญา ตัวเลือกคือ <code>CT_DAMAGE.START_DAMAGE_DATE</code> หรือวันที่ออกหนังสือบอกเลิกใน <code>DM_NOTICE</code><br><b>ค่าตั้งต้น:</b> ใช้ <code>DM_NOTICE_STATUS.STATUS_DATE</code> ของสถานะเลิกสัญญา (<code>C04</code> บอกเลิก / <code>C18</code> ไม่ต่อสัญญาเช่า) และยืนยันว่ากรณีไม่ต่อสัญญาที่ไม่ผ่านขั้นตอน DM ไม่ต้องปรับปรุง (หัวข้อ 2.3)</td><td><b>ต้องได้คำตอบก่อนเริ่ม</b> เพราะเป็นตัวกำหนดว่าใบเสร็จไหนเข้าเงื่อนไข</td></tr>
+    <tr class="row-wait"><td class="c">3</td><td>รายการประเภทสัญญาเช่า</td><td>รหัส <code>CONTRACT_TYPE_CODE</code> ใดบ้างที่เป็นสัญญาเช่า รวมเช่าเหมาด้วยหรือไม่ และหัวข้อ RSD ที่เขียนว่า "สัญญาเช่าและเช่าซื้อ" หมายถึงรวมสัญญาเช่าซื้อด้วยหรือไม่ (ข้อ 2 ของ RSD เขียนว่า "เฉพาะประเภทสัญญาเช่า")<br><b>ค่าตั้งต้น:</b> เฉพาะสัญญาเช่าและเช่าเหมา</td><td><b>ต้องได้คำตอบก่อนเริ่ม</b></td></tr>
+    <tr class="row-wait"><td class="c">4</td><td>mapping รหัสบัญชี</td><td>ขอตารางคู่รหัสบัญชี: รายได้ค่าเช่าของแต่ละประเภทสัญญา &rarr; รายได้ค่าเสียหาย<br><b>ค่าตั้งต้น:</b> ปรับทุกรายการไปที่ <code>INITIAL_PROGRAM_CONFIG.DamageAccountCode</code> รหัสเดียว</td><td><b>ต้องได้คำตอบก่อนเริ่ม</b></td></tr>
+    <tr class="row-wait"><td class="c">5</td><td>วิธีบันทึกบัญชีใน SAP</td><td>ทางเลือก A หรือ B ในหัวข้อ 4 ต้องประชุมร่วมกับทีม SAP<br><b>ค่าตั้งต้น:</b> ทางเลือก B</td><td>ไม่ทำให้เริ่มงานไม่ได้ แต่ถ้ายังไม่มีคำตอบจะปิดงานไม่ได้</td></tr>
+    <tr class="row-wait"><td class="c">6</td><td>ขอบเขตการปรับปรุงย้อนหลัง</td><td>ชื่อ ticket มีคำว่า "ย้อนหลัง" ทำให้รอบแรกจะดึงรายการในอดีตทั้งหมด ต้องกำหนดวันที่เริ่ม, วิธีจัดการใบเสร็จที่อยู่ในปีบัญชีที่ปิดแล้ว (<code>FIYEAR</code>) และต้องแก้ <code>PM_BILL_ITEM.ACCOUNT_CODE</code> ในระบบด้วยหรือเก็บแค่ใน log (ถ้าแก้ หน้าจอ DM7I010 และ CT3Q040 ที่อ่าน <code>account_code</code> จะแสดงรหัสใหม่)<br><b>ค่าตั้งต้น:</b> เริ่มจาก <code>StartBillDamage</code>, เฉพาะปีบัญชีปัจจุบัน และไม่แก้ <code>PM_BILL_ITEM</code></td><td>ไม่ทำให้เริ่มงานไม่ได้ แต่ต้องได้คำตอบก่อนเปิดใช้ Job</td></tr>
+    <tr class="row-wait"><td class="c">7</td><td>หน้าจอหรือรายงานดูผล</td><td>RSD ข้อ 2.5.4 ไม่ได้ระบุ แต่ NHADEV-166 (งานคล้ายกัน) มี note ขอหน้าจอดูผลการประมวลผลไว้<br><b>ค่าตั้งต้น:</b> ไม่ทำหน้าจอ ดูผลจากตาราง log</td><td>ถ้าต้องการ ต้องเพิ่มงาน Frontend 1 หน้าจอ</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>6. ข้อเสนอแนวทางดำเนินงาน</h2>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:24%">ขั้นตอน</th><th>รายละเอียด</th><th style="width:14%">เวลาโดยประมาณ</th></tr>
+    <tr><td class="c">1</td><td>ส่งคำถามให้ BA และทีม SAP</td><td>ส่งหัวข้อ 5 ข้อ 1-4 ให้ BA และหัวข้อ 4 ให้ทีม SAP พร้อมกัน และขอให้ BA เติม description ใน NHADEV-177</td><td class="c">-</td></tr>
+    <tr><td class="c">2</td><td>สร้าง Job, Service และตาราง log</td><td>ทำตามหัวข้อ 2 ข้อ 1-3, 5-6 ได้เลยโดยไม่ต้องรอคำตอบ ให้ขั้นตอนเรียก SAP เป็นเมธอดว่างไว้ก่อน</td><td class="c">1 วัน</td></tr>
+    <tr><td class="c">3</td><td>เขียน query เลือกรายการ</td><td>หลังได้คำตอบหัวข้อ 5 ข้อ 1-4 ทดสอบจำนวนรายการด้วย <code>processDate</code> ย้อนหลังหลายเดือน</td><td class="c">1 วัน</td></tr>
+    <tr><td class="c">4</td><td>เชื่อม SAP</td><td>หลังทีม SAP ยืนยันวิธี เรียก <code>ZarBapiService.createCustomerDocument</code> ด้วย action code ใหม่ (หรือเพิ่มเมธอดใหม่ถ้าทีม SAP เสนอ BAPI ใหม่) แล้วบันทึกผลลง log และ <code>bapiLogService</code></td><td class="c">1-2 วัน</td></tr>
+    <tr><td class="c">5</td><td>ทดสอบรอบย้อนหลัง</td><td>รันบนระบบทดสอบด้วยวันที่เริ่มที่ BA กำหนด ตรวจยอดใน SAP เทียบกับยอดใน log แล้วค่อยเปิด <code>USE_YN = 'Y'</code></td><td class="c">ตามแผนทดสอบ</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>7. ไฟล์ที่ใช้อ้างอิงในการวิเคราะห์</h2>
+  <table>
+    <tr><th style="width:4%" class="c">No</th><th style="width:44%">ไฟล์</th><th>สิ่งที่ยืนยันได้</th></tr>
+    <tr><td class="c">1</td><td><code>../NHA_Documents/Payment/NHA_New Front End_RSD_Payment_For Internal.docx</code></td><td>ความต้องการข้อ 2.5.4 และ 2.5.5 และยืนยันว่า Figure 27 ไม่มีรูปแนบ</td></tr>
+    <tr><td class="c">2</td><td>Jira <a href="https://locustelecom.atlassian.net/browse/NHADEV-177">NHADEV-177</a></td><td>description ยังเป็นแบบฟอร์มเปล่า, สถานะ NEW</td></tr>
+    <tr><td class="c">3</td><td><code>Spec/jira/NHADEV-166_requirement.html</code></td><td>งาน Batch ที่คล้ายกัน (หักล้างเงินล่วงหน้า) และ note ขอหน้าจอดูผล</td></tr>
+    <tr><td class="c">4</td><td><code>../nha-backend/db/existing_schema.sql</code></td><td>คอลัมน์และ comment ของ <code>PM_BILL</code>, <code>PM_BILL_ITEM</code>, <code>PM_BILL_POST</code>, <code>CT_CONTRACT</code>, <code>CT_DAMAGE</code>, <code>DM_NOTICE</code>, <code>DM_CANCEL_LOG</code>; <code>BILL_DATE</code> เป็นปี ค.ศ.; มี <code>DAMAGE_FLAG</code> อยู่แล้ว</td></tr>
+    <tr><td class="c">5</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/scheduler/jobs/AutoProcessDamageDueJob.java</code></td><td>รูปแบบ Job และการรับ <code>processDate</code></td></tr>
+    <tr><td class="c">6</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/in/batch/mapper/oracle/damage-due-mapper.xml</code></td><td>Batch ตั้ง due ค่าเสียหาย เลือกสัญญา <code>CUST_STATUS_CODE = 'D08'</code> และ <code>CT_STATUS_CODE IN ('A01','A03')</code> ร่วมกับ <code>CT_DAMAGE.START_DAMAGE_DATE</code></td></tr>
+    <tr><td class="c">7</td><td><code>../nha-backend/db/TB_SCHEDULER_JOBS.sql</code></td><td>วิธีลงทะเบียน Job (บรรทัด 49) และข้อกำหนดให้ตั้ง <code>USE_YN = 'N'</code></td></tr>
+    <tr><td class="c">8</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/batch/ReEnableReceiptBatchServiceImpl.java</code>, <code>ReEnableReceiptTxnService.java</code></td><td>รูปแบบ Batch/Txn ในโมดูล PM: <code>@Transactional(propagation = REQUIRES_NEW)</code> ต่อ 1 ใบเสร็จ (บรรทัด 37, 52) และวนทีละใบ ถ้า error ก็ทำใบถัดไปต่อ (บรรทัด 163-168)</td></tr>
+    <tr><td class="c">9</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/pm2i020/Pm2i020PrintService.java:438</code></td><td><code>isDamageBill()</code> ใช้ <code>DAMAGE_FLAG</code> และ <code>StartBillDamage</code> ยืนยันว่า RSD 2.5.5 มีอยู่แล้ว</td></tr>
+    <tr><td class="c">10</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/pm/pm2i020/Pm2i020SaveTxnService.java:615</code></td><td>ตอนบันทึกใบเสร็จจะตั้ง <code>DAMAGE_FLAG = 'Y'</code></td></tr>
+    <tr><td class="c">11</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/in/in4p030/mapper/oracle/in4p030-mapper.xml:193-205</code></td><td>มีการใช้ <code>INITIAL_PROGRAM_CONFIG.DamageAccountCode</code> อยู่แล้ว</td></tr>
+    <tr><td class="c">12</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/ct/ct5i011/Ct5i011Service.java:55-61</code>, <code>mapper/oracle/ct5i011-mapper.xml:237</code></td><td><code>UPDATE CT_CONTRACT SET CT_STATUS_CODE = 'A04', CUST_STATUS_CODE = #{custStatusCode}, END_DATE = #{endDate}</code> ยืนยันว่าปิดสัญญาแล้ว <code>END_DATE</code> ถูกเขียนทับ และกรณีคืนบ้านจากค้ำประกันใช้ A04 คู่กับ D08</td></tr>
+    <tr><td class="c">13</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/dm/batch/mapper/oracle/dm-check-debt-all-mapper.xml:16</code></td><td>Batch ตรวจหนี้ค้างเรียก A04 ว่า "ยกเลิกสัญญา" ซึ่งไม่ตรงกับ RSD และ CT5I011</td></tr>
+    <tr><td class="c">14</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/integration/sap/service/ZarBapiService.java</code>, <code>ZglBapiService.java</code>, <code>integration/sap/bean/zar/ZarI008InputBean.java</code>, <code>ZarI009ItemBean.java</code></td><td>BAPI ลงบัญชีรับ action code ไม่รับรหัสบัญชีแยกประเภทโดยตรง</td></tr>
+    <tr><td class="c">15</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/ct/ct3q040/mapper/oracle/ct3q040-mapper.xml:216-218</code>, <code>dm/dm7i010/mapper/oracle/dm7i010-mapper.xml:304-306</code></td><td>วิธีเชื่อมใบเสร็จกับสัญญาผ่าน <code>CUSTOMER_CODE</code></td></tr>
+    <tr><td class="c">16</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/dm/dm8r010/DM8R010BatchServiceImpl.java:26-29, 55, 96-102</code>, <code>mapper/oracle/dm8r010-mapper.xml:197-206</code></td><td>Batch เลิกสัญญา: A03/C03 &rarr; C04 และ A05/C17 &rarr; C18 พร้อมบันทึก <code>DM_NOTICE_STATUS.STATUS_DATE</code> = วันที่ประมวลผล (yyyyMMdd)</td></tr>
+    <tr><td class="c">17</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/dm/dm1i040/DM1I040ServiceImpl.java:143-145</code></td><td>ออกหนังสือแจ้ง: สัญญา A05 ได้ C17 ส่วนสัญญาอื่นได้ C03</td></tr>
+    <tr><td class="c">18</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/dm/batch/mapper/oracle/dm-cancel-dm-hire-contract-mapper.xml:86</code></td><td>comment ยืนยันว่า <code>A05</code> = ไม่ต่อสัญญาเช่า</td></tr>
+    <tr><td class="c">19</td><td><code>../nha-backend/src/main/java/th/co/locus/jlo/ct/ct5i040/mapper/oracle/ct5i040-mapper.xml:196-201</code></td><td>โอนสิทธิ์ตั้ง A04/D11/E03 แสดงว่า A04 อย่างเดียวแยกกรณีไม่ได้</td></tr>
+    <tr><td class="c">20</td><td><code>/mnt/c/workspace/SourceCode/DmEX/workspace/nhaWEB/src/nha/process/auto/</code></td><td>ระบบเดิมไม่มี batch ปรับปรุงรายได้ค่าเช่าเป็นค่าเสียหาย</td></tr>
+  </table>
+</section>
+
+</div>
+</body>
+</html>

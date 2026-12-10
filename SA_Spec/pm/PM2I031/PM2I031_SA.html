@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM2I031 - รูปแบบรับ-ส่ง ธนาคาร (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>รูปแบบรับ-ส่ง ธนาคาร</h1>
+      <p class="refid">Ref ID: PM2I031 &nbsp;|&nbsp; Module: PM</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>PM2I031</td></tr>
+        <tr><td>ชื่อจอ</td><td>รูปแบบรับ-ส่ง ธนาคาร</td></tr>
+        <tr><td>Module</td><td>PM</td></tr>
+        <tr><td>Program ID</td><td>PM2I031 / PM2I031_1 / PM2I031_2</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>24/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>24/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/pm/PM2I031frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/pm/PM2I031_1frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/pm/PM2I031_2frm.jsp</li>
+        <li>nhaWEB/src/nha/pm/action/PM2I031Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/PM2I031_1Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/PM2I031_2Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java (PM2I031 section)</li>
+        <li>nhaEJB/ejbModule/nha/pm/session/PMCtrlBean.java (PM2I031 section)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-pm.xml (PM2I031 section)</li>
+        <li>nha-backend/db/existing_schema.sql (BNK_CONFIG, CL_BANK, PM_MAPPING_BANK, CL_ACCOUNT, CL_BUSINESS_PLACE)</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ PM2I031 ใช้สำหรับ <strong>บริหารจัดการรูปแบบรับ-ส่งข้อมูลกับธนาคาร (BNK_CONFIG)</strong> เพื่อกำหนด format ของ file ที่ธนาคารแต่ละแห่งใช้ในการรับ/ส่งข้อมูลหักบัญชีอัตโนมัติ (ATS/Direct Debit) กับการเคหะแห่งชาติ</p>
+      <p>จออยู่ในกลุ่มเมนู PM (Payment) — การตั้งค่าระบบชำระเงิน ประกอบด้วย 3 หน้าจอย่อย:</p>
+      <ul>
+        <li><strong>PM2I031</strong> — หน้าค้นหาและแสดงตาราง BNK_CONFIG</li>
+        <li><strong>PM2I031_1</strong> — กำหนดรูปแบบรับส่งธนาคาร (add/edit format fields)</li>
+        <li><strong>PM2I031_2</strong> — รายละเอียดของธนาคารกับการเคหะ (NHA account details per bank)</li>
+      </ul>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่การเคหะ (PM Admin)</td><td>ค้นหา / เพิ่ม / แก้ไข / ลบ</td><td>ต้องมีสิทธิ์เมนู PM2I031</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีข้อมูลธนาคารใน <code>CL_BANK</code> (bankCode / bankName)</li>
+        <li>มีข้อมูลสาขาธนาคารใน <code>PM_MAPPING_BANK</code> (bankCode + bankBrCode)</li>
+        <li>มีข้อมูล CL_ACCOUNT สำหรับ accCode</li>
+        <li>มีข้อมูล <code>CL_BUSINESS_PLACE</code> สำหรับ BP_CODE = '10000' (โหลดอัตโนมัติ)</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 Search Form (PM2I031)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add/Edit</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>รหัสธนาคาร</td><td>bankCode</td><td>BNK_CONFIG.BANK_CODE</td><td>text+LOV</td>
+          <td>10</td><td>VARCHAR2(10)</td><td>OK</td><td>—</td>
+          <td>LOV CL_BANK</td><td>—</td><td>editable</td><td>—</td><td>ค้นหาได้โดยไม่ระบุ</td>
+        </tr>
+        <tr>
+          <td>ชื่อธนาคาร</td><td>bankName</td><td>CL_BANK.BANK_NAME</td><td>text readonly</td>
+          <td>—</td><td>VARCHAR2(100)</td><td>OK</td><td>—</td>
+          <td>auto จาก LOV</td><td>—</td><td>readonly</td><td>—</td><td>แสดงหลังเลือก bankCode</td>
+        </tr>
+        <tr>
+          <td>รหัสสาขาธนาคาร</td><td>bankBrCode</td><td>BNK_CONFIG.BANK_BR_CODE</td><td>text+LOV</td>
+          <td>10</td><td>VARCHAR2(10)</td><td>OK</td><td>—</td>
+          <td>LOV PM_MAPPING_BANK</td><td>—</td><td>editable</td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>ชื่อสาขา</td><td>bankBrName</td><td>PM_MAPPING_BANK.BANK_BR_NAME</td><td>text readonly</td>
+          <td>—</td><td>VARCHAR2(100)</td><td>OK</td><td>—</td>
+          <td>auto จาก LOV</td><td>—</td><td>readonly</td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>รหัสสถานที่ประกอบการ</td><td>bpCode</td><td>CL_BUSINESS_PLACE.BP_CODE</td><td>text readonly</td>
+          <td>5</td><td>VARCHAR2(5)</td><td>OK</td><td>—</td>
+          <td>auto load BP_CODE='10000'</td><td>'10000'</td><td>readonly</td><td>—</td><td>โหลดอัตโนมัติ (BR-01)</td>
+        </tr>
+        <tr>
+          <td>ชื่อสถานที่ประกอบการ</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text readonly</td>
+          <td>—</td><td>VARCHAR2(200)</td><td>OK</td><td>—</td>
+          <td>auto</td><td>—</td><td>readonly</td><td>—</td><td>—</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 Table Columns (struts-config PM2I031)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>ลำดับ</td><td>rowNo</td><td>—</td><td>ลำดับแถว</td></tr>
+        <tr><td>1</td><td>ธนาคาร</td><td>bankCode</td><td>BNK_CONFIG.BANK_CODE</td><td>—</td></tr>
+        <tr><td>2</td><td>สาขา</td><td>bankBrCode</td><td>BNK_CONFIG.BANK_BR_CODE</td><td>—</td></tr>
+        <tr><td>3</td><td>ประเภท</td><td>transType</td><td>BNK_CONFIG.TRANS_TYPE</td><td>1=Input, 2=Output</td></tr>
+        <tr><td>4</td><td>Company</td><td>companyTitle</td><td>BNK_CONFIG.COMPANY_TITLE</td><td>ตำแหน่ง+ความยาว</td></tr>
+        <tr><td>5</td><td>บัญชี</td><td>accCode</td><td>BNK_CONFIG.ACC_CODE / CL_ACCOUNT</td><td>—</td></tr>
+        <tr><td>6</td><td>หักค่า</td><td>custStatus</td><td>BNK_CONFIG.CUST_STATUS</td><td>สถานะการตัดเงิน</td></tr>
+        <tr><td>7</td><td>วันที่ตัด</td><td>payDate</td><td>BNK_CONFIG.PAY_DATE</td><td>วันที่ชำระ/วันที่ตัด</td></tr>
+        <tr><td>8</td><td>ลูกค้า</td><td>custCode</td><td>BNK_CONFIG.CUST_CODE</td><td>รหัสผู้เช่าซื้อ</td></tr>
+        <tr><td>9</td><td>ชื่อ</td><td>custName</td><td>BNK_CONFIG.CUST_NAME</td><td>ชื่อลูกค้า</td></tr>
+        <tr><td>10</td><td>เช่าซื้อ</td><td>rentPrice</td><td>BNK_CONFIG.RENT_PRICE</td><td>ค่าเช่าซื้อ</td></tr>
+        <tr><td>11</td><td>ค่าปรับ</td><td>finePrice</td><td>BNK_CONFIG.FINE_PRICE</td><td>—</td></tr>
+        <tr><td>12</td><td>งวด</td><td>termNo</td><td>BNK_CONFIG.TERM_NO</td><td>—</td></tr>
+        <tr><td>13</td><td>เดือน/ปี</td><td>monthYear</td><td>BNK_CONFIG.MONTH_YEAR</td><td>—</td></tr>
+        <tr><td>14</td><td>รวมเงิน</td><td>totalAmount</td><td>BNK_CONFIG.TOTAL_AMOUNT</td><td>จำนวนเงินรวม</td></tr>
+        <tr><td>15</td><td>Control (hidden)</td><td>controlRec</td><td>BNK_CONFIG.CONTROL_REC</td><td>hidden field; PK component</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 Detail Form — PM2I031_1 (กำหนดรูปแบบรับส่งธนาคาร)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add/Edit</th><th>หมายเหตุ</th>
+        </tr>
+        <tr><td>รหัสธนาคาร</td><td>bankCode</td><td>BNK_CONFIG.BANK_CODE</td><td>text</td><td>10</td><td>VARCHAR2(10)</td><td>OK</td><td><span class="required">Yes</span></td><td>inherit จาก search</td><td>—</td><td>readonly (update)</td><td>VR-01</td></tr>
+        <tr><td>รหัสสาขาธนาคาร</td><td>bankBrCode</td><td>BNK_CONFIG.BANK_BR_CODE</td><td>text</td><td>10</td><td>VARCHAR2(10)</td><td>OK</td><td><span class="required">Yes</span></td><td>inherit</td><td>—</td><td>readonly (update)</td><td>VR-02</td></tr>
+        <tr><td>รหัสเลขที่สาขาธนาคาร</td><td>accCode</td><td>BNK_CONFIG.ACC_CODE</td><td>text+LOV</td><td>20</td><td>VARCHAR2(20)</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV CL_ACCOUNT</td><td>—</td><td>readonly (update)</td><td>VR-03</td></tr>
+        <tr><td>เลขที่บัญชีของการเคหะ</td><td>companyAccount</td><td>BNK_CONFIG.COMPANY_ACCOUNT</td><td>text</td><td>30</td><td>VARCHAR2(30)</td><td>OK</td><td><span class="required">Yes</span></td><td>manual / LOV PM2I031_2</td><td>—</td><td>editable</td><td>VR-04; BR-08</td></tr>
+        <tr><td>ประเภทข้อมูลนำเข้า</td><td>transType</td><td>BNK_CONFIG.TRANS_TYPE</td><td>select</td><td>1</td><td>VARCHAR2(1)</td><td>OK</td><td><span class="required">Yes</span></td><td>dropdown 1/2</td><td>—</td><td>readonly (update)</td><td>VR-05; 1=Input,2=Output</td></tr>
+        <tr><td>Control Flag</td><td>conStart</td><td>BNK_CONFIG.CONTROL_REC (chars 1-2)</td><td>number</td><td>3</td><td>embedded in VARCHAR2(30)</td><td>—</td><td><span class="required">Yes</span></td><td>manual</td><td>—</td><td>editable</td><td>VR-06; packed field BR-03</td></tr>
+        <tr><td>Control Length</td><td>conLength</td><td>BNK_CONFIG.CONTROL_REC (chars 3-4)</td><td>number</td><td>3</td><td>embedded</td><td>—</td><td><span class="required">Yes</span></td><td>manual</td><td>—</td><td>editable</td><td>VR-07</td></tr>
+        <tr><td>Control Value</td><td>conValue</td><td>BNK_CONFIG.CONTROL_REC (chars 5-6)</td><td>text</td><td>2</td><td>embedded</td><td>—</td><td>—</td><td>manual</td><td>—</td><td>editable</td><td>VR-10; alphanumEN only</td></tr>
+        <tr><td>Company Title (start)</td><td>companyTitleStart</td><td>BNK_CONFIG.COMPANY_TITLE (chars 1-3)</td><td>number</td><td>3</td><td>embedded in VARCHAR2(6)</td><td>—</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>VR-08/09 overlap check</td></tr>
+        <tr><td>Company Title (length)</td><td>companyTitleLength</td><td>BNK_CONFIG.COMPANY_TITLE (chars 4-6)</td><td>number</td><td>3</td><td>embedded</td><td>—</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>VR-08 ถ้า start&gt;0</td></tr>
+        <tr><td>บัญชีลูกค้า (start/length)</td><td>custCodeStart/Length</td><td>BNK_CONFIG.CUST_CODE</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>สถานะการตัดเงิน (start/length)</td><td>custStatusStart/Length</td><td>BNK_CONFIG.CUST_STATUS</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>วันที่ชำระ/วันที่ตัด (start/length)</td><td>payDateStart/Length</td><td>BNK_CONFIG.PAY_DATE</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>รหัสผู้เช่าซื้อ (start/length)</td><td>custCodeStart/Length</td><td>BNK_CONFIG.CUST_CODE</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>ชื่อลูกค้า (start/length)</td><td>custNameStart/Length</td><td>BNK_CONFIG.CUST_NAME</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>ค่าเช่าซื้อ (start/length)</td><td>rentPriceStart/Length</td><td>BNK_CONFIG.RENT_PRICE</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>ค่าปรับ (start/length)</td><td>finePriceStart/Length</td><td>BNK_CONFIG.FINE_PRICE</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>งวด (start/length)</td><td>termNoStart/Length</td><td>BNK_CONFIG.TERM_NO</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>เดือน/ปี (start/length)</td><td>monthYearStart/Length</td><td>BNK_CONFIG.MONTH_YEAR</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>จำนวนเงินรวม (start/length)</td><td>totalAmountStart/Length</td><td>BNK_CONFIG.TOTAL_AMOUNT</td><td>number×2</td><td>3+3</td><td>VARCHAR2(6)</td><td>OK</td><td>—</td><td>manual</td><td>0</td><td>editable</td><td>—</td></tr>
+        <tr><td>รหัสโครงการ</td><td>projCode</td><td>BNK_CONFIG.PROJ_CODE</td><td>text+LOV</td><td>4</td><td>VARCHAR2(4)</td><td>OK</td><td>—</td><td>LOV</td><td>—</td><td>editable (add only)</td><td>VR-15 ต้องระบุก่อนเปิด houseLOV</td></tr>
+        <tr><td>รหัสบ้าน</td><td>houseNoStd</td><td>BNK_CONFIG.HOUSEID</td><td>text+LOV</td><td>8</td><td>VARCHAR2(6)</td><td><span class="mismatch">mismatch</span></td><td>—</td><td>LOV</td><td>—</td><td>editable (add only)</td><td>form maxlen=8, DB=6</td></tr>
+      </table>
+      </div>
+
+      <h3>4.4 Sub-dialog Form — PM2I031_2 (รายละเอียดของธนาคารกับการเคหะ)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen</th><th>Required</th><th>หมายเหตุ</th></tr>
+        <tr><td>เลขที่บัญชีของการเคหะ</td><td>companyAccount</td><td>CL_ACCOUNT.ACC_CODE (or related)</td><td>text</td><td>30</td><td><span class="required">Yes</span></td><td>VR-11</td></tr>
+        <tr><td>ประเภทบัญชี</td><td>companyType</td><td>CL_ACCOUNT.ACC_TYPE</td><td>select</td><td>—</td><td><span class="required">Yes</span></td><td>VR-12</td></tr>
+        <tr><td>ชื่อบัญชี</td><td>companyName</td><td>CL_ACCOUNT.ACC_NAME</td><td>text</td><td>—</td><td><span class="required">Yes</span></td><td>VR-13</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>Auto-load BP_CODE</strong><br>
+      เมื่อเปิดหน้าจอ PM2I031 ระบบเรียก <code>PM2I031Action.reset()</code> ซึ่ง execute <code>PM2I031QueryBpCode</code> เพื่อ SELECT <code>CL_BUSINESS_PLACE</code> WHERE <code>BP_CODE = '10000'</code> แล้วนำ bpCode + bpName มาแสดงในฟอร์มโดยอัตโนมัติ ผู้ใช้ไม่ต้องกรอก</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>UNION 2-query search pattern</strong><br>
+      <code>PM2I031QueryTable</code> ใช้ UNION ของ 2 query:
+      <ul>
+        <li>Query 1: header row — ดึงข้อมูลธนาคาร/สาขา จาก BNK_CONFIG + CL_BANK + PM_MAPPING_BANK + CL_ACCOUNT โดย format columns (companyTitle, custCode, custStatus, payDate, custCodeDetail, custName, rentPrice, finePrice, termNo, monthYear, totalAmount) เป็น empty string</li>
+        <li>Query 2: detail rows — ดึงข้อมูลเดียวกันแต่ decode แต่ละ format column ด้วย <code>SUBSTR(column, 1, 3)</code> (start) และ <code>SUBSTR(column, 4, 3)</code> (length) ผ่าน Oracle <code>DECODE</code></li>
+      </ul>
+      WHERE clause กรองด้วย bankCode และ/หรือ bankBrCode ถ้าระบุ</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>Packed field encoding</strong><br>
+      แต่ละ format field ใน BNK_CONFIG เก็บเป็น packed string ความยาว 6 chars:
+      <ul>
+        <li><strong>controlRec</strong>: <code>conStart(2) + conLength(2) + conValue(2)</code> = 6 chars (จาก <code>PM2I031_1Action.checkDataForGetCorrectValue()</code>)</li>
+        <li><strong>field อื่น ๆ</strong> (companyTitle, custCode, custStatus, payDate, custName, rentPrice, finePrice, termNo, monthYear, totalAmount): <code>start(3) + length(3)</code> = 6 chars (จาก <code>PM2I031_1Action.getRightValue()</code>)</li>
+      </ul>
+      ก่อนบันทึก ระบบ pad ซ้ายด้วย '0' ให้ครบความยาวที่กำหนด แล้ว concat เป็น string เดียว</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>transType options</strong><br>
+      Dropdown ประเภทข้อมูลนำเข้า: <code>"1"</code> = Input (รับข้อมูลจากธนาคาร), <code>"2"</code> = Output (ส่งข้อมูลไปธนาคาร)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>Add/Update mode control (UI control logic)</strong><br>
+      Session variable <code>init</code> ใน PM2I031_1:
+      <ul>
+        <li><code>init = '0'</code> → Add mode: bankCode, bankBrCode, accCode, transType เป็น editable; projCode + houseNoStd เปิดให้กรอก/เลือก LOV ได้</li>
+        <li><code>init = '1'</code> → Update mode: bankCode, bankBrCode, accCode, transType เป็น readonly (PK fields)</li>
+      </ul>
+      (จาก <code>PM2I031_1Action.java</code> — ตรวจ session attribute "init")</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>Delete flow</strong><br>
+      <code>PM2I031Action.fwDelete()</code> เรียก <code>PM2I031DeleteTable</code>:
+      <ol>
+        <li>SELECT ตรวจว่า record มีอยู่ใน BNK_CONFIG โดยใช้ composite PK: <code>(BANK_CODE, CONTROL_REC, TRANS_TYPE, BANK_BR_CODE, ACC_CODE)</code></li>
+        <li>ถ้าพบ → เรียก EJB <code>BnkConfigLocalHome.remove(pk)</code> เพื่อลบ</li>
+        <li>บันทึกสำเร็จแสดง message code 00002</li>
+      </ol></p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>conValue alphanumEN validation</strong><br>
+      conValue ต้องเป็นตัวอักษรภาษาอังกฤษ (A-Z) หรือตัวเลข (0-9) เท่านั้น ตรวจใน <code>PM2I031_1Action.checkDataForGetCorrectValue()</code></p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>เปิด PM2I031_2 ต้องระบุ bankCode ก่อน</strong><br>
+      ปุ่ม "เพิ่ม/แก้ไข" ในส่วน companyAccount ของ PM2I031_1 เปิด PM2I031_2 dialog ได้เฉพาะเมื่อ bankCode มีค่าแล้ว ถ้าว่าง → แสดง VR-14</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>start > 0 ต้องมี length ด้วย</strong><br>
+      ถ้า start ของ field ใดมีค่า &gt; 0 แต่ length ยังเป็น 0 หรือว่าง → ถือว่า invalid (VR-08)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>Position overlap check (12 fields)</strong><br>
+      ก่อนบันทึก ระบบตรวจว่า position range ของแต่ละ field ไม่ทับกัน โดยเปรียบเทียบ <code>check[i] &gt;= check[j] &amp;&amp; check[i] &lt; check[j] + length[j]</code> ระหว่างทุกคู่จาก 12 fields:
+      Control Flag, Company Title, บัญชีลูกค้า, สถานะการตัดเงิน, วันที่ชำระ/วันที่ตัด, รหัสผู้เช่าซื้อ, ชื่อลูกค้า, ค่าเช่าซื้อ, ค่าปรับ, งวด, เดือน/ปี, จำนวนเงินรวม (จาก <code>PM2I031_1frm.jsp checkDue()</code>)</p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>bankCode</td>
+          <td>ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "ธนาคาร" </code></td>
+          <td>กด บันทึก / เพิ่ม (PM2I031_1 checkNullBeforeSubmit)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>bankBrCode</td>
+          <td>ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "สาขาธนาคาร" </code></td>
+          <td>กด บันทึก / เพิ่ม</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>accCode</td>
+          <td>ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "รหัสเลขที่สาขาธนาคาร" </code></td>
+          <td>กด บันทึก / เพิ่ม</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>companyAccount</td>
+          <td>ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "เลขที่บัญชีของการเคหะ " </code></td>
+          <td>กด บันทึก / เพิ่ม</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td>
+          <td>transType</td>
+          <td>ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "ประเภทข้อมูลนำเข้า"</code></td>
+          <td>กด บันทึก / เพิ่ม</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-06</span></td>
+          <td>conStart</td>
+          <td>ว่างหรือเป็น 0</td>
+          <td><code>กรุณาระบุ "Control Flag"</code></td>
+          <td>กด บันทึก / เพิ่ม</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-07</span></td>
+          <td>conLength</td>
+          <td>ว่างหรือเป็น 0</td>
+          <td><code>กรุณาระบุ "Control Length"</code></td>
+          <td>กด บันทึก / เพิ่ม</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-08</span></td>
+          <td>format fields (start &gt; 0, length = 0)</td>
+          <td>start มีค่า &gt; 0 แต่ length ว่างหรือ 0</td>
+          <td><code>กรุณาระบุช่วงของตำแหน่ง </code></td>
+          <td>กด บันทึก / เพิ่ม (checkDue)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-09</span></td>
+          <td>format fields (overlap)</td>
+          <td>ตำแหน่ง start ของ field i ทับกับ range ของ field j</td>
+          <td><code>คุณระบุตำแหน่งซ้อนกับ "[field name]"</code></td>
+          <td>กด บันทึก / เพิ่ม (checkDue)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-10</span></td>
+          <td>conValue</td>
+          <td>ไม่ใช่ A-Z หรือ 0-9</td>
+          <td><code>กรุณาระบุ"กรุณาระบุเป็นตัวอักษรภาษาอังกฤษหรือตัวเลขเท่านั้น"</code></td>
+          <td>กด บันทึก / เพิ่ม</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-11</span></td>
+          <td>companyAccount (PM2I031_2)</td>
+          <td>ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "เลขที่บัญชีของการเคหะ"</code></td>
+          <td>กด บันทึก ใน PM2I031_2</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-12</span></td>
+          <td>companyType (PM2I031_2)</td>
+          <td>ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "ประเภทบัญชี"</code></td>
+          <td>กด บันทึก ใน PM2I031_2</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-13</span></td>
+          <td>companyName (PM2I031_2)</td>
+          <td>ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "ชื่อบัญชี"</code></td>
+          <td>กด บันทึก ใน PM2I031_2</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-14</span></td>
+          <td>bankCode (ก่อนเปิด PM2I031_2)</td>
+          <td>bankCode ว่างเปล่า</td>
+          <td><code>กรุณาระบุ "ธนาคาร" ก่อน </code></td>
+          <td>กดปุ่ม เพิ่ม/แก้ไข ใน companyAccount section</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-15</span></td>
+          <td>projCode (ก่อนเปิด LOV บ้าน)</td>
+          <td>projCode ว่างเปล่า</td>
+          <td><code>กรุณาใส่ข้อมูลโครงการก่อน</code></td>
+          <td>กด LOV houseNoStd โดยไม่ระบุ projCode</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักของ PM2I031 แบ่งออกเป็น 3 เส้นทาง:</p>
+      <ol>
+        <li><strong>ค้นหา</strong>: ผู้ใช้กรอก bankCode และ/หรือ bankBrCode แล้วกดปุ่มค้นหา ระบบ execute PM2I031QueryTable (UNION 2 queries ตาม BR-02) และแสดงผลในตาราง</li>
+        <li><strong>เพิ่ม/แก้ไข (PM2I031_1)</strong>: กดปุ่มเพิ่ม หรือคลิกแถวในตาราง → ระบบเปิด dialog PM2I031_1 ในโหมด add/update → ผู้ใช้กรอก format fields → ระบบ validate (VR-01..VR-10) → ถ้าผ่าน encode packed string (BR-03) แล้วเรียก EJB INSERT (add) หรือ UPDATE (edit) BNK_CONFIG</li>
+        <li><strong>ลบ</strong>: เลือกแถวในตาราง แล้วกดปุ่มลบ → ระบบ SELECT ตรวจ record → ถ้าพบเรียก EJB remove → แสดง message 00002</li>
+      </ol>
+      <p>นอกจากนี้ใน PM2I031_1 สามารถเปิด PM2I031_2 เพื่อจัดการ NHA bank account ที่เชื่อมกับ bankCode ปัจจุบัน (BR-08)</p>
+      <p>ดู Diagrams ในหัวข้อ 8 สำหรับ Flow, Validation, และ Sequence diagram</p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="520" height="980" viewBox="0 0 520 980"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <!-- edges -->
+  <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,165 L260,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,260 L260,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,355 L260,400" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M260,450 L260,490" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <!-- No branch right -->
+  <path d="M370,525 L445,525" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="390" y="500" width="110" height="50" rx="6" fill="#f8cecc" stroke="#b85450"/>
+  <text x="445" y="525" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่พบข้อมูล (00007)</text>
+  <!-- Yes branch down -->
+  <path d="M260,560 L260,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="268" y="585" font-size="11" fill="#444">พบ</text>
+  <path d="M260,660 L260,700" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <!-- Action branches -->
+  <path d="M205,770 L80,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="135" y="798" font-size="11" fill="#444">เพิ่ม</text>
+  <path d="M260,770 L245,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="262" y="798" font-size="11" fill="#444">แก้ไข</text>
+  <path d="M315,770 L410,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="365" y="798" font-size="11" fill="#444">ลบ</text>
+  <!-- to end -->
+  <path d="M80,870 L200,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M245,870 L250,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M410,870 L320,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <!-- nodes -->
+  <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่มต้น</text>
+  <rect x="160" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">เปิดหน้าจอ PM2I031</text>
+  <rect x="160" y="210" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="228" text-anchor="middle" dominant-baseline="central" font-size="11">โหลด BP_CODE=10000</text>
+  <text x="260" y="248" text-anchor="middle" dominant-baseline="central" font-size="11">อัตโนมัติ (BR-01)</text>
+  <rect x="160" y="305" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="323" text-anchor="middle" dominant-baseline="central" font-size="11">กรอก bankCode/bankBrCode</text>
+  <text x="260" y="343" text-anchor="middle" dominant-baseline="central" font-size="11">แล้วกด ค้นหา</text>
+  <polygon points="260,400 360,425 260,450 160,425" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="260" y="420" text-anchor="middle" dominant-baseline="central" font-size="11">Query BNK_CONFIG</text>
+  <text x="260" y="438" text-anchor="middle" dominant-baseline="central" font-size="10">(UNION 2 queries)</text>
+  <polygon points="260,490 370,525 260,560 150,525" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="525" text-anchor="middle" dominant-baseline="central" font-size="12">พบข้อมูล?</text>
+  <text x="265" y="590" font-size="11" fill="#555">พบ</text>
+  <rect x="160" y="610" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="635" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงตาราง BNK_CONFIG</text>
+  <polygon points="260,700 370,735 260,770 150,735" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="260" y="735" text-anchor="middle" dominant-baseline="central" font-size="11">เลือก action</text>
+  <rect x="10" y="820" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="80" y="838" text-anchor="middle" dominant-baseline="central" font-size="10">เปิด PM2I031_1</text>
+  <text x="80" y="858" text-anchor="middle" dominant-baseline="central" font-size="10">(mode=add)</text>
+  <rect x="175" y="820" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="245" y="838" text-anchor="middle" dominant-baseline="central" font-size="10">เปิด PM2I031_1</text>
+  <text x="245" y="858" text-anchor="middle" dominant-baseline="central" font-size="10">(mode=update)</text>
+  <rect x="340" y="820" width="140" height="50" fill="#f8cecc" stroke="#b85450"/>
+  <text x="410" y="838" text-anchor="middle" dominant-baseline="central" font-size="10">ลบแถวที่เลือก</text>
+  <text x="410" y="858" text-anchor="middle" dominant-baseline="central" font-size="10">(BR-06)</text>
+  <rect x="160" y="920" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="260" y="945" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="580" height="1100" viewBox="0 0 580 1100"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <text x="290" y="14" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f3a5f">Validation Flow — PM2I031_1 (checkNullBeforeSubmit)</text>
+  <rect x="190" y="22" width="200" height="44" rx="22" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="290" y="44" text-anchor="middle" dominant-baseline="central" font-size="12">กด บันทึก / เพิ่ม</text>
+  <path d="M290,66 L290,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <!-- VR-01 -->
+  <polygon points="290,115 400,150 290,185 180,150" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="290" y="150" text-anchor="middle" dominant-baseline="central" font-size="11">VR-01: bankCode ว่าง?</text>
+  <path d="M400,150 L430,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="414" y="143" font-size="10" fill="#c00">ใช่</text>
+  <rect x="430" y="130" width="130" height="40" rx="4" fill="#f8cecc" stroke="#b85450"/>
+  <text x="495" y="150" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาระบุ "ธนาคาร"</text>
+  <path d="M290,185 L290,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="298" y="210" font-size="10" fill="#060">ไม่ใช่</text>
+  <!-- VR-02 -->
+  <polygon points="290,230 400,265 290,300 180,265" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="290" y="265" text-anchor="middle" dominant-baseline="central" font-size="11">VR-02: bankBrCode ว่าง?</text>
+  <path d="M400,265 L430,265" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="414" y="258" font-size="10" fill="#c00">ใช่</text>
+  <rect x="430" y="245" width="130" height="40" rx="4" fill="#f8cecc" stroke="#b85450"/>
+  <text x="495" y="265" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาระบุ "สาขาธนาคาร"</text>
+  <path d="M290,300 L290,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="298" y="325" font-size="10" fill="#060">ไม่ใช่</text>
+  <!-- VR-03 -->
+  <polygon points="290,345 400,380 290,415 180,380" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="290" y="380" text-anchor="middle" dominant-baseline="central" font-size="11">VR-03: accCode ว่าง?</text>
+  <path d="M400,380 L430,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="414" y="373" font-size="10" fill="#c00">ใช่</text>
+  <rect x="430" y="360" width="130" height="40" rx="4" fill="#f8cecc" stroke="#b85450"/>
+  <text x="495" y="375" text-anchor="middle" dominant-baseline="central" font-size="9">กรุณาระบุ "รหัสเลขที่สาขาธนาคาร"</text>
+  <path d="M290,415 L290,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="298" y="440" font-size="10" fill="#060">ไม่ใช่</text>
+  <!-- VR-04 -->
+  <polygon points="290,460 400,495 290,530 180,495" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="290" y="495" text-anchor="middle" dominant-baseline="central" font-size="11">VR-04: companyAccount ว่าง?</text>
+  <path d="M400,495 L430,495" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="414" y="488" font-size="10" fill="#c00">ใช่</text>
+  <rect x="430" y="475" width="130" height="40" rx="4" fill="#f8cecc" stroke="#b85450"/>
+  <text x="495" y="490" text-anchor="middle" dominant-baseline="central" font-size="9">กรุณาระบุ "เลขที่บัญชีของการเคหะ "</text>
+  <path d="M290,530 L290,575" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="298" y="555" font-size="10" fill="#060">ไม่ใช่</text>
+  <!-- VR-05 -->
+  <polygon points="290,575 400,610 290,645 180,610" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="290" y="610" text-anchor="middle" dominant-baseline="central" font-size="11">VR-05: transType ว่าง?</text>
+  <path d="M400,610 L430,610" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="414" y="603" font-size="10" fill="#c00">ใช่</text>
+  <rect x="430" y="590" width="130" height="40" rx="4" fill="#f8cecc" stroke="#b85450"/>
+  <text x="495" y="607" text-anchor="middle" dominant-baseline="central" font-size="9">กรุณาระบุ "ประเภทข้อมูลนำเข้า"</text>
+  <path d="M290,645 L290,690" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="298" y="670" font-size="10" fill="#060">ไม่ใช่</text>
+  <!-- VR-06 -->
+  <polygon points="290,690 400,725 290,760 180,725" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="290" y="718" text-anchor="middle" dominant-baseline="central" font-size="10">VR-06/07: conStart/Length</text>
+  <text x="290" y="735" text-anchor="middle" dominant-baseline="central" font-size="10">ว่างหรือเป็น 0?</text>
+  <path d="M400,725 L430,725" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="414" y="718" font-size="10" fill="#c00">ใช่</text>
+  <rect x="430" y="705" width="130" height="40" rx="4" fill="#f8cecc" stroke="#b85450"/>
+  <text x="495" y="722" text-anchor="middle" dominant-baseline="central" font-size="9">กรุณาระบุ "Control Flag/Length"</text>
+  <path d="M290,760 L290,805" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="298" y="785" font-size="10" fill="#060">ไม่ใช่</text>
+  <!-- VR-08 overlap -->
+  <polygon points="290,805 400,840 290,875 180,840" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="290" y="833" text-anchor="middle" dominant-baseline="central" font-size="10">VR-08/09: ตำแหน่งซ้อนทับ</text>
+  <text x="290" y="850" text-anchor="middle" dominant-baseline="central" font-size="10">กับ field อื่น?</text>
+  <path d="M400,840 L430,840" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="414" y="833" font-size="10" fill="#c00">ใช่</text>
+  <rect x="430" y="820" width="130" height="40" rx="4" fill="#f8cecc" stroke="#b85450"/>
+  <text x="495" y="838" text-anchor="middle" dominant-baseline="central" font-size="9">คุณระบุตำแหน่งซ้อนกับ "..."</text>
+  <path d="M290,875 L290,930" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="298" y="905" font-size="10" fill="#060">ไม่ใช่</text>
+  <!-- OK -->
+  <rect x="165" y="930" width="250" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="290" y="948" text-anchor="middle" dominant-baseline="central" font-size="11">ผ่านการ Validate ทั้งหมด</text>
+  <text x="290" y="968" text-anchor="middle" dominant-baseline="central" font-size="11">— บันทึก BNK_CONFIG</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="740" height="820" viewBox="0 0 740 820"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+    <marker id="arrowSOpen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6" fill="none" stroke="#444" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <!-- Lane headers -->
+  <rect x="20" y="20" width="120" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="80" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">ผู้ใช้ (User)</text>
+  <rect x="190" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">หน้าจอ (Frontend)</text>
+  <rect x="390" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="460" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">Backend / Action</text>
+  <rect x="590" y="20" width="120" height="50" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="650" y="45" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold">DB (Oracle)</text>
+  <!-- Lifelines -->
+  <line x1="80" y1="70" x2="80" y2="800" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="260" y1="70" x2="260" y2="800" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="460" y1="70" x2="460" y2="800" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="650" y1="70" x2="650" y2="800" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <!-- Messages -->
+  <path d="M80,110 L260,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="110" y="95" width="120" height="16" fill="white"/>
+  <text x="170" y="107" text-anchor="middle" font-size="11">1. เปิดหน้าจอ PM2I031</text>
+  <path d="M260,140 L460,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="290" y="126" width="130" height="16" fill="white"/>
+  <text x="360" y="137" text-anchor="middle" font-size="11">2. fwCancel → reset()</text>
+  <path d="M460,168 L650,168" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="490" y="154" width="130" height="16" fill="white"/>
+  <text x="555" y="165" text-anchor="middle" font-size="11">3. SELECT CL_BUSINESS_PLACE</text>
+  <path d="M650,196 L460,196" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="490" y="182" width="130" height="16" fill="white"/>
+  <text x="555" y="193" text-anchor="middle" font-size="11">4. return bpCode, bpName</text>
+  <path d="M460,224 L260,224" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="290" y="210" width="130" height="16" fill="white"/>
+  <text x="360" y="221" text-anchor="middle" font-size="11">5. แสดงหน้าค้นหา</text>
+  <path d="M80,260 L260,260" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="95" y="246" width="140" height="16" fill="white"/>
+  <text x="170" y="257" text-anchor="middle" font-size="11">6. กรอก / เลือก LOV</text>
+  <path d="M80,290 L260,290" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="95" y="276" width="130" height="16" fill="white"/>
+  <text x="170" y="287" text-anchor="middle" font-size="11">7. กด ค้นหา</text>
+  <path d="M260,318 L460,318" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="290" y="304" width="140" height="16" fill="white"/>
+  <text x="360" y="315" text-anchor="middle" font-size="11">8. fwQuery → PM2I031QueryTable</text>
+  <path d="M460,346 L650,346" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="490" y="332" width="130" height="16" fill="white"/>
+  <text x="555" y="343" text-anchor="middle" font-size="11">9. UNION SELECT BNK_CONFIG</text>
+  <path d="M650,374 L460,374" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="490" y="360" width="130" height="16" fill="white"/>
+  <text x="555" y="371" text-anchor="middle" font-size="11">10. rows → table</text>
+  <path d="M460,402 L260,402" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="290" y="388" width="130" height="16" fill="white"/>
+  <text x="360" y="399" text-anchor="middle" font-size="11">11. แสดงตาราง</text>
+  <path d="M80,438 L260,438" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="85" y="424" width="145" height="16" fill="white"/>
+  <text x="170" y="435" text-anchor="middle" font-size="11">12. กด เพิ่ม / คลิก row</text>
+  <path d="M260,466 L460,466" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="280" y="452" width="160" height="16" fill="white"/>
+  <text x="360" y="463" text-anchor="middle" font-size="11">13. preparePM2I031_1.do (mode)</text>
+  <path d="M460,494 L260,494" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="280" y="480" width="160" height="16" fill="white"/>
+  <text x="360" y="491" text-anchor="middle" font-size="11">14. แสดง PM2I031_1 (form)</text>
+  <path d="M80,530 L260,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="95" y="516" width="130" height="16" fill="white"/>
+  <text x="170" y="527" text-anchor="middle" font-size="11">15. กรอกข้อมูล + LOV</text>
+  <path d="M260,558 L460,558" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="280" y="544" width="160" height="16" fill="white"/>
+  <text x="360" y="555" text-anchor="middle" font-size="11">16. checkNull + checkDue → fwOk/fwAdd</text>
+  <path d="M460,586 L650,586" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="480" y="572" width="150" height="16" fill="white"/>
+  <text x="555" y="583" text-anchor="middle" font-size="11">17. INSERT/UPDATE BNK_CONFIG</text>
+  <path d="M650,614 L460,614" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="480" y="600" width="150" height="16" fill="white"/>
+  <text x="555" y="611" text-anchor="middle" font-size="11">18. commit OK</text>
+  <path d="M460,642 L260,642" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="280" y="628" width="160" height="16" fill="white"/>
+  <text x="360" y="639" text-anchor="middle" font-size="11">19. 00001/00003 → ปิด dialog</text>
+  <path d="M80,690 L260,690" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="85" y="676" width="155" height="16" fill="white"/>
+  <text x="170" y="687" text-anchor="middle" font-size="11">20. เลือก row + กด ลบ</text>
+  <path d="M260,718 L460,718" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="280" y="704" width="160" height="16" fill="white"/>
+  <text x="360" y="715" text-anchor="middle" font-size="11">21. fwDelete → PM2I031DeleteTable</text>
+  <path d="M460,746 L650,746" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <rect x="480" y="732" width="150" height="16" fill="white"/>
+  <text x="555" y="743" text-anchor="middle" font-size="11">22. SELECT (check) + DELETE</text>
+  <path d="M650,774 L460,774" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="480" y="760" width="150" height="16" fill="white"/>
+  <text x="555" y="771" text-anchor="middle" font-size="11">23. commit OK</text>
+  <path d="M460,798 L260,798" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowSOpen)"/>
+  <rect x="280" y="784" width="160" height="16" fill="white"/>
+  <text x="360" y="795" text-anchor="middle" font-size="11">24. 00002 ลบสำเร็จ</text>
+</svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ค้นหาด้วย bankCode ที่มีข้อมูล</td>
+          <td>มีข้อมูลใน BNK_CONFIG สำหรับ bankCode ที่จะค้นหา</td>
+          <td>1. เปิดหน้าจอ PM2I031<br>2. ระบุ bankCode<br>3. กด ค้นหา</td>
+          <td>แสดงตารางผลลัพธ์ที่ตรงกับ bankCode ที่ระบุ</td>
+          <td>Positive</td>
+          <td>BR-01, BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ค้นหาไม่พบข้อมูล</td>
+          <td>ไม่มีข้อมูลใน BNK_CONFIG สำหรับ bankCode ที่ระบุ</td>
+          <td>1. ระบุ bankCode ที่ไม่มีข้อมูล<br>2. กด ค้นหา</td>
+          <td>แสดง message 00007 (ไม่พบข้อมูล)</td>
+          <td>Negative</td>
+          <td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>เพิ่มรูปแบบใหม่ สำเร็จ</td>
+          <td>มีข้อมูล bankCode, bankBrCode, accCode ใน master tables</td>
+          <td>1. กด เพิ่มข้อมูล<br>2. กรอก bankCode, bankBrCode, accCode, companyAccount, transType<br>3. กรอก conStart, conLength, conValue ที่ถูกต้อง<br>4. กรอก format fields ที่ไม่ทับกัน<br>5. กด บันทึก</td>
+          <td>บันทึกสำเร็จ แสดง message 00001; ตารางแสดงแถวใหม่</td>
+          <td>Positive</td>
+          <td>BR-03, BR-05, BR-09, BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>ลบรูปแบบ สำเร็จ</td>
+          <td>มีแถวข้อมูลใน BNK_CONFIG</td>
+          <td>1. ค้นหาและเลือกแถว<br>2. กด ลบ<br>3. ยืนยัน</td>
+          <td>แสดง message 00002; แถวหายไปจากตาราง</td>
+          <td>Positive</td>
+          <td>BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>Validate: bankCode ว่างเปล่า</td>
+          <td>เปิด PM2I031_1 ใน add mode</td>
+          <td>1. ไม่ระบุ bankCode<br>2. กด บันทึก</td>
+          <td>แสดง alert: <code>กรุณาระบุ "ธนาคาร" </code></td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>Validate: bankBrCode ว่างเปล่า</td>
+          <td>ระบุ bankCode แล้ว ไม่ระบุ bankBrCode</td>
+          <td>1. ระบุ bankCode<br>2. ไม่ระบุ bankBrCode<br>3. กด บันทึก</td>
+          <td>แสดง alert: <code>กรุณาระบุ "สาขาธนาคาร" </code></td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>Validate: accCode ว่างเปล่า</td>
+          <td>ระบุ bankCode, bankBrCode แล้ว ไม่ระบุ accCode</td>
+          <td>1. ไม่ระบุ accCode<br>2. กด บันทึก</td>
+          <td>แสดง alert: <code>กรุณาระบุ "รหัสเลขที่สาขาธนาคาร" </code></td>
+          <td>Negative</td>
+          <td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>Validate: companyAccount ว่างเปล่า</td>
+          <td>ระบุ bankCode, bankBrCode, accCode แล้ว ไม่ระบุ companyAccount</td>
+          <td>1. ไม่ระบุ companyAccount<br>2. กด บันทึก</td>
+          <td>แสดง alert: <code>กรุณาระบุ "เลขที่บัญชีของการเคหะ " </code></td>
+          <td>Negative</td>
+          <td>VR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>Validate: transType ว่างเปล่า</td>
+          <td>ระบุ fields อื่นครบ ไม่เลือก transType</td>
+          <td>1. ไม่เลือก transType<br>2. กด บันทึก</td>
+          <td>แสดง alert: <code>กรุณาระบุ "ประเภทข้อมูลนำเข้า"</code></td>
+          <td>Negative</td>
+          <td>VR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>Validate: conStart = 0</td>
+          <td>ระบุ fields อื่นครบ ไม่ระบุ conStart</td>
+          <td>1. ปล่อย conStart = 0<br>2. กด บันทึก</td>
+          <td>แสดง alert: <code>กรุณาระบุ "Control Flag"</code></td>
+          <td>Negative</td>
+          <td>VR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>Validate: start &gt; 0 แต่ length = 0</td>
+          <td>ระบุ start ของ field หนึ่ง &gt; 0 แต่ไม่ระบุ length</td>
+          <td>1. ระบุ companyTitleStart = 5, companyTitleLength = 0<br>2. กด บันทึก</td>
+          <td>แสดง alert: <code>กรุณาระบุช่วงของตำแหน่ง </code></td>
+          <td>Negative</td>
+          <td>VR-08, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>Validate: ตำแหน่งซ้อนทับ</td>
+          <td>ระบุ start/length ของ 2 fields ที่ overlap กัน</td>
+          <td>1. ระบุ companyTitleStart=1, length=5 และ custCodeStart=3, length=3<br>2. กด บันทึก</td>
+          <td>แสดง alert: <code>คุณระบุตำแหน่งซ้อนกับ "[field name]"</code></td>
+          <td>Negative</td>
+          <td>VR-09, BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-13</span></td>
+          <td>Validate: conValue ไม่ใช่ alphanumEN</td>
+          <td>ระบุ conValue เป็นภาษาไทยหรืออักขระพิเศษ</td>
+          <td>1. ระบุ conValue = "ก"<br>2. กด บันทึก</td>
+          <td>แสดง alert: <code>กรุณาระบุ"กรุณาระบุเป็นตัวอักษรภาษาอังกฤษหรือตัวเลขเท่านั้น"</code></td>
+          <td>Negative</td>
+          <td>VR-10, BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-14</span></td>
+          <td>เปิด PM2I031_2 โดยไม่ระบุ bankCode</td>
+          <td>เปิด PM2I031_1 ใน add mode, bankCode ว่าง</td>
+          <td>1. ไม่ระบุ bankCode<br>2. กดปุ่ม เพิ่ม/แก้ไข ใน companyAccount</td>
+          <td>แสดง alert: <code>กรุณาระบุ "ธนาคาร" ก่อน </code></td>
+          <td>Negative</td>
+          <td>VR-14, BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-15</span></td>
+          <td>เปิด LOV บ้านโดยไม่ระบุ projCode</td>
+          <td>เปิด PM2I031_1, projCode ว่าง</td>
+          <td>1. ไม่ระบุ projCode<br>2. กด LOV houseNoStd</td>
+          <td>แสดง alert: <code>กรุณาใส่ข้อมูลโครงการก่อน</code></td>
+          <td>Negative</td>
+          <td>VR-15</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-16</span></td>
+          <td>Packed field encoding ถูกต้อง</td>
+          <td>กรอก conStart=1, conLength=2, conValue="AB"</td>
+          <td>1. กรอก control fields<br>2. กด บันทึก<br>3. ตรวจค่า BNK_CONFIG.CONTROL_REC</td>
+          <td>CONTROL_REC = "012AB" (01=start, 02=length, AB=value)</td>
+          <td>Positive</td>
+          <td>BR-03</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>DB Mismatch: BNK_CONFIG.HOUSEID size</strong> — form maxlength=8 แต่ DB column VARCHAR2(6) (ดู Section 4.3 houseNoStd row). ต้องยืนยันว่าควรลด form maxlength เป็น 6 หรือ expand DB column เป็น 8</li>
+          <li><strong>PM_MAPPING_BANK ไม่อยู่ใน existing_schema.sql</strong> — ตาราง PM_MAPPING_BANK ปรากฏใน PM2I031QueryTable SQL (JOIN สำหรับ bankBrCode/bankBrName) แต่ไม่มีใน schema file ที่มี trust จาก query — ต้องตรวจสอบว่า table นี้มีอยู่จริงในระบบใหม่หรือต้องสร้างเพิ่ม</li>
+          <li><strong>PM2I031_2 save target table</strong> — หน้า PM2I031_2 บันทึกข้อมูล NHA bank account แต่ไม่ชัดเจนว่า target table คือ CL_ACCOUNT หรือ table อื่น ต้องตรวจสอบ PM2I031_2Action.java เพิ่มเติม</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose, 2 Actors, 3 Pre-conditions</td><td>PM2I031frm.jsp, struts-config-pm.xml</td><td>JSP title + struts mapping</td></tr>
+        <tr><td>4.1 Search Form</td><td>PM2I031frm.jsp</td><td>form fields + LOV functions</td></tr>
+        <tr><td>4.2 Table Columns</td><td>struts-config-pm.xml (column labels)</td><td>column[i].label decoded cp874</td></tr>
+        <tr><td>4.3 Detail Form</td><td>PM2I031_1frm.jsp</td><td>all format fields</td></tr>
+        <tr><td>4.4 PM2I031_2 Form</td><td>PM2I031_2frm.jsp</td><td>NHA account detail fields</td></tr>
+        <tr><td>5 Business Rules</td><td>PM2I031Action.java, PM2I031_1Action.java, PMCtrlBean.java, PMQueryUtils.java</td><td>server-side logic + EJB</td></tr>
+        <tr><td>6 Validation Rules</td><td>PM2I031_1frm.jsp (checkNullBeforeSubmit, checkDue JS)</td><td>verbatim error messages</td></tr>
+        <tr><td>7 Process Flow</td><td>PM2I031Action.java, struts-config-pm.xml</td><td>action forwards</td></tr>
+        <tr><td>Appendix SQL</td><td>PMQueryUtils.java (PM2I031 section, lines ~5281-5640)</td><td>verbatim SQL methods</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดมาจาก <code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code> และ <code>PM2I031Action.java</code> verbatim — ระบบใหม่ยังไม่มี SQL นี้ ใช้เป็น reference สำหรับ implement MyBatis mapper</p>
+
+      <h3>A.1 PM2I031QueryBpCode — SELECT (โหลด BP_CODE=10000 อัตโนมัติ)</h3>
+      <pre>SELECT BP_CODE, BP_NAME
+FROM CL_BUSINESS_PLACE
+WHERE BP_CODE = '10000'</pre>
+      <p class="note">ไม่มี bind parameter — ค่า '10000' คงที่; เรียกจาก PM2I031Action.reset()</p>
+
+      <h3>A.2 PM2I031QueryTable — SELECT (ค้นหาและ decode format fields)</h3>
+      <pre>-- Query 1: header row (format columns เป็น empty string)
+SELECT A.BANK_CODE, B.BANK_NAME, A.BANK_BR_CODE, C.BANK_BR_NAME,
+       '' AS COMPANY_TITLE, A.ACC_CODE, D.ACC_NAME,
+       '' AS CUST_STATUS, '' AS PAY_DATE, '' AS CUST_CODE,
+       '' AS CUST_NAME, '' AS RENT_PRICE, '' AS FINE_PRICE,
+       '' AS TERM_NO, '' AS MONTH_YEAR, '' AS TOTAL_AMOUNT,
+       A.CONTROL_REC, A.TRANS_TYPE, A.COMPANY_ACCOUNT,
+       A.PROJ_CODE, A.HOUSEID
+FROM BNK_CONFIG A
+  JOIN CL_BANK B ON A.BANK_CODE = B.BANK_CODE
+  JOIN PM_MAPPING_BANK C ON A.BANK_CODE = C.BANK_CODE AND A.BANK_BR_CODE = C.BANK_BR_CODE
+  JOIN CL_ACCOUNT D ON A.ACC_CODE = D.ACC_CODE
+WHERE 1=1
+  AND A.CONTROL_REC = (SELECT MIN(CONTROL_REC) FROM BNK_CONFIG
+                        WHERE BANK_CODE = A.BANK_CODE AND BANK_BR_CODE = A.BANK_BR_CODE
+                          AND ACC_CODE = A.ACC_CODE AND TRANS_TYPE = A.TRANS_TYPE)
+-- ถ้า bankCode ระบุ:
+  AND A.BANK_CODE = ?
+-- ถ้า bankBrCode ระบุ:
+  AND A.BANK_BR_CODE = ?
+
+UNION ALL
+
+-- Query 2: detail rows (SUBSTR decode packed fields)
+SELECT A.BANK_CODE, B.BANK_NAME, A.BANK_BR_CODE, C.BANK_BR_NAME,
+       SUBSTR(A.COMPANY_TITLE,1,3)||'/'||SUBSTR(A.COMPANY_TITLE,4,3) AS COMPANY_TITLE,
+       A.ACC_CODE, D.ACC_NAME,
+       SUBSTR(A.CUST_STATUS,1,3)||'/'||SUBSTR(A.CUST_STATUS,4,3) AS CUST_STATUS,
+       SUBSTR(A.PAY_DATE,1,3)||'/'||SUBSTR(A.PAY_DATE,4,3) AS PAY_DATE,
+       SUBSTR(A.CUST_CODE,1,3)||'/'||SUBSTR(A.CUST_CODE,4,3) AS CUST_CODE,
+       SUBSTR(A.CUST_NAME,1,3)||'/'||SUBSTR(A.CUST_NAME,4,3) AS CUST_NAME,
+       SUBSTR(A.RENT_PRICE,1,3)||'/'||SUBSTR(A.RENT_PRICE,4,3) AS RENT_PRICE,
+       SUBSTR(A.FINE_PRICE,1,3)||'/'||SUBSTR(A.FINE_PRICE,4,3) AS FINE_PRICE,
+       SUBSTR(A.TERM_NO,1,3)||'/'||SUBSTR(A.TERM_NO,4,3) AS TERM_NO,
+       SUBSTR(A.MONTH_YEAR,1,3)||'/'||SUBSTR(A.MONTH_YEAR,4,3) AS MONTH_YEAR,
+       SUBSTR(A.TOTAL_AMOUNT,1,3)||'/'||SUBSTR(A.TOTAL_AMOUNT,4,3) AS TOTAL_AMOUNT,
+       A.CONTROL_REC, A.TRANS_TYPE, A.COMPANY_ACCOUNT,
+       A.PROJ_CODE, A.HOUSEID
+FROM BNK_CONFIG A
+  JOIN CL_BANK B ON A.BANK_CODE = B.BANK_CODE
+  JOIN PM_MAPPING_BANK C ON A.BANK_CODE = C.BANK_CODE AND A.BANK_BR_CODE = C.BANK_BR_CODE
+  JOIN CL_ACCOUNT D ON A.ACC_CODE = D.ACC_CODE
+WHERE 1=1
+-- ถ้า bankCode ระบุ:
+  AND A.BANK_CODE = ?
+-- ถ้า bankBrCode ระบุ:
+  AND A.BANK_BR_CODE = ?
+ORDER BY BANK_CODE, BANK_BR_CODE, TRANS_TYPE, CONTROL_REC</pre>
+      <p class="note">? 1 = bankCode (ถ้าระบุ); ? 2 = bankBrCode (ถ้าระบุ) — ทั้งใน Query 1 และ Query 2</p>
+
+      <h3>A.3 PM2I031DeleteTable — SELECT + DELETE (ลบ record)</h3>
+      <pre>-- Step 1: ตรวจสอบว่ามีข้อมูล
+SELECT COUNT(*) FROM BNK_CONFIG
+WHERE BANK_CODE = ?
+  AND CONTROL_REC = ?
+  AND TRANS_TYPE = ?
+  AND BANK_BR_CODE = ?
+  AND ACC_CODE = ?
+
+-- Step 2: ลบผ่าน EJB BnkConfigLocalHome.remove(pk)
+-- pk = (BANK_CODE, CONTROL_REC, TRANS_TYPE, BANK_BR_CODE, ACC_CODE)</pre>
+      <p class="note">? 1=bankCode, ? 2=controlRec, ? 3=transType, ? 4=bankBrCode, ? 5=accCode; เรียกจาก PM2I031Action.fwDelete()</p>
+
+      <h3>A.4 PM2I031Save (Add) — INSERT BNK_CONFIG</h3>
+      <pre>-- ผ่าน EJB BnkConfigLocalHome.create(pk, ...)
+INSERT INTO BNK_CONFIG (
+  BANK_CODE, CONTROL_REC, TRANS_TYPE, BANK_BR_CODE, ACC_CODE,
+  COMPANY_TITLE, CUST_STATUS, PAY_DATE, CUST_CODE, CUST_NAME,
+  RENT_PRICE, FINE_PRICE, TERM_NO, MONTH_YEAR, TOTAL_AMOUNT,
+  COMPANY_ACCOUNT, PROJ_CODE, HOUSEID
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note">
+        Values เป็น packed strings (BR-03):<br>
+        controlRec = LPAD(conStart,2,'0') + LPAD(conLength,2,'0') + conValue<br>
+        other fields = LPAD(start,3,'0') + LPAD(length,3,'0')<br>
+        เรียกจาก PM2I031_1Action.fwAdd() ผ่าน PMCtrlBean.saveBnkConfig()
+      </p>
+
+      <h3>A.5 PM2I031Save (Update) — UPDATE BNK_CONFIG</h3>
+      <pre>-- ผ่าน EJB home.findByPrimaryKey(pk) แล้ว setters
+UPDATE BNK_CONFIG SET
+  COMPANY_TITLE = ?,
+  CUST_STATUS = ?,
+  PAY_DATE = ?,
+  CUST_CODE = ?,
+  CUST_NAME = ?,
+  RENT_PRICE = ?,
+  FINE_PRICE = ?,
+  TERM_NO = ?,
+  MONTH_YEAR = ?,
+  TOTAL_AMOUNT = ?,
+  COMPANY_ACCOUNT = ?,
+  PROJ_CODE = ?,
+  HOUSEID = ?
+WHERE BANK_CODE = ?
+  AND CONTROL_REC = ?
+  AND TRANS_TYPE = ?
+  AND BANK_BR_CODE = ?
+  AND ACC_CODE = ?</pre>
+      <p class="note">PK fields (BANK_CODE, CONTROL_REC, TRANS_TYPE, BANK_BR_CODE, ACC_CODE) เป็น readonly ใน update mode (BR-05); เรียกจาก PM2I031_1Action.fwOk() ผ่าน PMCtrlBean</p>
+
+      <div class="doc-footer">
+        PM2I031 — รูปแบบรับ-ส่ง ธนาคาร · SA Document · Version 1.0 · 24/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

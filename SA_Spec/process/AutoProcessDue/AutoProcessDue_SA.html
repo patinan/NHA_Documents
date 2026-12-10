@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessDue - ระบบตั้ง Due อัตโนมัติ (Auto Process Due) (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ระบบตั้ง Due อัตโนมัติ (Auto Process Due)</h1>
+      <p class="refid">Ref ID: AutoProcessDue &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessDue</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>ระบบตั้ง Due อัตโนมัติ (Auto Process Due) (Batch Job — Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessDue</code> / Engine: <code>ProcessDueUtils.createDuePayment()</code></td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>10/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>10/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessDue.java</code> — orchestrator (<code>main()</code>, <code>autoProcess()</code>, <code>getDueDate()</code>, <code>getTypeList()</code>, <code>getResultSetContract()</code>)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessDueUtils.java</code> — engine (<code>createDuePayment()</code>, <code>getDefaultSqlForSelectContract()</code>, <code>preparedStatement()</code>, <code>insertCTHistoryDue()</code>)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> — utility ร่วม (<code>getJDBCConnection()</code>, <code>checkLoopForDue()</code>, <code>isRent()</code>, <code>calculateRentLastDueNo()</code>, <code>insertCTDueTrn()</code>, <code>insertCLAutoProcessLog()</code>)</li>
+        <li><code>nhaWEB/src/nha/process/utils/DueFactory.java</code> — เลือก DueProcess ตามประเภทลูกหนี้</li>
+        <li><code>nhaWEB/src/nha/process/bean/DueProcess.java</code> — การเรียก BAPI (<code>dueBapiZarI009Normal()</code>, <code>duePayFlag_2()</code>, <code>dueZarI016()</code>)</li>
+        <li><code>nhaWEB/src/nha/process/bean/DuePstBean.java</code>, <code>ProcessBeginEndContractBean.java</code>, <code>DueProcessRoundBean.java</code></li>
+        <li><code>nhaWEB/src/nha/process/constants/DueConstants.java</code> — SQL constants</li>
+        <li><code>nhaWEB/src/resources/AutoProcess.properties</code> — config ของ batch (JDBC + path ไฟล์)</li>
+        <li><code>nhaEJB/ejbModule/resources/connectSap.properties</code> — config การเชื่อมต่อ SAP</li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code> — อ่าน/เขียนไฟล์ (encoding <code>TIS620</code>)</li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> — โครงสร้างตารางสำหรับ cross-check</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p><code>AutoProcessDue</code> คือโปรแกรม Batch (Java <code>main()</code>) สำหรับ <strong>ตั้ง Due (ตั้งหนี้ประจำงวด) ให้ลูกหนี้ของ กคช. โดยอัตโนมัติ</strong>
+         ตาม comment หัวไฟล์ของระบบเดิม <code>Title: ใช้สำหรับตั้ง DUE</code> / <code>Description: ใช้ในการตั้ง DUE แบบ Auto</code>
+         (<code>AutoProcessDue.java:21-29</code>)</p>
+      <p>โปรแกรมจะค้นหาสัญญาใน <code>CT_CONTRACT</code> ที่ถึงกำหนดตั้ง Due ของรอบเดือนนั้น แล้ววนตั้ง Due ทีละสัญญา โดยส่งเอกสารทางบัญชี (AR) ไปสร้างที่ SAP ผ่าน BAPI
+         และนำเลขที่เอกสารที่ได้กลับมาบันทึกลง <code>CT_DUE_TRN</code> พร้อมปรับปรุงงวด/วันที่ตั้ง Due ล่าสุดใน <code>CT_CONTRACT</code></p>
+      <p><strong>รันเมื่อไร:</strong> ถูกเรียกจากตัวจัดตารางเวลา (Scheduler) ของเครื่อง โดยรับ argument 2 ตัว และรันได้พร้อมกันหลาย Process
+         ระบบจะกระจายงานตั้ง Due ของทั้งเดือนออกเป็นหลายวัน ตามไฟล์ควบคุม <code>quantity_due_date.txt</code> (ดู BR-03)</p>
+      <p><strong>ผลลัพธ์ปลายทาง:</strong> ข้อมูลการตั้ง Due ใน <code>CT_DUE_TRN</code>, ยอดสะสมและงวดล่าสุดใน <code>CT_CONTRACT</code>, ยอดเดิมสำรองใน <code>CT_HISTORY_DUE</code>,
+         เอกสาร FI ฝั่ง SAP, ไฟล์รายการที่ตั้ง Due ไม่ได้ <code>can_not_due_list.txt</code> และ log สรุปรอบการทำงานใน <code>CL_AUTO_PROCESS_LOG</code></p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>โปรแกรมนี้ <strong>ไม่มีผู้ใช้งานหน้าจอ (no end-user)</strong> ทำงานเป็น process เดี่ยวที่ถูกสั่งรันจากภายนอก และติดต่อกับระบบอื่น 3 ทาง คือ ฐานข้อมูล Oracle, SAP และ File System</p>
+      <table>
+        <tr><th>Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>Scheduler / OS (ผู้สั่งรัน)</td><td>สั่งรัน <code>java nha.process.auto.AutoProcessDue &lt;processIndex&gt; &lt;group&gt;</code> ตามรอบเวลาที่กำหนด และสามารถสั่งรันพร้อมกันหลาย Process ได้ (ดู BR-04)</td></tr>
+        <tr><td>ฐานข้อมูล Oracle</td><td>แหล่งข้อมูลสัญญา/เงื่อนไขการชำระเงิน และปลายทางของผลการตั้ง Due — เชื่อมต่อแบบ JDBC โดยตรงด้วยค่าจาก <code>AutoProcess.properties</code> (<code>ProcessUtils.getJDBCConnection()</code>)</td></tr>
+        <tr><td>SAP (BAPI ZAR)</td><td>ระบบบัญชีปลายทาง — โปรแกรมส่งรายการตั้ง Due ไปสร้างเอกสาร FI แล้วรับ <code>FI_DOC</code>/<code>FI_YEAR</code> กลับมา (<code>ProxyProcessSapBean.processConnectSap()</code> / <code>CallBapiZar</code>)</td></tr>
+        <tr><td>File System</td><td>เก็บไฟล์ควบคุมโควตา <code>quantity_due_date.txt</code> (อ่าน + เขียนกลับ) และไฟล์ข้อผิดพลาด <code>can_not_due_list.txt</code></td></tr>
+        <tr><td>Log (log4j)</td><td>บันทึกข้อความ error ระหว่างทำงาน ผ่าน <code>LogManager.getLogger(AutoProcessDue.class)</code> ร่วมกับ <code>System.out.println</code></td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีไฟล์ <code>resources/AutoProcess.properties</code> ใน classpath และค่าการเชื่อมต่อฐานข้อมูล (<code>jdbc_driver_class</code>, <code>jdbc_url</code>, <code>jdbc_username</code>, <code>jdbc_password</code>) ใช้งานได้</li>
+        <li>มีไฟล์ <code>resources/connectSap.properties</code> และ SAP Application Server ตาม <code>ipSever</code> พร้อมใช้งาน</li>
+        <li>มีไฟล์ควบคุมโควตา <code>quantity_due_date.txt</code> อยู่ที่ <code>quantity_due_date_file_path</code> และมีบรรทัด <code>quantity=</code>, <code>current=</code>, <code>process=</code> ครบ
+            (ถ้าอ่านไฟล์ไม่ได้ จะจบการทำงานทันที — VR-01)</li>
+        <li>ต้องส่ง argument ครบ 2 ตัวเสมอ (<code>args[0]</code>, <code>args[1]</code>) — ดูข้อสังเกตใน Section 10 ข้อ 1</li>
+        <li>มีสัญญาใน <code>CT_CONTRACT</code> ที่เข้าเงื่อนไขการตั้ง Due (BR-07) อย่างน้อย 1 รายการ มิฉะนั้นจะจบการทำงาน (VR-02)</li>
+        <li>มี path สำหรับไฟล์ข้อผิดพลาด <code>due_message_file_path</code> (ถ้าไม่มี directory ระบบจะสร้างให้เองใน <code>FileMessagesUtils</code>)</li>
+        <li>ในกรณีรันหลาย Process พร้อมกัน ทุก Process ต้องเริ่มทำงานในเวลาไล่เลี่ยกัน เพราะโปรแกรมใช้การหยุดรอ 90 วินาทีเป็นตัวประสานจังหวะ (BR-06)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+      <h3>4.1 Command-line Arguments</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Argument</th><th>ความหมาย</th><th>ค่า / ช่วงค่า</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td><code>args[0]</code></td>
+          <td>ลำดับที่ของ Process ที่กำลังทำงาน (processIndex) — <code>processIndex = Integer.parseInt(args[0].trim())</code></td>
+          <td>จำนวนเต็มเริ่มที่ 1 ถึงค่า <code>process</code> ในไฟล์โควตา</td>
+          <td class="note">ใช้ทั้งเลือกช่วง contract_id ที่จะทำ และเลือก SAP Server (BR-05) ; ถ้ามากกว่าจำนวน Process ทั้งหมด จะจบการทำงาน (VR-03) ; <span class="mismatch">ไม่มีการตรวจสอบ null / ความยาวของ args</span></td>
+        </tr>
+        <tr>
+          <td><code>args[1]</code></td>
+          <td>กลุ่มประเภทลูกหนี้ที่จะตั้ง Due — <code>getTypeList(args[1])</code> ; comment ในโค้ดระบุว่า <code>ค่าเป็น 0 คือจะซื้อจะขาย ค่าเป็น 1 คือ หาเฉพาะที่มีการคำนวณเงิน ค่าเป็น 2 ประเภทที่ไม่คำนวณเงิน ค่าเป็น 3 คือทุกประเภท</code></td>
+          <td><code>0</code> / <code>1</code> / <code>2</code> / อื่น ๆ (เช่น <code>3</code>)</td>
+          <td class="note">เปรียบเทียบด้วย <code>String.equals()</code> ค่าที่ไม่ใช่ 0/1/2 ทุกค่าจะได้ <code>typeListAll</code> ; <span class="mismatch">ไม่มีการตรวจสอบ null / ความยาวของ args</span></td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">อ้างอิง: <code>AutoProcessDue.main():41-68</code>, <code>autoProcess():196,221</code>, <code>getTypeList():502-514</code> ; comment อธิบายความหมายอยู่ที่บรรทัด 48</p>
+
+      <h3>4.2 กลุ่มประเภทลูกหนี้ (Type Group Map)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th><code>args[1]</code></th><th>List ที่ใช้</th><th>รหัสประเภทลูกหนี้ (contract_type_code)</th><th>คำอธิบายจาก comment ระบบเดิม</th></tr>
+        <tr><td><code>"0"</code></td><td><code>typeListBuying</code></td><td>10</td><td>กำหนดรายการประเภทลูกหนี้จะซื้อจะขาย</td></tr>
+        <tr><td><code>"1"</code></td><td><code>typeListCalc</code></td><td>20, 21, 22, 30, 40, 51, 53, 71, 80</td><td>กำหนดรายการประเภทลูกหนี้ ที่มีการคิดดอกเบี้ย</td></tr>
+        <tr><td><code>"2"</code></td><td><code>typeListNoCalc</code></td><td>50, 60, 70, 75, 54</td><td>กำหนดรายการประเภทลูกหนี้ ที่ไม่มีการคิดดอกเบี้ย</td></tr>
+        <tr><td>อื่น ๆ</td><td><code>typeListAll</code></td><td>ทั้งหมด 15 รหัส (Calc + NoCalc + Buying)</td><td>กำหนดรายการประเภทลูกหนี้ทั้งหมด</td></tr>
+      </table>
+      </div>
+      <p class="note">อ้างอิง: <code>AutoProcessDue.java: static block บรรทัด 599-627</code> ; รายการนี้ถูกส่งเป็น bind parameter ของ <code>where contract_type_code in (?,?,...)</code> (ดู Appendix A.1)</p>
+
+      <h3>4.3 ค่าที่คำนวณตอน Runtime (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ค่า</th><th>ที่มา (method)</th><th>สูตร / รูปแบบ</th><th>ตัวอย่าง</th></tr>
+        <tr><td><code>docDate</code> (วันที่เอกสาร)</td><td><code>getDueDate():546-597</code></td>
+            <td>ใช้วันที่ปัจจุบัน ถ้าไม่ใช่วันที่ 15 ให้บังคับเป็นวันที่ 15 ; ถ้าวันปัจจุบัน &lt; 15 ให้ถอยเดือนกลับ 1 เดือน ; format <code>yyyyMMdd</code> (ค.ศ.)</td>
+            <td>รันวันที่ 10/09/2026 → <code>20260815</code></td></tr>
+        <tr><td><code>dueDate</code> (วันที่ตั้ง Due)</td><td><code>getDueDate():546-597</code></td>
+            <td>เดือนของ <code>docDate</code> + 1 (ถ้าเป็นเดือนธันวาคม ให้เป็นมกราคมและปี + 1) แล้วกำหนดวันที่ = 1 ; format <code>yyyyMMdd</code></td>
+            <td>รันวันที่ 10/09/2026 → <code>20260901</code></td></tr>
+        <tr><td><code>quantity</code></td><td>อ่านจากไฟล์ <code>quantity_due_date.txt</code> บรรทัดที่ขึ้นต้นด้วย <code>quantity</code></td><td>จำนวนเต็ม — <code>จำนวนวันที่จะตั้ง Due ทั้งหมด</code></td><td>10</td></tr>
+        <tr><td><code>current</code></td><td>บรรทัดที่ขึ้นต้นด้วย <code>current</code></td><td>จำนวนเต็ม — <code>วันที่ตั้ง Due ปัจจุบัน</code></td><td>3</td></tr>
+        <tr><td><code>totalProcess</code></td><td>บรรทัดที่ขึ้นต้นด้วย <code>process</code></td><td>จำนวนเต็ม — จำนวน Process ที่รันขนานกัน (ถ้า <code>count &lt; totalProcess</code> จะถูกบังคับเป็น 1)</td><td>4</td></tr>
+        <tr><td><code>count</code></td><td><code>getResultSetContract(..., count=true, ...)</code></td><td>จำนวนสัญญาทั้งหมดที่เข้าเงื่อนไขตั้ง Due ของรอบนี้</td><td>50000</td></tr>
+        <tr><td><code>due</code> (โควตาวันนี้)</td><td><code>autoProcess():236-238</code></td><td><code>due = count / (quantity - current + 1)</code> เมื่อ <code>current &lt;= quantity</code> มิฉะนั้น <code>due = 0</code> (หารแบบ integer)</td><td>50000 / (10-3+1) = 6250</td></tr>
+        <tr><td><code>sub</code> / <code>sum</code> / <code>remain</code></td><td><code>autoProcess():241-248</code></td><td><code>sub = due / totalProcess</code> ; <code>sum = sub * totalProcess</code> ; <code>remain = due - sum</code> (เศษยกให้ Process สุดท้าย)</td><td>6250/4 = 1562 ; remain = 2</td></tr>
+        <tr><td><code>ip</code> (SAP Server)</td><td><code>autoProcess():367-385</code></td><td><code>index = ROUND_UP(processIndex * จำนวน server / totalProcess)</code> ; ถ้า <code>processIndex == totalProcess</code> ใช้ server ตัวสุดท้าย มิฉะนั้นใช้ <code>ipServers[index-1]</code></td><td>server 1 เครื่อง → ใช้ <code>192.168.146.29</code> เสมอ</td></tr>
+        <tr><td><code>ipAddress</code></td><td><code>InetAddress.getLocalHost().getHostAddress()</code></td><td>IP ของเครื่องที่รัน ใช้บันทึกลง <code>CL_AUTO_PROCESS_LOG.SERVER_IP</code></td><td>192.168.x.x</td></tr>
+      </table>
+      </div>
+      <p class="note">รูปแบบวันที่ <code>yyyyMMdd</code> ตรงกับชนิดคอลัมน์ในฐานข้อมูล: <code>CT_CONTRACT.LAST_DUE_DATE VARCHAR2(8)</code>, <code>CT_DUE_TRN.DUE_DATE VARCHAR2(8)</code>, <code>CT_DUE_TRN.DOC_DATE VARCHAR2(8)</code> — ตรงกัน ไม่มี mismatch</p>
+
+      <h3>4.4 Configuration Files</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ไฟล์</th><th>Key</th><th>ค่า (verbatim)</th><th>การใช้งาน</th></tr>
+        <tr><td rowspan="7"><code>resources/AutoProcess.properties</code></td><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td>JDBC driver (<code>ProcessUtils.getJDBCConnection()</code>)</td></tr>
+        <tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td><td>URL ฐานข้อมูล</td></tr>
+        <tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ชื่อผู้ใช้ฐานข้อมูล</td></tr>
+        <tr><td><code>jdbc_password</code></td><td><code>fetest</code></td><td>รหัสผ่านฐานข้อมูล</td></tr>
+        <tr><td><code>quantity_due_date_file_path</code></td><td><code>D:/autoprocess/due/</code></td><td>ที่เก็บไฟล์ควบคุมโควตา — comment ระบบเดิม: <code>#Path ที่ใช้สำหรับเก็บ จำนวนวันที่จะใช้ในการตั้ง Due</code></td></tr>
+        <tr><td><code>due_message_file_path</code></td><td><code>D:/due_messages/</code></td><td>ที่เก็บไฟล์ข้อผิดพลาด — comment: <code>#Path ที่ใช้สำหรับเก็บ Message</code></td></tr>
+        <tr><td><code>due_message_file_name</code></td><td><code>can_not_due_list.txt</code></td><td>ชื่อไฟล์รายการที่ตั้ง Due ไม่สำเร็จ</td></tr>
+        <tr><td rowspan="6"><code>resources/connectSap.properties</code></td><td><code>client</code></td><td><code>400</code></td><td>SAP client</td></tr>
+        <tr><td><code>user</code></td><td><code>java</code></td><td>SAP user</td></tr>
+        <tr><td><code>password</code></td><td><code>abcdef</code></td><td>SAP password</td></tr>
+        <tr><td><code>language</code></td><td><code>TH</code></td><td>ภาษาที่ใช้ติดต่อ SAP</td></tr>
+        <tr><td><code>systemNum</code></td><td><code>00</code></td><td>SAP system number</td></tr>
+        <tr><td><code>ipSever</code></td><td><code>192.168.146.29</code></td><td>IP ของ SAP Server — คั่นด้วย <code>,</code> ได้หลายเครื่องเพื่อทำ load balance แบบ manual (BR-05)</td></tr>
+        <tr><td rowspan="3"><code>quantity_due_date.txt</code><br>(ไฟล์ข้อมูล ไม่ใช่ .properties)</td><td><code>quantity</code></td><td>ตัวเลข</td><td>จำนวนวันที่จะกระจายการตั้ง Due ของทั้งเดือน</td></tr>
+        <tr><td><code>current</code></td><td>ตัวเลข</td><td>วันที่เท่าไรของรอบ — batch เป็นผู้ปรับปรุงค่านี้เองเมื่อจบงาน (BR-19)</td></tr>
+        <tr><td><code>process</code></td><td>ตัวเลข</td><td>จำนวน Process ที่รันขนานกัน</td></tr>
+      </table>
+      </div>
+      <p class="note">ไฟล์ <code>quantity_due_date.txt</code> อ่าน/เขียนด้วย <code>FileMessagesUtils</code> encoding <code>TIS620</code> ขึ้นบรรทัดใหม่ด้วย <code>\r\n</code> ;
+         การ parse ใช้การตรวจ prefix ของบรรทัด (<code>line.startsWith("quantity")</code> ฯลฯ) แล้วตัดข้อความหลังเครื่องหมาย <code>=</code> (<code>autoProcess():157-181</code>)
+         ; <code>poolSize = 15</code> ใน <code>connectSap.properties</code> ไม่ถูกอ่านโดย batch นี้</p>
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+      <h3>5.1 การกำหนดรอบและวันที่ตั้ง Due</h3>
+      <p><span class="tag tag-br">BR-01</span> <strong>วันที่เอกสารและวันที่ตั้ง Due คำนวณจากวันที่ปัจจุบันเสมอ ไม่รับจาก argument</strong> —
+        <code>getDueDate()</code> บังคับวันเป็นวันที่ 15 ; ถ้าวันปัจจุบันน้อยกว่า 15 ให้ถอยเดือนกลับ 1 เดือน (comment: <code>ในกรณีที่วันที่น้อยกว่าวันที่ 15 แสดงว่าเป็นการตั้ง Due ของเดือนปัจจุบัน จึงทำการย้อนเดือนกลับไป 1 เดือนเสมอ</code>)
+        ค่าที่ได้คือ <code>docDate</code> ; จากนั้นบวกเดือนอีก 1 (ธันวาคม → มกราคมของปีถัดไป) และกำหนดวันที่ = 1 ได้เป็น <code>dueDate</code>
+        (<code>AutoProcessDue.getDueDate():546-597</code>)</p>
+      <pre>docDate = &lt;ปี&gt;&lt;เดือน&gt;15        // เดือน = เดือนปัจจุบัน (ถ้าวันปัจจุบัน &lt; 15 ให้ถอย 1 เดือน)
+dueDate = &lt;ปี&gt;&lt;เดือน + 1&gt;01   // ถ้าเดือน = ธันวาคม (Calendar.MONTH = 11) → เดือน = มกราคม, ปี + 1
+รูปแบบ  = yyyyMMdd (ค.ศ.)     // NhaDateTimeUtil.getGeneralEnglishFormat()</pre>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>กลุ่มประเภทลูกหนี้เลือกจาก <code>args[1]</code></strong> — <code>getTypeList(String group)</code> คืน
+        <code>typeListBuying</code> เมื่อ <code>"0"</code>, <code>typeListCalc</code> เมื่อ <code>"1"</code>, <code>typeListNoCalc</code> เมื่อ <code>"2"</code> และคืน <code>typeListAll</code> ในทุกกรณีอื่น
+        รายการที่ได้ถูกใช้เป็นเงื่อนไข <code>where contract_type_code in (...)</code> ของ SQL ค้นหาสัญญา (ดู 4.2 และ Appendix A.1)
+        (<code>AutoProcessDue.getTypeList():502-514</code>)</p>
+
+      <h3>5.2 การกระจายงานและการรันขนาน (Orchestration)</h3>
+      <p><span class="tag tag-br">BR-03</span> <strong>โควตาต่อวัน = จำนวนสัญญาทั้งหมด หารด้วยจำนวนวันที่เหลือของรอบ</strong> —
+        ระบบไม่ตั้ง Due ทั้งเดือนในครั้งเดียว แต่กระจายออกเป็น <code>quantity</code> วัน ตาม comment ระบบเดิม:
+        <code>ทำการหาจำนวนสัญญา ที่จะทำการตั้ง Due ในวันนี้จาก จำนวนทั้งหมดที่จะตั้ง Due / (จำนวนวันทั้งหมดที่จะตั้ง Due - วันปัจจุบัน + 1)</code>
+        (<code>AutoProcessDue.autoProcess():233-238</code>)</p>
+      <pre>if (current &lt;= quantity) {
+    due = count / (quantity - current + 1);   // integer division
+}
+// ถ้า current &gt; quantity  →  due = 0  (ไม่มีสัญญาถูกตั้ง Due — VR-04)</pre>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>แบ่งงานให้แต่ละ Process เป็นช่วง contract_id ที่ต่อเนื่องกัน เศษยกให้ Process สุดท้าย</strong> —
+        รายการ <code>contract_id</code> ถูกดึงตามลำดับ <code>order by contract_id</code> จำนวน <code>due</code> รายการ แล้วแบ่งเป็นช่วง
+        <code>ProcessBeginEndContractBean{beginContractId, endContractId}</code> ช่วงละ <code>sub</code> รายการ ; Process สุดท้ายได้ <code>sub + remain</code> รายการ
+        ; ถ้า <code>count &lt; totalProcess</code> ระบบจะบังคับ <code>totalProcess = 1</code> ; ถ้า <code>count == 1</code> จะสร้าง bean เดียวที่ begin = end
+        (<code>autoProcess():216-218, 240-337</code>)</p>
+      <pre>sub    = due / totalProcess          // จำนวนสัญญาต่อ 1 Process
+sum    = sub * totalProcess
+remain = due - sum                   // เศษที่เหลือ ยกให้ Process สุดท้าย
+Process ที่ 1..(totalProcess-1)  →  sub สัญญา
+Process ที่ totalProcess         →  sub + remain สัญญา</pre>
+      <p class="note">แต่ละ Process รัน SQL ค้นหาชุดเดียวกันทั้งหมด แล้วเลือกเฉพาะช่วงของตัวเอง ด้วย <code>contractProcessList.get(processIndex - 1)</code> (<code>autoProcess():394-401</code>)
+        จากนั้นช่วง begin/end จะถูกส่งเข้า SQL ของ engine เป็น <code>AND T1.CONTRACT_ID between ? AND ?</code></p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>เลือก SAP Server ตามลำดับ Process (manual load balance)</strong> —
+        ค่า <code>ipSever</code> ถูก split ด้วย <code>,</code> เพื่อกระจายภาระไปยัง SAP หลายเครื่อง ตาม comment:
+        <code>ทำการตัด IP ออกมาดูว่ามี Server ให้ใช้งานกี่เครื่อง เพื่อที่จะได้ทำการสร้าง Pool ตามจำนวนเครื่องที่มี เพื่อใช้ทำการ load balance แบบ manual</code>
+        (<code>autoProcess():357-391</code>)</p>
+      <pre>ipIndex = new BigDecimal(processIndex).multiply(new BigDecimal(จำนวน server))
+                                       .divide(new BigDecimal(totalProcess), 0, BigDecimal.ROUND_UP);
+ถ้า processIndex == totalProcess  →  ใช้ ipServers[จำนวน server - 1]   (เครื่องสุดท้าย)
+มิฉะนั้น                          →  ใช้ ipServers[ipIndex - 1]</pre>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>หยุดรอ 90 วินาทีก่อนเริ่มตั้ง Due เพื่อให้ทุก Process ค้นหาข้อมูลเสร็จพร้อมกัน</strong> —
+        <code>Thread.sleep(90000)</code> ถูกวางไว้หลังการแบ่งช่วงและก่อนเรียก engine ตาม comment:
+        <code>ให้แต่ละ Process ทำการหยุดรอ ให้ทุก Process ทำการค้นหาสัญญามาตั้ง Due ให้พร้อมกันก่อน เพื่อกันความผิดพลาดของจำนวนที่จะตั้ง Due</code>
+        (<code>autoProcess():404-408</code>)</p>
+
+      <p><span class="tag tag-br">BR-19</span> <strong>เมื่อทำงานเสร็จ ต้องปรับปรุงค่า <code>current</code> ในไฟล์โควตาเสมอ</strong> —
+        ถ้า <code>current == quantity</code> ให้กลับไปเป็น <code>1</code> (เริ่มรอบของเดือนถัดไป) มิฉะนั้น <code>current++</code>
+        แล้วเขียนทับเฉพาะบรรทัด <code>current=</code> กลับลงไฟล์เดิม ; การปรับปรุงนี้อยู่ภายใต้เงื่อนไข "มีรายการที่ต้องตั้ง Due" เท่านั้น
+        (<code>autoProcess():413-441</code>)</p>
+
+      <h3>5.3 เงื่อนไขการคัดเลือกสัญญา และการอ่าน "สถานะ" ของระบบเดิม</h3>
+      <p><span class="tag tag-br">BR-07</span> <strong>สัญญาที่จะถูกตั้ง Due ต้องผ่านเงื่อนไขพื้นฐานทุกข้อ</strong> (<code>ProcessDueUtils.appendDefaultConditionSelectContract():1278-1320</code>) :</p>
+      <ul>
+        <li><code>T1.PROJ_ID = T3.PROJ_ID AND T3.BP_CODE = T4.BP_CODE</code> — join <code>CT_CONTRACT</code> กับ <code>CL_PROJECT</code> และ <code>CL_BUSINESS_PLACE</code></li>
+        <li><code>(t1.total_term is not null or t1.total_term &lt;&gt; 0)</code> และ <code>(t1.term_of_payment is not null or t1.term_of_payment &lt;&gt; 0)</code></li>
+        <li><code>T1.ct_status_code in ('A01','A03','A05') AND T1.DUE_FLAG = 'Y'</code> — comment: <code>ตรวจสอบสัญญาที่อยู่ในเงื่อนไขชำระ</code></li>
+        <li><code>t1.last_due_no &lt;&gt; 999</code> — comment ระบบเดิม: <code>20080711 ทำการแก้ไขให้ไม่ทำการตรวจสอบ ในการของ E05 แจ้งให้แก้ไขโดยพี่เอ๋ แก้ไขโดย...นก</code>
+            (บรรทัดเดิมที่ตรวจ <code>ct_change_code &lt;&gt; 'E05'</code> ถูก comment ปิดไว้ที่บรรทัด 1301)</li>
+        <li>ต้องมีรายการใน <code>CT_TERM_OF_PAYMENT</code> ที่ยังไม่ถูกลบ และมี <code>start_pay_date</code> — <code>and exists (select '' from ct_term_of_payment e ...)</code></li>
+      </ul>
+      <p>SQL แบ่งเป็น 3 branch ต่อกันด้วย <code>union</code> เพราะเงื่อนไขวันที่ตั้ง Due ต่างกันตามประเภทสัญญา (ดู Appendix A.1) :</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Branch</th><th>ประเภทสัญญา</th><th>เงื่อนไขวันที่</th><th>เงื่อนไข CT_TERM_OF_PAYMENT</th></tr>
+        <tr><td>1 — สัญญาทั่วไป</td><td><code>not in ('10','21','27','56','61','74','91','50','60','70','75')</code></td>
+            <td><code>((t1.last_due_date &lt; ? and ? &lt;= t1.end_date) or t1.last_due_date is null)</code></td>
+            <td>ต้องมี <code>t1.last_due_no + 1 between e.term_from and e.term_to</code></td></tr>
+        <tr><td>2 — สัญญาเช่า</td><td><code>in ('21','50','60','70','75','54')</code></td>
+            <td><code>(t1.last_due_date &lt; ? or t1.last_due_date is null)</code> (ไม่ตรวจ <code>end_date</code>)</td>
+            <td>ไม่ตรวจช่วงงวด</td></tr>
+        <tr><td>3 — จะซื้อจะขาย</td><td><code>in ('10')</code></td>
+            <td><code>(t1.last_due_date &lt; ? or t1.last_due_date is null)</code></td>
+            <td>ต้องมี <code>t1.last_due_no + 1 between e.term_from and e.term_to</code></td></tr>
+      </table>
+      </div>
+      <p class="note">comment ระบบเดิมอธิบายกรณี <code>last_due_date is null</code> ไว้ว่า: <code>ทำการตรวจสอบในกรณีที่ lastDueDate เป็น null ให้นำเข้ามาด้วย เนื่องจากว่าในกรณีที่เป็น null หมายความว่าเป็นสัญญา ประนอมหนี้แบบพักชำระหนี้ 3 ปี</code></p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ระบบเดิมไม่มีคอลัมน์ "สถานะการตั้ง Due" — สถานะถูกอ่านจากค่าของคอลัมน์วันที่/flag ในโค้ด</strong>
+        (จึงไม่มี state diagram ในเอกสารนี้) รายการคอลัมน์ที่ทำหน้าที่เป็นสถานะ :</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>คอลัมน์</th><th>ค่า</th><th>ความหมายที่โค้ดใช้</th><th>ที่มา</th></tr>
+        <tr><td><code>CT_CONTRACT.DUE_FLAG</code></td><td><code>'Y'</code></td><td>สัญญาเปิดให้ตั้ง Due เท่านั้นจึงจะถูกเลือก</td><td><code>appendDefaultConditionSelectContract():1298</code></td></tr>
+        <tr><td><code>CT_CONTRACT.CT_STATUS_CODE</code></td><td><code>'A01' / 'A03' / 'A05'</code></td><td>สัญญาอยู่ในเงื่อนไขชำระ</td><td>บรรทัด 1298</td></tr>
+        <tr><td><code>CT_CONTRACT.LAST_DUE_NO</code></td><td><code>999</code></td><td>สัญญาปิด/ไม่ตั้ง Due อีก — ถูกกรองออกจากผลค้นหา</td><td>บรรทัด 1304</td></tr>
+        <tr><td><code>CT_CONTRACT.LAST_DUE_DATE</code></td><td><code>&lt; dueDate</code> หรือ <code>null</code></td><td>ยังไม่ได้ตั้ง Due ของรอบนี้ (<code>null</code> = ประนอมหนี้แบบพักชำระหนี้ 3 ปี)</td><td>บรรทัด 1167-1169, 1204-1206</td></tr>
+        <tr><td><code>CT_CONTRACT.LAST_DUE_NO</code></td><td>ตัวเลขงวด / <code>yyMM</code></td><td>สัญญาทั่วไปเก็บ "งวดที่" ; สัญญาเช่าเก็บเป็น "ปีเดือน" (BR-10)</td><td><code>ProcessUtils.calculateRentLastDueNo()</code></td></tr>
+        <tr><td><code>CT_TERM_OF_PAYMENT.DELETE_FLAG</code></td><td><code>'Y'</code></td><td>รายการเงื่อนไขชำระเงินที่ถูกยกเลิก — ไม่นำมาคิด</td><td>บรรทัด 1172, 1209, 1241</td></tr>
+        <tr><td><code>CT_DUE_TRN.DELETE_FLAG</code></td><td><code>'Y'</code></td><td>รายการตั้ง Due ที่ถูกยกเลิกไปแล้ว — ถูกลบทิ้งก่อนตั้ง Due ใหม่ (BR-15)</td><td><code>ProcessUtils.SQL_DELETE_HISTORY_CT_DUE_TRN_FOR_INSERT</code></td></tr>
+        <tr><td><code>CT_CONTRACT.NPL_FLAG</code> / <code>NPL_DATE</code></td><td><code>'Y'</code> / วันที่</td><td>สัญญาที่เป็น NPL — บันทึกรายการตั้ง Due ลง <code>NP_NPL_DET</code> แทนการส่ง SAP ตามเงื่อนไขใน <code>DueProcess</code></td><td><code>DueProcess.dueBapiZarI009NPL()</code></td></tr>
+      </table>
+      </div>
+
+      <h3>5.4 การตั้ง Due ราย 1 สัญญา (Core Action — Deep Dive)</h3>
+      <p><span class="tag tag-br">BR-09</span> <strong>ลำดับการทำงานของ <code>ProcessDueUtils.createDuePayment()</code> ต่อ 1 สัญญา</strong>
+        (<code>ProcessDueUtils.java:73-529</code>) :</p>
+      <ol>
+        <li>สั่ง <code>con.setAutoCommit(false)</code> และเตรียม <code>PreparedStatement</code> ทั้งชุดไว้ล่วงหน้าใน <code>preparedStatement(con)</code> (<code>ProcessDueUtils.java:868-1043</code>) เพื่อใช้ซ้ำทุกสัญญา</li>
+        <li>รัน SQL ค้นหาสัญญา (BR-07) แล้ววน <code>while(rsContractDetail.next())</code> ทีละสัญญา ; ทุกสัญญาจะ <code>reset</code> ลำดับ <code>seqNo</code> ของ <code>CT_DUE_TRN</code> และ <code>CT_STOP_DUE_DI</code> ใหม่ (<code>round.resetSeqNoCTDueTrn()</code>)</li>
+        <li>อ่านยอดเงินจาก <code>CT_CONTRACT</code> — <code>PRINCIPLE</code>, <code>INTEREST</code>, <code>INCOME_OR_FEE</code>, <code>ACC_DUE_PRINCIPLE</code>, <code>ACC_DUE_INCOME_PRN</code>, <code>ACC_DUE_INTEREST</code>, <code>ACC_DUE_INCOME_INT</code>, <code>UNPAID_DEBT</code>, <code>ACC_DUE_REMAIN_INT</code> ; ค่าที่เป็น <code>null</code> ถูกแทนด้วย 0</li>
+        <li>คำนวณเงินคงเหลือตาม BR-12</li>
+        <li>กำหนดงวดที่จะตั้ง Due (<code>lastDueNo</code>) ตาม BR-10 และ BR-11</li>
+        <li>เลือกตัวประมวลผลตามประเภทลูกหนี้ — <code>DueFactory.getInstance(contractTypeCode, contractCodeType)</code> (BR-16)</li>
+        <li>ค้นรายการรหัสบัญชีของสัญญา — <code>dueProcess.getAccountList(...)</code> อ่านจาก <code>CT_TERM_OF_PAYMENT</code> join <code>CT_AR_TYPE</code> (Appendix A.2) ; ถ้าไม่พบ → ข้ามสัญญา (VR-07)</li>
+        <li>ตรวจว่าถึงรอบตั้ง Due หรือยัง — <code>ProcessUtils.checkLoopForDue()</code> (BR-13, VR-08)</li>
+        <li>ถ้ามีรายการที่คิดเงิน (<code>PRICE_FLAG = 'Y'</code>) ให้สำรองยอดเดิมลง <code>CT_HISTORY_DUE</code> ก่อน (BR-14) และตรวจว่าเงินคงเหลือไม่เป็น 0 (VR-09)</li>
+        <li>ลบรายการ <code>CT_DUE_TRN</code> ที่เคยถูกยกเลิกไว้ของรอบนี้ก่อน (BR-15)</li>
+        <li>เรียก <code>dueProcess.process(con, pstBean, pb, accountList, contractBean, lastDueNo, last, auto, round)</code> — ขั้นตอนนี้เป็นผู้ส่ง BAPI ไป SAP, บันทึก <code>CT_DUE_TRN</code> ด้วย <code>FI_DOC</code>/<code>FI_YEAR</code> ที่ได้กลับมา และปรับปรุงยอดสะสม/งวดล่าสุดใน <code>CT_CONTRACT</code></li>
+        <li><code>con.commit()</code> เมื่อสำเร็จ แล้วเพิ่ม <code>duePass++</code> (BR-17)</li>
+        <li>ถ้าเกิด exception ระหว่างข้อ 3-12 จะถูกจับที่ <code>try/catch</code> ระดับสัญญา ตาม comment: <code>ทำการ ดักจับ ข้อผิดพลาด ของสัญญาใน 1 สัญญาเพื่อว่าถ้าเกิดข้อผิดพลาด จะทำของ สัญญาถัดไปได้</code> — บันทึกข้อความลง <code>errorMessages</code> แล้วทำสัญญาถัดไป (BR-18)</li>
+      </ol>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>วิธีนับงวด (<code>lastDueNo</code>) ต่างกันระหว่างสัญญาเช่ากับสัญญาอื่น</strong> —
+        สัญญาเช่า (<code>ProcessUtils.isRent()</code> = ประเภท <code>50, 60, 70, 75, 54</code>) เก็บ <code>last_due_no</code> เป็น <strong>ปีเดือน (yyMM)</strong>
+        จึงคำนวณด้วย <code>calculateRentLastDueNo(lastDueNo, termOfPayment)</code> = บวกเดือนตามระยะเวลาต่องวด แล้วทดเป็นปีเมื่อเกิน 12 ;
+        สัญญาอื่นใช้ <code>lastDueNo++</code> ตรง ๆ และตรวจว่าเป็นงวดสุดท้ายหรือไม่ด้วย <code>totalTerm == lastDueNo</code>
+        (<code>ProcessDueUtils.java:279-305</code>, <code>ProcessUtils.calculateIncrementLastDueNo():172-210</code>)</p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>สัญญาประนอมหนี้เช่าซื้อ (ประเภท 21) วนงวดกลับไปเริ่มที่ 1 พร้อมปรับ <code>TOTAL_TERM</code> ใหม่</strong> —
+        เมื่อ <code>totalTerm &lt; lastDueNo</code> และประเภทสัญญาเป็น <code>21</code> ระบบจะตั้ง <code>lastDueNo = 1</code>
+        แล้วค้น <code>max(term_to)</code> ของรหัสบัญชี <code>A0131</code> มา <code>update ct_contract set total_term = ?</code> ตาม comment:
+        <code>ประนอมหนี้เช่าซื่อ แบบต่อท้ายสัญญา ให้รอบการ Due กลับไปเป็น 1 เพื่อทำการ Due ส่วนต่อท้ายสัญญา</code> ;
+        ประเภทอื่นในสถานการณ์เดียวกันจะถูกปฏิเสธ (VR-06)
+        (<code>ProcessDueUtils.java:307-328</code>, <code>ProcessUtils.queryMaxTermTo()</code>)</p>
+
+      <h3>5.5 การคำนวณจำนวนเงิน (Calculations)</h3>
+      <p><span class="tag tag-br">BR-12</span> <strong>สูตรคำนวณยอดคงเหลือก่อนตั้ง Due</strong> — ทุกสูตรใช้ <code>BigDecimal</code> ปัดที่ทศนิยม 2 ตำแหน่งแบบ <code>ROUND_HALF_UP</code>
+        (<code>ProcessDueUtils.java:265-272</code>) :</p>
+      <pre>// เงินต้นคงเหลือ เท่ากับ เงินต้น + เงินต้นค่าบริหารชุมชน - เงินต้น DUE สะสม - เงินต้นค่าบริหารชุมชน DUE สะสม
+remainPrinciple = principle.add(incomeOrFee)
+                           .subtract(accDuePrinciple)
+                           .subtract(accDueIncomePRN)
+                           .setScale(2, BigDecimal.ROUND_HALF_UP);
+
+// ดอกเบี้ยค้างชำระสะสม = ดอกเบี้ยสะสม - ดอกเบี้ย Due สะสม
+accUnpaidInt    = accDueRemainInt.subtract(accDueInterest)
+                                 .setScale(2, BigDecimal.ROUND_HALF_UP);
+
+// ดอกเบี้ยคงเหลือ = ดอกเบี้ยทั้งหมด - ดอกเบี้ย Due สะสม + ดอกเบี้ยค้างชำระสะสม
+interestRemain  = totalInterest.subtract(accDueInterest)
+                               .add(accUnpaidInt)
+                               .setScale(2, BigDecimal.ROUND_HALF_UP);</pre>
+      <p class="note">ค่าที่อ่านมาเป็น <code>null</code> ทุกตัวถูกแทนด้วย <code>ZERO_BIG_DECIMAL</code> ก่อนคำนวณ (<code>ProcessDueUtils.java:211-263</code>)</p>
+
+      <p><span class="tag tag-br">BR-13</span> <strong>การตรวจ "ถึงรอบตั้ง Due" ใช้ผลต่างของเดือน ไม่ใช้เลขงวด</strong> —
+        <code>ProcessUtils.checkLoopForDue(lastDueDate, dueDate, termOfPayment)</code> คำนวณผลต่างเดือนแล้วลบออก 1 ตาม comment:
+        <code>ทำการคำนวณหาจำนวนเดือนที่ต่างกัน ซึ่งผมที่ได้กลับมา จะมีค่าเกินไป 1 ... จึงต้องทำการลบออกไป 1</code>
+        (<code>ProcessUtils.java:2161-2183</code>)</p>
+      <pre>diff = NhaDateTimeUtil.calculateMonthDifference(lastDueDate, dueDate) - 1;
+return (diff == termOfPayment);   // true = ถึงรอบตั้ง Due
+// lastDueDate เป็น null  →  return false เสมอ</pre>
+
+      <h3>5.6 การบันทึกข้อมูล และการเชื่อมต่อ SAP</h3>
+      <p><span class="tag tag-br">BR-14</span> <strong>สำรองยอดเดิมลง <code>CT_HISTORY_DUE</code> ก่อนตั้ง Due ทุกครั้งที่มีรายการคิดเงิน</strong> —
+        ทำเฉพาะเมื่อพบรายการบัญชีที่มี <code>PRICE_FLAG = 'Y'</code> ; ขั้นตอนคือ <code>DELETE FROM CT_HISTORY_DUE WHERE CONTRACT_ID = ? AND LAST_DUE_NO = ?</code> แล้วจึง <code>INSERT</code> ใหม่
+        ตาม comment: <code>ทำการเก็บจำนวนเงินเก่า ในข้อมูลสัญญาไว้ก่อน ป้องการกันผิดพลาดของโปรแกรม เพื่อว่าถ้าเกิดข้อผิดพลาดจริง จะได้นำจำนวนเงินเดิม มาใช้งานได้</code>
+        (<code>ProcessDueUtils.insertCTHistoryDue():827-866</code>)</p>
+
+      <p><span class="tag tag-br">BR-15</span> <strong>ลบรายการ <code>CT_DUE_TRN</code> ที่เคยถูกยกเลิกของรอบเดียวกันก่อนบันทึกใหม่</strong> —
+        <code>DELETE CT_DUE_TRN WHERE DELETE_FLAG = 'Y' AND CONTRACT_TYPE = ? AND DUE_DATE = ? AND CONTRACT_ID = ?</code> ตาม comment:
+        <code>ทำการลบ ข้อมูลที่ผ่านการยกเลิก การตั้ง Due ออกไปก่อน ซึ่งจริงๆ แล้วอาจจะมีหรือไม่มีก็ได้</code>
+        (<code>ProcessDueUtils.java:405-415</code>)</p>
+
+      <p><span class="tag tag-br">BR-16</span> <strong>การเลือกเส้นทาง Integration ขึ้นกับประเภทลูกหนี้และรหัสบัญชี</strong> —
+        <code>DueFactory.getInstance()</code> เลือกตัวประมวลผล และภายใน <code>DueProcess.duePayFlag_2()</code> เลือก BAPI ตามเงื่อนไข</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>เงื่อนไข</th><th>ปลายทาง</th><th>ที่มา</th></tr>
+        <tr><td><code>FLAG_ACC = 'Y'</code> (ปกติ)</td><td>SAP <code>BapiZarI009</code> — <code>BAPI_NAME_BAPI_ZAR_I009</code></td><td><code>DueProcess.duePayFlag_2():201, 236</code></td></tr>
+        <tr><td><code>FLAG_ACC = 'Y'</code> และรหัสบัญชี <code>D0061</code> (เงินประกันรวม) หรือเข้าเงื่อนไข <code>queryAccountMappingSpecial()</code></td><td>SAP <code>BapiZarI004</code> — comment: <code>ถ้าเป็นเงินประกันรวม จะเป็นสัญญาแบบขาเดี่ยว ไม่มีคู่บัญชี ให้ทำการตั้ง DUE ด้วย BapiZarI004</code></td><td><code>duePayFlag_2():226-231</code></td></tr>
+        <tr><td><code>FLAG_ACC = 'N'</code></td><td>ไม่ส่ง SAP — บันทึกลงตาราง <code>IN_PAYMENT_TRANS</code> แทน</td><td><code>duePayFlag_2():240-244</code></td></tr>
+        <tr><td>ต้องหยุดรับรู้รายได้ (มี <code>fiDoc</code>)</td><td>SAP <code>BapiZarI016</code> ด้วย <code>IN_VOIDR = '07'</code> แล้วบันทึก <code>CT_STOP_DUE_DI</code> + <code>update ct_due_trn set delete_flag = 'Y'</code></td><td><code>DueProcess.dueZarI016():633-685</code></td></tr>
+        <tr><td>สัญญาที่เป็น NPL</td><td>บันทึกรายการลง <code>NP_NPL_DET</code></td><td><code>DueProcess.dueBapiZarI009NPL():531</code></td></tr>
+        <tr><td>ประเภทลูกหนี้ (เลือกตัวประมวลผล)</td><td><code>10</code>+codeType <code>05</code> → <code>DueBuyingToHirePurchaseProcess</code> ; <code>10</code> → <code>DueBuyingProcess</code> ; <code>20/22/30/40/80/90</code> → <code>DueAllHirePurchaseProcess</code> ; เช่า (<code>50/60/70/75/54</code>) → <code>DueAllRentProcess</code> ; <code>51/53/62/71/72</code> → <code>DueFeeOrCompoundRentProcess</code> ; <code>21</code> → <code>DueCompoundDebtProcess</code></td><td><code>DueFactory.getInstance():24-77</code></td></tr>
+      </table>
+      </div>
+      <p class="note">การเชื่อมต่อ SAP ถูกเปิดครั้งเดียวต่อ 1 Process ที่ <code>AutoProcessDue.autoProcess():390-391</code> แล้วส่งต่อเป็นพารามิเตอร์ <code>pb</code> ให้ทุกสัญญาใช้ซ้ำ และตัดการเชื่อมต่อใน <code>finally</code> (บรรทัด 448-455)</p>
+
+      <p><span class="tag tag-br">BR-17</span> <strong>Transaction แบ่งเป็นรายสัญญา (commit ต่อ 1 สัญญา) ไม่ใช่ทั้ง batch</strong> —
+        <code>con.setAutoCommit(false)</code> ที่ต้น <code>createDuePayment()</code> แล้ว <code>con.commit()</code> เมื่อสัญญานั้นตั้ง Due สำเร็จ ;
+        สัญญาที่ผิดพลาดจะไม่ทำให้สัญญาที่ commit ไปแล้วเสียหาย และ batch จะทำสัญญาถัดไปต่อ
+        (<code>ProcessDueUtils.java:91, 422-428</code>)</p>
+      <p class="note">การ <code>rollback()</code> ไม่ได้อยู่ใน catch ระดับสัญญาของ <code>createDuePayment()</code> แต่อยู่ใน <code>ProcessUtils.rollbackAndInsertLogError()</code> ซึ่งถูกเรียกจาก catch ของ <code>process()</code> ในทุกคลาสลูกของ <code>DueProcess</code> (ดู BR-20)</p>
+
+      <p><span class="tag tag-br">BR-20</span> <strong>เมื่อสัญญาใดผิดพลาดหลังส่ง SAP ไปแล้ว ต้องยกเลิกเอกสารฝั่ง SAP ย้อนกลับด้วย (compensating transaction)</strong> —
+        <code>ProcessUtils.rollbackAndInsertLogError(con, ex, contractBean, accountCode, saps, bapiName)</code> ทำ 3 อย่างตามลำดับ
+        (<code>ProcessUtils.java:281-378</code> ; ถูกเรียกจาก <code>DueAllHirePurchaseProcess:282</code>, <code>DueAllRentProcess:303</code>, <code>DueBuyingProcess:113</code>,
+        <code>DueBuyingToHirePurchaseProcess:103</code>, <code>DueCompoundDebtProcess:247,376</code>, <code>DueFeeOrCompoundRentProcess:213</code> พร้อม comment
+        <code>ในกรณีที่เกิดข้อผิดพลาด ให้ทำการ Rollback ค่ากลับไปเหมือนเดิม</code>) :</p>
+      <ol>
+        <li><code>con.rollback()</code> — ย้อนข้อมูลฝั่งฐานข้อมูลกลับ ; ถ้า rollback ไม่สำเร็จจะ log
+            <code>เกิดข้อผิดพลาด ไม่สามารถทำการ Rollback ข้อมูลได้ แต่ให้ทำการคืนค่าฝั่ง SAP ต่อไป</code> แล้วทำขั้นถัดไปต่อ</li>
+        <li>เปิด <strong>connection ใหม่แยกต่างหาก</strong> (autocommit = true) เพื่อบันทึกข้อผิดพลาดลง <code>CT_DUE_LOG</code> ตาม comment:
+            <code>ทำการดึง Connection ใหม่เพื่อทำการบันทึกส่วนของข้อมูล Error ที่เกิดขึ้น โดยให้ Auto Commit เป็น true อยู่เสมอคือ บันทึกเท่าที่จะทำได้จะไม่มีการ rollback ข้อมูลการบันทึก Error</code></li>
+        <li>วนยกเลิกเอกสารที่โพสต์เข้า SAP ไปแล้วในสัญญานี้ทุกใบ (<code>saps</code> list) ด้วย <code>BapiZarI016</code> โดยตั้ง <code>IN_VOIDR = '01'</code>
+            พร้อม log <code>-------- เมื่อเกิดข้อผิดพลาด ให้ทำการยกเลิกข้อมูลฝั่ง SAP ---------</code> และ
+            <code>ยกเลิกรายการ BAPI_ZAR_I_009 : FIDOC [...] FIYEAR [...]</code> (รองรับทั้ง I009 / I004 / I005)</li>
+      </ol>
+      <p class="note">การยกเลิกฝั่ง SAP ไม่ได้อยู่ใน transaction เดียวกับฐานข้อมูล — เป็นการชดเชย (compensate) ทีละใบ และแต่ละใบมี try/catch ของตัวเอง เพื่อให้ใบที่ยกเลิกไม่สำเร็จไม่ขวางใบอื่น</p>
+
+      <p><span class="tag tag-br">BR-18</span> <strong>สรุปผลทุกรอบลงไฟล์ข้อผิดพลาดและตาราง <code>CL_AUTO_PROCESS_LOG</code></strong> —
+        ใน <code>finally</code> ของ <code>createDuePayment()</code> โปรแกรมพิมพ์สรุป
+        <code>-------- สามารถทำการตั้ง Due ผ่านทั้งหมด [ ] สัญญา ไม่ผ่าน [ ] สัญญา --------</code>
+        และเมื่อเป็นการรันแบบ auto จะเขียนไฟล์ข้อผิดพลาด (เฉพาะเมื่อมีรายการไม่ผ่าน) พร้อมบันทึก log สรุป
+        (<code>ProcessDueUtils.java:473-509</code>)</p>
+      <pre>processDesc = "รอบการตั้ง Due [" + dueDate + "] ประเภทลูกหนี้ [" + typeCode + "]";
+notifyMSG   = "การตั้ง Due จะประกอบด้วยหลาย Process และหลายช่วงเวลา ให้ดูจาก รอบการตั้ง Due ประกอบ";
+processType = "A"                       // A = auto
+totalAmt    = count                     // จำนวนสัญญาที่วนทั้งหมด
+passAmt     = duePass                   // ตั้ง Due สำเร็จ
+failAmt     = errorMessages.size()      // ตั้ง Due ไม่สำเร็จ
+invalidConditionAmt = totalAmt - (passAmt + failAmt)   // คำนวณให้อัตโนมัติเมื่อส่ง -1
+processId   = processIndex หลังถูกลดค่าลง 1 แล้ว   // AutoProcessDue.java:394 ทำ processIndex-- ก่อนส่งต่อ
+                                                  // ดังนั้น Process ที่ 1 จะบันทึก PROCESS_ID = "0"</pre>
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:78px">ID</th><th>เงื่อนไข</th><th>ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td>
+            <td>อ่านไฟล์ <code>quantity_due_date.txt</code> ไม่สำเร็จ (<code>IOException</code>)<br><code>AutoProcessDue.autoProcess():148-152</code></td>
+            <td><code>เกิดข้อผิดพลาด ในการอ่าน File กำหนดจำนวนวันในการตั้ง Due</code> (log.error) จากนั้น <code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code> (log.error ที่ <code>main()</code>)</td>
+            <td><strong>หยุดทั้ง batch</strong> — throw ต่อขึ้นไปถึง <code>main()</code> ไม่มีสัญญาใดถูกตั้ง Due</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td>
+            <td>นับสัญญาที่เข้าเงื่อนไขได้ <code>count == 0</code><br><code>autoProcess():212-214</code></td>
+            <td><code>ค้นไม่พบสัญญา ที่จะทำการตั้ง Due</code> (ข้อความของ Exception)</td>
+            <td><strong>หยุดทั้ง batch</strong> — throw แล้วถูกจับที่ <code>main()</code></td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td>
+            <td>ลำดับ Process ที่สั่งรันมากกว่าจำนวน Process ที่กำหนดในไฟล์ (<code>processIndex &gt; totalProcess</code>)<br><code>autoProcess():225-229</code></td>
+            <td><code>------- Process ที่จะทำงาน เกินกว่าจำนวน Process ทั้งหมดที่กำหนด ------</code><br><code>------------------------- จบการทำงาน --------------------------</code> (System.out เท่านั้น)</td>
+            <td><strong>จบ batch แบบปกติ</strong> (<code>return</code> ไม่ใช่ exception) — ไม่ตั้ง Due และไม่ปรับปรุงไฟล์โควตา</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td>
+            <td><code>current &gt; quantity</code> ทำให้ <code>due = 0</code> จึงไม่มี <code>contract_id</code> ถูกเก็บเข้า list<br><code>autoProcess():236-238, 268-273, 347</code></td>
+            <td>— ไม่มีข้อความแจ้งเฉพาะ (จะเห็นเพียง <code>----- จำนวนทั้งหมด ที่ต้องทำการตั้ง Due ในวันที่ [x] จำนวน [0] สัญญา -----</code>)</td>
+            <td><strong>ไม่ตั้ง Due เลย</strong> — ข้ามทั้งบล็อกเชื่อมต่อ SAP และ<strong>ไม่ปรับปรุงค่า <code>current</code></strong> ในไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td>
+            <td><code>TOTAL_TERM</code> ของสัญญาเป็น 0 (เฉพาะสัญญาที่ไม่ใช่สัญญาเช่า)<br><code>ProcessDueUtils.java:291-294</code></td>
+            <td><code>ไม่มีการกำหนด TOTAL_TERM (จำนวน TREM ทั้งหมดที่ใช้ในการตั้ง Due)</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์ <code>can_not_due_list.txt</code></td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td>
+            <td>งวดที่จะตั้ง Due มากกว่า <code>TOTAL_TERM</code> และประเภทสัญญาไม่ใช่ <code>21</code><br><code>ProcessDueUtils.java:310-327</code></td>
+            <td><code>งวดที่จะทำการตั้ง Due มากกว่าจำนวนงวดทั้งหมด ที่กำหนดในสัญญา</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td>
+            <td>ค้นไม่พบรายการรหัสบัญชีใน <code>CT_TERM_OF_PAYMENT</code> (<code>accountList.isEmpty()</code>) และไม่เข้ากรณีที่ดินแปลงใหญ่<br><code>ProcessDueUtils.java:338-351</code></td>
+            <td><code>เนื่องจากว่าไม่มีข้อมูลใน CT_TERM_OF_PAYMENT ดังนั้นจะไม่ทำการตั้ง DUE contractId [xxxxx]</code> (System.out เท่านั้น)</td>
+            <td>ข้ามสัญญานี้ด้วย <code>continue</code> — <strong>ไม่นับเป็น "ไม่ผ่าน" และไม่เขียนลงไฟล์ error</strong> (ไปรวมอยู่ในช่อง <code>INVALID_CONDITION_AMT</code> ของ log)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td>
+            <td>ยังไม่ถึงรอบการตั้ง Due (<code>checkLoopForDue()</code> = false) และ <code>lastDueDate</code> ไม่เป็น null<br><code>ProcessDueUtils.java:356-368</code></td>
+            <td>log: <code>เนื่องจากว่ายังไม่ถึงรอบการตั้ง DUE ดังนั้นจะไม่ทำการตั้ง DUE</code><br>Exception: <code>ยังไม่ถึงรอบการตั้ง DUE CONTRACT_ID [x] CONTRACT_TYPE_CODE [x] TERM_OF_PAYMENT [x] lastDueDate [x] dueDate [x]</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td>
+            <td>มีรายการบัญชีที่คิดเงิน (<code>PRICE_FLAG = 'Y'</code>) แต่เงินต้นคงเหลือและดอกเบี้ยคงเหลือเป็น 0 ทั้งคู่<br><code>ProcessDueUtils.java:374-381</code></td>
+            <td>log: <code>เนื่องจากว่าจำนวนเงินที่เหลือเป็น 0 จะไม่ทำการตั้ง DUE</code><br>Exception: <code>เนื่องจากว่าจำนวนเงินคงเหลือมีค่าเป็น 0</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-10</span></td>
+            <td>สัญญาเช่า: งวด (<code>lastDueNo</code>) ไม่ตรงกับปีเดือนไทยของ <code>dueDate</code><br><code>ProcessDueUtils.java:392-401</code></td>
+            <td><code>การกำหนดงวดการตั้ง Due ไม่สัมพันธ์กับวันที่ตั้ง Due งวด [xxxx] วันที่ [dd/MM/yyyy]</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-11</span></td>
+            <td>เกิดข้อผิดพลาดระหว่างส่ง/รับผลจาก SAP (<code>CallSapException</code>) หรือระหว่าง <code>process()</code> หลังโพสต์ SAP ไปแล้ว<br><code>DueProcess.dueBapiZarI009Normal():616-619</code>, <code>Due*Process.process()</code> catch</td>
+            <td>log: <code>เกิดข้อผิดพลาด ในการเรียกใช้งาน BapiZarI009 </code><br>ตามด้วย <code>------ เกิดข้อผิดพลาด ให้ทำการยกเลิกข้อมูลทั้งหมด ------</code> และ <code>-------- เมื่อเกิดข้อผิดพลาด ให้ทำการยกเลิกข้อมูลฝั่ง SAP ---------</code></td>
+            <td>rollback ฐานข้อมูล + ยกเลิกเอกสาร SAP ด้วย <code>BapiZarI016</code> (<code>IN_VOIDR='01'</code>) + บันทึก <code>CT_DUE_LOG</code> (BR-20) แล้วข้ามไปสัญญาถัดไป นับเป็น "ไม่ผ่าน"</td></tr>
+        <tr><td><span class="tag tag-vr">VR-12</span></td>
+            <td>สัญญาไม่ได้กำหนด <code>TERM_OF_PAYMENT</code> (จำนวนเดือนต่องวด)<br><code>ProcessDueUtils.setDataToDueContractBean():792</code></td>
+            <td><code>เกิดข้อผิดพลาด ไม่มีการกำหนดค่า จำนวนเดือนต่องวด(TERM_OF_PAYMENT) กรุณาตรวจสอบ</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-13</span></td>
+            <td>ค้นไม่พบคู่บัญชี (<code>ACC_MAP_CODE1</code> ว่าง) ของรหัสบัญชีที่จะตั้ง Due<br><code>DueProcess.java:424-428</code>, <code>AccMapCodeNotFoundException.java:19</code></td>
+            <td><code>เกิดข้อผิดพลาด เนื่องจาก ค้นไม่พบคู่บัญชี ของเลขที่สัญญา ContractNo [ xxx ] ประเภทลูกหนี้ [ xx ] รหัสบัญชี [ xxxxx ]</code></td>
+            <td>ข้ามสัญญานี้ (ผ่านเส้นทาง BR-20) นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-14</span></td>
+            <td>วนค้นหารายการบัญชีซ้ำเกินจำนวนรอบที่กำหนด<br><code>DueProcess.java:1152, 1213</code>, <code>DueAllHirePurchaseProcess.java:430</code></td>
+            <td><code>เกิดข้อผิดพลาด มีการวนลูปค้นหารายการบัญชีมากเกินไป กรุณาตรวจสอบข้อมูลรายการบัญชี</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-15</span></td>
+            <td>สัญญาเช่าซื้อมีรายการบัญชีที่ต้องคำนวณดอกเบี้ยมากกว่า 1 รายการ<br><code>DueAllHirePurchaseProcess.java:570</code></td>
+            <td><code>เนื่องจาก มีรายการบัญชีที่ต้องทำการคำนวณดอกเบี้ยมากกว่า 1 รายการ</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-16</span></td>
+            <td>สัญญาประนอมหนี้ (21) มีรหัสบัญชี <code>A0131</code> 2 รายการ แต่ค่า <code>PRICE_FLAG</code> ไม่ถูกต้อง<br><code>DueCompoundDebtProcess.java:117-119, 432-434</code></td>
+            <td><code>เนื่องจากมี ACCOUNT_CODE [ A0131 ] 2 รายการ แต่ไม่ PRICE_FLAG [ Y ]</code><br><code>เนื่องจากมี ACCOUNT_CODE [ A0131 ] 2 รายการ แต่ไม่ PRICE_FLAG [ N ]</code></td>
+            <td>ข้ามสัญญานี้ นับเป็น "ไม่ผ่าน" และเขียนลงไฟล์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-17</span></td>
+            <td>มีสัญญาเข้าเงื่อนไขเพียง 1 รายการ (<code>count == 1</code>) แต่โควตาของวันนี้เป็น 0 (<code>quantity - current + 1 &gt; 1</code>)<br><code>AutoProcessDue.autoProcess():258, 268-273, 334-337</code></td>
+            <td><code>เกิดข้อผิดพลาด</code> (log.error พร้อม stack trace ของ <code>NullPointerException</code>) จากนั้น <code>เกิดข้อผิดพลาด</code> ที่ catch ชั้นนอก (บรรทัด 445)</td>
+            <td><strong>จบ batch โดยไม่ตั้ง Due</strong> — ตัวแปร <code>bean</code> ยังเป็น <code>null</code> เพราะลูปเก็บ <code>contract_id</code> ไม่เคยทำงาน แต่บรรทัด 335 เรียก <code>bean.setEndContractId()</code> ; ไม่ปรับปรุงค่า <code>current</code> ในไฟล์</td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>รูปแบบบรรทัดในไฟล์ข้อผิดพลาด</strong> (<code>D:/due_messages/can_not_due_list.txt</code>, encoding <code>TIS620</code>, ขึ้นบรรทัดใหม่ด้วย <code>\r\n</code>) :
+        แต่ละครั้งที่เขียนไฟล์ในวันใหม่ จะมีหัวรายการ <code>\t\t\t----------&lt;วันที่ไทยแบบเต็ม&gt;----------</code> ก่อน จากนั้นเป็นบรรทัดข้อผิดพลาดรายสัญญา รูปแบบ
+        <code>รหัสโครงการ = [ xxx ] รหัสแบบบ้าน = [ xxx ] บ้านเลขที่ = [ xxx ] CONTRACT_ID = [ xxx ] Customer Key [ xxx ] สาเหตุ [ xxx ]</code>
+        และปิดท้ายด้วย <code>---------- จำนวนข้อผิดพลาดทั้งหมดที่เกิดขึ้น [ N ] รายการ ----------</code> ;
+        ถ้าไฟล์เดิมเป็นของวันก่อนหน้า ระบบจะคัดลอกไฟล์เก่าไปเก็บใน folder ย่อยตามวันที่ก่อนแล้วจึงเขียนไฟล์ใหม่
+        (<code>ProcessDueUtils.java:483-493</code>, <code>FileMessagesUtils.writeLines():186-332</code>)</p>
+      <p class="note">ข้อความในไฟล์จะตัด <code>\n</code> ในข้อความ exception ออกก่อนเสมอ (<code>error.replaceAll("\n", "")</code> — <code>ProcessDueUtils.java:441-444</code>)
+        และเมื่อสัญญาผิดพลาดจะมี log กำกับว่า <code>เกิดข้อผิดพลาดกับ การตั้ง Due ContractID [xxxxx]</code></p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับ Batch (Orchestration)</h3>
+      <p>เมื่อ Scheduler สั่งรัน โปรแกรมจะคำนวณ <code>docDate</code>/<code>dueDate</code> ของรอบก่อน (BR-01) แล้วอ่านไฟล์ควบคุมโควตาเพื่อทราบว่า
+        การตั้ง Due ของเดือนนี้ถูกกระจายเป็นกี่วัน วันนี้เป็นวันที่เท่าไรของรอบ และมีกี่ Process ที่รันขนานกัน จากนั้นเชื่อมต่อฐานข้อมูลและ
+        <strong>นับ</strong>จำนวนสัญญาที่เข้าเงื่อนไขทั้งหมด (VR-02) ตรวจว่าลำดับ Process ที่สั่งรันไม่เกินที่กำหนด (VR-03)
+        แล้วคำนวณโควตาของวันนี้และช่วง <code>contract_id</code> ที่ Process นี้รับผิดชอบ (BR-03, BR-04)</p>
+      <p>ถ้ามีงานต้องทำ โปรแกรมจะเชื่อมต่อ SAP โดยเลือก Server ตามลำดับ Process (BR-05) แล้ว<strong>หยุดรอ 90 วินาที</strong>เพื่อให้ทุก Process
+        ค้นหาข้อมูลเสร็จพร้อมกันก่อน (BR-06) จึงเริ่มวนตั้ง Due ทีละสัญญาผ่าน <code>ProcessDueUtils.createDuePayment()</code>
+        เมื่อจบ จะเขียนไฟล์รายการที่ตั้ง Due ไม่สำเร็จ บันทึกสรุปลง <code>CL_AUTO_PROCESS_LOG</code> ปรับปรุงค่า <code>current</code> ในไฟล์โควตา (BR-19)
+        แล้วตัดการเชื่อมต่อ SAP และฐานข้อมูลใน <code>finally</code> เสมอ ดูรูป 8.1</p>
+      <h3>7.2 ระดับรายสัญญา (Per-Record)</h3>
+      <p>ต่อ 1 สัญญา โปรแกรมจะอ่านยอดเงินปัจจุบันมาคำนวณเงินต้น/ดอกเบี้ยคงเหลือ (BR-12) กำหนดงวดที่จะตั้ง Due ตามชนิดสัญญา (BR-10, BR-11)
+        ค้นรายการรหัสบัญชีของสัญญา แล้วผ่านชุดเงื่อนไขคัดกรอง VR-05 ถึง VR-10 ตามลำดับ ถ้าผ่านทั้งหมดจึงสำรองยอดเดิมลง <code>CT_HISTORY_DUE</code> (BR-14)
+        ลบรายการที่เคยยกเลิกไว้ (BR-15) ส่ง BAPI ไป SAP ตามเส้นทางที่เลือก (BR-16) นำ <code>FI_DOC</code>/<code>FI_YEAR</code> ที่ได้กลับมาบันทึก <code>CT_DUE_TRN</code>
+        ปรับปรุงยอดสะสมและงวดล่าสุดใน <code>CT_CONTRACT</code> แล้ว <code>commit</code> เฉพาะสัญญานั้น (BR-17)</p>
+      <p>ถ้าสัญญาใดผิดพลาด ระบบจะ rollback เฉพาะสัญญานั้น ยกเลิกเอกสารที่โพสต์ SAP ไปแล้วย้อนกลับ บันทึก <code>CT_DUE_LOG</code> (BR-20)
+        เก็บข้อความไว้เขียนลงไฟล์ แล้ว<strong>ทำสัญญาถัดไปต่อ</strong> — ข้อผิดพลาดรายสัญญาไม่ทำให้ batch หยุด ดูรูป 8.2 และลำดับการติดต่อระบบภายนอกในรูป 8.3</p>
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <p class="note">ทั้ง 3 รูปเป็นไฟล์ draw.io ที่แก้ไขได้ (<code>AutoProcessDue_SA_flow.svg</code>, <code>AutoProcessDue_SA_validation.svg</code>,
+        <code>AutoProcessDue_SA_sequence.svg</code>) เก็บอยู่ในโฟลเดอร์เดียวกับเอกสารนี้ — เปิดใน draw.io หรือ VS Code extension "Draw.io Integration" เพื่อแก้ไขได้ทันที</p>
+
+      <h3>8.1 Batch Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="1960" viewBox="0 0 760 1960" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDue Batch Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;760&quot; pageHeight=&quot;1960&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม AutoProcessDue.main()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;คำนวณ docDate / dueDate&amp;lt;br&amp;gt;(getDueDate) BR-01&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;อ่าน quantity_due_date.txt&amp;lt;br&amp;gt;(quantity / current / process)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;เชื่อมต่อฐานข้อมูล Oracle (JDBC)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;นับสัญญา CT_CONTRACT&amp;lt;br&amp;gt;+ CT_TERM_OF_PAYMENT&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;พบสัญญา? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;520&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err1&quot; value=&quot;ค้นไม่พบสัญญา ที่จะทำการตั้ง Due&amp;lt;br&amp;gt;จบการทำงาน&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;530&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;Process ไม่เกินที่กำหนด? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;620&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err2&quot; value=&quot;แจ้ง Process เกินจำนวน&amp;lt;br&amp;gt;จบการทำงาน&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;630&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;คำนวณโควตาวันนี้ due / sub / remain&amp;lt;br&amp;gt;(BR-03, BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;ค้นสัญญา CT_CONTRACT เก็บ contract_id&amp;lt;br&amp;gt;ตามโควตา (order by contract_id)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;แบ่งช่วง begin/end contract_id&amp;lt;br&amp;gt;ของแต่ละ Process (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;920&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;มีรายการต้องตั้ง Due?&amp;lt;br&amp;gt;(VR-04, VR-17)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1020&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err3&quot; value=&quot;ไม่ตั้ง Due และไม่ปรับปรุง&amp;lt;br&amp;gt;current ในไฟล์&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1030&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;เชื่อมต่อ SAP (เลือก IP ตาม&amp;lt;br&amp;gt;processIndex) BR-05&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;หยุดรอ 90 วินาที ให้ทุก Process&amp;lt;br&amp;gt;ค้นหาเสร็จก่อน (BR-06)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n14&quot; value=&quot;วนตั้ง Due ทุกสัญญา&amp;lt;br&amp;gt;ProcessDueUtils.createDuePayment()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n15&quot; value=&quot;เขียนไฟล์ข้อผิดพลาด&amp;lt;br&amp;gt;can_not_due_list.txt&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n16&quot; value=&quot;บันทึกสรุป CL_AUTO_PROCESS_LOG&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n17&quot; value=&quot;ปรับปรุง current ใน&amp;lt;br&amp;gt;quantity_due_date.txt (BR-19)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n18&quot; value=&quot;ตัดการเชื่อมต่อ SAP และฐานข้อมูล&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n19&quot; value=&quot;จบการทำงาน&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note_cfg&quot; value=&quot;ไฟล์ควบคุมโควตา : quantity_due_date.txt (TIS620)&amp;lt;br&amp;gt;quantity = จำนวนวันที่จะตั้ง Due ทั้งหมด&amp;lt;br&amp;gt;current  = วันที่ตั้ง Due ปัจจุบัน (วันที่เท่าไรของรอบ)&amp;lt;br&amp;gt;process  = จำนวน Process ที่รันขนานกัน&amp;lt;br&amp;gt;โควตาวันนี้ : due = count / (quantity - current + 1)&amp;lt;br&amp;gt;จบงาน : current++ (ถ้า current = quantity ให้กลับเป็น 1)&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fff9d6;strokeColor=#d6b656;size=14;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;190&quot; width=&quot;350&quot; height=&quot;110&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note_sap&quot; value=&quot;เชื่อมต่อ SAP เพื่ออะไร ?&amp;lt;br&amp;gt;โพสต์เอกสารตั้ง Due (AR) ของแต่ละสัญญาเข้า SAP&amp;lt;br&amp;gt;BAPI : BapiZarI009 (หลัก), BapiZarI004 (เงินประกันรวม),&amp;lt;br&amp;gt;           BapiZarI016 (หยุดรับรู้รายได้)&amp;lt;br&amp;gt;เรียกจาก DueProcess.dueBapiZarI009Normal()&amp;lt;br&amp;gt;ผลลัพธ์ FI_DOC / FI_YEAR บันทึกลง CT_DUE_TRN&amp;lt;br&amp;gt;เปิด connection ครั้งเดียวต่อ Process ใช้ซ้ำทุกสัญญา&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fff9d6;strokeColor=#d6b656;size=14;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;1095&quot; width=&quot;350&quot; height=&quot;118&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;err1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;err2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;err3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n13&quot; target=&quot;n14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n15&quot; target=&quot;n16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n16&quot; target=&quot;n17&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n17&quot; target=&quot;n18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n18&quot; target=&quot;n19&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;note_cfg&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e22&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;note_sap&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="760" height="1960" fill="#ffffff"/>
+<path d="M280,555 L340,555 L340,555 L400,555" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,655 L340,655 L340,655 L400,655" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,1055 L340,1055 L340,1055 L400,1055" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,470 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,590 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,690 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,770 L170,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,870 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,970 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1090 L170,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1270 L170,1320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1370 L170,1420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1470 L170,1520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1570 L170,1620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1670 L170,1720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1770 L170,1820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M300,245 L370,245" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M300,1145 L370,1154" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<text x="326" y="546" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="326" y="646" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="326" y="1046" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="186" y="605" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="705" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="1105" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="11">เริ่ม AutoProcessDue.main()</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="137.0" text-anchor="middle" dominant-baseline="central" font-size="11">คำนวณ docDate / dueDate</text>
+<text x="170.0" y="153.0" text-anchor="middle" dominant-baseline="central" font-size="11">(getDueDate) BR-01</text>
+<polygon points="58,220 300,220 282,270 40,270" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="237.0" text-anchor="middle" dominant-baseline="central" font-size="11">อ่าน quantity_due_date.txt</text>
+<text x="170.0" y="253.0" text-anchor="middle" dominant-baseline="central" font-size="11">(quantity / current / process)</text>
+<rect x="40" y="320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="345.0" text-anchor="middle" dominant-baseline="central" font-size="11">เชื่อมต่อฐานข้อมูล Oracle (JDBC)</text>
+<polygon points="58,420 300,420 282,470 40,470" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="437.0" text-anchor="middle" dominant-baseline="central" font-size="11">นับสัญญา CT_CONTRACT</text>
+<text x="170.0" y="453.0" text-anchor="middle" dominant-baseline="central" font-size="11">+ CT_TERM_OF_PAYMENT</text>
+<polygon points="170.0,520 280,555.0 170.0,590 60,555.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="555.0" text-anchor="middle" dominant-baseline="central" font-size="11">พบสัญญา? (VR-02)</text>
+<rect x="400" y="530" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520.0" y="547.0" text-anchor="middle" dominant-baseline="central" font-size="11">ค้นไม่พบสัญญา ที่จะทำการตั้ง Due</text>
+<text x="520.0" y="563.0" text-anchor="middle" dominant-baseline="central" font-size="11">จบการทำงาน</text>
+<polygon points="170.0,620 280,655.0 170.0,690 60,655.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="655.0" text-anchor="middle" dominant-baseline="central" font-size="11">Process ไม่เกินที่กำหนด? (VR-03)</text>
+<rect x="400" y="630" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520.0" y="647.0" text-anchor="middle" dominant-baseline="central" font-size="11">แจ้ง Process เกินจำนวน</text>
+<text x="520.0" y="663.0" text-anchor="middle" dominant-baseline="central" font-size="11">จบการทำงาน</text>
+<rect x="40" y="720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="737.0" text-anchor="middle" dominant-baseline="central" font-size="11">คำนวณโควตาวันนี้ due / sub / remain</text>
+<text x="170.0" y="753.0" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-03, BR-04)</text>
+<polygon points="58,820 300,820 282,870 40,870" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="837.0" text-anchor="middle" dominant-baseline="central" font-size="11">ค้นสัญญา CT_CONTRACT เก็บ contract_id</text>
+<text x="170.0" y="853.0" text-anchor="middle" dominant-baseline="central" font-size="11">ตามโควตา (order by contract_id)</text>
+<rect x="40" y="920" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="937.0" text-anchor="middle" dominant-baseline="central" font-size="11">แบ่งช่วง begin/end contract_id</text>
+<text x="170.0" y="953.0" text-anchor="middle" dominant-baseline="central" font-size="11">ของแต่ละ Process (BR-04)</text>
+<polygon points="170.0,1020 280,1055.0 170.0,1090 60,1055.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="1047.0" text-anchor="middle" dominant-baseline="central" font-size="11">มีรายการต้องตั้ง Due?</text>
+<text x="170.0" y="1063.0" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-04, VR-17)</text>
+<rect x="400" y="1030" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520.0" y="1047.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ตั้ง Due และไม่ปรับปรุง</text>
+<text x="520.0" y="1063.0" text-anchor="middle" dominant-baseline="central" font-size="11">current ในไฟล์</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1137.0" text-anchor="middle" dominant-baseline="central" font-size="11">เชื่อมต่อ SAP (เลือก IP ตาม</text>
+<text x="170.0" y="1153.0" text-anchor="middle" dominant-baseline="central" font-size="11">processIndex) BR-05</text>
+<rect x="40" y="1220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1237.0" text-anchor="middle" dominant-baseline="central" font-size="11">หยุดรอ 90 วินาที ให้ทุก Process</text>
+<text x="170.0" y="1253.0" text-anchor="middle" dominant-baseline="central" font-size="11">ค้นหาเสร็จก่อน (BR-06)</text>
+<rect x="40" y="1320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1337.0" text-anchor="middle" dominant-baseline="central" font-size="11">วนตั้ง Due ทุกสัญญา</text>
+<text x="170.0" y="1353.0" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessDueUtils.createDuePayment()</text>
+<polygon points="58,1420 300,1420 282,1470 40,1470" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="1437.0" text-anchor="middle" dominant-baseline="central" font-size="11">เขียนไฟล์ข้อผิดพลาด</text>
+<text x="170.0" y="1453.0" text-anchor="middle" dominant-baseline="central" font-size="11">can_not_due_list.txt</text>
+<polygon points="58,1520 300,1520 282,1570 40,1570" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="1545.0" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึกสรุป CL_AUTO_PROCESS_LOG</text>
+<polygon points="58,1620 300,1620 282,1670 40,1670" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="1637.0" text-anchor="middle" dominant-baseline="central" font-size="11">ปรับปรุง current ใน</text>
+<text x="170.0" y="1653.0" text-anchor="middle" dominant-baseline="central" font-size="11">quantity_due_date.txt (BR-19)</text>
+<rect x="40" y="1720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1745.0" text-anchor="middle" dominant-baseline="central" font-size="11">ตัดการเชื่อมต่อ SAP และฐานข้อมูล</text>
+<rect x="40" y="1820" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170.0" y="1845.0" text-anchor="middle" dominant-baseline="central" font-size="11">จบการทำงาน</text>
+<path d="M370,190 L706,190 L720,204 L720,300 L370,300 Z" fill="#fff9d6" stroke="#d6b656"/>
+<path d="M706,190 L706,204 L720,204" fill="none" stroke="#d6b656"/>
+<text x="378" y="206" font-size="10" fill="#5f5320">ไฟล์ควบคุมโควตา : quantity_due_date.txt (TIS620)</text>
+<text x="378" y="221" font-size="10" fill="#5f5320">quantity = จำนวนวันที่จะตั้ง Due ทั้งหมด</text>
+<text x="378" y="236" font-size="10" fill="#5f5320">current  = วันที่ตั้ง Due ปัจจุบัน (วันที่เท่าไรของรอบ)</text>
+<text x="378" y="251" font-size="10" fill="#5f5320">process  = จำนวน Process ที่รันขนานกัน</text>
+<text x="378" y="266" font-size="10" fill="#5f5320">โควตาวันนี้ : due = count / (quantity - current + 1)</text>
+<text x="378" y="281" font-size="10" fill="#5f5320">จบงาน : current++ (ถ้า current = quantity ให้กลับเป็น 1)</text>
+<path d="M370,1095 L706,1095 L720,1109 L720,1213 L370,1213 Z" fill="#fff9d6" stroke="#d6b656"/>
+<path d="M706,1095 L706,1109 L720,1109" fill="none" stroke="#d6b656"/>
+<text x="378" y="1111" font-size="10" fill="#5f5320">เชื่อมต่อ SAP เพื่ออะไร ?</text>
+<text x="378" y="1126" font-size="10" fill="#5f5320">โพสต์เอกสารตั้ง Due (AR) ของแต่ละสัญญาเข้า SAP</text>
+<text x="378" y="1141" font-size="10" fill="#5f5320">BAPI : BapiZarI009 (หลัก), BapiZarI004 (เงินประกันรวม),</text>
+<text x="378" y="1156" font-size="10" fill="#5f5320">           BapiZarI016 (หยุดรับรู้รายได้)</text>
+<text x="378" y="1171" font-size="10" fill="#5f5320">เรียกจาก DueProcess.dueBapiZarI009Normal()</text>
+<text x="378" y="1186" font-size="10" fill="#5f5320">ผลลัพธ์ FI_DOC / FI_YEAR บันทึกลง CT_DUE_TRN</text>
+<text x="378" y="1201" font-size="10" fill="#5f5320">เปิด connection ครั้งเดียวต่อ Process ใช้ซ้ำทุกสัญญา</text>
+</svg>
+      </div>
+
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="690" height="1860" viewBox="0 0 690 1860" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDue Per-Record Logic&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;690&quot; pageHeight=&quot;1860&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;รับสัญญาจาก ResultSet (1 รายการ)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;อ่านยอดเงินจาก CT_CONTRACT&amp;lt;br&amp;gt;คำนวณเงินต้น/ดอกเบี้ยคงเหลือ (BR-12)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;เป็นสัญญาเช่า? (BR-10)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;220&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3a&quot; value=&quot;lastDueNo = ปีเดือน (yyMM)&amp;lt;br&amp;gt;calculateRentLastDueNo()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;230&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;lastDueNo = lastDueNo + 1&amp;lt;br&amp;gt;ตรวจงวดสุดท้าย (last)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;TOTAL_TERM ไม่เป็น 0? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;ไม่มีการกำหนด TOTAL_TERM&amp;lt;br&amp;gt;(บันทึกลงไฟล์ error)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;430&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;งวด &amp;lt;= TOTAL_TERM&amp;lt;br&amp;gt;หรือเป็นประเภท 21? (VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;520&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;งวดที่จะทำการตั้ง Due มากกว่า&amp;lt;br&amp;gt;จำนวนงวดทั้งหมด&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;530&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;ค้นรหัสบัญชี CT_TERM_OF_PAYMENT&amp;lt;br&amp;gt;+ CT_AR_TYPE&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;พบรหัสบัญชี? (VR-07)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;720&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ไม่มีข้อมูลใน CT_TERM_OF_PAYMENT&amp;lt;br&amp;gt;ข้ามสัญญา (ไม่นับไม่ผ่าน)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;730&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;ถึงรอบการตั้ง Due? (VR-08)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;820&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;ยังไม่ถึงรอบการตั้ง DUE&amp;lt;br&amp;gt;(บันทึกลงไฟล์ error)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;830&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;เงินคงเหลือเป็น 0? (VR-09)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;เนื่องจากว่าจำนวนเงินคงเหลือ&amp;lt;br&amp;gt;มีค่าเป็น 0&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;930&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;บันทึกยอดเดิมลง CT_HISTORY_DUE (BR-14)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;สัญญาเช่า: งวดสัมพันธ์&amp;lt;br&amp;gt;กับวันที่ตั้ง Due? (VR-10)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1120&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;การกำหนดงวดการตั้ง Due&amp;lt;br&amp;gt;ไม่สัมพันธ์กับวันที่ตั้ง Due&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1130&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;ลบ CT_DUE_TRN ที่ยกเลิกไว้ (BR-15)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v14&quot; value=&quot;โพสต์ SAP : BapiZarI009 / I004 (BR-16)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v15&quot; value=&quot;SAP สำเร็จ? (VR-11)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;เกิดข้อผิดพลาดในการเรียกใช้งาน&amp;lt;br&amp;gt;BapiZarI009 (บันทึกลงไฟล์ error)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1430&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v16&quot; value=&quot;บันทึก CT_DUE_TRN (FI_DOC/FI_YEAR)&amp;lt;br&amp;gt;ปรับปรุง CT_CONTRACT (BR-09)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v17&quot; value=&quot;commit ต่อ 1 สัญญา (BR-17) duePass++&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v18&quot; value=&quot;ไปทำสัญญาถัดไป&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v3a&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;e2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;e3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;e4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;e5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;e6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v15&quot; target=&quot;e7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v13&quot; target=&quot;v14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v14&quot; target=&quot;v15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e22&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v15&quot; target=&quot;v16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e23&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v16&quot; target=&quot;v17&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e24&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v17&quot; target=&quot;v18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e25&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3a&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="690" height="1860" fill="#ffffff"/>
+<path d="M280,255 L340,255 L340,255 L400,255" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,455 L340,455 L340,455 L400,455" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,555 L340,555 L340,555 L400,555" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,755 L340,755 L340,755 L400,755" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,855 L340,855 L340,855 L400,855" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,955 L340,955 L340,955 L400,955" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,1155 L340,1155 L340,1155 L400,1155" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,1455 L340,1455 L340,1455 L400,1455" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,290 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,490 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,590 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,670 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,790 L170,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,890 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,990 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1070 L170,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1190 L170,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1270 L170,1320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1370 L170,1420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1490 L170,1520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1570 L170,1620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1670 L170,1720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M525,280 L525,645 L300,645" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<text x="324" y="246" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="324" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="324" y="546" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="324" y="746" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="324" y="846" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="324" y="946" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ใช่</text>
+<text x="324" y="1146" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="324" y="1446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="186" y="305" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="605" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="805" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="905" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="1005" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ไม่</text>
+<text x="186" y="1205" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="186" y="1505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="11">รับสัญญาจาก ResultSet (1 รายการ)</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="137.0" text-anchor="middle" dominant-baseline="central" font-size="11">อ่านยอดเงินจาก CT_CONTRACT</text>
+<text x="170.0" y="153.0" text-anchor="middle" dominant-baseline="central" font-size="11">คำนวณเงินต้น/ดอกเบี้ยคงเหลือ (BR-12)</text>
+<polygon points="170.0,220 280,255.0 170.0,290 60,255.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="255.0" text-anchor="middle" dominant-baseline="central" font-size="11">เป็นสัญญาเช่า? (BR-10)</text>
+<rect x="400" y="230" width="250" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="525.0" y="247.0" text-anchor="middle" dominant-baseline="central" font-size="10">lastDueNo = ปีเดือน (yyMM)</text>
+<text x="525.0" y="263.0" text-anchor="middle" dominant-baseline="central" font-size="10">calculateRentLastDueNo()</text>
+<rect x="40" y="320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="337.0" text-anchor="middle" dominant-baseline="central" font-size="11">lastDueNo = lastDueNo + 1</text>
+<text x="170.0" y="353.0" text-anchor="middle" dominant-baseline="central" font-size="11">ตรวจงวดสุดท้าย (last)</text>
+<polygon points="170.0,420 280,455.0 170.0,490 60,455.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="455.0" text-anchor="middle" dominant-baseline="central" font-size="11">TOTAL_TERM ไม่เป็น 0? (VR-05)</text>
+<rect x="400" y="430" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="525.0" y="447.0" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่มีการกำหนด TOTAL_TERM</text>
+<text x="525.0" y="463.0" text-anchor="middle" dominant-baseline="central" font-size="10">(บันทึกลงไฟล์ error)</text>
+<polygon points="170.0,520 280,555.0 170.0,590 60,555.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="547.0" text-anchor="middle" dominant-baseline="central" font-size="11">งวด &lt;= TOTAL_TERM</text>
+<text x="170.0" y="563.0" text-anchor="middle" dominant-baseline="central" font-size="11">หรือเป็นประเภท 21? (VR-06)</text>
+<rect x="400" y="530" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="525.0" y="547.0" text-anchor="middle" dominant-baseline="central" font-size="10">งวดที่จะทำการตั้ง Due มากกว่า</text>
+<text x="525.0" y="563.0" text-anchor="middle" dominant-baseline="central" font-size="10">จำนวนงวดทั้งหมด</text>
+<polygon points="58,620 300,620 282,670 40,670" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="637.0" text-anchor="middle" dominant-baseline="central" font-size="11">ค้นรหัสบัญชี CT_TERM_OF_PAYMENT</text>
+<text x="170.0" y="653.0" text-anchor="middle" dominant-baseline="central" font-size="11">+ CT_AR_TYPE</text>
+<polygon points="170.0,720 280,755.0 170.0,790 60,755.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="755.0" text-anchor="middle" dominant-baseline="central" font-size="11">พบรหัสบัญชี? (VR-07)</text>
+<rect x="400" y="730" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="525.0" y="747.0" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่มีข้อมูลใน CT_TERM_OF_PAYMENT</text>
+<text x="525.0" y="763.0" text-anchor="middle" dominant-baseline="central" font-size="10">ข้ามสัญญา (ไม่นับไม่ผ่าน)</text>
+<polygon points="170.0,820 280,855.0 170.0,890 60,855.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="855.0" text-anchor="middle" dominant-baseline="central" font-size="11">ถึงรอบการตั้ง Due? (VR-08)</text>
+<rect x="400" y="830" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="525.0" y="847.0" text-anchor="middle" dominant-baseline="central" font-size="10">ยังไม่ถึงรอบการตั้ง DUE</text>
+<text x="525.0" y="863.0" text-anchor="middle" dominant-baseline="central" font-size="10">(บันทึกลงไฟล์ error)</text>
+<polygon points="170.0,920 280,955.0 170.0,990 60,955.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="955.0" text-anchor="middle" dominant-baseline="central" font-size="11">เงินคงเหลือเป็น 0? (VR-09)</text>
+<rect x="400" y="930" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="525.0" y="947.0" text-anchor="middle" dominant-baseline="central" font-size="10">เนื่องจากว่าจำนวนเงินคงเหลือ</text>
+<text x="525.0" y="963.0" text-anchor="middle" dominant-baseline="central" font-size="10">มีค่าเป็น 0</text>
+<rect x="40" y="1020" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1045.0" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึกยอดเดิมลง CT_HISTORY_DUE (BR-14)</text>
+<polygon points="170.0,1120 280,1155.0 170.0,1190 60,1155.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="1147.0" text-anchor="middle" dominant-baseline="central" font-size="11">สัญญาเช่า: งวดสัมพันธ์</text>
+<text x="170.0" y="1163.0" text-anchor="middle" dominant-baseline="central" font-size="11">กับวันที่ตั้ง Due? (VR-10)</text>
+<rect x="400" y="1130" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="525.0" y="1147.0" text-anchor="middle" dominant-baseline="central" font-size="10">การกำหนดงวดการตั้ง Due</text>
+<text x="525.0" y="1163.0" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่สัมพันธ์กับวันที่ตั้ง Due</text>
+<rect x="40" y="1220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1245.0" text-anchor="middle" dominant-baseline="central" font-size="11">ลบ CT_DUE_TRN ที่ยกเลิกไว้ (BR-15)</text>
+<rect x="40" y="1320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1345.0" text-anchor="middle" dominant-baseline="central" font-size="11">โพสต์ SAP : BapiZarI009 / I004 (BR-16)</text>
+<polygon points="170.0,1420 280,1455.0 170.0,1490 60,1455.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="1455.0" text-anchor="middle" dominant-baseline="central" font-size="11">SAP สำเร็จ? (VR-11)</text>
+<rect x="400" y="1430" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="525.0" y="1447.0" text-anchor="middle" dominant-baseline="central" font-size="10">เกิดข้อผิดพลาดในการเรียกใช้งาน</text>
+<text x="525.0" y="1463.0" text-anchor="middle" dominant-baseline="central" font-size="10">BapiZarI009 (บันทึกลงไฟล์ error)</text>
+<rect x="40" y="1520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1537.0" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึก CT_DUE_TRN (FI_DOC/FI_YEAR)</text>
+<text x="170.0" y="1553.0" text-anchor="middle" dominant-baseline="central" font-size="11">ปรับปรุง CT_CONTRACT (BR-09)</text>
+<rect x="40" y="1620" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1645.0" text-anchor="middle" dominant-baseline="central" font-size="11">commit ต่อ 1 สัญญา (BR-17) duePass++</text>
+<rect x="40" y="1720" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170.0" y="1745.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไปทำสัญญาถัดไป</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (Batch &#8596; Engine &#8596; DB &#8596; SAP &#8596; File)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1340" height="1118" viewBox="0 0 1340 1118" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDue Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1340&quot; pageHeight=&quot;1118&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;L1&quot; value=&quot;Scheduler / OS&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;25&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L2&quot; value=&quot;AutoProcessDue&amp;lt;br&amp;gt;(Batch main)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;245&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L3&quot; value=&quot;ProcessDueUtils /&amp;lt;br&amp;gt;DueProcess (Engine)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;475&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L4&quot; value=&quot;Oracle DB&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;705&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L5&quot; value=&quot;SAP (BAPI ZAR)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;915&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L6&quot; value=&quot;File System&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1125&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;1. run AutoProcessDue  args[0]=processIndex, args[1]=กลุ่มประเภทลูกหนี้&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L1&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;2. อ่าน quantity_due_date.txt (quantity / current / process)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;3. คืนค่าโควตาการตั้ง Due&quot; style=&quot;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L6&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;4. SELECT count(contract_id) จาก CT_CONTRACT (VR-02)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;5. count&quot; style=&quot;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;6. SELECT contract_id ตามโควตา order by contract_id&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;7. รายการ contract_id (จำกัดจำนวน due)&quot; style=&quot;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;8. processConnectSap(client, user, ip ตาม processIndex) BR-05&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;9. Thread.sleep(90000) รอ Process อื่นค้นหาเสร็จ (BR-06)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;10. createDuePayment(begin, end, docDate, dueDate, typeList)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;11. SELECT CT_TERM_OF_PAYMENT + CT_AR_TYPE (VR-07)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;12. รายการรหัสบัญชี (accountList)&quot; style=&quot;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;13. DELETE + INSERT CT_HISTORY_DUE, DELETE CT_DUE_TRN&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;14. BapiZarI009 / BapiZarI004 : ตั้ง Due เข้า SAP (BR-16)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;15. O_FIDOC / O_YEAR&quot; style=&quot;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L5&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;16. INSERT CT_DUE_TRN, UPDATE CT_CONTRACT (last_due_no/last_due_date)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;17. commit ต่อ 1 สัญญา (BR-17)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;18. สรุปจำนวนผ่าน / ไม่ผ่าน&quot; style=&quot;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;19. เขียน can_not_due_list.txt (เฉพาะรายการที่ผิดพลาด)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;20. INSERT CL_AUTO_PROCESS_LOG (BR-18)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;21. ปรับปรุง current ใน quantity_due_date.txt (BR-19)&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;22. processDisConnectSap()&quot; style=&quot;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="1340" height="1118" fill="#ffffff"/>
+<path d="M1220,72 L1220,1088" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M1010,72 L1010,1088" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M800,72 L800,1088" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M570,72 L570,1088" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M340,72 L340,1088" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M120,72 L120,1088" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M120,110 L340,110" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,154 L1220,154" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M1220,198 L340,198" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340,242 L800,242" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M800,286 L340,286" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340,330 L800,330" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M800,374 L340,374" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340,418 L1010,418" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,454 L400,454 L400,470 L340,470" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,506 L570,506" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,550 L800,550" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M800,594 L570,594" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M570,638 L800,638" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,682 L1010,682" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M1010,726 L570,726" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M570,770 L800,770" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,814 L800,814" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,858 L340,858" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340,902 L1220,902" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,946 L800,946" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,990 L1220,990" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,1034 L1010,1034" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<text x="230.0" y="100" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">1. run AutoProcessDue  args[0]=processIndex, args[1]=กลุ่มประเภทลูกหนี้</text>
+<text x="780.0" y="144" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">2. อ่าน quantity_due_date.txt (quantity / current / process)</text>
+<text x="780.0" y="188" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">3. คืนค่าโควตาการตั้ง Due</text>
+<text x="570.0" y="232" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">4. SELECT count(contract_id) จาก CT_CONTRACT (VR-02)</text>
+<text x="570.0" y="276" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">5. count</text>
+<text x="570.0" y="320" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">6. SELECT contract_id ตามโควตา order by contract_id</text>
+<text x="570.0" y="364" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">7. รายการ contract_id (จำกัดจำนวน due)</text>
+<text x="675.0" y="408" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">8. processConnectSap(client, user, ip ตาม processIndex) BR-05</text>
+<text x="410" y="462" text-anchor="start" dominant-baseline="central" font-size="10" fill="#333">9. Thread.sleep(90000) รอ Process อื่นค้นหาเสร็จ (BR-06)</text>
+<text x="455.0" y="496" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">10. createDuePayment(begin, end, docDate, dueDate, typeList)</text>
+<text x="685.0" y="540" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">11. SELECT CT_TERM_OF_PAYMENT + CT_AR_TYPE (VR-07)</text>
+<text x="685.0" y="584" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">12. รายการรหัสบัญชี (accountList)</text>
+<text x="685.0" y="628" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">13. DELETE + INSERT CT_HISTORY_DUE, DELETE CT_DUE_TRN</text>
+<text x="790.0" y="672" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">14. BapiZarI009 / BapiZarI004 : ตั้ง Due เข้า SAP (BR-16)</text>
+<text x="790.0" y="716" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">15. O_FIDOC / O_YEAR</text>
+<text x="685.0" y="760" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">16. INSERT CT_DUE_TRN, UPDATE CT_CONTRACT (last_due_no/last_due_date)</text>
+<text x="685.0" y="804" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">17. commit ต่อ 1 สัญญา (BR-17)</text>
+<text x="455.0" y="848" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">18. สรุปจำนวนผ่าน / ไม่ผ่าน</text>
+<text x="780.0" y="892" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">19. เขียน can_not_due_list.txt (เฉพาะรายการที่ผิดพลาด)</text>
+<text x="570.0" y="936" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">20. INSERT CL_AUTO_PROCESS_LOG (BR-18)</text>
+<text x="780.0" y="980" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">21. ปรับปรุง current ใน quantity_due_date.txt (BR-19)</text>
+<text x="675.0" y="1024" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">22. processDisConnectSap()</text>
+<rect x="25" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="120.0" y="46.0" text-anchor="middle" dominant-baseline="central" font-size="11">Scheduler / OS</text>
+<rect x="245" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="340.0" y="38.0" text-anchor="middle" dominant-baseline="central" font-size="11">AutoProcessDue</text>
+<text x="340.0" y="54.0" text-anchor="middle" dominant-baseline="central" font-size="11">(Batch main)</text>
+<rect x="475" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="570.0" y="38.0" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessDueUtils /</text>
+<text x="570.0" y="54.0" text-anchor="middle" dominant-baseline="central" font-size="11">DueProcess (Engine)</text>
+<rect x="705" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="800.0" y="46.0" text-anchor="middle" dominant-baseline="central" font-size="11">Oracle DB</text>
+<rect x="915" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1010.0" y="46.0" text-anchor="middle" dominant-baseline="central" font-size="11">SAP (BAPI ZAR)</text>
+<rect x="1125" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1220.0" y="46.0" text-anchor="middle" dominant-baseline="central" font-size="11">File System</text>
+</svg>
+      </div>
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case &nbsp;|&nbsp; ช่อง Covers อ้างกลับไปยัง BR-/VR- ที่ทดสอบ</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:74px">ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>ขั้นตอน</th><th>ผลลัพธ์ที่คาดหวัง</th><th style="width:70px">ชนิด</th><th style="width:96px">Covers</th></tr>
+
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+          <td>ตั้ง Due สำเร็จ 1 สัญญา (happy path)</td>
+          <td>สัญญาเช่าซื้อ <code>ct_status_code='A01'</code>, <code>DUE_FLAG='Y'</code>, <code>last_due_no&lt;&gt;999</code>, <code>last_due_date</code> ห่างจาก <code>dueDate</code> เท่ากับ <code>term_of_payment</code>, มีรายการใน <code>CT_TERM_OF_PAYMENT</code>, SAP ใช้งานได้</td>
+          <td>รัน <code>AutoProcessDue 1 1</code> โดยไฟล์โควตา <code>quantity=1 current=1 process=1</code></td>
+          <td>เกิดแถวใหม่ใน <code>CT_DUE_TRN</code> พร้อม <code>FI_DOC</code>/<code>FI_YEAR</code> จาก SAP ; <code>CT_CONTRACT.last_due_no</code> เพิ่มขึ้น 1 และ <code>last_due_date = dueDate</code> ; มีแถวสำรองใน <code>CT_HISTORY_DUE</code> ; log <code>CL_AUTO_PROCESS_LOG</code> มี <code>PASS_AMT = 1</code>, <code>FAIL_AMT = 0</code></td>
+          <td>Positive</td><td>BR-09, BR-14, BR-17</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+          <td>คำนวณ <code>docDate</code>/<code>dueDate</code> เมื่อรันก่อนวันที่ 15</td>
+          <td>ตั้งวันที่ระบบเป็นวันที่ 10 ของเดือน</td>
+          <td>รัน batch แล้วดูข้อความ <code>docDate [....] dueDate [....]</code></td>
+          <td><code>docDate</code> = วันที่ 15 ของ<strong>เดือนก่อนหน้า</strong> และ <code>dueDate</code> = วันที่ 1 ของเดือนปัจจุบัน (รูปแบบ <code>yyyyMMdd</code>)</td>
+          <td>Positive</td><td>BR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+          <td>คำนวณ <code>dueDate</code> ข้ามปีเมื่อเดือนเป้าหมายเป็นธันวาคม</td>
+          <td>ตั้งวันที่ระบบให้ผลลัพธ์เดือนของ <code>docDate</code> เป็นธันวาคม</td>
+          <td>รัน batch</td>
+          <td><code>dueDate</code> เป็นวันที่ 1 มกราคมของ<strong>ปีถัดไป</strong></td>
+          <td>Positive</td><td>BR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+          <td>เลือกกลุ่มประเภทลูกหนี้ตาม <code>args[1]</code></td>
+          <td>มีสัญญาหลายประเภทเข้าเงื่อนไข</td>
+          <td>รัน 4 ครั้งด้วย <code>args[1]</code> = <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code> ตามลำดับ</td>
+          <td>SQL ที่ log ออกมามี <code>contract_type_code in (...)</code> จำนวน bind = 1 / 9 / 5 / 15 ตามลำดับ และตั้ง Due เฉพาะประเภทในกลุ่มนั้น</td>
+          <td>Positive</td><td>BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+          <td>โควตาต่อวันถูกคำนวณตามจำนวนวันที่เหลือ</td>
+          <td>มีสัญญาเข้าเงื่อนไข 100 รายการ ; ไฟล์โควตา <code>quantity=10 current=3 process=1</code></td>
+          <td>รัน batch 1 ครั้ง</td>
+          <td>ข้อความแสดง <code>[8] วัน จากทั้งหมด [10] วัน จำนวน [100]</code> และตั้ง Due จำนวน <code>100 / 8 = 12</code> สัญญา (เรียงตาม <code>contract_id</code>)</td>
+          <td>Positive</td><td>BR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+          <td>แบ่งงานระหว่างหลาย Process และเศษตกที่ Process สุดท้าย</td>
+          <td>มีสัญญาเข้าเงื่อนไข 100 รายการ ; <code>quantity=1 current=1 process=3</code></td>
+          <td>รันพร้อมกัน 3 Process : <code>AutoProcessDue 1 3</code>, <code>AutoProcessDue 2 3</code>, <code>AutoProcessDue 3 3</code></td>
+          <td>Process 1 และ 2 ทำ <code>sub = 33</code> สัญญา ; Process 3 ทำ <code>33 + 1 = 34</code> สัญญา ; รวมทั้งหมด 100 สัญญาโดยไม่ซ้ำและไม่ขาด ; แถวใน <code>CL_AUTO_PROCESS_LOG</code> มี <code>PROCESS_ID</code> เป็น <code>0</code>, <code>1</code>, <code>2</code> ตามลำดับ (ค่า 0-based ตาม BR-18)</td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+          <td>จำนวนสัญญาน้อยกว่าจำนวน Process ที่กำหนด</td>
+          <td>มีสัญญาเข้าเงื่อนไข 2 รายการ ; <code>process=5</code></td>
+          <td>รัน <code>AutoProcessDue 1 3</code></td>
+          <td>ระบบบังคับ <code>totalProcess = 1</code> และข้อความแสดง <code>จำนวน Process ทั้งหมด [1] ทำงาน Process ที่ [1]</code></td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+          <td>ปรับปรุงค่า <code>current</code> ในไฟล์โควตาเมื่อทำงานเสร็จ</td>
+          <td>ไฟล์โควตา <code>quantity=10 current=3</code> และมีสัญญาให้ตั้ง Due</td>
+          <td>รัน batch จนจบ แล้วเปิดไฟล์ <code>quantity_due_date.txt</code></td>
+          <td>บรรทัดกลายเป็น <code>current=4</code> ; บรรทัด <code>quantity</code> และ <code>process</code> ไม่เปลี่ยน ; ไฟล์ยังเป็น <code>TIS620</code></td>
+          <td>Positive</td><td>BR-19</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+          <td>วนค่า <code>current</code> กลับเป็น 1 เมื่อครบรอบ</td>
+          <td>ไฟล์โควตา <code>quantity=10 current=10</code> และมีสัญญาให้ตั้ง Due</td>
+          <td>รัน batch จนจบ</td>
+          <td>บรรทัดกลายเป็น <code>current=1</code> (เริ่มรอบของเดือนถัดไป)</td>
+          <td>Positive</td><td>BR-19</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+          <td>เลือก SAP Server ตามลำดับ Process</td>
+          <td><code>connectSap.properties</code> ตั้ง <code>ipSever</code> เป็น 2 เครื่องคั่นด้วย <code>,</code> ; <code>process=4</code></td>
+          <td>รัน Process ที่ 1, 2, 3 และ 4</td>
+          <td>ข้อความ <code>จำนวน Server SAP [2]</code> ; Process 1-2 ใช้เครื่องแรก, Process 3 ใช้เครื่องที่สอง, Process 4 (= totalProcess) ใช้เครื่องสุดท้าย</td>
+          <td>Positive</td><td>BR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+          <td>การหยุดรอ 90 วินาทีก่อนเริ่มตั้ง Due</td>
+          <td>มีสัญญาให้ตั้ง Due</td>
+          <td>รัน batch แล้วจับเวลาระหว่างข้อความ <code>เริ่มต้นหยุดรอให้ Process อื่นๆ...</code> กับ <code>จบการหยุดรอ Process อื่นๆ...</code></td>
+          <td>ห่างกันประมาณ 90 วินาที และการเชื่อมต่อ SAP เกิดขึ้น<strong>ก่อน</strong>การหยุดรอ</td>
+          <td>Positive</td><td>BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+          <td>สัญญาเช่าใช้งวดแบบปีเดือน (yyMM)</td>
+          <td>สัญญาประเภท <code>50</code> ที่ <code>last_due_no</code> เก็บเป็น <code>yyMM</code> และถึงรอบตั้ง Due</td>
+          <td>รัน batch ด้วย <code>args[1] = 2</code></td>
+          <td><code>last_due_no</code> ใหม่ = ปีเดือนเดิม + <code>term_of_payment</code> เดือน (ทดปีเมื่อเกิน 12) และตรงกับปีเดือนไทยของ <code>dueDate</code></td>
+          <td>Positive</td><td>BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+          <td>สัญญาประนอมหนี้เช่าซื้อ (21) วนงวดกลับเป็น 1 และปรับ <code>TOTAL_TERM</code></td>
+          <td>สัญญาประเภท <code>21</code> ที่ <code>total_term &lt; last_due_no + 1</code> และมีรายการบัญชี <code>A0131</code></td>
+          <td>รัน batch</td>
+          <td>ตั้ง Due ด้วยงวดที่ 1 และ <code>CT_CONTRACT.total_term</code> ถูก update เป็น <code>max(term_to)</code> ของ <code>A0131</code> ; ไม่มีข้อความ VR-06</td>
+          <td>Positive</td><td>BR-11, VR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-14</span></td>
+          <td>สูตรคำนวณเงินคงเหลือ</td>
+          <td>สัญญาที่มี <code>principle</code>, <code>income_or_fee</code>, <code>acc_due_principle</code>, <code>acc_due_income_prn</code>, <code>interest</code>, <code>acc_due_interest</code>, <code>acc_due_remain_int</code> ค่าที่ทราบแน่นอน</td>
+          <td>รัน batch แล้วเทียบยอด <code>AMOUNT</code> ใน <code>CT_DUE_TRN</code> และยอดสะสมใหม่ใน <code>CT_CONTRACT</code></td>
+          <td>ตรงกับสูตร BR-12 ทุกตัว ปัดทศนิยม 2 ตำแหน่งแบบ ROUND_HALF_UP ; ค่าที่เป็น <code>null</code> ถูกคิดเป็น 0</td>
+          <td>Positive</td><td>BR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-15</span></td>
+          <td>เลือก BAPI ตามรหัสบัญชี</td>
+          <td>สัญญา A มีรหัสบัญชีทั่วไป ; สัญญา B มีรหัสบัญชี <code>D0061</code> (เงินประกันรวม) ; สัญญา C มีรายการ <code>FLAG_ACC = 'N'</code></td>
+          <td>รัน batch ให้ครอบคลุมทั้งสามสัญญา</td>
+          <td>A ส่ง <code>BapiZarI009</code> ; B ส่ง <code>BapiZarI004</code> ; C ไม่ส่ง SAP แต่เกิดแถวใน <code>IN_PAYMENT_TRANS</code></td>
+          <td>Positive</td><td>BR-16</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-16</span></td>
+          <td>ข้อผิดพลาดรายสัญญาไม่ทำให้ batch หยุด</td>
+          <td>มี 3 สัญญาเข้าเงื่อนไข โดยสัญญาที่ 2 ทำให้เกิด error (เช่น <code>TOTAL_TERM = 0</code>)</td>
+          <td>รัน batch</td>
+          <td>สัญญาที่ 1 และ 3 ตั้ง Due สำเร็จและถูก commit ; สัญญาที่ 2 ถูกข้าม ; สรุปเป็น <code>PASS_AMT = 2</code>, <code>FAIL_AMT = 1</code></td>
+          <td>Positive</td><td>BR-17, BR-18</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-17</span></td>
+          <td>ยกเลิกเอกสาร SAP ย้อนกลับเมื่อสัญญาผิดพลาดหลังโพสต์แล้ว</td>
+          <td>สัญญาที่โพสต์ SAP สำเร็จบางรายการ แล้วเกิด error ในรายการถัดมา (เช่น ค้นไม่พบคู่บัญชี)</td>
+          <td>รัน batch แล้วตรวจ log และเอกสารฝั่ง SAP</td>
+          <td>พบข้อความ <code>------ เกิดข้อผิดพลาด ให้ทำการยกเลิกข้อมูลทั้งหมด ------</code> และ <code>ยกเลิกรายการ BAPI_ZAR_I_009 : FIDOC [...] FIYEAR [...]</code> ; เอกสาร SAP ถูก void ด้วย <code>IN_VOIDR = '01'</code> ; มีแถวใน <code>CT_DUE_LOG</code> ; ไม่มีแถวค้างใน <code>CT_DUE_TRN</code></td>
+          <td>Positive</td><td>BR-20, VR-11, VR-13</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-18</span></td>
+          <td>อ่านไฟล์โควตาไม่ได้</td>
+          <td>ลบหรือเปลี่ยนชื่อไฟล์ <code>quantity_due_date.txt</code></td>
+          <td>รัน batch</td>
+          <td>log <code>เกิดข้อผิดพลาด ในการอ่าน File กำหนดจำนวนวันในการตั้ง Due</code> ตามด้วย <code>เกิดข้อผิดพลาด ทำให้จบการทำงาน</code> ; ไม่มีการเชื่อมต่อ SAP และไม่มีสัญญาใดถูกตั้ง Due</td>
+          <td>Negative</td><td>VR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-19</span></td>
+          <td>ไม่พบสัญญาที่จะตั้ง Due</td>
+          <td>ทำให้ทุกสัญญาไม่เข้าเงื่อนไข (เช่น ตั้ง <code>DUE_FLAG = 'N'</code> ทั้งหมด)</td>
+          <td>รัน batch</td>
+          <td>เกิด Exception ข้อความ <code>ค้นไม่พบสัญญา ที่จะทำการตั้ง Due</code> และ batch จบทันที ; ไฟล์โควตาไม่ถูกปรับปรุง</td>
+          <td>Negative</td><td>VR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-20</span></td>
+          <td>สั่งรัน Process เกินจำนวนที่กำหนด</td>
+          <td>ไฟล์โควตา <code>process=2</code> และมีสัญญาเข้าเงื่อนไขมากกว่า 2 รายการ</td>
+          <td>รัน <code>AutoProcessDue 3 3</code></td>
+          <td>พิมพ์ <code>------- Process ที่จะทำงาน เกินกว่าจำนวน Process ทั้งหมดที่กำหนด ------</code> และ <code>------------------------- จบการทำงาน --------------------------</code> แล้วจบแบบปกติ ; ไม่ตั้ง Due และไม่ปรับปรุงไฟล์โควตา</td>
+          <td>Negative</td><td>VR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-21</span></td>
+          <td><code>current</code> เกิน <code>quantity</code></td>
+          <td>ไฟล์โควตา <code>quantity=5 current=6</code></td>
+          <td>รัน batch</td>
+          <td>ข้อความแสดงจำนวนที่ต้องตั้ง Due เป็น <code>[0] สัญญา</code> ; ไม่มีสัญญาถูกตั้ง Due ; <strong>ไม่มีการเชื่อมต่อ SAP</strong> และ <code>current</code> ยังเป็น 6 เท่าเดิม</td>
+          <td>Negative</td><td>VR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-22</span></td>
+          <td>สัญญาไม่ได้กำหนด <code>TOTAL_TERM</code></td>
+          <td>สัญญาที่เข้าเงื่อนไขแต่ <code>TOTAL_TERM = 0</code> (และไม่ใช่สัญญาเช่า)</td>
+          <td>รัน batch</td>
+          <td>ไฟล์ <code>can_not_due_list.txt</code> มีบรรทัดที่ระบุ <code>สาเหตุ [ ไม่มีการกำหนด TOTAL_TERM (จำนวน TREM ทั้งหมดที่ใช้ในการตั้ง Due) ]</code> ; <code>FAIL_AMT</code> เพิ่มขึ้น 1</td>
+          <td>Negative</td><td>VR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-23</span></td>
+          <td>งวดเกินจำนวนงวดทั้งหมด (ไม่ใช่ประเภท 21)</td>
+          <td>สัญญาประเภท <code>20</code> ที่ <code>total_term &lt; last_due_no + 1</code></td>
+          <td>รัน batch</td>
+          <td>ไฟล์ error มีข้อความ <code>งวดที่จะทำการตั้ง Due มากกว่าจำนวนงวดทั้งหมด ที่กำหนดในสัญญา</code> ; สัญญาไม่ถูกตั้ง Due</td>
+          <td>Negative</td><td>VR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-24</span></td>
+          <td>ไม่มีข้อมูลใน <code>CT_TERM_OF_PAYMENT</code></td>
+          <td>สัญญาที่รายการ <code>CT_TERM_OF_PAYMENT</code> ทั้งหมดมี <code>delete_flag = 'Y'</code> หรืออยู่นอกช่วงงวด</td>
+          <td>รัน batch</td>
+          <td>พิมพ์ <code>เนื่องจากว่าไม่มีข้อมูลใน CT_TERM_OF_PAYMENT ดังนั้นจะไม่ทำการตั้ง DUE contractId [xxxxx]</code> ; <strong>ไม่มีบรรทัดในไฟล์ error</strong> และ <code>FAIL_AMT</code> ไม่เพิ่ม แต่ <code>INVALID_CONDITION_AMT</code> เพิ่ม</td>
+          <td>Negative</td><td>VR-07, BR-18</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-25</span></td>
+          <td>ยังไม่ถึงรอบการตั้ง Due</td>
+          <td>สัญญาที่ <code>term_of_payment = 3</code> แต่ <code>last_due_date</code> ห่างจาก <code>dueDate</code> เพียง 1 เดือน</td>
+          <td>รัน batch</td>
+          <td>ไฟล์ error มีข้อความขึ้นต้นด้วย <code>ยังไม่ถึงรอบการตั้ง DUE CONTRACT_ID [</code> พร้อมค่า <code>TERM_OF_PAYMENT</code>, <code>lastDueDate</code>, <code>dueDate</code> ; ไม่มีแถวใหม่ใน <code>CT_DUE_TRN</code></td>
+          <td>Negative</td><td>VR-08, BR-13</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-26</span></td>
+          <td>เงินคงเหลือเป็น 0</td>
+          <td>สัญญาที่มีรายการบัญชี <code>PRICE_FLAG = 'Y'</code> และเงินต้น/ดอกเบี้ยคงเหลือหักลบแล้วเป็น 0 ทั้งคู่</td>
+          <td>รัน batch</td>
+          <td>ไฟล์ error มีข้อความ <code>เนื่องจากว่าจำนวนเงินคงเหลือมีค่าเป็น 0</code> ; ไม่มีการส่ง BAPI ไป SAP</td>
+          <td>Negative</td><td>VR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-27</span></td>
+          <td>สัญญาเช่า: งวดไม่สัมพันธ์กับวันที่ตั้ง Due</td>
+          <td>สัญญาประเภทเช่าที่ <code>last_due_no</code> (yyMM) ไม่ตรงกับปีเดือนไทยของ <code>dueDate</code></td>
+          <td>รัน batch ด้วย <code>args[1] = 2</code></td>
+          <td>ไฟล์ error มีข้อความขึ้นต้นด้วย <code>การกำหนดงวดการตั้ง Due ไม่สัมพันธ์กับวันที่ตั้ง Due งวด [</code></td>
+          <td>Negative</td><td>VR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-28</span></td>
+          <td>SAP ไม่พร้อมใช้งาน / เรียก BAPI ไม่สำเร็จ</td>
+          <td>ปิด SAP Server หรือชี้ <code>ipSever</code> ไปเครื่องที่ไม่มีอยู่</td>
+          <td>รัน batch ที่มีสัญญาเข้าเงื่อนไข</td>
+          <td>log <code>เกิดข้อผิดพลาด ในการเรียกใช้งาน BapiZarI009 </code> ; สัญญาถูกนับเป็นไม่ผ่านและเขียนลงไฟล์ error ; ไม่มีแถวใหม่ใน <code>CT_DUE_TRN</code></td>
+          <td>Negative</td><td>VR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-29</span></td>
+          <td>สัญญาไม่ได้กำหนดจำนวนเดือนต่องวด</td>
+          <td>สัญญาที่ <code>TERM_OF_PAYMENT</code> ว่าง/เป็น 0</td>
+          <td>รัน batch</td>
+          <td>ไฟล์ error มีข้อความ <code>เกิดข้อผิดพลาด ไม่มีการกำหนดค่า จำนวนเดือนต่องวด(TERM_OF_PAYMENT) กรุณาตรวจสอบ</code></td>
+          <td>Negative</td><td>VR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-30</span></td>
+          <td>ค้นไม่พบคู่บัญชี</td>
+          <td>รายการใน <code>CT_AR_TYPE</code> ที่ <code>ACC_MAP_CODE1</code> ว่าง สำหรับรหัสบัญชีของสัญญาทดสอบ</td>
+          <td>รัน batch</td>
+          <td>ไฟล์ error มีข้อความ <code>เกิดข้อผิดพลาด เนื่องจาก ค้นไม่พบคู่บัญชี ของเลขที่สัญญา ContractNo [ ... ] ประเภทลูกหนี้ [ ... ] รหัสบัญชี [ ... ]</code> ; เอกสาร SAP ที่โพสต์ไปแล้วของสัญญานั้นถูกยกเลิก</td>
+          <td>Negative</td><td>VR-13, BR-20</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-31</span></td>
+          <td>สัญญาเช่าซื้อมีรายการคำนวณดอกเบี้ยมากกว่า 1</td>
+          <td>สัญญาประเภทเช่าซื้อที่มีรายการบัญชีคิดดอกเบี้ย 2 รายการ</td>
+          <td>รัน batch</td>
+          <td>ไฟล์ error มีข้อความ <code>เนื่องจาก มีรายการบัญชีที่ต้องทำการคำนวณดอกเบี้ยมากกว่า 1 รายการ</code></td>
+          <td>Negative</td><td>VR-15</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-32</span></td>
+          <td>สัญญาประนอมหนี้มี <code>A0131</code> 2 รายการ แต่ <code>PRICE_FLAG</code> ไม่ถูกต้อง</td>
+          <td>สัญญาประเภท <code>21</code> ที่มีรหัสบัญชี <code>A0131</code> 2 แถว โดย <code>PRICE_FLAG</code> ไม่เป็น Y/N ตามที่คาด</td>
+          <td>รัน batch</td>
+          <td>ไฟล์ error มีข้อความ <code>เนื่องจากมี ACCOUNT_CODE [ A0131 ] 2 รายการ แต่ไม่ PRICE_FLAG [ Y ]</code> หรือ <code>... [ N ]</code></td>
+          <td>Negative</td><td>VR-16</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-33</span></td>
+          <td>สัญญาที่ <code>last_due_no = 999</code> หรือ <code>DUE_FLAG</code> ไม่ใช่ Y ต้องไม่ถูกเลือก</td>
+          <td>เตรียมสัญญา 3 แบบ: <code>last_due_no = 999</code> / <code>DUE_FLAG = 'N'</code> / <code>ct_status_code = 'A09'</code></td>
+          <td>รัน batch</td>
+          <td>ไม่มีสัญญาใดใน 3 แบบนี้ถูกนับใน <code>count</code> หรือถูกตั้ง Due ; ไม่มีข้อความ error ของสัญญาเหล่านี้</td>
+          <td>Negative</td><td>BR-07, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-34</span></td>
+          <td>รูปแบบไฟล์ข้อผิดพลาดและหัวรายการตามวันที่</td>
+          <td>มีสัญญาที่ตั้ง Due ไม่สำเร็จอย่างน้อย 2 รายการ และมีไฟล์ <code>can_not_due_list.txt</code> ของวันก่อนหน้าอยู่แล้ว</td>
+          <td>รัน batch แล้วเปิดไฟล์ด้วย encoding <code>TIS620</code></td>
+          <td>ไฟล์เก่าถูกคัดลอกไปเก็บใน folder ย่อยตามวันที่ ; ไฟล์ใหม่ขึ้นต้นด้วยหัวรายการวันที่ไทย ตามด้วยบรรทัด <code>รหัสโครงการ = [ ... ] ... สาเหตุ [ ... ]</code> และปิดท้ายด้วย <code>---------- จำนวนข้อผิดพลาดทั้งหมดที่เกิดขึ้น [ 2 ] รายการ ----------</code></td>
+          <td>Negative</td><td>BR-18</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-35</span></td>
+          <td>ลบรายการ <code>CT_DUE_TRN</code> ที่เคยยกเลิกไว้ก่อนตั้ง Due ใหม่</td>
+          <td>สัญญาที่มีแถวใน <code>CT_DUE_TRN</code> ของ <code>DUE_DATE</code> เดียวกัน โดย <code>DELETE_FLAG = 'Y'</code> ค้างอยู่ และสัญญายังเข้าเงื่อนไขตั้ง Due</td>
+          <td>รัน batch</td>
+          <td>แถวที่ <code>DELETE_FLAG = 'Y'</code> ของ <code>CONTRACT_TYPE</code> + <code>DUE_DATE</code> + <code>CONTRACT_ID</code> เดียวกันถูกลบทิ้ง ก่อนที่แถวใหม่จะถูก insert ; ไม่มีแถวเก่าค้างปนกับแถวใหม่</td>
+          <td>Positive</td><td>BR-15</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-36</span></td>
+          <td>วนค้นหารายการบัญชีเกินจำนวนรอบที่กำหนด</td>
+          <td>ข้อมูล <code>CT_TERM_OF_PAYMENT</code> / <code>CT_AR_TYPE</code> ที่ทำให้การไล่หาคู่บัญชีวนซ้ำไม่จบ (คู่บัญชีชี้กลับหากันเป็นวง)</td>
+          <td>รัน batch กับสัญญานั้น</td>
+          <td>ไฟล์ error มีข้อความ <code>เกิดข้อผิดพลาด มีการวนลูปค้นหารายการบัญชีมากเกินไป กรุณาตรวจสอบข้อมูลรายการบัญชี</code> ; batch ไม่ค้าง และทำสัญญาถัดไปต่อได้</td>
+          <td>Negative</td><td>VR-14</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-37</span></td>
+          <td>มีสัญญาเข้าเงื่อนไขเพียง 1 รายการ แต่โควตาวันนี้เป็น 0</td>
+          <td>ทำให้มีสัญญาเข้าเงื่อนไขตั้ง Due เพียง 1 รายการ ; ไฟล์โควตา <code>quantity=10 current=1 process=1</code> (ทำให้ <code>due = 1 / 10 = 0</code>)</td>
+          <td>รัน <code>AutoProcessDue 1 3</code></td>
+          <td>batch จบโดยไม่ตั้ง Due และไม่ปรับปรุงค่า <code>current</code> ; log แสดง <code>เกิดข้อผิดพลาด</code> พร้อม stack trace ของ <code>NullPointerException</code> (ไม่ใช่ข้อความ <code>[0] สัญญา</code> แบบ VR-04) — พฤติกรรมนี้เป็นของระบบเดิม ดู Section 10 ข้อ 13</td>
+          <td>Negative</td><td>VR-17, VR-04</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+      <p><strong>ประเด็นที่ต้องยืนยันกับผู้ใช้งาน / ฝ่าย IT ก่อนพัฒนาระบบใหม่</strong></p>
+      <ol>
+        <li><strong>ไม่มีการตรวจสอบ argument</strong> — โค้ดเรียก <code>args[0].trim()</code> และ <code>getTypeList(args[1])</code> โดยไม่ตรวจ <code>null</code> หรือความยาวของ array
+            ถ้า Scheduler สั่งรันโดยไม่ส่ง argument หรือส่งไม่ครบ 2 ตัว จะเกิด exception ทันทีตั้งแต่ต้น ขอให้ยืนยันคำสั่งรันจริงบน production
+            (และยืนยันว่าระบบใหม่ควรตรวจสอบ argument หรือไม่)</li>
+        <li><strong>ลำดับความหมายของ argument</strong> — comment ที่อธิบาย <code>ค่าเป็น 0 คือจะซื้อจะขาย ...</code> วางอยู่เหนือบรรทัดที่พูดถึง <code>args[0]</code>
+            แต่โค้ดที่ใช้งานจริงส่ง <code>args[1]</code> เข้า <code>getTypeList()</code> และใช้ <code>args[0]</code> เป็นลำดับ Process ขอให้ยืนยันลำดับที่ใช้จริงในสคริปต์เรียกงาน</li>
+        <li><strong>รอบเวลาที่ Scheduler เรียกงาน</strong> — ไม่ได้อยู่ในโค้ด (ไม่มี cron expression ใด ๆ ใน source) ขอให้ยืนยันจากฝ่ายปฏิบัติการว่ารันวันละกี่ครั้ง เวลาใด และรันขนานกี่ Process</li>
+        <li><strong>ไฟล์ <code>quantity_due_date.txt</code> เป็น state ที่อยู่นอกฐานข้อมูล</strong> และ path เป็น <code>D:/autoprocess/due/</code> (Windows)
+            ขอให้ยืนยันว่าใครเป็นผู้กำหนดค่า <code>quantity</code> และ <code>process</code> ในแต่ละเดือน และในระบบใหม่จะย้าย state นี้ไปเก็บที่ใด (ตารางฐานข้อมูล หรือไฟล์เหมือนเดิม)</li>
+        <li><strong>ไฟล์ error และไฟล์ควบคุมถูกอ่าน/เขียนบนเครื่องที่รัน batch</strong> — เมื่อรันหลาย Process บนหลายเครื่อง ไฟล์เหล่านี้จะแยกกันคนละเครื่อง
+            ขอให้ยืนยันว่าปัจจุบันรันทุก Process บนเครื่องเดียวกันหรือไม่ (มีผลโดยตรงกับความถูกต้องของค่า <code>current</code>)</li>
+        <li><strong>ประเภทลูกหนี้ที่ไม่มีตัวประมวลผลรองรับ</strong> — <code>DueFactory.getInstance()</code> คืน <code>null</code> สำหรับรหัสที่ไม่อยู่ในรายการ
+            แต่ชุด <code>typeListAll</code> ที่ batch ส่งเข้าไปมีเพียง 15 รหัสซึ่งครอบคลุมโดย factory ทั้งหมด ขอให้ยืนยันว่าไม่มีแผนเพิ่มรหัสประเภทลูกหนี้ใหม่โดยไม่แก้ factory</li>
+        <li><strong>ประเภท <code>54</code> เข้าเงื่อนไขได้ทั้ง branch 1 และ branch 2 ของ SQL</strong> — รายการ <code>not in (...)</code> ของ branch 1 ไม่ได้ตัด <code>54</code> ออก
+            ขณะที่ branch 2 ระบุ <code>in (...,'54')</code> ทั้งสอง branch มีเงื่อนไขวันที่/ช่วงงวดต่างกัน (branch 1 ตรวจ <code>end_date</code> และช่วง <code>term_from/term_to</code> ด้วย)
+            <code>union</code> จะตัดแถวซ้ำให้ แต่ขอให้ยืนยันว่าเจตนาเดิมคือให้สัญญาประเภท 54 ใช้เงื่อนไขแบบสัญญาเช่า (branch 2) เท่านั้นหรือไม่</li>
+        <li><strong>SQL นับจำนวนมี <code>order by contract_id</code> ต่อท้ายนอกวงเล็บของ aggregate</strong> —
+            <code>select count(contract_id) count from ( ... ) order by contract_id</code> (<code>AutoProcessDue.getResultSetContract():474-484</code>)
+            ขอให้ยืนยันว่าฐานข้อมูล Oracle ที่ใช้อยู่ยอมรับรูปแบบนี้ และในระบบใหม่สามารถตัด <code>order by</code> ของ query นับจำนวนออกได้</li>
+        <li><strong>ความไม่สอดคล้องของการตรวจ <code>DELETE_FLAG</code></strong> — query ส่วนใหญ่ใช้ <code>(delete_flag &lt;&gt; 'Y' or delete_flag is null)</code>
+            แต่ <code>DueConstants.SQL_QUERY_TERM_999</code> ใช้ <code>(delete_flag ='N' or delete_flag is null)</code>
+            ขอให้ยืนยันว่าค่าที่ไม่ใช่ <code>'N'</code>/<code>null</code>/<code>'Y'</code> มีอยู่จริงในข้อมูลหรือไม่ (ถ้ามี ผลลัพธ์ของสอง query นี้จะต่างกัน)</li>
+        <li><strong>รหัสผ่านฐานข้อมูลและ SAP เก็บเป็น plain text ใน <code>.properties</code></strong> (<code>jdbc_password=fetest</code>, <code>password =abcdef</code>)
+            ขอให้ยืนยันแนวทางจัดเก็บ credential ของระบบใหม่</li>
+        <li><strong>จำนวน SAP Server ที่ใช้จริง</strong> — ไฟล์ config ปัจจุบันระบุ <code>ipSever</code> เพียง 1 เครื่อง แต่โค้ดออกแบบให้รองรับหลายเครื่องคั่นด้วย <code>,</code>
+            ขอให้ยืนยันจำนวนเครื่องบน production เพื่อทดสอบ BR-05 ได้ครบ</li>
+        <li><strong>กรณีมีสัญญาเข้าเงื่อนไขเพียง 1 รายการ และโควตาวันนี้เป็น 0 จะเกิด <code>NullPointerException</code></strong> (VR-17) —
+            ตัวแปร <code>bean</code> ถูกประกาศเป็น <code>null</code> ที่บรรทัด 258 และถูกกำหนดค่าเฉพาะภายในลูปที่บรรทัด 288 แต่บรรทัด 335 (<code>if(count == 1)</code>) เรียก
+            <code>bean.setEndContractId()</code> โดยไม่ตรวจ null ก่อน ผลลัพธ์สุดท้ายคล้าย VR-04 (ไม่ตั้ง Due และไม่ปรับปรุง <code>current</code>) แต่ผู้ดูแลระบบจะเห็น stack trace แทนข้อความปกติ
+            ขอให้ยืนยันว่าเป็นพฤติกรรมที่ยอมรับได้ หรือระบบใหม่ควรจัดการกรณีนี้ให้เรียบร้อย</li>
+        <li><strong><code>CL_AUTO_PROCESS_LOG.PROCESS_ID</code> ถูกบันทึกเป็นค่า 0-based</strong> — บรรทัด 394 ทำ <code>processIndex--</code> ก่อนส่งค่าต่อไปยัง engine
+            ทำให้ Process ที่ 1 บันทึกเป็น <code>"0"</code> ขอให้ยืนยันว่าเป็นเจตนาเดิม (เพื่อให้ตรงกับ index ของ list) และระบบใหม่ควรคงค่าเดิมไว้หรือเปลี่ยนเป็น 1-based</li>
+        <li><strong>เมธอด <code>processLoop()</code> เป็นโค้ดทดสอบที่ไม่ถูกเรียกใช้งาน</strong> (<code>AutoProcessDue.java:70-118</code> — จุดที่เรียกถูก comment ปิดไว้ที่บรรทัด 45-51)
+            ขอให้ยืนยันว่าไม่ต้อง migrate ส่วนนี้</li>
+      </ol>
+      </div>
+      <div class="info-box">
+        <p><strong>ผลการตรวจสอบโครงสร้างฐานข้อมูล (Rule 3 cross-check)</strong> — ทุกตารางที่ batch นี้อ่าน/เขียน
+        (<code>CT_CONTRACT</code>, <code>CL_PROJECT</code>, <code>CL_BUSINESS_PLACE</code>, <code>CL_MODEL</code>, <code>CT_TERM_OF_PAYMENT</code>, <code>CT_AR_TYPE</code>,
+        <code>CT_DUE_TRN</code>, <code>CT_HISTORY_DUE</code>, <code>CT_STOP_DUE_DI</code>, <code>CT_DUE_LOG</code>, <code>CT_HISTORY_CALC_INT</code>, <code>CT_INTEREST_PER_TERM</code>,
+        <code>CT_ACCOUNT_SPECIAL</code>, <code>IN_PAYMENT_TRANS</code>, <code>IN_WATER</code>, <code>NP_NPL_DET</code>, <code>PM_MAPPING</code>, <code>CL_AUTO_PROCESS_LOG</code>)
+        มีอยู่ครบใน <code>../nha-backend/db/existing_schema.sql</code> และชนิด/ขนาดของคอลัมน์หลักตรงกับที่โค้ดใช้ —
+        <strong>ไม่พบ mismatch และไม่มีตาราง/คอลัมน์ที่ขาดจาก schema</strong> ; รูปแบบวันที่ <code>yyyyMMdd</code> ตรงกับ <code>VARCHAR2(8)</code> ทุกคอลัมน์ที่เกี่ยวข้อง</p>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ (Reference Project)</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>nha/process/auto/AutoProcessDue.java</code> (header comment บรรทัด 21-29, <code>main():41-68</code>)</td><td>ชื่อและคำอธิบายโปรแกรมจาก javadoc header</td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td><td><code>AutoProcessDue.autoProcess():119-462</code>, <code>ProcessUtils.getJDBCConnection():80-110</code>, <code>ProxyProcessSapBean</code></td><td>ตัวตนของระบบภายนอกทั้ง 3 ทาง</td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>AutoProcessDue.autoProcess():141-152</code>, <code>resources/AutoProcess.properties</code>, <code>resources/connectSap.properties</code></td><td>ไฟล์และ config ที่ต้องมี</td></tr>
+        <tr><td>4. Input Parameters &amp; Configuration</td><td><code>AutoProcessDue</code> บรรทัด 41-68, 141-185, 196, 221, 502-514, 546-597, 599-627 ; ไฟล์ <code>.properties</code> ทั้ง 2 ไฟล์</td><td>args / กลุ่มประเภท / ค่า derived / config keys</td></tr>
+        <tr><td>5. Business Rules</td><td><code>AutoProcessDue.java</code> (BR-01..BR-06, BR-19) ; <code>ProcessDueUtils.java</code> (BR-07..BR-15, BR-17) ; <code>ProcessUtils.java</code> (BR-13, BR-18, BR-20) ; <code>DueFactory.java</code> + <code>DueProcess.java</code> + <code>Due*Process.java</code> (BR-16, BR-20)</td><td>ทุกข้อมีเลขบรรทัดกำกับในเนื้อหา</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td><td><code>AutoProcessDue.java:148-229</code> ; <code>ProcessDueUtils.java:291-455</code> ; <code>DueProcess.java:424-428, 616-619, 1152, 1213</code> ; <code>DueAllHirePurchaseProcess.java:430, 570</code> ; <code>DueCompoundDebtProcess.java:117-119</code> ; <code>AccMapCodeNotFoundException.java:19</code> ; <code>FileMessagesUtils.java:186-332</code></td><td>ข้อความทั้งหมดคัดลอกแบบ verbatim</td></tr>
+        <tr><td>7. Process Flow</td><td><code>AutoProcessDue.autoProcess()</code> + <code>ProcessDueUtils.createDuePayment()</code></td><td>สรุปลำดับการทำงาน 2 ระดับ</td></tr>
+        <tr><td>8. Diagrams</td><td>สังเคราะห์จากลำดับใน Section 7 ; ไฟล์ต้นฉบับ <code>.svg</code> อยู่ในโฟลเดอร์เดียวกับเอกสารนี้</td><td>เปิดแก้ไขได้ด้วย draw.io</td></tr>
+        <tr><td>9. Test Scenarios</td><td>จัดทำจาก Section 5 และ 6 (ทุก TC อ้าง BR-/VR- ที่ครอบคลุม)</td><td>ทดสอบตามข้อความ verbatim ที่ระบุ</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>เทียบโค้ดกับ <code>../nha-backend/db/existing_schema.sql</code> และจุดที่โค้ดไม่ได้ระบุ (scheduler / ค่าใน config)</td><td>เฉพาะประเด็นที่ต้องยืนยันจริง</td></tr>
+        <tr><td>ภาคผนวก A</td><td><code>ProcessDueUtils.java:1103-1320</code>, <code>DueConstants.java</code>, <code>ProcessUtils.java:55-66, 2279-2346</code></td><td>SQL คัดลอกแบบ verbatim จาก source</td></tr>
+      </table>
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดในภาคผนวกนี้คัดลอกแบบ verbatim จาก
+        <code>nhaWEB/src/nha/process/utils/ProcessDueUtils.java</code>,
+        <code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> และ
+        <code>nhaWEB/src/nha/process/constants/DueConstants.java</code>
+        โดยจัดบรรทัด/ย่อหน้าใหม่เพื่อให้อ่านง่ายเท่านั้น — ชื่อตาราง ชื่อคอลัมน์ JOIN เงื่อนไข WHERE branch ของ UNION และตำแหน่ง <code>?</code> ไม่มีการเปลี่ยนแปลง
+        ระบบใหม่ยังไม่มี SQL ของตัวเอง เอกสารส่วนนี้จึงใช้เป็นฐานในการ map ไปเป็น MyBatis mapper</p>
+
+      <h3>A.1 getDefaultSqlForSelectContract() — SELECT (ค้นหาสัญญาที่จะตั้ง Due)</h3>
+      <pre>SELECT CONTRACT_ID, PROJ_CODE, HOUSE_NO_STD, SUBSTR(CONTRACT_NO,7,2) CONTRACTN, CONTRACT_TYPE_CODE, CONTRACT_NO, LAST_DUE_DATE,
+       CUST_CODE, MATERIAL_NUMBER, BP_CODE, BA_CODE, LAST_DUE_NO, TOTAL_TERM, CT_CHANGE_CODE, ACC_DUE_REMAIN_INT, TERM_OF_PAYMENT,
+       PRINCIPLE, ACC_DUE_PRINCIPLE, ACC_DUE_INCOME, INTEREST, UNPAID_DEBT, INCOME_OR_FEE, ACC_DUE_INCOME_PRN, ACC_DUE_INCOME_INT, INCOME_RATE,
+       ACC_DUE_INTEREST, PAY_TYPE, END_DUE_DATE, FINE_FOR_RATE, FINE_PER_DAY , MAT_TYPE, CUST_STATUS_CODE, INCOME_INT, CT_STATUS_CODE, END_DATE,
+       NPL_DATE, NPL_FLAG, PROJ_ID, contract_code_type ,INCOME_FLAG ,PROJ_TYPE ,REFERENCE_CONTRACT,SR_STATUS_CODE,FLAG_LOT
+FROM (
+
+  /* ---------- branch 1 : สัญญาทั่วไป (ไม่ใช่สัญญาเช่า) ---------- */
+  SELECT T1.CONTRACT_ID, T3.PROJ_CODE, T1.HOUSE_NO_STD, SUBSTR(T1.CONTRACT_NO,7,2) CONTRACTN,T1.CONTRACT_TYPE_CODE, T1.CONTRACT_NO, T1.LAST_DUE_DATE,
+         T1.CUST_CODE, T1.MATERIAL_NUMBER,T1.BP_CODE, T4.BA_CODE, T1.LAST_DUE_NO, T1.TOTAL_TERM, T1.CT_CHANGE_CODE,
+         T1.ACC_DUE_REMAIN_INT, T1.TERM_OF_PAYMENT, T1.PRINCIPLE, T1.ACC_DUE_PRINCIPLE,T1.ACC_DUE_INCOME,  T1.INTEREST,T1.UNPAID_DEBT, T1.INCOME_OR_FEE, T1.ACC_DUE_INCOME_PRN, T1.ACC_DUE_INCOME_INT, T1.INCOME_RATE,
+         T1.ACC_DUE_INTEREST, T1.PAY_TYPE, T1.END_DUE_DATE,T1.FINE_FOR_RATE, T1.FINE_PER_DAY ,T1.MAT_TYPE, T1.CUST_STATUS_CODE, T1.INCOME_INT, T1.CT_STATUS_CODE, T1.END_DATE,
+         T1.NPL_DATE, T1.NPL_FLAG, T1.PROJ_ID, substr(T1.contract_code, 2, 2) contract_code_type  ,INCOME_FLAG,T3.PROJ_TYPE,T1.REFERENCE_CONTRACT,T1.SR_STATUS_CODE,T1.FLAG_LOT
+  FROM CT_CONTRACT T1, CL_PROJECT T3,CL_BUSINESS_PLACE T4
+  WHERE T1.PROJ_ID = T3.PROJ_ID AND T3.BP_CODE=T4.BP_CODE
+    and (t1.total_term is not null or t1.total_term &lt;&gt; 0 )
+    and (t1.term_of_payment is not null or t1.term_of_payment &lt;&gt; 0)
+    and T1.ct_status_code in('A01','A03','A05') AND T1.DUE_FLAG = 'Y'
+    and t1.last_due_no &lt;&gt; 999
+    AND T1.CONTRACT_ID between ? AND ?                      -- ถ้า auto และมีทั้ง beginContractId + endContractId
+    and T1.contract_type_code not in ('10', '21', '27', '56', '61', '74', '91', '50', '60', '70', '75')
+    and ( (t1.last_due_date &lt; ? and ? &lt;= t1.end_date) or t1.last_due_date is null)   -- ถ้า dueDate ไม่ว่าง
+    and exists (select '' from ct_term_of_payment e where T1.contract_id = e.contract_id
+                and (e.delete_flag is null or e.delete_flag &lt;&gt; 'Y') and e.start_pay_date is not null
+                and t1.last_due_no + 1 between e.term_from and e.term_to )
+
+  union
+
+  /* ---------- branch 2 : สัญญาเช่า และ ประนอมหนี้เช่าซื้อ ---------- */
+  SELECT T1.CONTRACT_ID, T3.PROJ_CODE, T1.HOUSE_NO_STD, SUBSTR(T1.CONTRACT_NO,7,2) CONTRACTN,T1.CONTRACT_TYPE_CODE, T1.CONTRACT_NO, T1.LAST_DUE_DATE,
+         T1.CUST_CODE, T1.MATERIAL_NUMBER,T1.BP_CODE, T4.BA_CODE, T1.LAST_DUE_NO, T1.TOTAL_TERM, T1.CT_CHANGE_CODE,
+         T1.ACC_DUE_REMAIN_INT, T1.TERM_OF_PAYMENT, T1.PRINCIPLE, T1.ACC_DUE_PRINCIPLE,T1.ACC_DUE_INCOME,  T1.INTEREST,T1.UNPAID_DEBT, T1.INCOME_OR_FEE, T1.ACC_DUE_INCOME_PRN, T1.ACC_DUE_INCOME_INT, T1.INCOME_RATE,
+         T1.ACC_DUE_INTEREST, T1.PAY_TYPE, T1.END_DUE_DATE,T1.FINE_FOR_RATE, T1.FINE_PER_DAY ,T1.MAT_TYPE, T1.CUST_STATUS_CODE, T1.INCOME_INT, T1.CT_STATUS_CODE, T1.END_DATE,
+         T1.NPL_DATE, T1.NPL_FLAG, T1.PROJ_ID, substr(T1.contract_code, 2, 2) contract_code_type   ,INCOME_FLAG,T3.PROJ_TYPE,T1.REFERENCE_CONTRACT,T1.SR_STATUS_CODE,T1.FLAG_LOT
+  FROM CT_CONTRACT T1, CL_PROJECT T3,CL_BUSINESS_PLACE T4
+  WHERE T1.PROJ_ID = T3.PROJ_ID AND T3.BP_CODE=T4.BP_CODE
+    and (t1.total_term is not null or t1.total_term &lt;&gt; 0 )
+    and (t1.term_of_payment is not null or t1.term_of_payment &lt;&gt; 0)
+    and T1.ct_status_code in('A01','A03','A05') AND T1.DUE_FLAG = 'Y'
+    and t1.last_due_no &lt;&gt; 999
+    AND T1.CONTRACT_ID between ? AND ?
+    and T1.contract_type_code in ('21', '50', '60', '70', '75','54')
+    and (t1.last_due_date &lt; ? or t1.last_due_date is null)                          -- ถ้า dueDate ไม่ว่าง
+    and exists (select '' from ct_term_of_payment e where T1.contract_id = e.contract_id
+                and (e.delete_flag is null or e.delete_flag &lt;&gt; 'Y') and e.start_pay_date is not null)
+
+  union
+
+  /* ---------- branch 3 : สัญญาจะซื้อจะขาย และ ประนอมหนี้ ---------- */
+  SELECT T1.CONTRACT_ID, T3.PROJ_CODE, T1.HOUSE_NO_STD, SUBSTR(T1.CONTRACT_NO,7,2) CONTRACTN,T1.CONTRACT_TYPE_CODE, T1.CONTRACT_NO, T1.LAST_DUE_DATE,
+         T1.CUST_CODE, T1.MATERIAL_NUMBER,T1.BP_CODE, T4.BA_CODE, T1.LAST_DUE_NO, T1.TOTAL_TERM, T1.CT_CHANGE_CODE,
+         T1.ACC_DUE_REMAIN_INT, T1.TERM_OF_PAYMENT, T1.PRINCIPLE, T1.ACC_DUE_PRINCIPLE,T1.ACC_DUE_INCOME,  T1.INTEREST,T1.UNPAID_DEBT, T1.INCOME_OR_FEE, T1.ACC_DUE_INCOME_PRN, T1.ACC_DUE_INCOME_INT, T1.INCOME_RATE,
+         T1.ACC_DUE_INTEREST, T1.PAY_TYPE, T1.END_DUE_DATE,T1.FINE_FOR_RATE, T1.FINE_PER_DAY ,T1.MAT_TYPE, T1.CUST_STATUS_CODE, T1.INCOME_INT, T1.CT_STATUS_CODE, T1.END_DATE,
+         T1.NPL_DATE, T1.NPL_FLAG, T1.PROJ_ID, substr(T1.contract_code, 2, 2) contract_code_type  ,INCOME_FLAG ,T3.PROJ_TYPE,T1.REFERENCE_CONTRACT ,T1.SR_STATUS_CODE,T1.FLAG_LOT
+  FROM CT_CONTRACT T1, CL_PROJECT T3,CL_BUSINESS_PLACE T4
+  WHERE T1.PROJ_ID = T3.PROJ_ID AND T3.BP_CODE=T4.BP_CODE
+    and (t1.total_term is not null or t1.total_term &lt;&gt; 0 )
+    and (t1.term_of_payment is not null or t1.term_of_payment &lt;&gt; 0)
+    and T1.ct_status_code in('A01','A03','A05') AND T1.DUE_FLAG = 'Y'
+    and t1.last_due_no &lt;&gt; 999
+    AND T1.CONTRACT_ID between ? AND ?
+    and T1.contract_type_code in ('10')
+    and (t1.last_due_date &lt; ? or t1.last_due_date is null)                          -- ถ้า dueDate ไม่ว่าง
+    and exists (select '' from ct_term_of_payment e where T1.contract_id = e.contract_id
+                and (e.delete_flag is null or e.delete_flag &lt;&gt; 'Y') and e.start_pay_date is not null
+                and t1.last_due_no + 1 between e.term_from and e.term_to )
+)
+where contract_type_code in ( ?,?,?,... )     -- จำนวน ? เท่ากับจำนวนรายการใน typeList
+order by contract_id</pre>
+      <p class="note"><strong>เงื่อนไขที่ต่อเข้ามาแบบมีเงื่อนไข (dynamic):</strong>
+        <code>and t1.proj_id = ?</code> เมื่อส่ง <code>projectId</code> ;
+        <code>, CL_MODEL T5</code> + <code>AND T1.MODEL_ID = T5.MODEL_ID AND T3.PROJ_ID = T5.PROJ_ID</code> + <code>and t1.model_id = ?</code> + คอลัมน์ <code>MODEL_CODE</code> เมื่อส่ง <code>modelId</code> ;
+        <code>and t1.contract_id = ?</code> เมื่อส่งเฉพาะ <code>beginContractId</code> ;
+        <code>and t1.house_no_std = ?</code> เมื่อไม่ใช่ auto และส่ง <code>houseScreen</code> —
+        ใน batch <code>AutoProcessDue</code> ค่า <code>projectId</code>, <code>modelId</code>, <code>houseScreen</code> เป็น <code>null</code> เสมอ และ <code>auto = true</code></p>
+      <p class="note"><strong>ลำดับ bind parameter</strong> (<code>ProcessDueUtils.preparedStatementContractDetail():531-641</code>) :
+        <code>? 1-2</code> → <code>beginContractId</code>, <code>endContractId</code> (branch 1) ;
+        <code>? 3-4</code> → <code>dueDate</code>, <code>dueDate</code> (branch 1) ;
+        <code>? 5-6</code> → <code>beginContractId</code>, <code>endContractId</code> (branch 2) ;
+        <code>? 7</code> → <code>dueDate</code> (branch 2) ;
+        <code>? 8-9</code> → <code>beginContractId</code>, <code>endContractId</code> (branch 3) ;
+        <code>? 10</code> → <code>dueDate</code> (branch 3) ;
+        <code>? 11..n</code> → <code>contract_type_code</code> ทีละรายการจาก <code>typeList</code></p>
+
+      <h3>A.2 getResultSetContract() — SELECT COUNT (นับจำนวนสัญญาที่จะตั้ง Due)</h3>
+      <pre>select count(contract_id) count from (
+    &lt;SQL ของ A.1 ทั้งก้อน ตั้งแต่ SELECT จนถึง where contract_type_code in (...)&gt;
+)
+order by contract_id</pre>
+      <p class="note">bind parameter ชุดเดียวกับ A.1 ทุกประการ (ใช้ <code>preparedStatementContractDetail()</code> ตัวเดียวกัน) ;
+        <code>AutoProcessDue.getResultSetContract():464-500</code> — ข้อสังเกตเรื่อง <code>order by</code> ที่ต่อท้ายนอกวงเล็บ ดู Section 10 ข้อ 8</p>
+
+      <h3>A.3 SQL_QUERY_TERM_OF_PAYMENT — SELECT (ค้นรายการรหัสบัญชีของสัญญา)</h3>
+      <pre>SELECT T2.SEQ_NO, T2.ACCOUNT_CODE, T2.DOC_TYPE, T2.DUE_PRICE, T2.INTEREST_RATE,T2.START_PAY_DATE, T2.TERM_OF_PAYMENT,
+       T2.ACC_PRICING_ELEMENT, T2.MAIN_SEQ_NO,T2.PAY_FLAG,T2.FINE_FLAG,
+       T2.FLAG_ACC, T2.PRICE_FLAG, T4.ACC_MAP_CODE1 ,T2.TERM_FROM , T2.TERM_TO, T2.START_CALC_INT
+FROM CT_TERM_OF_PAYMENT T2, CT_AR_TYPE T4
+WHERE T4.doc_type = T2.DOC_TYPE and (T2.delete_flag &lt;&gt; 'Y' or T2.delete_flag is null) AND ( ? BETWEEN T2.TERM_FROM AND T2.TERM_TO)
+  AND T2.START_PAY_DATE &lt;=?
+  AND T2.CONTRACT_ID=?
+  AND T4.contract_type_code1=?
+  AND T4.contract_type_code=?
+  AND T4.mat_type=?
+  AND T2.ACCOUNT_CODE = T4.ACC_MAP_CODE
+ORDER BY T2.CONTRACT_ID, T2.SEQ_NO</pre>
+      <p class="note">bind: <code>? 1</code> → <code>lastDueNo</code> (งวดที่จะตั้ง Due) ; <code>? 2</code> → <code>dueDate</code> ; <code>? 3</code> → <code>contractId</code> ;
+        <code>? 4</code> → <code>contractTypeCode1</code> ; <code>? 5</code> → <code>contractTypeCode</code> ; <code>? 6</code> → <code>matType</code>
+        (<code>DueConstants.SQL_QUERY_TERM_OF_PAYMENT</code>)</p>
+
+      <h3>A.4 SQL_DELETE_HISTORY_CT_DUE_TRN_FOR_INSERT — DELETE (ลบรายการที่ยกเลิกไว้ก่อนตั้ง Due ใหม่)</h3>
+      <pre>DELETE CT_DUE_TRN
+WHERE DELETE_FLAG = 'Y'
+  AND CONTRACT_TYPE = ?
+  AND DUE_DATE = ?
+  AND CONTRACT_ID = ?</pre>
+      <p class="note">bind: <code>? 1</code> → <code>contractTypeCode</code> ; <code>? 2</code> → <code>dueDate</code> ; <code>? 3</code> → <code>contractId</code>
+        (<code>ProcessUtils.SQL_DELETE_HISTORY_CT_DUE_TRN_FOR_INSERT</code>)</p>
+
+      <h3>A.5 SQL_QUERY_MAX_SEQ_NO_CT_DUE_TRN — SELECT (หาลำดับที่ล่าสุดของรายการตั้ง Due)</h3>
+      <pre>select nvl(max(to_number(SEQ_NO)),0) from CT_DUE_TRN where contract_id=?</pre>
+      <p class="note">bind: <code>? 1</code> → <code>contractId</code> ; ค่าที่ได้ + 1 คือ <code>SEQ_NO</code> ของแถวใหม่</p>
+
+      <h3>A.6 SQL_INSERT_INTO_CT_DUE_TRN — INSERT (บันทึกผลการตั้ง Due)</h3>
+      <pre>INSERT INTO CT_DUE_TRN(CONTRACT_TYPE, SEQ_NO, DUE_NO, DUE_DATE, FI_DOC, USER_ID, LAST_DATE, CONTRACT_ID, DOC_TYPE, AMOUNT, FI_YEAR, DOC_DATE, CUST_CODE,ACC_CODE, PROGRAM_ID)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">bind: <code>? 1</code> <code>contractTypeCode</code> · <code>? 2</code> <code>seqNo</code> · <code>? 3</code> <code>lastDueNo</code> (งวด) ·
+        <code>? 4</code> <code>dueDate</code> · <code>? 5</code> <code>fiDoc</code> (จาก SAP) · <code>? 6</code> <code>userId</code> · <code>? 7</code> <code>lastDate</code> (timestamp ปัจจุบัน) ·
+        <code>? 8</code> <code>contractId</code> · <code>? 9</code> <code>docType</code> · <code>? 10</code> <code>duePrice</code> · <code>? 11</code> <code>fiYear</code> (จาก SAP) ·
+        <code>? 12</code> <code>docDate</code> · <code>? 13</code> <code>custCode</code> · <code>? 14</code> <code>accountCode</code> · <code>? 15</code> <code>programId</code> (<code>AutoDue</code>)
+        — <code>ProcessUtils.insertCTDueTrn():972-1020</code></p>
+
+      <h3>A.7 CT_HISTORY_DUE — DELETE + INSERT (สำรองยอดเงินเดิมก่อนตั้ง Due)</h3>
+      <pre>-- 1) ลบของเก่าออกก่อนเสมอ
+DELETE FROM CT_HISTORY_DUE WHERE CONTRACT_ID = ? AND LAST_DUE_NO = ?
+
+-- 2) บันทึกยอดเดิม
+INSERT INTO CT_HISTORY_DUE(CONTRACT_ID, LAST_DUE_NO, ACC_DUE_PRINCIPLE, ACC_DUE_INTEREST, ACC_DUE_REMAIN_INT, ACC_DUE_INCOME_INT, ACC_DUE_INCOME_PRN, ACC_DUE_INCOME, UNPAID_DEBT, USER_ID, LAST_DATE, LAST_DUE_DATE, CONTRACT_TYPE_CODE)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">bind DELETE: <code>? 1</code> <code>contractId</code> · <code>? 2</code> <code>lastDueNo</code><br>
+        bind INSERT: <code>? 1</code> <code>contractId</code> · <code>? 2</code> <code>lastDueNo</code> · <code>? 3</code> <code>accDuePrinciple</code> · <code>? 4</code> <code>accDueInterest</code> ·
+        <code>? 5</code> <code>accDueRemainInt</code> · <code>? 6</code> <code>accDueIncomeInt</code> · <code>? 7</code> <code>accDueIncomePrn</code> · <code>? 8</code> <code>accDueIncome</code> ·
+        <code>? 9</code> <code>unpaidDebt</code> · <code>? 10</code> <code>userId</code> · <code>? 11</code> <code>lastDate</code> · <code>? 12</code> <code>lastDueDate</code> · <code>? 13</code> <code>contractTypeCode</code>
+        — <code>ProcessDueUtils.insertCTHistoryDue():827-866</code></p>
+
+      <h3>A.8 CT_CONTRACT — UPDATE (ปรับปรุงงวด / วันที่ / สถานะ หลังตั้ง Due)</h3>
+      <pre>-- SQL_UPDATE_CT_CONTRACT_FOR_DUE  (กรณีปกติ)
+update ct_contract set last_due_no=?, last_due_date=?, last_date = ?, update_program_id = ?, user_id = ? where contract_id=?
+
+-- SQL_UPDATE_CT_CONTRACT_FOR_DUE_HAS_CUST_STATUS_CODE  (กรณีต้องปรับ cust_status_code ด้วย)
+update ct_contract set last_due_no=?, last_due_date=?, cust_status_code = ?, last_date = ?, update_program_id = ?, user_id = ? where contract_id=?
+
+-- SQL_UPDATE_CT_CONTRACT_FOR_DUE_HAS_CT_STATUS_CODE  (กรณีต้องปรับ ct_status_code ด้วย)
+update ct_contract set last_due_no=?, last_due_date=?, ct_status_code = ?, last_date = ?, update_program_id = ?, user_id = ? where contract_id=?
+
+-- SQL_UPDATE_CT_CONTRACT_FOR_DUE_HAS_TOTAL_TERM  (กรณีต้องปรับ total_term ด้วย)
+update ct_contract set last_due_no=?, last_due_date=?, total_term = ?, last_date = ?, update_program_id = ?, user_id = ? where contract_id=?
+
+-- SQL_UPDATE_CT_CONTRACT_TOTAL_TERM  (ใช้เฉพาะกรณีประนอมหนี้ 21 ตาม BR-11)
+update ct_contract set total_term = ? where contract_id = ?</pre>
+      <p class="note">bind (แบบปกติ): <code>? 1</code> <code>lastDueNo</code> · <code>? 2</code> <code>lastDueDate</code> · <code>? 3</code> <code>lastDate</code> ·
+        <code>? 4</code> <code>updateProgramId</code> · <code>? 5</code> <code>userId</code> · <code>? 6</code> <code>contractId</code> ;
+        แบบที่มีคอลัมน์เพิ่ม ให้แทรกค่าคอลัมน์นั้นเป็น <code>? 3</code> แล้วเลื่อนลำดับที่เหลือไป 1 ตำแหน่ง</p>
+
+      <h3>A.9 CT_CONTRACT — UPDATE (ปรับปรุงยอดเงินสะสม)</h3>
+      <pre>-- SQL_UPDATE_CT_CONTRACT_FOR_DUE_PRINCIPLE  (เงินทั่วไป)
+update ct_contract set acc_due_interest=?, acc_due_principle=?, acc_due_remain_int =?, last_date = ?, update_program_id = ?, user_id = ? where contract_id=?
+
+-- SQL_UPDATE_CT_CONTRACT_FOR_DUE_PRINCIPLE_COMPOUND  (กรณีประนอมหนี้)
+update ct_contract set acc_due_interest=?, acc_due_principle=?, acc_due_remain_int =?, acc_due_income_prn=?, last_date = ?, update_program_id = ?, user_id = ? where contract_id=?
+
+-- SQL_UPDATE_CT_CONTRACT_FOR_DUE_COMMUNITY  (ค่าบริหารชุมชน)
+update ct_contract set acc_due_income=?, acc_due_income_int=?, acc_due_income_prn=? ,unpaid_debt =?, last_date = ?, update_program_id = ?, user_id = ? where contract_id=?
+
+-- SQL_UPDATE_ACC_DUE_INCOME
+update ct_contract set acc_due_income = ? where contract_id = ?</pre>
+      <p class="note">bind เรียงตามลำดับคอลัมน์ใน <code>set</code> แล้วปิดท้ายด้วย <code>contractId</code> เสมอ
+        (<code>ProcessUtils.updateCTContractPrinciple()</code> / <code>updateCTContractPrincipleCompound()</code> / <code>updateCTContractCommunity()</code>)</p>
+
+      <h3>A.10 SQL_QUERY_MAX_TERM_TO — SELECT (หา term_to สูงสุดของ A0131 สำหรับสัญญาประนอมหนี้)</h3>
+      <pre>SELECT max(T2.TERM_TO) term_to
+FROM CT_TERM_OF_PAYMENT T2, CT_AR_TYPE T4
+WHERE T4.doc_type = T2.DOC_TYPE and (T2.delete_flag &lt;&gt; 'Y' or T2.delete_flag is null)
+  AND T2.ACCOUNT_CODE = ?
+  AND T2.CONTRACT_ID = ?
+  AND T4.contract_type_code1 = ?
+  AND T4.contract_type_code = ?
+  AND T4.mat_type = ?
+  AND T2.ACCOUNT_CODE = T4.ACC_MAP_CODE
+ORDER BY T2.CONTRACT_ID, T2.SEQ_NO</pre>
+      <p class="note">bind: <code>? 1</code> <code>accountCode</code> (<code>A0131</code>) · <code>? 2</code> <code>contractId</code> · <code>? 3</code> <code>contractTypeCode1</code> ·
+        <code>? 4</code> <code>contractTypeCode</code> · <code>? 5</code> <code>matType</code> — <code>ProcessUtils.queryMaxTermTo():1443</code> (ใช้ตาม BR-11)</p>
+
+      <h3>A.11 CT_STOP_DUE_DI — DELETE + INSERT (หยุดรับรู้รายได้)</h3>
+      <pre>-- ลบของเดิมก่อน
+delete from ct_stop_due_di where contract_id = ? and contract_type = ? and seq_no = ? and due_date = ?
+
+-- หาลำดับล่าสุด
+select nvl(max(to_number(SEQ_NO)),0) from CT_STOP_DUE_DI where contract_id=?
+
+-- บันทึกรายการหยุดรับรู้รายได้
+INSERT INTO CT_STOP_DUE_DI(CONTRACT_TYPE, SEQ_NO, DUE_NO, DUE_DATE, FI_DOC, USER_ID, LAST_DATE, CONTRACT_ID, DOC_TYPE, AMOUNT, FI_YEAR, DOC_DATE, CUST_CODE, ACC_CODE, PROGRAM_ID, REF_FI_DOC, REF_FI_YEAR)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+
+-- ปิดสถานะรายการ Due เดิมที่ถูกหยุดรับรู้รายได้
+update ct_due_trn set delete_flag = ? where fi_doc = ? and fi_year = ?</pre>
+      <p class="note">ใช้ร่วมกับ BAPI <code>BapiZarI016</code> (<code>IN_VOIDR = '07'</code>) ; <code>REF_FI_DOC</code>/<code>REF_FI_YEAR</code> คือเลขเอกสารที่ SAP คืนกลับจากการ void
+        (<code>DueProcess.dueZarI016():633-685</code>)</p>
+
+      <h3>A.12 CT_DUE_LOG — INSERT / SELECT MAX / DELETE (บันทึกข้อผิดพลาดการตั้ง Due)</h3>
+      <pre>-- หาลำดับล่าสุด
+select nvl(max(to_number(SEQ_NO)),0) from CT_DUE_LOG where contract_id = ?
+
+-- บันทึกข้อผิดพลาด
+INSERT INTO CT_DUE_LOG(CONTRACT_ID, DUE_DATE, SEQ_NO, DUE_MESSAGE, DUE_TYPE, LAST_DATE, USER_ID, ACC_CODE, DOC_DATE, PROGRAM_ID, BAPI_NAME)
+VALUES (?,?,?,?,?,?,?,?,?,?,?)
+
+-- ลบ log ของรอบนั้น
+delete ct_due_log where contract_id = ? and due_date = ?</pre>
+      <p class="note">bind INSERT: <code>? 1</code> <code>contractId</code> · <code>? 2</code> <code>dueDate</code> · <code>? 3</code> <code>seqNo</code> · <code>? 4</code> ข้อความ error ·
+        <code>? 5</code> ประเภท error ที่ SAP คืนมา · <code>? 6</code> <code>lastDate</code> · <code>? 7</code> <code>userId</code> · <code>? 8</code> <code>accountCode</code> ·
+        <code>? 9</code> <code>docDate</code> · <code>? 10</code> <code>programId</code> · <code>? 11</code> <code>bapiName</code> ;
+        เขียนผ่าน connection แยกที่ autocommit = true (BR-20) — <code>ProcessUtils.rollbackAndInsertLogError():281-378</code></p>
+
+      <h3>A.13 IN_PAYMENT_TRANS — SELECT MAX + INSERT (กรณี FLAG_ACC = 'N' ไม่ส่ง SAP)</h3>
+      <pre>-- หาลำดับล่าสุด
+ select max(seq_no) from in_payment_trans where contract_id = ? and cust_code = ? and account_code = ?
+
+-- บันทึกรายการ
+INSERT INTO IN_PAYMENT_TRANS(CONTRACT_ID, CUST_CODE, ACCOUNT_CODE, SEQ_NO, TRANS_DATE, TRANS_TERM, AMOUNT, USER_ID, LAST_DATE, ACCOUNT_CODE_OLD, DUE_DATE, PAY_FLAG)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">bind INSERT: <code>? 1</code> <code>contractId</code> · <code>? 2</code> <code>custCode</code> · <code>? 3</code> <code>accountCode</code> · <code>? 4</code> <code>seqNo</code> ·
+        <code>? 5</code> <code>transDate</code> · <code>? 6</code> <code>transTerm</code> (งวด) · <code>? 7</code> <code>amount</code> · <code>? 8</code> <code>userId</code> ·
+        <code>? 9</code> <code>lastDate</code> · <code>? 10</code> <code>accountCodeOld</code> · <code>? 11</code> <code>dueDate</code> · <code>? 12</code> <code>payFlag</code>
+        (<code>DueConstants.SQL_INSERT_INTO_IN_PAYMENT_TRANS</code>)</p>
+
+      <h3>A.14 NP_NPL_DET — INSERT (กรณีสัญญาเป็น NPL)</h3>
+      <pre>-- ลำดับจาก sequence
+Select NPL_DET_SEQ.Nextval From Dual
+
+-- บันทึกรายละเอียด NPL
+insert into np_npl_det(npl_seq, action_code, ba_code, bp_code, cust_code, contract_id, contract_no, contract_type_code, doc_date, doc_type, due_date, due_no, due_price, db_cr_ind, hkont, last_date, material_number, npl_date, pay_type, posting_date, proj_code, proj_id, text_item, user_id, sys_flag, fisc_year, fi_doc, doc_no)
+values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+
+-- หา action_code จากรหัสบัญชี
+select mapping_id from pm_mapping where acc_code = ? and dr_cr = ?
+
+-- หารหัสบัญชี / ด้าน dr-cr จาก mapping_id
+select acc_code, dr_cr from pm_mapping where mapping_id = ?</pre>
+      <p class="note">bind ของ <code>np_npl_det</code> เรียงตามลำดับคอลัมน์ที่ประกาศ (28 ค่า) โดย <code>fi_doc</code> ถูกใส่ทั้งช่อง <code>fi_doc</code> และ <code>doc_no</code>
+        (<code>DueProcess.dueBapiZarI009NPL():531-593</code>)</p>
+
+      <h3>A.15 SQL_INSERT_CL_AUTO_PROCESS_LOG — INSERT (สรุปผลการทำงานของ batch)</h3>
+      <pre>INSERT INTO CL_AUTO_PROCESS_LOG (PROCESS_ID, PROCESS_NAME, PROCESS_DESC,PROCESS_TYPE, START_DATE, END_DATE,TOTAL_AMT,
+  PASS_AMT, FAIL_AMT,INVALID_CONDITION_AMT, NOTIFY_MSG, SERVER_IP, CREATE_BY, CREATE_DATE, PROCESS_DATE)
+VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )</pre>
+      <p class="note">bind: <code>? 1</code> <code>processId</code> (ลำดับ Process) · <code>? 2</code> <code>processName</code> (= <code>programId</code> คือ <code>AutoDue</code>) ·
+        <code>? 3</code> <code>processDesc</code> · <code>? 4</code> <code>processType</code> (<code>A</code>) · <code>? 5</code> <code>startTime</code> · <code>? 6</code> เวลาปัจจุบัน (END_DATE) ·
+        <code>? 7</code> <code>totalAmt</code> · <code>? 8</code> <code>passAmt</code> · <code>? 9</code> <code>failAmt</code> · <code>? 10</code> <code>invalidCondition</code> ·
+        <code>? 11</code> <code>notifyMSG</code> · <code>? 12</code> <code>serverIp</code> · <code>? 13</code> <code>userId</code> · <code>? 14</code> เวลาปัจจุบัน (CREATE_DATE) ·
+        <code>? 15</code> <code>processDate</code> (<code>yyyyMMdd</code>) — <code>ProcessUtils.insertCLAutoProcessLog():2303-2346</code>
+        ; เมื่อบันทึก log ไม่สำเร็จ ระบบยอมให้ทำงานต่อ (<code>เกิดข้อผิดพลาดในการบันทึก log ลงตาราง CL_AUTO_PROCESS_LOG แต่ยอมให้ทำงานต่อไป</code>)</p>
+
+      <h3>A.16 SQL ประกอบอื่นที่เตรียมไว้ใน <code>preparedStatement(con)</code></h3>
+      <pre>-- ค้นรหัสแบบบ้านของสัญญา
+ select model_code  from ct_contract b, cl_model p where b.proj_id = p.proj_Id and b.model_id = p.model_id and b.contract_id = ?
+
+-- ค้นงวดสูงสุดที่ไม่ใช่ 999
+select max(due_no) due_no from ct_due_trn where due_no &lt;&gt; 999 and (delete_flag &lt;&gt; 'Y' or delete_flag is null) and acc_code = 'D0011' and contract_id = ?
+
+-- ตรวจว่ามีรายการงวด 999 หรือไม่
+select * from ct_term_of_payment where  account_code in ('A0211','A0311','A0121','A0491','A0561')   and (delete_flag ='N' or delete_flag is null)  and term_from =term_to and term_from =999 and contract_id = ?
+
+-- ค้น term_to สูงสุดของสัญญา
+select max(term_to) term_to from ct_term_of_payment where contract_id = ? and (delete_flag &lt;&gt; 'Y' or delete_flag is null)
+
+-- ปรับ delete_flag ของเงื่อนไขการชำระเงิน
+update ct_term_of_payment set delete_flag = ?, last_date = ? where account_code = ? and contract_id = ?
+
+-- บันทึกประวัติการคำนวณดอกเบี้ย
+insert into ct_history_calc_int(contract_id, due_date, acc_due_principle, acc_due_interest, acc_due_remain_int, user_id, last_date) values (?, ?, ?, ?, ?, ?, ?)
+
+-- ค้นวันที่คำนวณดอกเบี้ยล่าสุด
+select max(due_date) due_date from ct_history_calc_int where contract_id = ? and due_date &gt;= ?
+
+-- บันทึกดอกเบี้ยรายงวด
+INSERT INTO CT_INTEREST_PER_TERM(CONTRACT_ID, SEQ_NO, CUST_CODE, ACCOUNT_CODE, DOC_TYPE, DUE_DATE, DUE_NO,  DUE_PRICE, DUE_PRINCIPLE, DUE_INTEREST, PAY_FLAG, USER_ID, LAST_DATE)  VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+select max(seq_no) seq_no from ct_interest_per_term  where contract_id = ?
+
+-- ตรวจรหัสบัญชีแบบพิเศษ (ใช้ตัดสินใจว่าจะส่ง BapiZarI004)
+select   t4.acc_map_code  from ct_ar_type t4 ,ct_account_special  t2    where  t4.acc_map_code  = ? and t4.contract_type_code1=?    and t4.contract_type_code=?   and t4.mat_type=? and t2.mapping_id = t4.acc_map_code  and t4.acc_map_code1 is null
+
+-- ค่าน้ำ (เตรียมไว้แต่ใช้ในเส้นทางค่าน้ำ)
+ SELECT TOTAL_AMOUNT,VAT,AMOUNT,UNIT_USED,BEFORE_METER_NO,LAST_METER_NO FROM IN_WATER WHERE CONTRACT_ID = ? AND DUE_MMYY = ?
+
+-- ส่วนลดค้างชำระ (เตรียมไว้)
+select distinct a.cust_code, b.account_code, b.line_item, b.account_code_old, b.total,  (decode(b.amount,'',0,b.amount) - decode(b.pay_amount,'',0,b.pay_amount))  amount, b.pay_amount, b.trans_term, b.due_date, b.fidoc, b.fiyear, a.contract_type_code, a.npl_flag from ct_contract a, in_payment_trans b where a.contract_id = b.contract_id and ( b.pay_flag is null or b.pay_flag = 'N' ) and b.account_code in ('E0101','E0311', 'E1011','E1131','E1141','E1351','E1361','E1441','E1451','E0321','E0061') and decode(b.amount,'',0,b.amount) - decode(b.pay_amount,'',0,b.pay_amount) &gt; 0 order by cust_code, trans_term </pre>
+      <p class="note">ทั้งหมดถูกสร้างเป็น <code>PreparedStatement</code> ล่วงหน้าใน <code>ProcessDueUtils.preparedStatement(con):868-1043</code> แล้วเก็บไว้ใน <code>DuePstBean</code>
+        เพื่อใช้ซ้ำกับทุกสัญญาในรอบเดียวกัน (ลดภาระการ parse SQL)</p>
+
+      <h3>A.SAP SAP Integration</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>BAPI / RFC</th><th>เรียกเมื่อใด</th><th>ข้อมูลที่ส่งเข้า (input)</th><th>ผลลัพธ์ที่ใช้ต่อ</th><th>Method / Class ที่เรียก</th></tr>
+        <tr><td><code>BapiZarI009</code><br>(<code>BAPI_ZAR_I_009</code>)</td>
+            <td>ตั้ง Due ปกติ ทุกรายการบัญชีที่ <code>FLAG_ACC = 'Y'</code> และไม่ใช่เงินประกันรวม</td>
+            <td><code>List&lt;BapiZarI009Bean&gt;</code> ที่สร้างจาก <code>setDataToBapiZarI009()</code> — รหัสบัญชี, <code>postDate</code>, <code>bldat</code> (docDate), เลขที่สัญญา, <code>customerCode</code>, จำนวนเงิน, งวด, <code>docType</code>, ประเภทสัญญา, รหัสโครงการ, วิธีชำระ ; ส่งพร้อม <code>docDate</code>, <code>dueDate</code> และ connection <code>pb</code></td>
+            <td><code>getBapiExportBean().getOFidoc()</code> และ <code>getOYear()</code> → บันทึกเป็น <code>CT_DUE_TRN.FI_DOC</code> / <code>FI_YEAR</code></td>
+            <td><code>DueProcess.dueBapiZarI009Normal():595-622</code> → <code>CallBapiZar.getDataBapiZarI009()</code></td></tr>
+        <tr><td><code>BapiZarI004</code><br>(<code>BAPI_ZAR_I_004</code>)</td>
+            <td>รหัสบัญชีเป็น <code>D0061</code> (เงินประกันรวม) หรือเข้าเงื่อนไข <code>queryAccountMappingSpecial()</code> — สัญญาแบบขาเดี่ยว ไม่มีคู่บัญชี</td>
+            <td><code>BapiZarI004Bean</code> พร้อม <code>docDate</code>, <code>dueDate</code>, connection <code>pb</code></td>
+            <td><code>OFidoc</code> / <code>OYear</code> → <code>CT_DUE_TRN</code></td>
+            <td><code>DueProcess.duePayFlag_2():226-231</code> → <code>dueBapiZarI004()</code> → <code>CallBapiZar.getDataBapiZarI004()</code></td></tr>
+        <tr><td><code>BapiZarI016</code><br>(<code>BAPI_ZAR_I_016</code>)</td>
+            <td>(ก) หยุดรับรู้รายได้ — <code>IN_VOIDR = '07'</code><br>(ข) ยกเลิกเอกสารย้อนกลับเมื่อเกิดข้อผิดพลาด — <code>IN_VOIDR = '01'</code> (BR-20)</td>
+            <td><code>BapiZarI016Bean</code> : <code>InBelnr</code> = <code>FI_DOC</code> ที่จะยกเลิก, <code>InGjahr</code> = <code>FI_YEAR</code>, <code>InBukrs</code> = <code>IN_BUKRS</code>, <code>InVoidr</code> = <code>'07'</code> หรือ <code>'01'</code></td>
+            <td>(ก) <code>OFidoc</code>/<code>OYear</code> → <code>CT_STOP_DUE_DI.REF_FI_DOC</code>/<code>REF_FI_YEAR</code><br>(ข) ใช้ยืนยันการยกเลิก แล้วบันทึก <code>CT_DUE_LOG</code></td>
+            <td>(ก) <code>DueProcess.dueZarI016():633-685</code><br>(ข) <code>ProcessUtils.rollbackAndInsertLogError():281-378</code></td></tr>
+        <tr><td><code>BapiZarI003</code><br>(<code>BAPI_ZAR_I_003</code>)</td>
+            <td>เมื่อการตั้ง Due ทำให้ต้องปรับสถานะลูกค้า/สัญญา (<code>cust_status_code</code> / <code>ct_status_code</code>)</td>
+            <td><code>BapiZarI003Bean</code> พร้อม <code>custCode</code> และค่าสถานะที่จะปรับ</td>
+            <td>ผลการปรับสถานะฝั่ง SAP</td>
+            <td><code>DueProcess.java:125-156</code> → <code>CallBapiZar.getDataBapiZarI003()</code></td></tr>
+        <tr><td>เชื่อมต่อ / ตัดการเชื่อมต่อ</td>
+            <td>เปิดครั้งเดียวต่อ 1 Process ก่อนเข้าลูปตั้ง Due และปิดใน <code>finally</code></td>
+            <td><code>processConnectSap(client, user, password, language, systemNum, ip)</code> — ค่าจาก <code>connectSap.properties</code> ; <code>ip</code> เลือกตาม BR-05</td>
+            <td>object <code>ProxyProcessSapBean pb</code> ที่ถูกส่งต่อให้ทุกสัญญาใช้ซ้ำ</td>
+            <td><code>AutoProcessDue.autoProcess():390-391, 448-455</code></td></tr>
+      </table>
+      </div>
+      <p class="note">batch นี้ไม่มีการส่ง email / SMS และไม่เรียก report server — การแจ้งข้อผิดพลาดทำผ่านไฟล์ <code>can_not_due_list.txt</code> และตาราง <code>CL_AUTO_PROCESS_LOG</code> เท่านั้น</p>
+
+      <div class="doc-footer">
+        AutoProcessDue — ระบบตั้ง Due อัตโนมัติ (Auto Process Due) · SA Document · Version 1.0 · 10/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

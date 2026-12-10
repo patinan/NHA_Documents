@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM2P010 - นำเข้าข้อมูลรับชำระจากระบบเก่า (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>นำเข้าข้อมูลรับชำระจากระบบเก่า</h1>
+      <p class="refid">Ref ID: PM2P010 &nbsp;|&nbsp; Module: PM</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>PM2P010</td></tr>
+        <tr><td>ชื่อจอ</td><td>นำเข้าข้อมูลรับชำระจากระบบเก่า</td></tr>
+        <tr><td>Module</td><td>PM</td></tr>
+        <tr><td>Program ID</td><td>PM2P010</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>24/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>24/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/pm/PM2P010frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/pm/PM2P010_1frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/pm/PM2P010_2frm.jsp</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-pm.xml (PM2P010Form)</li>
+        <li>nhaWEB/src/nha/pm/action/PM2P010Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/PM2P010_1Action.java</li>
+        <li>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java (line 9175–9900)</li>
+        <li>../nha-backend/db/existing_schema.sql (DOCCONTROL_TEMP, RCBILL_D_TEMP, PM_BILL_BATCH)</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ PM2P010 ใช้สำหรับ <strong>นำเข้าข้อมูลรับชำระเงินจากระบบเก่า</strong> (Legacy System) เข้าสู่ระบบใหม่ โดยมี 2 ขั้นตอนหลัก:</p>
+      <ol>
+        <li><strong>ตรวจสอบข้อมูล (checkData)</strong> — อ่าน bill list จากตาราง Temp (DOCCONTROL_TEMP + RCBILL_D_TEMP) แล้วตรวจสอบกับข้อมูลใน SAP ผ่าน BAPI จากนั้นบันทึกลง 6 Batch Tables (PM_BILL_BATCH, PM_BILL_ITEM_BATCH, PM_BILL_PAY_BATCH, PM_BILL_POST_BATCH, PM_BILL_ACTION_BATCH, PM_BILL_DOC_BATCH)</li>
+        <li><strong>ลบข้อมูลชุด Batch ที่ไม่มี FIDOC (deleteBillBatchData)</strong> — ลบข้อมูล batch ที่ยังไม่ได้รับ FIDOC จาก SAP</li>
+      </ol>
+      <p>จอนี้อยู่ใน flow การ Migration ข้อมูลการรับชำระจากระบบ Legacy เข้า PM Module ของระบบใหม่ ก่อนส่งข้อมูลต่อไปยัง SAP</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Role</th><th>การดำเนินการ</th></tr>
+        <tr><td>เจ้าหน้าที่ PM (ผู้ดูแลระบบ)</td><td>ตรวจสอบ/นำเข้าข้อมูลรับชำระจากระบบเก่า</td></tr>
+      </table>
+      <p>programID = <code>PM2P010</code>; pageType = <code>q</code> (ถอดจาก PM2P010.jsp)</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีข้อมูลใบเสร็จในตาราง DOCCONTROL_TEMP (STATUS='A', DOCTYPE='B') และ RCBILL_D_TEMP</li>
+        <li>มีข้อมูล Batch No ในตาราง PM_BILL_BATCH (เพื่อ query MAX สำหรับ +1)</li>
+        <li>มีข้อมูล CL_OLD_NEW_ACCOUNT สำหรับ mapping account code เก่า → ใหม่</li>
+        <li>มีข้อมูล PM_MAPPING สำหรับระบุประเภทใบเสร็จ (sw_rcv/sw_pay/sw_other)</li>
+        <li>SAP พร้อมใช้งาน (กรณีเลือก ส่ง SAP)</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 Search / Input Form (PM2P010frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th>
+          <th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>Batch No *</td><td>batchNo</td><td>PM_BILL_BATCH.BATCH_NO</td><td>text</td>
+          <td>6</td><td>NUMBER(38)</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>LOV (batchNoLov) + "+" button</td><td>-</td>
+          <td>Yes</td><td>auto pad "001"/"002" (checkValueBatchNo)</td><td>กด + เพื่อสร้าง Batch No ใหม่อัตโนมัติ</td>
+        </tr>
+        <tr>
+          <td>วันทำรายการตั้งแต่</td><td>fromDate</td><td>DOCCONTROL_TEMP.USEDDATE0</td><td>date</td>
+          <td>-</td><td>DATE</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>Date picker</td><td>-</td>
+          <td>Yes</td><td>dd/MM/yyyy (พ.ศ.)</td><td>-</td>
+        </tr>
+        <tr>
+          <td>ถึงวันที่</td><td>toDate</td><td>DOCCONTROL_TEMP.USEDDATE0</td><td>date</td>
+          <td>-</td><td>DATE</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>Date picker</td><td>-</td>
+          <td>Yes</td><td>dd/MM/yyyy (พ.ศ.)</td><td>-</td>
+        </tr>
+        <tr>
+          <td>Posting Date</td><td>postingDate</td><td>-</td><td>date</td>
+          <td>-</td><td>-</td><td>-</td>
+          <td>No</td><td>Date picker (เปิดใช้ด้วย checkbox setPostingDate)</td><td>-</td>
+          <td>Conditional</td><td>ส่งไปยัง SAP เป็น posting date</td><td>disabled จนกว่าจะ check checkbox</td>
+        </tr>
+        <tr>
+          <td>เลขที่ใบเสร็จ</td><td>billNo</td><td>PM_BILL_BATCH.BILL_NO</td><td>text</td>
+          <td>30</td><td>VARCHAR2(25)</td><td><span class="mismatch">mismatch</span></td>
+          <td>No</td><td>manual</td><td>-</td>
+          <td>Yes</td><td>-</td><td>form maxlen=30, DB size=25</td>
+        </tr>
+        <tr>
+          <td>ลงบัญชีพักฯ เมื่อไม่พบ cust_code หรือ พบ cust_code มากกว่า 1 รหัส</td><td>chkCallRvAccountWhenHaveNoCust</td><td>-</td><td>checkbox</td>
+          <td>-</td><td>-</td><td>-</td>
+          <td>No</td><td>checkbox</td><td>false</td>
+          <td>Yes</td><td>Boolean → server logic</td><td>ส่งผลต่อ logic การบันทึกบัญชี</td>
+        </tr>
+        <tr>
+          <td>ส่ง SAP</td><td>chkCallSap</td><td>-</td><td>checkbox</td>
+          <td>-</td><td>-</td><td>-</td>
+          <td>No</td><td>checkbox</td><td>false</td>
+          <td>Yes</td><td>Boolean → BAPI call</td><td>ถ้า check: เรียก SAP BAPI</td>
+        </tr>
+        <tr>
+          <td>ไม่ตรวจสอบวันที่ของใบเสร็จ Offline</td><td>ignoreCheckOfflineDate</td><td>-</td><td>checkbox</td>
+          <td>-</td><td>-</td><td>-</td>
+          <td>No</td><td>checkbox</td><td>false</td>
+          <td>Yes</td><td>Boolean → skip date check</td><td>ข้ามการตรวจสอบวันที่ offline bill</td>
+        </tr>
+      </table>
+      </div>
+      <h3>4.2 Output Fields (readonly)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>Type</th><th>หมายเหตุ</th></tr>
+        <tr><td>จำนวนใบเสร็จทั้งหมด</td><td>totalRows</td><td>text (readonly)</td><td>นับจาก loop ใน checkData</td></tr>
+        <tr><td>จำนวนรายการบัญชีต่อใบเสร็จทั้งหมด</td><td>itemTotalRows</td><td>text (readonly)</td><td>-</td></tr>
+        <tr><td>จำนวนใบเสร็จที่ผ่าน</td><td>successRows</td><td>text (readonly)</td><td>CHECK_RESULT='P'</td></tr>
+        <tr><td>จำนวนรายการบัญชีต่อใบเสร็จที่ผ่าน</td><td>itemSuccessRows</td><td>text (readonly)</td><td>-</td></tr>
+        <tr><td>จำนวนใบเสร็จที่ไม่ผ่าน</td><td>failureRows</td><td>text (readonly)</td><td>CHECK_RESULT='F'</td></tr>
+        <tr><td>จำนวนรายการบัญชีต่อใบเสร็จที่ไม่ผ่าน</td><td>itemFailureRows</td><td>text (readonly)</td><td>-</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>Auto-pad Batch No</strong><br>
+      เมื่อผู้ใช้พิมพ์ค่าใน Batch No แล้วออกจาก field (onblur=checkValueBatchNo): ถ้าค่ายาวน้อยกว่า 3 หลัก ระบบ pad "0" นำหน้าให้ครบ 3 หลักอัตโนมัติ (เช่น "1" → "001", "12" → "012") ถอดจาก <code>PM2P010frm.jsp :: checkValueBatchNo()</code></p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>สร้าง Batch No อัตโนมัติ (addBatchNo)</strong><br>
+      เมื่อกดปุ่ม <strong>"+"</strong> ระบบ query <code>MAX(BATCH_NO)</code> จากตาราง PM_BILL_BATCH (BATCH_TYPE='2') แล้ว +1 แล้วแสดงค่าใน field batchNo<br>
+      ถอดจาก <code>PM2P010Action.java :: addBatchNo()</code> → <code>PMQueryUtils.queryMaxBatchNo("2")</code></p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>การดึง bill list สำหรับ checkData</strong><br>
+      ระบบเรียก <code>PMQueryUtils.queryPM2P010BillList2(null, fromDate, toDate, projectid, billNo, bpCode)</code> เพื่อดึงรายการ bill_no จาก DOCCONTROL_TEMP + RCBILL_D_TEMP + CL_OLD_NEW_ACCOUNT โดยเงื่อนไข:
+      <ul>
+        <li>DOCTYPE join กับ RCBILL_D_TEMP via <code>DECODE(doctype,'B','AR'||docno,docno) = rc.bill_no</code></li>
+        <li>STATUS='A' และ (CHECK_RESULT IS NULL OR CHECK_RESULT='F')</li>
+        <li>USEDDATE0 ระหว่าง fromDate–toDate</li>
+        <li>bill_no ต้องไม่มีใน PM_BILL_BATCH แล้ว (NOT IN subquery)</li>
+        <li>กรองใบเสร็จ ARK ที่จับคู่ ARRV ออก (amount&lt;0 and bill_no like 'ARK%')</li>
+        <li>ต้องมี PM_TRANSFERPAYMENT.FINISH_PROCESS_DATE IS NULL</li>
+      </ul></p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>ตรวจสอบว่า bill มีใน PM_BILL_BATCH แล้วหรือยัง</strong><br>
+      ก่อน process แต่ละ bill_no ระบบเรียก <code>PMQueryUtils.pm2p010QryBillBatch(billNo)</code> ถ้าพบ → update CHECK_RESULT='P' ลง temp tables ทันทีโดยไม่ re-save<br>
+      ถ้าไม่พบ → ดำเนินการ process ต่อไป<br>
+      ถอดจาก <code>PM2P010Action.java :: checkData() line ~844</code></p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>การเลือกประเภทใบเสร็จและ BAPI call (acc_group)</strong><br>
+      ระบบ query acc_group จาก CL_OLD_NEW_ACCOUNT ของ bill แต่ละใบ:
+      <ul>
+        <li><strong>acc_group '1' (sw_rcv = ลูกหนี้)</strong>: เรียก <code>BAPI_ZAR_I_011</code> (getDataBapiZarI011) ดึง open items จาก SAP → เปรียบเทียบกับ compareList → ถ้าตรงกัน: save ลง 6 Batch Tables + CHECK_RESULT='P'; ถ้าไม่ตรง: CHECK_RESULT='F'</li>
+        <li><strong>acc_group '2' (sw_pay = เจ้าหนี้)</strong>: เรียก <code>BAPI_ZAP_I_002</code> + <code>BAPI_ZAP_I_006</code> + <code>BAPI_ZGL_I_003</code> → บันทึก CHECK_RESULT='P' เสมอ (if(true) ไม่มีการตรวจสอบ)</li>
+        <li><strong>sw_other (อื่นๆ)</strong>: ข้ามไป ไม่มี action</li>
+      </ul>
+      ถอดจาก <code>PM2P010Action.java :: checkData() line ~860–680</code></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>บันทึกลง 6 Batch Tables (PM2P010Save)</strong><br>
+      เมื่อ checkResult=true สำหรับ sw_rcv: ระบบเรียก <code>pmlocal.PM2P010Save(beanPmBill, listPmBillItem, beanPmBillPay, beanPmBillPost, listPmBillAction, listPmBillDoc, "NORMAL")</code> บันทึกลง:
+      <ol>
+        <li>PM_BILL_BATCH (bill_type='4' = ระบบเก่า, batch_type='2')</li>
+        <li>PM_BILL_ITEM_BATCH</li>
+        <li>PM_BILL_PAY_BATCH</li>
+        <li>PM_BILL_POST_BATCH</li>
+        <li>PM_BILL_ACTION_BATCH</li>
+        <li>PM_BILL_DOC_BATCH</li>
+      </ol>
+      ถอดจาก <code>PM2P010Action.java :: checkData() line ~512</code></p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>Error handling — ORA-00001 และ ORA-01400</strong><br>
+      ระหว่าง process หากเกิด ORA-00001 (duplicate key): บันทึก log "พบข้อมูลในฐานข้อมูลระบบใหม่"<br>
+      หากเกิด ORA-01400 (cannot insert NULL): บันทึก log "ข้อมูลใน field ที่ต้องการเป็น null"<br>
+      Log ถูกบันทึกลง PM_TRANSFERPAYMENT_ERROR_LOG ผ่าน <code>pmlocal.PM2P010InsertLogTable(errorMessages)</code><br>
+      ถอดจาก <code>PM2P010Action.java :: checkData() line ~213–330</code></p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ส่ง SAP checkbox — ลบ error log ก่อน process</strong><br>
+      ถ้า chkCallSap=true: ระบบเรียก <code>pmlocal.PM2I090DeletePmTransferPaymentErrorSap(fromDate, toDate, billNo)</code> เพื่อลบ error log เก่าจาก SAP ก่อนเริ่ม process<br>
+      ถอดจาก <code>PM2P010Action.java :: checkData() line ~811</code></p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>ลบข้อมูลชุด Batch ที่ไม่มี FIDOC (deleteBillBatchData)</strong><br>
+      กดปุ่ม <strong>"ลบข้อมูลชุด Batch ที่ไม่มี FIDOC"</strong> → <code>PM2P010Action.deleteBillBatchData()</code> ลบข้อมูลจาก Batch Tables ที่ยังไม่มี FIDOC<br>
+      ถอดจาก <code>PM2P010Action.java :: deleteBillBatchData() line ~5367</code></p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>ผลสรุปหลัง checkData</strong><br>
+      หลัง process ครบทุก bill ระบบแสดงในหน้าจอ:
+      <ul>
+        <li>จำนวนใบเสร็จทั้งหมด = totalRows (ทุก bill ที่ผ่าน loop)</li>
+        <li>จำนวนใบเสร็จที่ผ่าน = successRows (CHECK_RESULT='P')</li>
+        <li>จำนวนใบเสร็จที่ไม่ผ่าน = failureRows (CHECK_RESULT='F')</li>
+      </ul>
+      และแสดง message "สิ้นสุดการตรวจสอบข้อมูล"<br>
+      ถ้าไม่พบข้อมูลใน bill list แสดง "ไม่พบข้อมูลใบเสร็จ"</p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>UI Control — Posting Date</strong><br>
+      Posting Date field ถูก disabled โดย default<br>
+      เมื่อ check checkbox "Posting Date" (setPostingDate): ระบบ enable Posting Date field ให้กรอกได้ (checkPostingDate())<br>
+      ถอดจาก <code>PM2P010frm.jsp :: checkPostingDate()</code></p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>batchNo</td>
+          <td>batchNo ต้องไม่ว่าง ก่อนกด ตรวจสอบข้อมูล</td>
+          <td><code>กรุณาระบุ Batch No</code></td>
+          <td>Client (checkCommitForm('checkData')) — <code>PM2P010frm.jsp</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>fromDate</td>
+          <td>fromDate ต้องไม่ว่าง</td>
+          <td><code>กรุณาระบุเงื่อนไข ตั้งแต่วันที่ </code></td>
+          <td>Client (validateForm()) — <code>PM2P010frm.jsp</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>toDate</td>
+          <td>toDate ต้องไม่ว่าง</td>
+          <td><code>กรุณาระบุเงื่อนไข ถึงวันที่</code></td>
+          <td>Client (validateForm()) — <code>PM2P010frm.jsp</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>fromDate, toDate</td>
+          <td>fromDate ต้อง &lt;= toDate</td>
+          <td>แสดงผ่าน CheckBetweenDate() (framework validation)</td>
+          <td>Client — <code>PM2P010frm.jsp :: checkCommitForm()</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td>
+          <td>fromDate, toDate</td>
+          <td>กรณีกด ลบข้อมูลชุด Batch: ต้องมีวันที่ถูกต้อง</td>
+          <td><code>กรุณาใส่วันทำรายการ</code> (กรณีวันที่ว่างใน clickButtonPrint_4)</td>
+          <td>Client — <code>PM2P010frm.jsp :: checkCommitForm('deleteBillBatchData')</code></td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>การทำงานหลักของ PM2P010 แบ่งเป็น 2 flow:</p>
+      <p><strong>Flow 1: ตรวจสอบข้อมูล (checkData)</strong></p>
+      <ol>
+        <li>ผู้ใช้กรอก Batch No (กด + เพื่อสร้างใหม่ หรือ LOV), ช่วงวันที่ที่ต้องการ, option ต่างๆ</li>
+        <li>กดปุ่ม <strong>"ตรวจสอบข้อมูล"</strong> → VR-01~04 ถ้าไม่ผ่านแสดง error</li>
+        <li>ระบบ query bill list จาก DOCCONTROL_TEMP + RCBILL_D_TEMP (BR-03)</li>
+        <li>Loop แต่ละ bill_no:
+          <ul>
+            <li>ถ้ามีใน PM_BILL_BATCH แล้ว → update P ทันที (BR-04)</li>
+            <li>ถ้ายังไม่มี → ดึง acc_group → เลือก BAPI (BR-05)</li>
+            <li>sw_rcv: เรียก ZAR_I_011 → เปรียบเทียบ → save 6 tables หรือ update F</li>
+            <li>sw_pay: เรียก ZAP_I_002/006 + ZGL_I_003 → save/update P เสมอ</li>
+          </ul>
+        </li>
+        <li>Error log บันทึก PM_TRANSFERPAYMENT_ERROR_LOG (BR-07)</li>
+        <li>แสดงสรุปจำนวน ผ่าน/ไม่ผ่าน (BR-10)</li>
+      </ol>
+      <p><strong>Flow 2: ลบข้อมูลชุด Batch ที่ไม่มี FIDOC</strong></p>
+      <ol>
+        <li>กดปุ่ม "ลบข้อมูลชุด Batch ที่ไม่มี FIDOC" → checkCommitForm('deleteBillBatchData')</li>
+        <li>ระบบเรียก <code>deleteBillBatchData()</code> ลบ batch ที่ไม่มี FIDOC (BR-09)</li>
+      </ol>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="520" height="900" viewBox="0 0 520 900"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M260,165 L260,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M370,245 L390,245" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="375" y="240" font-size="11" fill="#444">ไม่ผ่าน</text>
+          <path d="M260,280 L260,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="265" y="312" font-size="11" fill="#444">ผ่าน</text>
+          <path d="M260,390 L260,435" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M260,485 L260,530" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <path d="M370,565 L390,565" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="372" y="559" font-size="11" fill="#444">มีแล้ว</text>
+          <path d="M260,600 L260,650" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="265" y="632" font-size="11" fill="#444">ยังไม่มี</text>
+          <path d="M260,720 L260,770" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <text x="200" y="748" font-size="11" fill="#444">sw_rcv/sw_pay</text>
+          <path d="M260,820 L260,860" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+          <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+          <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+          <rect x="160" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">กรอก Batch No, ช่วงวันที่</text>
+          <polygon points="260,210 370,245 260,280 150,245" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="242" text-anchor="middle" dominant-baseline="central" font-size="12">VR-01~04 ผ่าน?</text>
+          <rect x="390" y="220" width="120" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+          <text x="450" y="245" text-anchor="middle" dominant-baseline="central" font-size="11">แสดง error message</text>
+          <polygon points="260,330 360,360 260,390 160,360" fill="#fff2cc" stroke="#d6b656"/>
+          <text x="260" y="358" text-anchor="middle" dominant-baseline="central" font-size="11">ดึง bill list (BR-03)</text>
+          <rect x="160" y="435" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="460" text-anchor="middle" dominant-baseline="central" font-size="12">loop แต่ละ bill_no</text>
+          <polygon points="260,530 370,565 260,600 150,565" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="562" text-anchor="middle" dominant-baseline="central" font-size="10">มีใน PM_BILL_BATCH? (BR-04)</text>
+          <rect x="390" y="540" width="110" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="445" y="565" text-anchor="middle" dominant-baseline="central" font-size="11">Update P (BR-04)</text>
+          <polygon points="260,650 370,685 260,720 150,685" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="682" text-anchor="middle" dominant-baseline="central" font-size="11">acc_group? (BR-05)</text>
+          <rect x="160" y="770" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="795" text-anchor="middle" dominant-baseline="central" font-size="12">เรียก BAPI SAP (BR-05)</text>
+          <rect x="160" y="860" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="885" text-anchor="middle" dominant-baseline="central" font-size="12">บันทึกลง 6 Batch Tables (BR-06)</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="520" height="680" viewBox="0 0 520 680"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <path d="M375,150 L390,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="378" y="145" font-size="11" fill="#444">No</text>
+          <path d="M260,185 L260,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="263" y="215" font-size="11" fill="#444">Yes</text>
+          <path d="M375,265 L390,265" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="378" y="260" font-size="11" fill="#444">No</text>
+          <path d="M260,300 L260,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="263" y="330" font-size="11" fill="#444">Yes</text>
+          <path d="M375,380 L390,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="378" y="375" font-size="11" fill="#444">No</text>
+          <path d="M260,415 L260,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="263" y="445" font-size="11" fill="#444">Yes</text>
+          <path d="M375,495 L390,495" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="378" y="490" font-size="11" fill="#444">No</text>
+          <path d="M260,530 L260,580" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+          <text x="263" y="562" font-size="11" fill="#444">Yes</text>
+          <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+          <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กด ตรวจสอบข้อมูล</text>
+          <polygon points="260,115 375,150 260,185 145,150" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="147" text-anchor="middle" dominant-baseline="central" font-size="11">VR-01: Batch No ไม่ว่าง?</text>
+          <rect x="390" y="125" width="120" height="50" rx="6" fill="#f8cecc" stroke="#b85450"/>
+          <text x="450" y="148" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาระบุ Batch No</text>
+          <polygon points="260,230 375,265 260,300 145,265" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="262" text-anchor="middle" dominant-baseline="central" font-size="11">VR-02: fromDate ไม่ว่าง?</text>
+          <rect x="390" y="240" width="120" height="50" rx="6" fill="#f8cecc" stroke="#b85450"/>
+          <text x="450" y="263" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาระบุเงื่อนไข ตั้งแต่วันที่</text>
+          <polygon points="260,345 375,380 260,415 145,380" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="377" text-anchor="middle" dominant-baseline="central" font-size="11">VR-03: toDate ไม่ว่าง?</text>
+          <rect x="390" y="355" width="120" height="50" rx="6" fill="#f8cecc" stroke="#b85450"/>
+          <text x="450" y="378" text-anchor="middle" dominant-baseline="central" font-size="10">กรุณาระบุเงื่อนไข ถึงวันที่</text>
+          <polygon points="260,460 375,495 260,530 145,495" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="492" text-anchor="middle" dominant-baseline="central" font-size="11">VR-04: fromDate &lt;= toDate?</text>
+          <rect x="390" y="470" width="120" height="50" rx="6" fill="#f8cecc" stroke="#b85450"/>
+          <text x="450" y="493" text-anchor="middle" dominant-baseline="central" font-size="10">วันที่ไม่ถูกต้อง</text>
+          <rect x="160" y="580" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+          <text x="260" y="605" text-anchor="middle" dominant-baseline="central" font-size="13">ดำเนินการ checkData</text>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="900" height="700" viewBox="0 0 900 700"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="20" y="20" width="120" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="80" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">ผู้ใช้</text>
+          <rect x="180" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="250" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ (PM2P010)</text>
+          <rect x="360" y="20" width="140" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="430" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">PM2P010Action</text>
+          <rect x="540" y="20" width="120" height="50" fill="#fff2cc" stroke="#d6b656"/>
+          <text x="600" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">DB (Oracle)</text>
+          <rect x="700" y="20" width="100" height="50" fill="#f8cecc" stroke="#b85450"/>
+          <text x="750" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">SAP (BAPI)</text>
+          <line x1="80" y1="70" x2="80" y2="690" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <line x1="250" y1="70" x2="250" y2="690" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <line x1="430" y1="70" x2="430" y2="690" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <line x1="600" y1="70" x2="600" y2="690" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <line x1="750" y1="70" x2="750" y2="690" stroke="#999" stroke-dasharray="4 4" stroke-width="1"/>
+          <path d="M80,120 L250,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="100" y="105" width="130" height="18" fill="white"/>
+          <text x="165" y="117" text-anchor="middle" font-size="11" fill="#333">1. กรอก Batch No, วันที่</text>
+          <path d="M250,160 L430,160" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="270" y="145" width="140" height="18" fill="white"/>
+          <text x="340" y="157" text-anchor="middle" font-size="11" fill="#333">2. กด + (addBatchNo)</text>
+          <path d="M430,200 L600,200" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="450" y="185" width="130" height="18" fill="white"/>
+          <text x="515" y="197" text-anchor="middle" font-size="11" fill="#333">3. MAX(BATCH_NO)</text>
+          <path d="M600,240 L430,240" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+          <rect x="480" y="225" width="100" height="18" fill="white"/>
+          <text x="530" y="237" text-anchor="middle" font-size="11" fill="#333">4. return batchNo+1</text>
+          <path d="M430,280 L250,280" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+          <rect x="290" y="265" width="110" height="18" fill="white"/>
+          <text x="345" y="277" text-anchor="middle" font-size="11" fill="#333">5. แสดง Batch No</text>
+          <path d="M80,330 L250,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="90" y="315" width="140" height="18" fill="white"/>
+          <text x="165" y="327" text-anchor="middle" font-size="11" fill="#333">6. กด ตรวจสอบข้อมูล</text>
+          <path d="M250,370 L430,370" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="265" y="355" width="150" height="18" fill="white"/>
+          <text x="340" y="367" text-anchor="middle" font-size="11" fill="#333">7. submit checkData (VR-01~04)</text>
+          <path d="M430,410 L600,410" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="450" y="395" width="130" height="18" fill="white"/>
+          <text x="515" y="407" text-anchor="middle" font-size="11" fill="#333">8. queryBillList (Temp tables)</text>
+          <path d="M600,450 L430,450" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+          <rect x="460" y="435" width="110" height="18" fill="white"/>
+          <text x="515" y="447" text-anchor="middle" font-size="11" fill="#333">9. bill list</text>
+          <path d="M430,490 L750,490" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="480" y="475" width="240" height="18" fill="white"/>
+          <text x="590" y="487" text-anchor="middle" font-size="11" fill="#333">10. BAPI_ZAR_I_011 / ZAP_I_002/006 / ZGL_I_003</text>
+          <path d="M750,530 L430,530" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+          <rect x="500" y="515" width="220" height="18" fill="white"/>
+          <text x="590" y="527" text-anchor="middle" font-size="11" fill="#333">11. SAP open items</text>
+          <path d="M430,570 L600,570" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+          <rect x="455" y="555" width="120" height="18" fill="white"/>
+          <text x="515" y="567" text-anchor="middle" font-size="11" fill="#333">12. บันทึก 6 Batch Tables</text>
+          <path d="M430,620 L250,620" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+          <rect x="300" y="605" width="120" height="18" fill="white"/>
+          <text x="360" y="617" text-anchor="middle" font-size="11" fill="#333">13. สิ้นสุดการตรวจสอบ</text>
+          <path d="M250,660 L80,660" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+          <rect x="110" y="645" width="130" height="18" fill="white"/>
+          <text x="175" y="657" text-anchor="middle" font-size="11" fill="#333">14. แสดงสรุปผล</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>สร้าง Batch No อัตโนมัติ</td>
+          <td>มีข้อมูลใน PM_BILL_BATCH (BATCH_TYPE='2') อยู่แล้ว</td>
+          <td>กดปุ่ม "+"</td>
+          <td>batchNo field แสดงค่า MAX+1 padded 3 หลัก เช่น "003"</td>
+          <td>Positive</td>
+          <td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>Auto-pad Batch No</td>
+          <td>-</td>
+          <td>พิมพ์ "5" ใน Batch No แล้วออกจาก field</td>
+          <td>แสดง "005" ใน field</td>
+          <td>Positive</td>
+          <td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>Validation: ไม่ระบุ Batch No แล้วกดตรวจสอบ</td>
+          <td>batchNo ว่าง</td>
+          <td>กดปุ่ม "ตรวจสอบข้อมูล" โดยไม่กรอก batchNo</td>
+          <td>แสดง alert "กรุณาระบุ Batch No"</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>Validation: ไม่ระบุ fromDate</td>
+          <td>fromDate ว่าง, toDate มีค่า</td>
+          <td>กดปุ่ม "ตรวจสอบข้อมูล"</td>
+          <td>แสดง alert "กรุณาระบุเงื่อนไข ตั้งแต่วันที่ "</td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>Validation: ไม่ระบุ toDate</td>
+          <td>toDate ว่าง, fromDate มีค่า</td>
+          <td>กดปุ่ม "ตรวจสอบข้อมูล"</td>
+          <td>แสดง alert "กรุณาระบุเงื่อนไข ถึงวันที่"</td>
+          <td>Negative</td>
+          <td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>Validation: fromDate > toDate</td>
+          <td>fromDate มากกว่า toDate</td>
+          <td>กดปุ่ม "ตรวจสอบข้อมูล"</td>
+          <td>CheckBetweenDate แสดง error วันที่ไม่ถูกต้อง</td>
+          <td>Negative</td>
+          <td>VR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ตรวจสอบข้อมูล — ไม่พบ bill</td>
+          <td>ไม่มี bill ใน temp tables ตามเงื่อนไขที่ระบุ</td>
+          <td>กรอกข้อมูลครบ กดตรวจสอบ</td>
+          <td>แสดง message "ไม่พบข้อมูลใบเสร็จ"</td>
+          <td>Negative</td>
+          <td>BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>ตรวจสอบข้อมูล — bill ผ่าน (sw_rcv)</td>
+          <td>มี bill sw_rcv ใน temp, SAP มี open items ตรงกัน</td>
+          <td>กรอก batchNo + วันที่ → กด ตรวจสอบข้อมูล</td>
+          <td>บันทึกลง 6 Batch Tables, CHECK_RESULT='P', totalRows &gt; 0, successRows &gt; 0</td>
+          <td>Positive</td>
+          <td>BR-05, BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>ตรวจสอบข้อมูล — bill ที่มีใน PM_BILL_BATCH แล้ว</td>
+          <td>bill_no มีใน PM_BILL_BATCH แล้ว</td>
+          <td>กรอกข้อมูล กดตรวจสอบ</td>
+          <td>update CHECK_RESULT='P' ทันที ไม่ save ซ้ำ</td>
+          <td>Positive</td>
+          <td>BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>ตรวจสอบข้อมูล — ข้อมูลซ้ำ ORA-00001</td>
+          <td>มี bill ที่ key ซ้ำกับระบบใหม่</td>
+          <td>process bill ที่มี key ซ้ำ</td>
+          <td>บันทึก log "พบข้อมูลในฐานข้อมูลระบบใหม่" ใน PM_TRANSFERPAYMENT_ERROR_LOG</td>
+          <td>Negative</td>
+          <td>BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td>Posting Date — enable/disable</td>
+          <td>-</td>
+          <td>check "Posting Date" checkbox → กรอก postingDate → uncheck</td>
+          <td>field enable เมื่อ check, disabled + ล้างค่า เมื่อ uncheck</td>
+          <td>Positive</td>
+          <td>BR-11</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>ลบข้อมูลชุด Batch ที่ไม่มี FIDOC</td>
+          <td>มี batch ที่ไม่มี FIDOC ในระบบ</td>
+          <td>กรอกวันที่ กดปุ่ม "ลบข้อมูลชุด Batch ที่ไม่มี FIDOC"</td>
+          <td>ลบข้อมูล batch ที่ไม่มี FIDOC สำเร็จ</td>
+          <td>Positive</td>
+          <td>BR-09</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>billNo maxlength mismatch</strong>: form กำหนด maxlength=30 แต่ PM_BILL_BATCH.BILL_NO เป็น VARCHAR2(25) — ต้องยืนยันว่าควรใช้ขนาดใด</li>
+          <li><strong>sw_pay ไม่มีการตรวจสอบ</strong>: ในระบบเดิม acc_group='2' (sw_pay) ใช้ <code>if(true)</code> ทำให้ผ่านเสมอโดยไม่มีการตรวจสอบกับ SAP จริง — ต้องยืนยันว่า logic นี้ยังคงเหมือนเดิม หรือต้องการเพิ่ม validation</li>
+          <li><strong>BAPI ZAP/ZGL ในระบบเดิม</strong>: มีการเรียก BAPI_ZAP_I_002 + BAPI_ZAP_I_006 + BAPI_ZGL_I_003 แต่ไม่มีการ save ลง 6 tables (code ถูก comment ออก) — ต้องยืนยัน scope ของ sw_pay</li>
+          <li><strong>PM_TRANSFERPAYMENT</strong>: ตาราง PM_TRANSFERPAYMENT ไม่อยู่ใน existing_schema.sql — ใช้จาก query (trust the query) — ต้องยืนยัน schema จริง</li>
+          <li><strong>DOCCONTROL_TEMP.LOAD_FILE_NAME</strong>: field ใหม่ที่เพิ่มหลัง schema เดิม (มีใน schema แล้ว) — ไม่ใช่ mismatch</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>0 Document Info</td><td>PM2P010.jsp, struts-config-pm.xml</td><td>programID, pageType</td></tr>
+        <tr><td>1 Purpose</td><td>PM2P010frm.jsp title, PM2P010Action.java</td><td>ชื่อจอ "นำเข้าข้อมูลรับชำระจากระบบเก่า"</td></tr>
+        <tr><td>2 Actors/Roles</td><td>PM2P010.jsp line 13: pageType="q"</td><td>-</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PM2P010Action.java, PMQueryUtils.java</td><td>ตาราง temp ที่ต้องมีข้อมูล</td></tr>
+        <tr><td>4 Field Specification</td><td>struts-config-pm.xml PM2P010Form, PM2P010frm.jsp</td><td>field properties, maxlength</td></tr>
+        <tr><td>5 Business Rules</td><td>PM2P010Action.java :: checkData(), addBatchNo(), deleteBillBatchData()</td><td>line ~100–5380</td></tr>
+        <tr><td>6 Validation Rules</td><td>PM2P010frm.jsp :: validateForm(), checkCommitForm()</td><td>client-side JS validation</td></tr>
+        <tr><td>7 Process Flow</td><td>PM2P010Action.java :: execute() button dispatch</td><td>-</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived from BR/VR</td><td>-</td></tr>
+        <tr><td>A Appendix SQL</td><td>PMQueryUtils.java line 9175–9820</td><td>PM2P010 SQL methods</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ถอดจาก <code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code> (line 9175–9900) เป็น verbatim จากระบบเดิม</p>
+
+      <h3>A.1 queryPM2P010BillList — SELECT (ดึง bill list เบื้องต้น legacy)</h3>
+      <pre>
+SELECT DISTINCT doc.docno, rc.projectid, rc.*
+FROM   doccontrol_temp doc,
+       rcbill_d_temp rc
+WHERE  doc.doctype = 'B'
+AND    (   doc.usedDate0 BETWEEN TO_DATE(? || ' 00:00:00', 'YYYYMMDD hh24:mi:ss')
+                              AND TO_DATE(? || ' 23:59:59', 'YYYYMMDD hh24:mi:ss')
+        OR doc.cancDate0 BETWEEN TO_DATE(? || ' 00:00:00', 'YYYYMMDD hh24:mi:ss')
+                              AND TO_DATE(? || ' 23:59:59', 'YYYYMMDD hh24:mi:ss') )
+AND    'AR' || doc.docno = rc.bill_no
+AND    doc.locationId = ?
+AND    doc.status = 'A'
+ORDER  BY rc.projectid, doc.docno
+      </pre>
+      <p class="note">? 1–2: fromDate (yyyyMMdd), ? 3–4: toDate (yyyyMMdd), ? 5: locationid</p>
+
+      <h3>A.2 queryPM2P010BillList2 — SELECT (ดึง bill list สำหรับ checkData จริง)</h3>
+      <pre>
+SELECT DISTINCT rc.bill_no
+FROM   doccontrol_temp doc,
+       rcbill_d_temp rc,
+       cl_old_new_account acc
+WHERE  DECODE(doc.doctype, 'B', 'AR' || doc.docno, doc.docno) = rc.bill_no
+AND    SUBSTR(rc.account_cd, 2, 3) = acc.old_acc_code
+AND    doc.status = 'A'
+AND    (doc.check_result IS NULL OR doc.check_result = 'F')
+AND    doc.usedDate0 BETWEEN TO_DATE(? || ' 00:00:00', 'YYYYMMDD hh24:mi:ss')
+                         AND TO_DATE(? || ' 23:59:59', 'YYYYMMDD hh24:mi:ss')
+-- ถ้า locationid มีค่า:
+AND    doc.locationId = ?
+-- ถ้า projectid มีค่า:
+AND    rc.projectid = ?
+-- ถ้า billNo มีค่า:
+AND    rc.bill_no = ?
+-- ถ้า bpCode มีค่า:
+AND    rc.projectid IN (SELECT DISTINCT OLD_PROJ_CODE
+                        FROM   bp_old_proj_code
+                        WHERE  BP_CODE = ?)
+AND    rc.bill_no NOT IN (
+         SELECT DISTINCT t2.bill_no
+         FROM   doccontrol_temp t1,
+                rcbill_d_temp t2
+         WHERE  t2.bill_no = DECODE(t1.doctype, 'B', 'AR', '') || t1.docno
+         AND    t1.useddate0 BETWEEN TO_DATE(? || ' 00:00:00', 'yyyymmdd hh24:mi:ss')
+                                 AND TO_DATE(? || ' 00:00:00', 'yyyymmdd hh24:mi:ss')
+         AND    (  (t1.amount &lt; 0 AND t2.bill_no LIKE 'ARK%' AND t1.amount &lt;&gt; -50)
+                OR  t2.bill_no NOT IN (
+                      SELECT DISTINCT e2.bill_No
+                      FROM   doccontrol_temp e1,
+                             rcbill_d_temp e2
+                      WHERE  e2.bill_no = DECODE(e1.doctype, 'B', 'AR', '') || e1.docno
+                      AND    e1.useddate0 BETWEEN TO_DATE(? || ' 00:00:00', 'yyyymmdd hh24:mi:ss')
+                                              AND TO_DATE(? || ' 00:00:00', 'yyyymmdd hh24:mi:ss')
+                      AND    e2.bill_no = t2.bill_no
+                      AND    e2.amount &lt;&gt; 0)))
+AND    EXISTS (SELECT useddate0
+               FROM   pm_transferpayment tp
+               WHERE  doc.useddate0 = tp.useddate0
+               AND    tp.FINISH_PROCESS_DATE IS NULL)
+ORDER  BY bill_no
+      </pre>
+      <p class="note">? 1–2: fromDate/toDate, optional ? 3: locationid, ? 4: projectid, ? 5: billNo, ? 6: bpCode, ? 7–10: fromDate/toDate ×2 (สำหรับ NOT IN subqueries)</p>
+
+      <h3>A.3 queryPM2P010Condition — SELECT (ตรวจสอบประเภทใบเสร็จ)</h3>
+      <pre>
+SELECT ex.old_acc_code, map.acc_code, map.mapping_id, map.bill_name, map.vat_flag,
+       map.sw_rcv, map.sw_pay, map.sw_other,
+       DECODE(map.sw_rcv, 'Y', 'sw_rcv') || DECODE(map.sw_pay, 'Y', 'sw_pay')
+         || DECODE(map.sw_other, 'Y', 'sw_other') condition
+FROM   cl_old_new_account ex,
+       pm_mapping map
+WHERE  ex.old_acc_code = ?
+AND    ex.new_acc_code = SUBSTR(map.acc_code, 4)
+      </pre>
+      <p class="note">? 1: accCode (จาก rcbill_d_temp.accountid)</p>
+
+      <h3>A.4 queryPM2P010CustCode — SELECT (ค้นหา cust_code จากสัญญา)</h3>
+      <pre>
+SELECT DISTINCT ct.cust_code
+FROM   doccontrol_temp doc,
+       rcbill_d_temp rc,
+       ct_contract ct
+WHERE  doc.doctype = 'B'
+AND    doc.usedDate0 BETWEEN TO_DATE(? || ' 00:00:00', 'YYYYMMDD hh24:mi:ss')
+                         AND TO_DATE(? || ' 23:59:59', 'YYYYMMDD hh24:mi:ss')
+AND    'AR' || doc.docno = rc.bill_no
+AND    doc.status = 'A'
+AND    doc.locationId = ?
+AND    rc.projectid = ct.old_proj_code(+)
+AND    rc.houseid = ct.house_no_std(+)
+AND    ct.cust_code IS NOT NULL
+AND    ct.ct_status_code IN ('A01', 'A03', 'A05')
+AND    rc.bill_no = ?
+ORDER  BY cust_code
+      </pre>
+      <p class="note">? 1–2: fromDate/toDate, ? 3: locationid, ? 4: billNo</p>
+
+      <h3>A.5 queryPM2P010CompareList — SELECT (ดึงรายการเปรียบเทียบกับ SAP)</h3>
+      <pre>
+SELECT DISTINCT rc.bill_no, ct.cust_code, map.acc_code, ct.contract_no,
+       rc.amount, rc.start_term,
+       ((rc.start_yy - 43) + 2000) || DECODE(LENGTH(rc.start_mm), 1, '0' || rc.start_mm, rc.start_mm) start_yyyymm,
+       rc.end_term,
+       ((rc.end_yy - 43) + 2000) || DECODE(LENGTH(rc.end_mm), 1, '0' || rc.end_mm, rc.end_mm) end_yyyymm
+FROM   doccontrol_temp doc,
+       rcbill_d_temp rc,
+       ct_contract ct,
+       (SELECT ex.old_acc_code, map.acc_code, map.mapping_id, map.bill_name, map.vat_flag
+        FROM   cl_old_new_account ex, pm_mapping map
+        WHERE  ex.new_acc_code = SUBSTR(map.acc_code, 4)) map
+WHERE  doc.doctype = 'B'
+AND    doc.usedDate0 BETWEEN TO_DATE(? || ' 00:00:00', 'YYYYMMDD hh24:mi:ss')
+                         AND TO_DATE(? || ' 23:59:59', 'YYYYMMDD hh24:mi:ss')
+AND    'AR' || doc.docno = rc.bill_no
+AND    doc.locationId = ?
+AND    doc.status = 'A'
+AND    rc.projectid = ct.proj_id
+AND    rc.houseid = ct.house_no_std
+AND    rc.accountid = map.old_acc_code
+AND    ct.cust_code = ?
+AND    rc.bill_no = ?
+ORDER  BY bill_no
+      </pre>
+      <p class="note">? 1–2: fromDate/toDate, ? 3: locationid, ? 4: custCode, ? 5: billNo</p>
+
+      <h3>A.6 updatePmTransferPaymentFinishProcess — UPDATE (ทำเครื่องหมายเสร็จสิ้น)</h3>
+      <pre>
+UPDATE PM_TRANSFERPAYMENT AA
+SET    FINISH_PROCESS_DATE    = ?,
+       FINISH_PROCESS_USER_ID = ?
+WHERE  USEDDATE0 BETWEEN ? AND ?
+AND    FINISH_PROCESS_DATE IS NULL
+AND    FINISH_PROCESS_USER_ID IS NULL
+AND    USEDDATE0 NOT IN (
+         SELECT DISTINCT Doc.Useddate0
+         FROM   Doccontrol_Temp Doc, Rcbill_D_Temp Rc, cl_Old_New_Account Acc
+         WHERE  DECODE(Doc.Doctype, 'B', 'AR' || doc.Docno, doc.Docno) = Rc.Bill_No
+         AND    SUBSTR(Rc.Account_Cd, 2, 3) = Acc.Old_Acc_Code
+         AND    Doc.Status = 'A'
+         AND    (Doc.Check_Result IS NULL OR Doc.Check_Result = 'F')
+         AND    Doc.Useddate0 BETWEEN ? AND ?
+         AND    Rc.Bill_No NOT IN ( ... [same complex exclusion subquery] )
+         GROUP  BY Doc.Useddate0
+         HAVING COUNT(DISTINCT Rc.Bill_No) &gt; 0)
+AND    NOT EXISTS (SELECT *
+                   FROM   Pm_Transferpayment_Error_Sap E2
+                   WHERE  AA.Useddate0 = TO_DATE(E2.Bill_Date, 'yyyymmdd'))
+      </pre>
+      <p class="note">? 1: FINISH_PROCESS_DATE (NOW()), ? 2: userId, ? 3–4: fromDate/toDate (SQL DATE), ? 5–10: fromDate/toDate ×3 (สำหรับ subqueries)</p>
+
+      <h3>A.7 SAP Integration</h3>
+      <table>
+        <tr><th>BAPI / RFC</th><th>Trigger</th><th>Input</th><th>Output / Return</th><th>Java method</th></tr>
+        <tr>
+          <td><code>BAPI_ZAR_I_011</code></td>
+          <td>checkData — sw_rcv (acc_group='1')</td>
+          <td>customer=custCode, companycode=NHA, keydate=today, noteditems='X'</td>
+          <td>zar011SapList (open items list สำหรับ checkBAPI_ZAR_I_011)</td>
+          <td><code>CallBapiZar.getDataBapiZarI011(BapiZarI011Bean)</code></td>
+        </tr>
+        <tr>
+          <td><code>BAPI_ZAP_I_002</code></td>
+          <td>checkData — sw_pay (acc_group='2')</td>
+          <td>plHold='X', compCode=NHA, tabname='LFA1', fieldname='NAME1', fieldvalue='*ส*', maxCnt=10</td>
+          <td>zapI002SapList (vendor list)</td>
+          <td><code>CallBapiZap.getDataBapiZapI002(BapiZapI002Bean)</code></td>
+        </tr>
+        <tr>
+          <td><code>BAPI_ZAP_I_006</code></td>
+          <td>checkData — sw_pay (ต่อจาก ZAP_I_002)</td>
+          <td>companycode=NHA, vendorCode=(from ZAP_I_002), noteditems='X', keyDate=today</td>
+          <td>zapI006SapList (vendor open items)</td>
+          <td><code>CallBapiZap.getDataBapiZapI006(BapiZapI006Bean)</code></td>
+        </tr>
+        <tr>
+          <td><code>BAPI_ZGL_I_003</code></td>
+          <td>checkData — sw_pay (ต่อจาก ZAP_I_006)</td>
+          <td>(parameters commented out ในโค้ด)</td>
+          <td>zglI003List (GL account data)</td>
+          <td><code>CallBapiZgl.getDataBapiZglI003(BapiZglI003Bean)</code></td>
+        </tr>
+      </table>
+      <p class="note">ซอร์สไฟล์: <code>PM2P010Action.java :: checkData() line ~427–620</code>; BAPI classes: <code>bapiUtil.zar.CallBapiZar</code>, <code>bapiUtil.zap.CallBapiZap</code>, <code>bapiUtil.zgl.CallBapiZgl</code></p>
+
+      <div class="doc-footer">
+        PM2P010 — นำเข้าข้อมูลรับชำระจากระบบเก่า · SA Document · Version 1.0 · 24/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

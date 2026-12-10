@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CancelDue - โปรแกรมยกเลิกการตั้ง Due (Cancel Due) (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>โปรแกรมยกเลิกการตั้ง Due (Cancel Due)</h1>
+      <p class="refid">Ref ID: CancelDue &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>CancelDue</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>โปรแกรมยกเลิกการตั้ง Due (Cancel Due) (Batch Job — Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Utility Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config) — เป็นเครื่องมือสำหรับผู้ดูแลระบบ/ผู้พัฒนา ไม่ได้ผูกกับ Scheduler</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>CancelDue</code> &nbsp;/&nbsp; Entry point ที่สมบูรณ์ที่สุด: <code>cancelFiDocs()</code> &nbsp;/&nbsp; SAP: <code>CallBapiZar.getDataBapiZarI016()</code></td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>10/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>10/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/CancelDue.java</code> (361 บรรทัด) — โปรแกรมหลักที่เอกสารนี้อธิบาย</li>
+        <li><code>nhaEJB/ejbModule/bapi/util/BapiUtils.java</code> — <code>populateBapiZarI016()</code>, <code>setInVoidrBapiZarI016()</code></li>
+        <li><code>nhaEJB/ejbModule/bapiUtil/zar/CallBapiZar.java</code> — <code>getDataBapiZarI016()</code>, <code>getDataBapiZarI011()</code>, <code>getDataBapiZarI024()</code></li>
+        <li><code>nhaEJB/ejbModule/nha/cl/session/CLCtrlBean.java</code> — <code>saveTbBapiZarI016Log()</code> (INSERT ตาราง log)</li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code> — <code>getPostDate()</code>, <code>queryDefaultPostingDate()</code>, <code>getGeneralEnglishFormat()</code></li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaConstants.java</code> — <code>IN_BUKRS</code>, <code>CODE_01</code>, <code>CODE_02</code>, <code>ERROR_ON_SAP</code>, <code>DEFAULT_POST_DATE</code></li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code> — <code>writeLines()</code> (เขียนไฟล์ผลลัพธ์ TIS620)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> — <code>getJDBCConnection()</code></li>
+        <li><code>nhaWEB/src/nha/util/query/AbstractNhaQueryUtils.java</code> — <code>closeResources()</code></li>
+        <li><code>nhaWEB/src/nha/process/comparator/NPLItemComparator.java</code> — ตัวเรียงลำดับรายการหนี้ (ประกาศไว้แต่ไม่ได้ถูกใช้งาน)</li>
+        <li><code>nhaWEB/src/resources/AutoProcess.properties</code> — ค่าเชื่อมต่อฐานข้อมูล</li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> — ใช้ cross-check ชนิด/ขนาดของคอลัมน์</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p><code>CancelDue</code> คือโปรแกรม Java <code>main()</code> ในแพ็กเกจ <code>nha.process.auto</code> ที่ใช้ <strong>ยกเลิก (Reverse) เอกสารทางบัญชีลูกหนี้ (AR) ฝั่ง SAP ของรายการตั้ง Due ที่บันทึกไว้แล้ว</strong>
+         โดยเรียก BAPI <code>BAPI_ZAR_I_016</code> ทีละเอกสาร แล้วรับเลขที่เอกสารกลับรายการใหม่ (<code>O_FIDOC</code> / <code>O_YEAR</code>) มาเก็บลงไฟล์ข้อความ</p>
+      <p><strong>ข้อสังเกตเรื่อง comment หัวไฟล์:</strong> comment ที่หัว class ระบุว่า <code>Title: ใช้สำหรับตั้ง DUE</code> / <code>Description: ใช้ในการตั้ง DUE แบบ Auto</code> (<code>CancelDue.java:29-37</code>)
+         ซึ่งเป็นข้อความชุดเดียวกับที่อยู่หัวไฟล์ <code>AutoProcessDue.java</code> แต่โค้ดจริงทั้งไฟล์ไม่มีการตั้ง Due เลย มีแต่การ <strong>ยกเลิก</strong> Due (เรียก <code>BAPI_ZAR_I_016</code> เท่านั้น)
+         เอกสารฉบับนี้จึงอธิบายตามพฤติกรรมของโค้ดจริง</p>
+      <p><strong>รันเมื่อไร:</strong> <span class="mismatch">ไม่ได้ผูกกับ Scheduler และไม่มีการทำงานอัตโนมัติ</span> — โค้ดใน <code>main()</code> ทุกบรรทัด (<code>CancelDue.java:45-58</code>) ถูก comment ไว้ทั้งหมด
+         การสั่งรัน <code>java nha.process.auto.CancelDue</code> ตามสภาพปัจจุบันจะไม่ทำงานใด ๆ และไม่มีข้อความแจ้ง (VR-01)
+         วิธีใช้งานจริงคือ <strong>ผู้ดูแลระบบ/ผู้พัฒนาเปิด comment บรรทัดที่ต้องการ ใส่ค่าพารามิเตอร์ลงในโค้ด แล้ว compile ใหม่จึงสั่งรัน</strong> —
+         โปรแกรมนี้จึงมีลักษณะเป็น <strong>เครื่องมือแก้ไขข้อมูลเฉพาะกิจ (maintenance utility)</strong> ไม่ใช่ batch ประจำรอบ</p>
+      <p><strong>Entry point ที่มีอยู่ 5 ตัว:</strong> <code>cancelFiDocs()</code> (สมบูรณ์ที่สุด — มี query ใช้งานได้จริง + เขียนไฟล์ผลลัพธ์ครบ จึงถือเป็นเส้นทางหลักของเอกสารนี้),
+         <code>cancelDuePayment()</code>, <code>cancelDueFromOpenItem()</code>, <code>cancelOneDuePayment()</code> และ <code>callBapiZarI024()</code> (private) — รายละเอียดแต่ละตัวอยู่ใน BR-10</p>
+      <p><strong>ผลลัพธ์ปลายทาง:</strong> เอกสารกลับรายการ (reversal document) ฝั่ง SAP, แถว log ในตาราง <code>BAPI_ZAR_I_016_LOG</code> (เขียนโดย <code>CallBapiZar</code> ไม่ใช่โดย <code>CancelDue</code> เอง)
+         และไฟล์ข้อความบนไดรฟ์ <code>c:</code> ได้แก่ <code>cancel_fidoc_water.txt</code>, <code>cancel_new_fidoc_water.txt</code> และ <code>cancel_fidoc_errors_water.txt</code>
+         <strong>โปรแกรมไม่เขียนผลกลับเข้าตาราง <code>CT_DUE_TRN</code> ใด ๆ ทั้งสิ้น</strong> (BR-06)</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>โปรแกรมนี้ <strong>ไม่มีผู้ใช้งานหน้าจอ (no end-user)</strong> และ <strong>ไม่มี Scheduler</strong> ผู้ที่สั่งรันคือคนที่แก้โค้ดและ compile เอง ระหว่างทำงานติดต่อกับระบบอื่น 3 ทาง คือ ฐานข้อมูล Oracle, SAP และ File System</p>
+      <table>
+        <tr><th>Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>ผู้ดูแลระบบ / ผู้พัฒนา (ผู้สั่งรัน)</td><td>เปิด comment บรรทัดที่ต้องการใน <code>main()</code> หรือแก้ค่าพารามิเตอร์ในโค้ด (<code>fidoc</code>, <code>fiyear</code>, <code>custCode</code>, <code>keyDate</code>, ช่วง <code>fi_year</code> ใน SQL) แล้ว compile และสั่งรัน — <span class="mismatch">ไม่มี Scheduler / cron ใด ๆ ใน source</span></td></tr>
+        <tr><td>ฐานข้อมูล Oracle</td><td>แหล่งข้อมูลรายการ Due ที่จะยกเลิก (<code>CT_DUE_TRN</code> + ตารางทำงาน <code>NOK_FI_DOC1</code>) — เชื่อมต่อแบบ JDBC โดยตรงด้วยค่าจาก <code>AutoProcess.properties</code> (<code>ProcessUtils.getJDBCConnection()</code>) ; อีกทางหนึ่งถูกอ่านผ่าน <code>NhaDateTimeUtil</code> เพื่อดึงค่า <code>PostingDate</code> และถูกเขียนโดย <code>CLCtrlBean</code> เพื่อบันทึก log การเรียก BAPI</td></tr>
+        <tr><td>SAP (BAPI ZAR)</td><td>ระบบบัญชีปลายทาง — โปรแกรมส่งคำสั่งยกเลิกเอกสาร FI ผ่าน <code>BAPI_ZAR_I_016</code> แล้วรับเลขเอกสารกลับรายการใหม่ ; อ่านรายการหนี้คงค้างผ่าน <code>BAPI_ZAR_I_011</code> ; กลับรายการ/รับรู้รายได้ผ่าน <code>BAPI_ZAR_I_024</code> (<code>ProxyProcessSapBean.connectSap()</code> / <code>CallBapiZar</code>)</td></tr>
+        <tr><td>File System</td><td>ปลายทางของไฟล์สรุปผลและไฟล์ข้อผิดพลาด — เขียนลงไดรฟ์ <code>c:</code> โดยตรง (hardcode ในโค้ด ไม่ได้อ่านจาก properties) ผ่าน <code>FileMessagesUtils.writeLines()</code> เข้ารหัส <code>TIS620</code></td></tr>
+        <tr><td>Log (log4j) + Console</td><td>บันทึกข้อความระหว่างทำงาน ผ่าน <code>LogManager.getLogger(CancelDue.class)</code> ร่วมกับ <code>System.out.println</code> และ <code>printStackTrace()</code></td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้อง <strong>เปิด comment</strong> บรรทัดเรียก method ที่ต้องการใน <code>main()</code> (<code>CancelDue.java:45-58</code>) แล้ว compile ใหม่ มิฉะนั้นโปรแกรมจะจบทันทีโดยไม่ทำงาน (VR-01)</li>
+        <li>มีไฟล์ <code>resources/AutoProcess.properties</code> ใน classpath และค่าการเชื่อมต่อฐานข้อมูล (<code>jdbc_driver_class</code>, <code>jdbc_url</code>, <code>jdbc_username</code>, <code>jdbc_password</code>) ใช้งานได้</li>
+        <li>SAP Application Server พร้อมใช้งาน และ <code>ProxyProcessSapBean.connectSap()</code> เชื่อมต่อได้ (โปรแกรมเปิด/ปิด connection ใหม่ทุกรายการ — BR-05)</li>
+        <li>มีค่า <code>PostingDate</code> ในตาราง <code>INITIAL_PROGRAM_CONFIG</code> มิฉะนั้น <code>NhaDateTimeUtil.getPostDate()</code> จะคืน <code>null</code> พร้อมข้อความ <code>เกิดข้อผิดพลาดในการกำหนดค่า PostingDate : กรุณาตรวจสอบ</code> และเนื่องจาก <code>setInVoidrBapiZarI016()</code> ตรวจ <code>postDate == null</code> เพียงครั้งเดียว<strong>ก่อน</strong>เรียก <code>getPostDate()</code> แล้วไม่ตรวจซ้ำอีก โค้ดจึงเดินไปถึงบรรทัด <code>dueDate.compareTo(postDate)</code> ด้วยค่า <code>null</code> และเกิด <code>NullPointerException</code> ในทุกรายการ (BR-04, TC-21)</li>
+        <li>สำหรับ <code>cancelFiDocs()</code>: ต้องมีตารางทำงาน <code>NOK_FI_DOC1</code> พร้อมคอลัมน์ <code>fi_doc</code> และมีข้อมูลรายการที่ต้องการยกเลิกอยู่แล้ว (ผู้ดูแลระบบเป็นผู้เตรียมตารางนี้เอง — ดู Section 10 ข้อ 2)</li>
+        <li>เอกสาร FI ที่จะยกเลิกต้อง <strong>ยังไม่เคยถูกกลับรายการ</strong> มาก่อน มิฉะนั้น SAP จะตอบกลับเป็น error (VR-09)</li>
+        <li>บัญชีที่รันต้องมีสิทธิ์เขียนไฟล์ลงไดรฟ์ <code>c:</code> (root ของไดรฟ์) ของเครื่องที่รันโปรแกรม</li>
+        <li>สำหรับ <code>cancelDuePayment()</code>: <span class="mismatch">ไม่สามารถรันได้ตามสภาพปัจจุบัน</span> เพราะ <code>query.append(...)</code> ทุกบรรทัดถูก comment ไว้ (VR-02) ต้องเขียน SQL ใหม่ก่อน</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+      <h3>4.1 Command-line Arguments</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Argument</th><th>ความหมาย</th><th>ค่า / ช่วงค่า</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td><code>args</code> (ทั้งชุด)</td>
+          <td><strong>ไม่มีการใช้งาน</strong> — <code>main(String[] args)</code> รับ array มาแต่ไม่มีบรรทัดใดอ่านค่า <code>args[n]</code> เลย</td>
+          <td>—</td>
+          <td class="note">โค้ดทั้งบล็อกใน <code>try</code> ถูก comment ไว้ (<code>CancelDue.java:45-58</code>) สั่งรันด้วย argument ใด ๆ ก็ได้ผลเหมือนกันคือไม่ทำงาน (VR-01)</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">อ้างอิง: <code>CancelDue.main():43-63</code> — ต่างจาก batch ตัวอื่นในแพ็กเกจเดียวกัน (เช่น <code>AutoProcessDue</code> ที่รับ 2 argument) โปรแกรมนี้ <strong>รับพารามิเตอร์ผ่านการแก้โค้ดแล้ว compile ใหม่</strong> ไม่ใช่ผ่าน command line</p>
+
+      <h3>4.2 พารามิเตอร์ที่ฝังอยู่ในโค้ด (Hard-coded Parameters per Entry Point)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Entry point</th><th>พารามิเตอร์</th><th>ค่าที่ปรากฏในโค้ด (verbatim)</th><th>ที่มา</th></tr>
+        <tr><td><code>cancelFiDocs()</code></td><td>ปีบัญชีที่ค้นและที่ส่งเข้า SAP</td><td><code>fi_year = '2007'</code> (ใน WHERE) และ <code>String fiYear = "2007";</code> (ตัวแปรที่ส่งเข้า <code>In_Gjahr</code>)</td><td><code>CancelDue.java:156, 174</code></td></tr>
+        <tr><td><code>cancelFiDocs()</code></td><td>ชุดเอกสารที่จะยกเลิก</td><td><code>fi_doc in (select fi_doc from nok_fi_doc1)</code></td><td><code>CancelDue.java:156</code></td></tr>
+        <tr><td><code>cancelOneDuePayment()</code></td><td><code>fidoc</code>, <code>fiyear</code> (method parameter)</td><td>ตัวอย่างในบรรทัดที่ comment ไว้: <code>cancelOneDuePayment("5000475567", "2007")</code></td><td><code>CancelDue.java:50, 66</code></td></tr>
+        <tr><td><code>cancelOneDuePayment()</code></td><td>เหตุผลการยกเลิก</td><td><code>bapiZar.setInVoidr("01");</code> — <strong>fix ค่าไว้ ไม่ผ่าน BR-04</strong> (บรรทัดถัดไป <code>//bapiZar.setInVoidr("02");</code> ถูก comment ไว้เป็นทางเลือก)</td><td><code>CancelDue.java:74-75</code></td></tr>
+        <tr><td><code>cancelDueFromOpenItem()</code></td><td><code>custCode</code>, <code>keyDate</code> (method parameter)</td><td>ตัวอย่างในบรรทัดที่ comment ไว้: <code>cancelDueFromOpenItem("0200043298", "20070130")</code></td><td><code>CancelDue.java:58, 84</code></td></tr>
+        <tr><td><code>cancelDueFromOpenItem()</code></td><td>เงื่อนไขอ่าน open item</td><td><code>setCompanycode("1000")</code> , <code>setNoteditems("X")</code></td><td><code>CancelDue.java:87-88</code> — <span class="mismatch">ใส่ <code>"1000"</code> ตรง ๆ แทนการใช้ <code>NhaConstants.IN_BUKRS</code> เหมือน method อื่น</span></td></tr>
+        <tr><td><code>cancelDueFromOpenItem()</code></td><td>ตัวกรองประเภทเอกสาร</td><td><code>if("DI".equals(rowBean.getDocType()))</code></td><td><code>CancelDue.java:113</code> (VR-04)</td></tr>
+        <tr><td><code>cancelDuePayment()</code></td><td>เหตุผลการยกเลิก</td><td><code>bapiZar.setInVoidr("01");</code> — fix ค่าไว้ ไม่ผ่าน BR-04</td><td><code>CancelDue.java:296</code></td></tr>
+        <tr><td><code>callBapiZarI024()</code></td><td>บริษัท / วันที่ / โหมด</td><td><code>setInBukrs("1000")</code> , <code>setInBudat(...)</code> และ <code>setInBldat(...)</code> = วันที่ปัจจุบัน , <code>setInBdcmode("N")</code></td><td><code>CancelDue.java:338-344</code></td></tr>
+        <tr><td>ทุก entry point ที่เรียก I016</td><td>ตัวระบุผู้เรียก (audit)</td><td><code>BapiUtils.populateBapiZarI016(bapiZar, "192.168.61.243", "Amarin", "CancelDue")</code> → <code>ip = 192.168.61.243</code>, <code>userId = Amarin</code>, <code>programId = CancelDue</code></td><td><code>CancelDue.java:69, 120, 192, 291</code></td></tr>
+        <tr><td><code>cancelFiDocs()</code></td><td>การหน่วงเวลา</td><td><code>Thread.sleep(3000);</code> (3 วินาที ต่อ 1 รายการ)</td><td><code>CancelDue.java:180</code></td></tr>
+        <tr><td><code>cancelFiDocs()</code> / <code>cancelDuePayment()</code></td><td>ที่เก็บไฟล์ผลลัพธ์</td><td><code>"c:"</code> — <span class="mismatch">hardcode ไม่ได้อ่านจาก <code>AutoProcess.properties</code></span></td><td><code>CancelDue.java:223, 225, 228, 316, 319</code></td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 ค่าที่คำนวณตอน Runtime (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ค่า</th><th>ที่มา (method)</th><th>สูตร / รูปแบบ</th><th>ตัวอย่าง</th></tr>
+        <tr><td><code>postDate</code> (วัน Posting Date ที่ SAP เปิดให้บันทึก)</td>
+            <td><code>NhaDateTimeUtil.getPostDate(String):1571-1578</code> → <code>getPostDate(Date):1593-1633</code> → <code>queryDefaultPostingDate():1643</code></td>
+            <td>อ่านค่า <code>VALUE</code> จาก <code>INITIAL_PROGRAM_CONFIG</code> ที่ <code>NAME = 'PostingDate'</code> เก็บไว้ใน static <code>DEFAULT_POST_DATE</code> (อ่านครั้งเดียวต่อ JVM) ; ถ้าวันที่ที่ส่งเข้ามา <code>before(DEFAULT_POST_DATE)</code> ให้คืน <code>DEFAULT_POST_DATE</code> มิฉะนั้นคืนวันที่เดิม ; format <code>yyyyMMdd</code> (ค.ศ.)</td>
+            <td><code>dueDate = 20061001</code>, <code>PostingDate = 20070201</code> → <code>postDate = 20070201</code></td></tr>
+        <tr><td><code>In_Voidr</code> (เหตุผลการยกเลิก)</td>
+            <td><code>BapiUtils.setInVoidrBapiZarI016():336-352</code></td>
+            <td>ดู BR-04 — เปรียบเทียบ <code>dueDate.compareTo(postDate) &lt; 0</code></td>
+            <td><code>"01"</code> หรือ <code>"02"</code></td></tr>
+        <tr><td><code>In_Budat</code> (วันที่บันทึกของเอกสารกลับรายการ)</td>
+            <td><code>BapiUtils.setInVoidrBapiZarI016():336-352</code></td>
+            <td>= <code>postDate</code> เมื่อ <code>In_Voidr = "02"</code> ; = <code>null</code> เมื่อ <code>In_Voidr = "01"</code></td>
+            <td><code>20070201</code> / <code>null</code></td></tr>
+        <tr><td><code>pstngDate</code> ที่แปลงแล้ว (เฉพาะ <code>cancelDueFromOpenItem()</code>)</td>
+            <td><code>NhaDateTimeUtil.getGeneralEnglishFormat(rowBean.getPstngDate())</code></td>
+            <td>แปลง <code>PSTNG_DATE</code> (java.util.Date จาก SAP) เป็น String <code>yyyyMMdd</code> แล้วส่งเป็น <code>dueDate</code> ให้ BR-04</td>
+            <td><code>20070130</code></td></tr>
+        <tr><td><code>In_Bldat</code> / <code>In_Budat</code> (เฉพาะ <code>callBapiZarI024()</code>)</td>
+            <td><code>NhaDateTimeUtil.getCurrentDateEnglishString()</code></td>
+            <td>วันที่ปัจจุบันของเครื่องที่รัน format <code>yyyyMMdd</code></td>
+            <td>รันวันที่ 10/09/2026 → <code>20260910</code></td></tr>
+        <tr><td><code>count</code> / <code>countPass</code></td>
+            <td><code>cancelFiDocs():143-144, 182, 211</code></td>
+            <td><code>count</code> = จำนวนรายการที่วนถึง (นับทุกรายการรวมที่ error) ; <code>countPass</code> = จำนวนที่ยกเลิกสำเร็จ (<code>countPass++</code> หลังเรียก BAPI ผ่านเท่านั้น)</td>
+            <td>พิมพ์ใน <code>finally</code> เป็น <code>ยกเลิกทั้งสิ้น N รายการ ผ่าน [M] รายการ</code></td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>Cross-check กับ <code>existing_schema.sql</code>:</strong> <code>INITIAL_PROGRAM_CONFIG.NAME</code> = <code>VARCHAR2(50) NOT NULL</code> ("ชื่อ Config") และ <code>VALUE</code> = <code>VARCHAR2(200)</code> — รองรับค่า <code>'PostingDate'</code> และวันที่ <code>yyyyMMdd</code> ได้ ; <code>CT_DUE_TRN.DUE_DATE</code> = <code>VARCHAR2(8) NOT NULL</code> ตรงกับรูปแบบ <code>yyyyMMdd</code> ที่ BR-04 ใช้เปรียบเทียบแบบ String</p>
+
+      <h3>4.4 Config File Keys (<code>resources/AutoProcess.properties</code>)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Key</th><th>ค่า (verbatim)</th><th>วัตถุประสงค์</th></tr>
+        <tr><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td>JDBC Driver ที่ <code>Class.forName()</code> โหลด</td></tr>
+        <tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td><td>ที่อยู่ฐานข้อมูล Oracle</td></tr>
+        <tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ชื่อผู้ใช้ฐานข้อมูล</td></tr>
+        <tr><td><code>jdbc_password</code></td><td><code>fetest</code></td><td>รหัสผ่านฐานข้อมูล (เก็บเป็น plain text — ดู Section 10)</td></tr>
+      </table>
+      </div>
+      <p class="note">อ้างอิง: <code>ProcessUtils.getJDBCConnection():80-110</code> อ่านผ่าน <code>ResourceBundle.getBundle("resources.AutoProcess", Locale.ENGLISH)</code> ;
+        <strong>โปรแกรมนี้ไม่ได้ใช้ key กลุ่มไฟล์ใด ๆ</strong> (<code>due_message_file_path</code>, <code>due_data_file_path</code> ฯลฯ) เพราะ path ไฟล์ผลลัพธ์ถูก hardcode เป็น <code>"c:"</code> ในโค้ด
+        และไม่มี key สำหรับเชื่อมต่อ SAP ในไฟล์นี้ — การเชื่อมต่อ SAP อยู่ใน <code>ProxyProcessSapBean.connectSap()</code></p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>รูปแบบการเรียกใช้งาน — เป็นเครื่องมือเฉพาะกิจ ไม่ใช่ batch ประจำรอบ</strong><br>
+         <code>main()</code> มีเพียงบล็อก <code>try { ... } catch(Exception ex){ ex.printStackTrace(); }</code> โดยคำสั่งเรียก method ทุกบรรทัดถูก comment ไว้
+         (<code>CancelDue.java:45-58</code>) การใช้งานจริงคือเปิด comment บรรทัดที่ต้องการ แก้ค่าพารามิเตอร์ในโค้ด แล้ว compile ใหม่
+         โปรแกรมจึงทำงาน <strong>ครั้งต่อครั้งตามที่ผู้ดูแลระบบสั่ง</strong> ไม่มีการทำงานซ้ำอัตโนมัติ ไม่มีการแบ่งงานขนาน ไม่มีโควตาต่อรอบ และไม่มีการบันทึก log รอบการทำงานลงตารางใด
+         (ต่างจาก <code>AutoProcessDue</code> ที่มี <code>CL_AUTO_PROCESS_LOG</code>)</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>ขอบเขตรายการที่จะยกเลิก (เส้นทางหลัก <code>cancelFiDocs()</code>)</strong><br>
+         อ่านจาก <code>CT_DUE_TRN</code> เฉพาะแถวที่ <code>FI_DOC</code> ปรากฏอยู่ใน <strong>ตารางทำงาน <code>NOK_FI_DOC1</code></strong> และ <code>FI_YEAR = '2007'</code>
+         เรียงลำดับด้วย <code>contract_id, due_no desc, seq_no</code> (<code>CancelDue.java:155-157</code> ; SQL เต็มดู Appendix A.1)<br>
+         การเรียง <code>due_no desc</code> คือ <strong>ยกเลิกจากงวดล่าสุดย้อนไปงวดเก่า</strong> ภายในสัญญาเดียวกัน ซึ่งเป็นลำดับที่ถูกต้องสำหรับการกลับรายการหนี้
+         (ยกเลิกงวดใหม่ก่อน แล้วจึงยกเลิกงวดเก่า)<br>
+         <strong>ชุดรายการที่จะยกเลิกไม่ได้ถูกคำนวณโดยโปรแกรม</strong> แต่ถูกกำหนดล่วงหน้าโดยผู้ดูแลระบบผ่านการเตรียมข้อมูลในตาราง <code>NOK_FI_DOC1</code></p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>การหน่วงเวลา 3 วินาทีต่อรายการ</strong><br>
+         ก่อนประมวลผลทุกรายการใน <code>cancelFiDocs()</code> จะเรียก <code>Thread.sleep(3000);</code> เป็นคำสั่งแรกในลูป (<code>CancelDue.java:180</code>)
+         การหน่วงนี้อยู่ <strong>นอกบล็อก <code>try</code> ของรายการ</strong> จึงทำงานทุกรอบเสมอ ไม่ว่ารายการก่อนหน้าจะสำเร็จหรือไม่<br>
+         ผลคืออัตราการประมวลผลถูกจำกัดไว้ที่ประมาณ <strong>20 รายการต่อนาที</strong> (1,200 รายการ/ชั่วโมง) — เป็นการควบคุมภาระฝั่ง SAP โดยตรง
+         และเป็นตัวกำหนดระยะเวลาที่โปรแกรมจะใช้ทั้งหมด<br>
+         <em>หมายเหตุ:</em> <code>cancelDuePayment()</code> และ <code>cancelDueFromOpenItem()</code> <strong>ไม่มี</strong> การหน่วงเวลานี้</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>การเลือกรหัสเหตุผลการยกเลิก <code>In_Voidr</code> (01 / 02) — กฎหลักของโปรแกรม</strong><br>
+         <code>BapiUtils.setInVoidrBapiZarI016(bapiZar, dueDate)</code> (<code>BapiUtils.java:331-352</code>) เป็นผู้ตัดสิน โดยเทียบ <code>dueDate</code> ของรายการกับ <code>postDate</code>
+         (วัน Posting Date ที่ SAP เปิดให้บันทึกได้ อ่านจาก <code>INITIAL_PROGRAM_CONFIG</code> — ดู Appendix A.5)</p>
+      <pre>if(postDate == null){
+    postDate = NhaDateTimeUtil.getPostDate(dueDate);
+}
+
+// ในกรณีที่เป็นรายการที่ ปิดบัญชีไปแล้ว ทำการยกเลิกโดยใช้ รหัส 02
+if(dueDate.compareTo(postDate) &lt; 0){
+
+    bapiZar.setInVoidr(CODE_02);      // CODE_02 = "02"
+    bapiZar.setInBudat(postDate);
+} else{
+
+    // ใส่รหัสโดยไม่ใส่วันที่ไปด้วยจะใช้ Code 01
+    bapiZar.setInVoidr(CODE_01);      // CODE_01 = "01"
+    bapiZar.setInBudat(null);
+}</pre>
+      <p>อธิบายเป็นภาษาธุรกิจ:</p>
+      <ul>
+        <li><strong><code>In_Voidr = "01"</code></strong> — งวดที่จะยกเลิกอยู่ในงวดบัญชีที่ยังเปิดอยู่ (<code>dueDate &gt;= postDate</code>) SAP กลับรายการในวันที่เดิมของเอกสาร จึงไม่ต้องส่ง <code>In_Budat</code>
+            ตรงกับความหมายในฐานข้อมูล <code>BAPI_ZAR_I_016_LOG.IN_VOIDR</code> ที่ระบุว่า <code>01=พบความผิดพลาดภายในเดือน</code></li>
+        <li><strong><code>In_Voidr = "02"</code></strong> — งวดที่จะยกเลิก <strong>ปิดบัญชีไปแล้ว</strong> (<code>dueDate &lt; postDate</code>) SAP จะกลับรายการโดยลงวันที่ใหม่เป็น <code>postDate</code>
+            ตรงกับ <code>02=ข้ามเดือน</code> ในคำอธิบายคอลัมน์</li>
+      </ul>
+      <p class="note"><strong>ข้อสังเกตเชิงเทคนิค:</strong> การเปรียบเทียบใช้ <code>String.compareTo()</code> ไม่ใช่การเทียบวันที่ ซึ่งให้ผลถูกต้องเพราะทั้งสองค่าเป็น <code>yyyyMMdd</code> ความยาวคงที่และเติมศูนย์หน้า จึงเรียงลำดับตามพจนานุกรมได้ตรงกับลำดับเวลา ;
+        <code>getPostDate()</code> ถูกออกแบบให้คืน <code>postDate = dueDate</code> เมื่อ <code>dueDate</code> ไม่ได้อยู่ก่อน <code>PostingDate</code> ดังนั้นสาขา <code>"01"</code> จึงครอบคลุมกรณี "เท่ากัน" ด้วย ;
+        <span class="mismatch">มีเพียง <code>cancelFiDocs()</code> และ <code>cancelDueFromOpenItem()</code> ที่ใช้กฎนี้</span> ส่วน <code>cancelOneDuePayment()</code> (บรรทัด 74) และ <code>cancelDuePayment()</code> (บรรทัด 296) กำหนด <code>setInVoidr("01")</code> ตายตัว</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>การเชื่อมต่อ SAP — เปิด/ปิดใหม่ทุกรายการ และ commit ทุกรายการ</strong><br>
+         <code>CancelDue</code> เรียก <code>CallBapiZar.getDataBapiZarI016(bapiZar)</code> แบบ 1 argument ซึ่งส่งต่อเป็น <code>getDataBapiZarI016(bean, null, false)</code> (<code>CallBapiZar.java:1458-1460</code>)
+         ค่า <code>connection = false</code> ทำให้ภายในสร้าง <code>ProxyProcessSapBean</code> ใหม่และเรียก <code>pb.connectSap()</code> เอง จากนั้นเมื่อทำงานเสร็จเรียก <code>pb.commitSap()</code>
+         และตัดการเชื่อมต่อด้วย <code>pb.disConnectSap()</code> ใน <code>finally</code><br>
+         ผลคือ <strong>ทุก 1 เอกสารที่ยกเลิก = 1 รอบ connect → execute → commit → disconnect</strong> ไม่มีการเปิด connection ค้างไว้ใช้ร่วมทั้งรอบงาน
+         (ต่างจาก <code>AutoProcessDue</code> ที่เปิด connection ครั้งเดียวแล้วส่ง <code>pb</code> เข้าไปใช้ซ้ำ) — เมื่อรวมกับ BR-03 คือเหตุผลที่โปรแกรมนี้ทำงานช้าโดยตั้งใจ</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>ผลของการยกเลิกสำเร็จ — ไม่ถูกเขียนกลับเข้าตารางธุรกรรม</strong><br>
+         เมื่อ BAPI คืนค่าสำเร็จ โปรแกรมจะได้ <code>export.getOFidoc()</code> (เลขเอกสารกลับรายการใหม่) และ <code>export.getOYear()</code> แล้วนำไป:</p>
+      <ol>
+        <li>เขียน log4j debug: <code>New Fidoc [...] New Fiyear [...]</code> (<code>CancelDue.java:204</code>)</li>
+        <li>ประกอบเป็นบรรทัดสรุปเก็บใน <code>List fidocs</code> และคู่ <code>fi_doc เดิม + TAB + fi_doc ใหม่</code> เก็บใน <code>List newFidocs</code> (<code>CancelDue.java:206-210</code>)</li>
+        <li>เพิ่ม <code>countPass++</code></li>
+      </ol>
+      <p><span class="mismatch">โปรแกรมไม่มีคำสั่ง <code>UPDATE</code> หรือ <code>INSERT</code> ต่อ <code>CT_DUE_TRN</code> เลย</span> — ไม่มีการตั้ง <code>DELETE_FLAG = 'Y'</code> ไม่มีการเก็บเลขเอกสารกลับรายการลงฐานข้อมูล
+         การบันทึกลงฐานข้อมูลเพียงอย่างเดียวที่เกิดขึ้นคือแถว audit ใน <code>BAPI_ZAR_I_016_LOG</code> ซึ่ง <strong><code>CallBapiZar</code> เป็นผู้เขียนเอง ไม่ใช่ <code>CancelDue</code></strong>
+         (<code>CallBapiZar.java:1543</code> → <code>CLCtrlBean.saveTbBapiZarI016Log()</code> — ดู Appendix A.6)<br>
+         ดังนั้นหลังรันโปรแกรมนี้ <strong>ข้อมูลฝั่ง SAP กับข้อมูลฝั่ง <code>CT_DUE_TRN</code> จะไม่ตรงกัน</strong> จนกว่าจะมีการปรับปรุงด้วยวิธีอื่น (ดู Section 10 ข้อ 7)</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>ขอบเขต Transaction — ไม่มี transaction ระดับโปรแกรม</strong><br>
+         <code>ProcessUtils.getJDBCConnection()</code> เปิด connection ด้วย <code>DriverManager.getConnection(url, username, password)</code> โดย <strong>ไม่เรียก <code>setAutoCommit()</code></strong>
+         จึงใช้ค่าเริ่มต้นของ Oracle JDBC คือ auto-commit (<code>ProcessUtils.java:80-110</code>) และเมื่อจบงาน <code>AbstractNhaQueryUtils.closeResources(rs, st, con)</code>
+         <strong>ปิด resource อย่างเดียว ไม่มี <code>commit()</code> และไม่มี <code>rollback()</code></strong> (<code>AbstractNhaQueryUtils.java:70-88</code>)<br>
+         เนื่องจากโปรแกรมใช้ connection นี้เพื่อ <code>SELECT</code> เท่านั้น (BR-06) จึงไม่มีผลต่อความถูกต้องของข้อมูลฝั่ง Oracle<br>
+         <strong>จุดที่ commit จริงมีเพียงจุดเดียวคือฝั่ง SAP</strong> — <code>pb.commitSap()</code> ต่อ 1 เอกสาร (BR-05) ทำให้ <strong>การยกเลิกแต่ละเอกสารเป็นอิสระต่อกันและย้อนกลับไม่ได้</strong>
+         ถ้าโปรแกรมหยุดกลางคัน เอกสารที่ยกเลิกไปแล้วจะยกเลิกไปแล้วจริง ส่วนรายการที่เหลือไม่ถูกแตะต้อง</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ไฟล์ผลลัพธ์ — เขียนแบบต่อท้าย (append) เข้ารหัส TIS620</strong><br>
+         เมื่อวนครบทุกรายการแล้ว <code>cancelFiDocs()</code> เขียนไฟล์ 2 ไฟล์เสมอ และไฟล์ที่ 3 เฉพาะเมื่อมีข้อผิดพลาด (<code>CancelDue.java:223-229</code>)</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ไฟล์</th><th>เนื้อหา</th><th>รูปแบบบรรทัด (verbatim)</th></tr>
+        <tr><td><code>c:\cancel_fidoc_water.txt</code></td><td>รายการที่ยกเลิกสำเร็จ (<code>List fidocs</code>)</td>
+            <td><code>รายการที่ [count] contractId [contractId] OLD FI_DOC [fiDoc] OLD FI_YEAR [fiYear] NEW FI_DOC [O_Fidoc] NEW FI_YEAR [O_Year]</code></td></tr>
+        <tr><td><code>c:\cancel_new_fidoc_water.txt</code></td><td>คู่เลขเอกสารเดิม/ใหม่ สำหรับนำไปกระทบยอด (<code>List newFidocs</code>)</td>
+            <td><code>fiDoc + "\t" + export.getOFidoc()</code> (คั่นด้วย TAB 1 ตัว)</td></tr>
+        <tr><td><code>c:\cancel_fidoc_errors_water.txt</code></td><td>รายการที่ยกเลิกไม่สำเร็จ — <strong>เขียนเฉพาะเมื่อ <code>!errors.isEmpty()</code></strong></td>
+            <td><code>รายการที่ [count] contractId [contractId] OLD FI_DOC [fiDoc] OLD FI_YEAR [fiYear] error [ข้อความ exception ที่ถอด \n ออกแล้ว]</code></td></tr>
+      </table>
+      </div>
+      <p class="note">เรียกผ่าน <code>FileMessagesUtils.writeLines("c:", "&lt;ชื่อไฟล์&gt;", &lt;List&gt;, false, false, false, false)</code> ซึ่งตรงกับ overload ที่ <code>FileMessagesUtils.java:167-170</code> และส่งต่อด้วย <code>replaceFile = false</code>, <code>addedPath = null</code> —
+        ผลคือ <strong>ต่อท้ายไฟล์เดิม (append)</strong> ไม่เขียนทับ, ไม่ใส่วันเวลาต่อหน้าบรรทัด, ไม่แยก folder ตามปี/เดือน ; เข้ารหัส <code>TIS620</code> และจบบรรทัดด้วย <code>\r\n</code> (<code>FileMessagesUtils.java:27, 29</code>) ;
+        ถ้า path ยังไม่มีจะถูกสร้างด้วย <code>mkdirs()</code><br>
+        <code>cancelDuePayment()</code> ใช้กฎเดียวกันแต่คนละชื่อไฟล์: <code>cancel_I46027.txt</code> และ <code>cancel_I46027_errors.txt</code> (<code>CancelDue.java:316, 319</code>) และ <strong>ไม่มีไฟล์คู่เลขเอกสารใหม่</strong> ;
+        <code>cancelDueFromOpenItem()</code> และ <code>cancelOneDuePayment()</code> <strong>ไม่เขียนไฟล์ใด ๆ</strong> ผลลัพธ์ออกทาง console/log เท่านั้น (VR-07)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>การอ่าน "สถานะ" ของรายการ — ระบบเดิมไม่มีคอลัมน์สถานะ</strong><br>
+         ระบบเดิมไม่มีคอลัมน์ status ที่บอกว่ารายการ Due ถูกยกเลิกแล้วหรือยัง แต่ <strong>อนุมานสถานะจากค่าของคอลัมน์วันที่/ธง</strong> ดังนี้</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>คอลัมน์ / ค่า</th><th>ตาราง</th><th>ความหมายที่โค้ดใช้</th><th>อ้างอิง</th></tr>
+        <tr><td><code>FI_DOC</code> / <code>FI_YEAR</code> มีค่า</td><td><code>CT_DUE_TRN</code></td><td>รายการนี้เคยถูกส่งไปสร้างเอกสารบัญชีที่ SAP แล้ว จึงเป็นรายการที่ "ยกเลิกได้" — เป็นเงื่อนไขตั้งต้นของทุก entry point</td><td><code>CancelDue.java:155, 187-189</code></td></tr>
+        <tr><td><code>FI_DOC</code> อยู่ใน <code>NOK_FI_DOC1</code></td><td><code>NOK_FI_DOC1</code></td><td>รายการที่ผู้ดูแลระบบคัดไว้แล้วว่าต้องยกเลิก (ทำหน้าที่แทนคอลัมน์สถานะ)</td><td><code>CancelDue.java:156</code></td></tr>
+        <tr><td><code>DUE_DATE</code> เทียบกับ <code>PostingDate</code></td><td><code>CT_DUE_TRN</code> vs <code>INITIAL_PROGRAM_CONFIG</code></td><td>บอกว่างวดนั้น "ปิดบัญชีไปแล้ว" หรือไม่ → ตัดสิน <code>In_Voidr</code> (BR-04)</td><td><code>BapiUtils.java:336-352</code></td></tr>
+        <tr><td><code>DOC_TYPE = 'DI'</code></td><td>รายการ open item จาก SAP (<code>LineitemsRowBean.getDocType()</code>)</td><td>เป็นเอกสารประเภท Due เท่านั้นที่จะถูกยกเลิก ประเภทอื่นข้ามไป (VR-04)</td><td><code>CancelDue.java:113</code></td></tr>
+        <tr><td><code>DELETE_FLAG</code> is null หรือ &lt;&gt; <code>'Y'</code></td><td><code>CT_DUE_TRN</code></td><td>รายการที่ยังไม่ถูกลบแบบ soft delete — <strong>ปรากฏเฉพาะใน SQL ของ <code>cancelDuePayment()</code> ที่ถูก comment ไว้</strong> ; SQL ที่ใช้งานจริงใน <code>cancelFiDocs()</code> <span class="mismatch">ไม่ได้ตรวจ <code>DELETE_FLAG</code></span></td><td><code>CancelDue.java:260</code> (comment) vs <code>155-157</code></td></tr>
+      </table>
+      </div>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>Entry point ทางเลือก (Alternate Entry Points)</strong> — ทุกตัวจบลงที่ <code>BAPI_ZAR_I_016</code> เหมือนกัน ต่างกันที่ "หารายการที่จะยกเลิกมาจากไหน"</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Method (บรรทัด)</th><th>แหล่งข้อมูลตั้งต้น</th><th>ลอจิกทีละรายการ</th><th>ผลลัพธ์ / ข้อสังเกต</th></tr>
+        <tr><td><code>cancelFiDocs()</code><br>139-239</td>
+            <td>Oracle — <code>CT_DUE_TRN</code> join <code>NOK_FI_DOC1</code> (Appendix A.1)</td>
+            <td>sleep 3 วิ → อ่าน <code>fi_doc</code>/<code>contract_id</code>/<code>due_date</code> → <code>populateBapiZarI016</code> → <code>setInVoidrBapiZarI016(dueDate)</code> (BR-04) → เรียก I016</td>
+            <td><strong>เส้นทางหลักของเอกสารนี้</strong> — มีครบทั้ง query ใช้งานได้จริง, การหน่วงเวลา, การนับ pass/fail และไฟล์ผลลัพธ์ 3 ไฟล์</td></tr>
+        <tr><td><code>cancelDuePayment()</code><br>241-328</td>
+            <td>Oracle — <code>CT_DUE_TRN</code> กรองด้วย <code>PROJ_ID</code> และช่วง <code>CONTRACT_ID</code></td>
+            <td>อ่าน <code>fi_doc</code>/<code>fi_year</code>/<code>contract_id</code> → <code>setInVoidr("01")</code> ตายตัว → เรียก I016</td>
+            <td><span class="mismatch">รันไม่ได้ตามสภาพปัจจุบัน</span> — <code>query.append()</code> ทุกบรรทัดถูก comment (บรรทัด 254-261) ทำให้ <code>sql = ""</code> (VR-02) ; ไม่มี sleep ; ไม่มีไฟล์คู่เลขเอกสารใหม่</td></tr>
+        <tr><td><code>cancelDueFromOpenItem()</code><br>84-137</td>
+            <td><strong>SAP</strong> — <code>BAPI_ZAR_I_011</code> อ่าน open item ของลูกค้า 1 ราย ณ วันที่ <code>keyDate</code></td>
+            <td>วนทุก line item → <strong>รับเฉพาะ <code>DOC_TYPE = "DI"</code></strong> (VR-04) → แปลง <code>PSTNG_DATE</code> เป็น <code>yyyyMMdd</code> → <code>setInVoidrBapiZarI016()</code> (BR-04) → เรียก I016</td>
+            <td>ไม่แตะฐานข้อมูล Oracle เลย ; ผลออกทาง <code>System.out</code> เท่านั้น ไม่มีไฟล์สรุปและไม่มีไฟล์ error (VR-07) ; <span class="mismatch">ใส่ <code>companycode = "1000"</code> ตรง ๆ แทน <code>NhaConstants.IN_BUKRS</code></span> ; <span class="mismatch">ประกาศ <code>Comparator comparator = new NPLItemComparator();</code> (บรรทัด 101) แต่บรรทัด <code>Collections.sort(bapiList, comparator);</code> ถูก comment (บรรทัด 104) — ตัวแปรนี้ไม่ถูกใช้งาน รายการจึงประมวลผลตามลำดับที่ SAP ส่งกลับมา</span></td></tr>
+        <tr><td><code>cancelOneDuePayment()</code><br>66-82</td>
+            <td>ค่าที่ผู้เรียกส่งเข้ามา (<code>fidoc</code>, <code>fiyear</code>) — ไม่มีการค้นหา</td>
+            <td>ประกอบ bean → <code>setInVoidr("01")</code> ตายตัว → เรียก I016 → log ผลลัพธ์</td>
+            <td>ใช้ยกเลิกเอกสารทีละใบ ; ไม่มีการจัดการ exception ของตัวเอง (โยนต่อขึ้น <code>main()</code>) ; ไม่มีไฟล์ผลลัพธ์</td></tr>
+        <tr><td><code>callBapiZarI024()</code><br>330-359 (<code>private</code>)</td>
+            <td>ค่าที่ผู้เรียกส่งเข้ามา (<code>fiDoc</code>, <code>fiYear</code>)</td>
+            <td>ตั้ง <code>In_Bukrs = "1000"</code>, <code>In_Budat</code> = <code>In_Bldat</code> = วันที่ปัจจุบัน, <code>In_Bdcmode = "N"</code> → เรียก <code>BAPI_ZAR_I_024</code> → log <code>O_FIDOC</code>/<code>O_COMPANY</code>/<code>O_YEAR</code></td>
+            <td><span class="mismatch">ปัจจุบันเรียกไม่ถึง (unreachable)</span> — เป็น <code>private</code> และผู้เรียกเพียงรายเดียวคือบรรทัดที่ถูก comment ใน <code>main()</code> (บรรทัด 49) ; ดัก <code>CallSapException</code> แล้ว log <code>[เกิดข้อผิดพลาดใน เรียก bapi SAP รับรู้รายได้] </code> โดย <strong>ไม่โยนต่อ</strong> แต่ <code>Exception</code> ทั่วไปจะ log <code>เกิดข้อผิดพลาดในการ Interface</code> แล้ว <code>throw ex</code></td></tr>
+      </table>
+      </div>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>การบันทึก audit ทุกครั้งที่เรียก BAPI_ZAR_I_016</strong><br>
+         หลัง BAPI คืนค่าสำเร็จ <code>CallBapiZar</code> จะ <code>INSERT</code> แถวลง <code>BAPI_ZAR_I_016_LOG</code> โดยอัตโนมัติ (<code>CallBapiZar.java:1543</code> → <code>CLCtrlBean.saveTbBapiZarI016Log():2226-2260</code>)
+         เก็บ <code>IN_BELNR</code>, <code>IN_BUKRS</code>, <code>IN_GJAHR</code>, <code>IN_VOIDR</code>, <code>USER_ID</code>, <code>PROGRAM_ID</code>, <code>LAST_DATE</code>, <code>O_FIDOC_RETURN</code>, <code>O_YEAR_RETURN</code>, <code>O_COMPANY_RETURN</code>, <code>IP</code><br>
+         ค่าที่ <code>CancelDue</code> ใส่ให้คือ <code>USER_ID = Amarin</code>, <code>PROGRAM_ID = CancelDue</code>, <code>IP = 192.168.61.243</code> (จาก <code>populateBapiZarI016()</code> — BR-01 ของตาราง 4.2)
+         ทำให้ <strong>ตารางนี้เป็นหลักฐานเดียวในฐานข้อมูลที่บอกว่ามีการยกเลิกเกิดขึ้น</strong><br>
+         <span class="mismatch">ข้อควรระวัง:</span> <code>saveTbBapiZarI016Log()</code> ครอบด้วย <code>try/catch</code> ที่ <code>log.error("", ex);</code> เท่านั้น และบรรทัด <code>//throw ex;</code> ถูก comment ไว้
+         หาก INSERT ล้มเหลว โปรแกรมจะเดินต่อโดยไม่มีสัญญาณใด ๆ — เอกสารถูกยกเลิกที่ SAP จริงแต่ไม่มีแถว log</p>
+
+      <p><span class="tag tag-br">BR-12</span> <strong>การนับผลและการรายงานสรุป</strong><br>
+         <code>count++</code> เพิ่มก่อนเข้าบล็อก <code>try</code> ของแต่ละรายการ จึงนับ <strong>ทุกรายการที่วนถึง</strong> รวมที่ล้มเหลว ส่วน <code>countPass++</code> อยู่บรรทัดสุดท้ายของบล็อกสำเร็จ จึงนับเฉพาะที่ยกเลิกผ่าน
+         (<code>CancelDue.java:182, 211</code>)<br>
+         บรรทัดสรุปถูกพิมพ์ใน <code>finally</code> จึงแสดงเสมอแม้โปรแกรมจะจบด้วย exception (VR-08): <code>ยกเลิกทั้งสิ้น " + count + " รายการ ผ่าน [" + countPass + "] รายการ</code> (<code>CancelDue.java:235</code>)<br>
+         <em>หมายเหตุ:</em> <code>cancelDuePayment()</code> มีเฉพาะ <code>count</code> ไม่มี <code>countPass</code> และไม่พิมพ์บรรทัดสรุปใด ๆ ใน <code>finally</code></p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:78px">ID</th><th>เงื่อนไข</th><th>ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td>
+            <td>สั่งรัน <code>main()</code> ตามสภาพโค้ดปัจจุบัน — คำสั่งเรียก method ทุกบรรทัดถูก comment ไว้<br><code>CancelDue.java:45-58</code></td>
+            <td>— <strong>ไม่มีข้อความใด ๆ</strong> (ไม่มี log, ไม่มี <code>System.out</code>)</td>
+            <td><strong>จบทั้งโปรแกรมทันทีแบบปกติ</strong> — ไม่เชื่อมต่อฐานข้อมูล ไม่เชื่อมต่อ SAP ไม่เขียนไฟล์ ผู้สั่งรันไม่ได้รับสัญญาณว่าไม่มีอะไรเกิดขึ้น</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td>
+            <td><code>cancelDuePayment()</code> — <code>query.append(...)</code> ทุกบรรทัดถูก comment ทำให้ <code>sql = ""</code> แล้วยังถูกส่งเข้า <code>st.executeQuery(sql)</code><br><code>CancelDue.java:254-261, 266</code></td>
+            <td><code>SQL ที่ใช้ในการค้นหา []</code> (<code>System.out</code> — วงเล็บว่างเพราะ SQL ว่าง) ตามด้วย stack trace ของ <code>SQLException</code></td>
+            <td><strong>หยุดทั้งโปรแกรม</strong> — <code>SQLException</code> ถูกจับที่ <code>catch(Exception ex)</code> นอกลูป → <code>printStackTrace()</code> แล้ว <code>throw ex</code> (VR-08) ; ไม่มีรายการใดถูกยกเลิกและไม่มีไฟล์ผลลัพธ์</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td>
+            <td><code>cancelDueFromOpenItem()</code> — เรียก <code>BAPI_ZAR_I_011</code> ไม่สำเร็จ ทำให้ <code>bapiList</code> ยังเป็น <code>null</code> แล้วโค้ดเดินต่อไปเรียก <code>bapiList.iterator()</code><br><code>CancelDue.java:94-99, 110</code></td>
+            <td><code>เกิดข้อผิดพลาด ในการเรียกใช้งาน Bapi_Zar_I_011</code> (<code>log.error</code>) ตามด้วย <code>NullPointerException</code></td>
+            <td><strong>หยุดทั้งโปรแกรม</strong> — <span class="mismatch">โค้ดจับ exception ของการเรียก BAPI ไว้แล้วปล่อยให้ทำงานต่อ โดยไม่ตรวจว่า <code>bapiList == null</code> ก่อนใช้งาน</span> ; <code>cancelDueFromOpenItem()</code> ไม่ประกาศ <code>throws</code> จึงโยน RuntimeException ขึ้น <code>main()</code></td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td>
+            <td><code>cancelDueFromOpenItem()</code> — รายการ open item ที่ <code>DOC_TYPE</code> ไม่เท่ากับ <code>"DI"</code><br><code>CancelDue.java:113</code></td>
+            <td>— <strong>ไม่มีข้อความแจ้ง</strong></td>
+            <td><strong>ข้ามรายการเงียบ ๆ</strong> — ไม่นับ <code>count</code> ไม่บันทึกที่ใด แล้ววนรายการถัดไป (เป็นการกรองตามเจตนา ไม่ใช่ข้อผิดพลาด)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td>
+            <td>เกิด <code>SQLException</code> ระหว่างประมวลผลรายการหนึ่ง ๆ ในลูป (เช่นอ่านคอลัมน์ไม่ได้)<br><code>CancelDue.java:213-214</code> (และ <code>306-307</code> ใน <code>cancelDuePayment()</code>)</td>
+            <td>stack trace จาก <code>ex1.printStackTrace()</code> เท่านั้น</td>
+            <td><strong>ข้ามรายการนั้น ทำรายการถัดไป</strong> — <span class="mismatch">ไม่ถูกเก็บลง <code>List errors</code> จึงไม่ปรากฏในไฟล์ <code>cancel_fidoc_errors_water.txt</code></span> และไม่นับเข้า <code>countPass</code> ทำให้รายการที่หายไปตรวจสอบย้อนหลังจากไฟล์ไม่ได้</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td>
+            <td>เกิด <code>Exception</code> อื่น ๆ ระหว่างประมวลผลรายการหนึ่ง ๆ ในลูป (กรณีที่พบบ่อยที่สุดคือ <code>CallSapException</code> จาก VR-09)<br><code>CancelDue.java:215-220</code></td>
+            <td>บรรทัดที่เก็บลงไฟล์: <code>รายการที่ [count] contractId [contractId] OLD FI_DOC [fiDoc] OLD FI_YEAR [fiYear] error [ex1.getMessage() ที่ถอด \n ออกแล้ว]</code> ตามด้วย stack trace</td>
+            <td><strong>ข้ามรายการนั้น ทำรายการถัดไป</strong> — เก็บบรรทัดข้อความลง <code>List errors</code> แล้วเขียนลง <code>c:\cancel_fidoc_errors_water.txt</code> เมื่อจบลูป (เขียนเฉพาะเมื่อ <code>!errors.isEmpty()</code>)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td>
+            <td><code>cancelDueFromOpenItem()</code> — เกิด <code>Exception</code> ระหว่างยกเลิกเอกสารรายการหนึ่ง ๆ<br><code>CancelDue.java:129-131</code></td>
+            <td><code>เกิดข้อผิดพลาด</code> (<code>log.error</code> พร้อม exception)</td>
+            <td><strong>ข้ามรายการนั้น ทำรายการถัดไป</strong> — <span class="mismatch">ไม่มีไฟล์สรุปและไม่มีไฟล์ error</span> ผู้ดูแลระบบต้องอ่านจาก log/console เท่านั้น</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td>
+            <td>เกิด <code>Exception</code> <strong>นอกลูป</strong> — เปิด connection ไม่ได้, <code>executeQuery</code> ล้มเหลว (VR-02) หรือเขียนไฟล์ไม่ได้<br><code>CancelDue.java:231-233</code> (และ <code>322-324</code>)</td>
+            <td>stack trace จาก <code>ex.printStackTrace()</code> ตามด้วยบรรทัดสรุปใน <code>finally</code>: <code>ยกเลิกทั้งสิ้น N รายการ ผ่าน [M] รายการ</code></td>
+            <td><strong>หยุดทั้งโปรแกรม</strong> — <code>throw ex</code> ขึ้นไปถึง <code>main()</code> ; <span class="mismatch">ถ้า exception เกิดก่อนบรรทัด <code>writeLines()</code> ไฟล์ผลลัพธ์จะไม่ถูกเขียน</span> ทั้งที่เอกสารบางส่วนถูกยกเลิกที่ SAP ไปแล้วและ commit ไปแล้ว (BR-07) — ข้อมูลคู่เลขเอกสารเดิม/ใหม่จะสูญหาย</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td>
+            <td>SAP ตอบกลับใน return table ด้วย <code>TYPE = 'E'</code> หรือ <code>'A'</code> (เช่น เอกสารถูกกลับรายการไปแล้ว, งวดบัญชีปิด, เลขเอกสารไม่มีอยู่จริง)<br><code>CallBapiZar.java:1531-1533</code></td>
+            <td><code>CallSapException</code> ที่มีข้อความ <code>เกิดข้อผิดพลาดจาก SAP  </code> + <code>MESSAGE</code> ที่ SAP ส่งกลับ<br>(<code>NhaConstants.ERROR_ON_SAP = "เกิดข้อผิดพลาดจาก SAP  "</code> — มีช่องว่าง 2 ตัวท้ายข้อความ)</td>
+            <td><strong>ข้ามรายการนั้น</strong> — โยนขึ้นไปให้ <code>catch(Exception ex1)</code> ในลูปของ <code>CancelDue</code> จัดการต่อตาม VR-06 ; ไม่มีการ <code>INSERT</code> แถว <code>BAPI_ZAR_I_016_LOG</code> เพราะ exception เกิดก่อนบรรทัดที่บันทึก log</td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>รูปแบบไฟล์ error:</strong> เขียนโดย <code>FileMessagesUtils.writeLines("c:", "cancel_fidoc_errors_water.txt", errors, false, false, false, false)</code> —
+        1 บรรทัดต่อ 1 รายการที่ล้มเหลว, เข้ารหัส <code>TIS620</code>, จบบรรทัดด้วย <code>\r\n</code>, <strong>ต่อท้ายไฟล์เดิม (append)</strong> จึงสะสมผลของทุกครั้งที่รัน ไม่มีวันที่/เวลากำกับ
+        การแยกผลของแต่ละรอบต้องดูจากลำดับ <code>รายการที่ [n]</code> ที่ย้อนกลับไปเริ่มที่ 1 ใหม่</p>
+      <p class="note"><strong>สรุปรูปแบบการจัดการข้อผิดพลาด:</strong> โปรแกรมนี้เลือก "ทำต่อให้จบ" ในระดับรายการ (VR-05, VR-06, VR-07, VR-09) แต่ "หยุดทันที" ในระดับโปรแกรม (VR-02, VR-03, VR-08)
+        และเนื่องจากการยกเลิกฝั่ง SAP commit ทีละรายการ (BR-07) การหยุดกลางคันจึงทำให้ <strong>งานเสร็จเพียงบางส่วนและย้อนกลับไม่ได้</strong></p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับโปรแกรม (Batch-level) — เส้นทางหลัก <code>cancelFiDocs()</code></h3>
+      <ol>
+        <li>ผู้ดูแลระบบเปิด comment บรรทัด <code>cancelFiDocs();</code> ใน <code>main()</code> แล้ว compile และสั่งรัน (BR-01)</li>
+        <li>เปิด JDBC Connection ด้วย <code>ProcessUtils.getJDBCConnection()</code> — พิมพ์ <code>ทำการ Connect ไปยังฐานข้อมูลด้วย JDBC</code>, <code>URL [...]</code>, <code>Username [...]</code></li>
+        <li>ประกอบ SQL จาก <code>StringBuffer</code> แล้วพิมพ์ <code>SQL ที่ใช้ในการค้นหา [...]</code> (<code>CancelDue.java:160</code>)</li>
+        <li>สั่ง <code>st.executeQuery(sql)</code> อ่าน <code>CT_DUE_TRN</code> ที่ <code>FI_DOC</code> อยู่ใน <code>NOK_FI_DOC1</code> และ <code>FI_YEAR = '2007'</code> (BR-02, Appendix A.1) — ถ้าล้มเหลวจบทันที (VR-08)</li>
+        <li>วนทีละ record ตามข้อ 7.2 จนครบ</li>
+        <li>เขียนไฟล์ <code>cancel_fidoc_water.txt</code> และ <code>cancel_new_fidoc_water.txt</code> แบบ append (BR-08)</li>
+        <li>ถ้า <code>List errors</code> ไม่ว่าง เขียน <code>cancel_fidoc_errors_water.txt</code> เพิ่ม (VR-06)</li>
+        <li>ใน <code>finally</code>: พิมพ์ <code>ยกเลิกทั้งสิ้น N รายการ ผ่าน [M] รายการ</code> แล้วปิด <code>ResultSet</code>/<code>Statement</code>/<code>Connection</code> ด้วย <code>AbstractNhaQueryUtils.closeResources()</code> (ไม่มี commit/rollback — BR-07)</li>
+      </ol>
+      <h3>7.2 ระดับรายการ (Per-record)</h3>
+      <ol>
+        <li><code>Thread.sleep(3000)</code> — หน่วง 3 วินาที ก่อนทุกรายการเสมอ (BR-03)</li>
+        <li><code>count++</code> แล้วพิมพ์ <code>รอบที่ [count]</code></li>
+        <li>อ่าน <code>fi_doc</code>, <code>contract_id</code>, <code>due_date</code> จาก <code>ResultSet</code> (<code>fi_year</code> ใช้ค่าคงที่ <code>"2007"</code>) แล้วพิมพ์ <code>fidoc [...]</code> — ถ้าอ่านไม่ได้ ข้ามรายการ (VR-05)</li>
+        <li>สร้าง <code>BapiZarI016Bean</code> แล้วเรียก <code>BapiUtils.populateBapiZarI016(bapiZar, "192.168.61.243", "Amarin", "CancelDue")</code> ใส่ข้อมูลผู้เรียกสำหรับ audit (BR-11)</li>
+        <li>ใส่ <code>In_Belnr = fi_doc</code>, <code>In_Bukrs = NhaConstants.IN_BUKRS ("1000")</code>, <code>In_Gjahr = fi_year</code></li>
+        <li><code>BapiUtils.setInVoidrBapiZarI016(bapiZar, dueDate)</code> — อ่าน <code>PostingDate</code> จาก <code>INITIAL_PROGRAM_CONFIG</code> แล้วเลือก <code>In_Voidr</code> เป็น <code>"01"</code> หรือ <code>"02"</code> พร้อม <code>In_Budat</code> (BR-04)</li>
+        <li>เรียก <code>CallBapiZar.getDataBapiZarI016(bapiZar)</code> → <code>connectSap()</code> → <code>executeSap()</code> → <code>commitSap()</code> → <code>disConnectSap()</code> (BR-05)
+            <ul><li>ถ้า return table มี <code>TYPE = 'E'/'A'</code> → <code>CallSapException</code> (VR-09) → ถูกจับเป็น VR-06</li>
+                <li>ถ้าสำเร็จ → <code>CallBapiZar</code> <code>INSERT</code> แถวลง <code>BAPI_ZAR_I_016_LOG</code> (BR-11, Appendix A.6)</li></ul></li>
+        <li>เก็บบรรทัดสรุปลง <code>List fidocs</code> และคู่เลขเอกสารลง <code>List newFidocs</code> แล้ว <code>countPass++</code> (BR-06, BR-12)</li>
+        <li>วนรายการถัดไป</li>
+      </ol>
+      <p class="note">รายละเอียดของทั้งสองระดับดูแผนภาพในหัวข้อ 8.1 (ภาพรวมโปรแกรม) และ 8.2 (การตัดสินใจรายรายการ) ; ลำดับการสื่อสารระหว่างระบบดูหัวข้อ 8.3</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Batch Process Flow</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="840" height="1710" viewBox="0 0 840 1710" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CancelDue Batch Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;840&quot; pageHeight=&quot;1710&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม — ผู้ดูแลระบบเรียก&lt;br&gt;CancelDue.cancelFiDocs()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;เปิด JDBC Connection&lt;br&gt;ProcessUtils.getJDBCConnection()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;อ่าน CT_DUE_TRN&lt;br&gt;(fi_doc in NOK_FI_DOC1, fi_year = '2007')&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;พิมพ์ SQL ที่ใช้ในการค้นหา []&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;มี record ถัดไป?&lt;br&gt;rs.next()&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;Thread.sleep(3000)&lt;br&gt;หน่วง 3 วินาที ต่อ 1 รายการ&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;530&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;populateBapiZarI016&lt;br&gt;(192.168.61.243 / Amarin / CancelDue)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;630&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;setInVoidrBapiZarI016(due_date)&lt;br&gt;เลือกเหตุผลการยกเลิก (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;740&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;เรียก SAP ยกเลิกเอกสารทางบัญชี&lt;br&gt;CallBapiZar.getDataBapiZarI016&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;850&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;สำเร็จ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;960&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;เก็บผลลง fidocs / newFidocs&lt;br&gt;countPass++&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;1070&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;nerr&quot; value=&quot;SQLException &amp;#8594; printStackTrace เท่านั้น (VR-05)&lt;br&gt;Exception อื่น &amp;#8594; เก็บข้อความลง List errors (VR-06)&lt;br&gt;&amp;#8594; เขียนไฟล์ error เมื่อจบลูป&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;450&quot; y=&quot;960&quot; width=&quot;250&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;เขียน cancel_fidoc_water.txt&lt;br&gt;และ cancel_new_fidoc_water.txt&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;1190&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;มี error?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;140&quot; y=&quot;1300&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n14&quot; value=&quot;เขียน cancel_fidoc_errors_water.txt&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;450&quot; y=&quot;1300&quot; width=&quot;250&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n15&quot; value=&quot;พิมพ์ ยกเลิกทั้งสิ้น N รายการ&lt;br&gt;ผ่าน [M] รายการ&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;1410&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n16&quot; value=&quot;ปิด ResultSet / Statement / Connection&lt;br&gt;(AbstractNhaQueryUtils.closeResources)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;1520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n17&quot; value=&quot;จบการทำงาน&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;1620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note&quot; value=&quot;เชื่อมต่อ SAP เพื่ออะไร?&lt;br&gt;ยกเลิก (reverse) เอกสารทางบัญชี AR ฝั่ง SAP ของ Due ที่ตั้งไว้&lt;br&gt;BAPI/RFC: BAPI_ZAR_I_016 (ผ่าน CallBapiZar.getDataBapiZarI016)&lt;br&gt;Input: In_Belnr=fi_doc, In_Bukrs=1000, In_Gjahr=fi_year,&lt;br&gt;        In_Voidr=เหตุผลยกเลิก (จาก setInVoidrBapiZarI016)&lt;br&gt;Output: O_Fidoc / O_Year = เลขเอกสารกลับรายการใหม่&lt;br&gt;บันทึกผล: log.debug + ไฟล์ cancel_new_fidoc_water.txt&lt;br&gt;(เชื่อมต่อใหม่ทุกครั้งที่เรียก ไม่ได้เปิดค้างไว้ทั้ง batch)&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff9d6;strokeColor=#d6b656;align=left;verticalAlign=top;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;450&quot; y=&quot;760&quot; width=&quot;330&quot; height=&quot;150&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n15&quot; target=&quot;n16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n16&quot; target=&quot;n17&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n13&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;nerr&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;มี error&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n13&quot; target=&quot;n14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;รายการถัดไป&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;nerr&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;note&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="840" height="1710" fill="#ffffff"/>
+<path d="M250,70 L250,116" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,170 L250,216" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,270 L250,316" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,370 L250,416" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,580 L250,626" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,690 L250,736" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,800 L250,846" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,910 L250,956" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,1250 L250,1296" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,1470 L250,1516" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,1570 L250,1616" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M250,490 L250,526" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="237" y="501" width="26" height="17" fill="#ffffff" stroke="none"/>
+<text x="250" y="510" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">มี</text>
+<path d="M250,1030 L250,1066" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="222.2" y="1041" width="55.6" height="17" fill="#ffffff" stroke="none"/>
+<text x="250" y="1050" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">สำเร็จ</text>
+<path d="M250,1370 L250,1406" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="226" y="1381" width="48" height="17" fill="#ffffff" stroke="none"/>
+<text x="250" y="1390" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ไม่มี</text>
+<path d="M360,995 L446,995" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="365.8" y="969" width="78.4" height="17" fill="#ffffff" stroke="none"/>
+<text x="405" y="978" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ไม่สำเร็จ</text>
+<path d="M360,1335 L446,1335" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="369.6" y="1309" width="70.8" height="17" fill="#ffffff" stroke="none"/>
+<text x="405" y="1318" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">มี error</text>
+<path d="M575,1360 L575,1440 L384,1440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M575,1020 L575,1150 L75,1150 L75,450 L136,450" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="273.2" y="1129" width="93.6" height="17" fill="#ffffff" stroke="none"/>
+<text x="320" y="1138" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">รายการถัดไป</text>
+<path d="M120,1100 L50,1100 L50,462 L136,462" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M360,455 L800,455 L800,1220 L384,1220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="406" y="431" width="48" height="17" fill="#ffffff" stroke="none"/>
+<text x="430" y="440" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ไม่มี</text>
+<path d="M380,880 L450,880" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="120" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="250" y="37.75" text-anchor="middle" dominant-baseline="central" font-size="11.5">เริ่ม — ผู้ดูแลระบบเรียก</text>
+<text x="250" y="52.25" text-anchor="middle" dominant-baseline="central" font-size="11.5">CancelDue.cancelFiDocs()</text>
+<rect x="120" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250" y="137.75" text-anchor="middle" dominant-baseline="central" font-size="11.5">เปิด JDBC Connection</text>
+<text x="250" y="152.25" text-anchor="middle" dominant-baseline="central" font-size="11.5">ProcessUtils.getJDBCConnection()</text>
+<polygon points="138,220 380,220 362,270 120,270" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="250" y="238.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">อ่าน CT_DUE_TRN</text>
+<text x="250" y="251.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">(fi_doc in NOK_FI_DOC1, fi_year = '2007')</text>
+<rect x="120" y="320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250" y="345" text-anchor="middle" dominant-baseline="central" font-size="11.5">พิมพ์ SQL ที่ใช้ในการค้นหา []</text>
+<polygon points="250,420 360,455 250,490 140,455" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250" y="447.75" text-anchor="middle" dominant-baseline="central" font-size="11.5">มี record ถัดไป?</text>
+<text x="250" y="462.25" text-anchor="middle" dominant-baseline="central" font-size="11.5">rs.next()</text>
+<rect x="120" y="530" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250" y="547.75" text-anchor="middle" dominant-baseline="central" font-size="11.5">Thread.sleep(3000)</text>
+<text x="250" y="562.25" text-anchor="middle" dominant-baseline="central" font-size="11.5">หน่วง 3 วินาที ต่อ 1 รายการ</text>
+<rect x="120" y="630" width="260" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250" y="653.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">populateBapiZarI016</text>
+<text x="250" y="666.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">(192.168.61.243 / Amarin / CancelDue)</text>
+<rect x="120" y="740" width="260" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250" y="763.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">setInVoidrBapiZarI016(due_date)</text>
+<text x="250" y="776.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">เลือกเหตุผลการยกเลิก (BR-04)</text>
+<polygon points="138,850 380,850 362,910 120,910" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="250" y="873.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">เรียก SAP ยกเลิกเอกสารทางบัญชี</text>
+<text x="250" y="886.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">CallBapiZar.getDataBapiZarI016</text>
+<polygon points="250,960 360,995 250,1030 140,995" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250" y="995" text-anchor="middle" dominant-baseline="central" font-size="12">สำเร็จ?</text>
+<rect x="120" y="1070" width="260" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250" y="1093" text-anchor="middle" dominant-baseline="central" font-size="11">เก็บผลลง fidocs / newFidocs</text>
+<text x="250" y="1107" text-anchor="middle" dominant-baseline="central" font-size="11">countPass++</text>
+<rect x="450" y="960" width="250" height="60" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="575" y="976.5" text-anchor="middle" dominant-baseline="central" font-size="10">SQLException &#8594; printStackTrace เท่านั้น (VR-05)</text>
+<text x="575" y="990" text-anchor="middle" dominant-baseline="central" font-size="10">Exception อื่น &#8594; เก็บข้อความลง List errors (VR-06)</text>
+<text x="575" y="1003.5" text-anchor="middle" dominant-baseline="central" font-size="10">&#8594; เขียนไฟล์ error เมื่อจบลูป</text>
+<polygon points="138,1190 380,1190 362,1250 120,1250" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="250" y="1213.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">เขียน cancel_fidoc_water.txt</text>
+<text x="250" y="1226.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">และ cancel_new_fidoc_water.txt</text>
+<polygon points="250,1300 360,1335 250,1370 140,1335" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="250" y="1335" text-anchor="middle" dominant-baseline="central" font-size="12">มี error?</text>
+<polygon points="468,1300 700,1300 682,1360 450,1360" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="575" y="1330" text-anchor="middle" dominant-baseline="central" font-size="10.5">เขียน cancel_fidoc_errors_water.txt</text>
+<rect x="120" y="1410" width="260" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250" y="1433" text-anchor="middle" dominant-baseline="central" font-size="11">พิมพ์ ยกเลิกทั้งสิ้น N รายการ</text>
+<text x="250" y="1447" text-anchor="middle" dominant-baseline="central" font-size="11">ผ่าน [M] รายการ</text>
+<rect x="120" y="1520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="250" y="1538.6" text-anchor="middle" dominant-baseline="central" font-size="9.8">ปิด ResultSet / Statement / Connection</text>
+<text x="250" y="1551.4" text-anchor="middle" dominant-baseline="central" font-size="9.8">(AbstractNhaQueryUtils.closeResources)</text>
+<rect x="120" y="1620" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="250" y="1645" text-anchor="middle" dominant-baseline="central" font-size="12">จบการทำงาน</text>
+<path d="M450,760 L766,760 L780,774 L780,910 L450,910 Z" fill="#fff9d6" stroke="#d6b656" stroke-width="1.5"/>
+<path d="M766,760 L766,774 L780,774" fill="none" stroke="#d6b656" stroke-width="1.5"/>
+<text x="460" y="780" font-size="9.5" fill="#5b4b00">เชื่อมต่อ SAP เพื่ออะไร?</text>
+<text x="460" y="793.5" font-size="9.5" fill="#5b4b00">ยกเลิก (reverse) เอกสารทางบัญชี AR ฝั่ง SAP ของ Due ที่ตั้งไว้</text>
+<text x="460" y="807" font-size="9.5" fill="#5b4b00">BAPI/RFC: BAPI_ZAR_I_016 (ผ่าน CallBapiZar.getDataBapiZarI016)</text>
+<text x="460" y="820.5" font-size="9.5" fill="#5b4b00">Input: In_Belnr=fi_doc, In_Bukrs=1000, In_Gjahr=fi_year,</text>
+<text x="460" y="834" font-size="9.5" fill="#5b4b00">        In_Voidr=เหตุผลยกเลิก (จาก setInVoidrBapiZarI016)</text>
+<text x="460" y="847.5" font-size="9.5" fill="#5b4b00">Output: O_Fidoc / O_Year = เลขเอกสารกลับรายการใหม่</text>
+<text x="460" y="861" font-size="9.5" fill="#5b4b00">บันทึกผล: log.debug + ไฟล์ cancel_new_fidoc_water.txt</text>
+<text x="460" y="874.5" font-size="9.5" fill="#5b4b00">(เชื่อมต่อใหม่ทุกครั้งที่เรียก ไม่ได้เปิดค้างไว้ทั้ง batch)</text>
+</svg></div>
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="920" height="1730" viewBox="0 0 920 1730" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CancelDue Per-Record Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;920&quot; pageHeight=&quot;1730&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่ม — ผู้ดูแลระบบเรียกโปรแกรม&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;d1&quot; value=&quot;เรียกผ่าน main() ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;180&quot; y=&quot;110&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err1&quot; value=&quot;VR-01 : ไม่มีการทำงานใด ๆ&lt;br&gt;โค้ดใน main() บรรทัด 45-57 ถูก comment ทั้งหมด&lt;br&gt;(ไม่มีข้อความแจ้ง จบทันที)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;105&quot; width=&quot;310&quot; height=&quot;80&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p2&quot; value=&quot;เรียก method โดยตรง : cancelFiDocs() /&lt;br&gt;cancelDuePayment() / cancelDueFromOpenItem() /&lt;br&gt;cancelOneDuePayment()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;d2&quot; value=&quot;ได้ชุดข้อมูลตั้งต้นหรือไม่ ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;180&quot; y=&quot;330&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err2&quot; value=&quot;VR-02 : cancelDuePayment() — query.append ถูก comment&lt;br&gt;ทั้งหมด (บรรทัด 254-261) → sql = &quot;&quot; → SQLException&lt;br&gt;VR-03 : cancelDueFromOpenItem() — Bapi_Zar_I_011 error&lt;br&gt;→ bapiList = null → NullPointerException (บรรทัด 110)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;320&quot; width=&quot;310&quot; height=&quot;95&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p3&quot; value=&quot;วนทีละรายการ (while rs.next() / for)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;450&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;d3&quot; value=&quot;docType = 'DI' ?&lt;br&gt;(เฉพาะ cancelDueFromOpenItem)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;180&quot; y=&quot;540&quot; width=&quot;240&quot; height=&quot;80&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err3&quot; value=&quot;VR-04 : ข้ามรายการเงียบ ๆ ไม่มีข้อความ&lt;br&gt;ไม่นับ count → ทำรายการถัดไป&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;545&quot; width=&quot;310&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p4&quot; value=&quot;อ่าน fi_doc / fi_year / due_date&lt;br&gt;Thread.sleep(3000) หน่วง 3 วินาที&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;670&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;d4&quot; value=&quot;due_date &lt; PostingDate ?&lt;br&gt;(BapiUtils.setInVoidrBapiZarI016 · BR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;180&quot; y=&quot;780&quot; width=&quot;240&quot; height=&quot;90&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p02&quot; value=&quot;In_Voidr = &quot;02&quot; (พบความผิดพลาดข้ามเดือน)&lt;br&gt;In_Budat = PostingDate&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;785&quot; width=&quot;310&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p01&quot; value=&quot;In_Voidr = &quot;01&quot; (พบความผิดพลาดภายในเดือน)&lt;br&gt;In_Budat = null&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;910&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p5&quot; value=&quot;เรียก SAP BAPI_ZAR_I_016&lt;br&gt;CallBapiZar.getDataBapiZarI016()&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;d5&quot; value=&quot;SAP ตอบกลับ TYPE = 'E' หรือ 'A' ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;180&quot; y=&quot;1130&quot; width=&quot;240&quot; height=&quot;85&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err4&quot; value=&quot;VR-09 : CallSapException&lt;br&gt;&quot;เกิดข้อผิดพลาดจาก SAP  &quot; + MESSAGE&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;1140&quot; width=&quot;310&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p6&quot; value=&quot;INSERT BAPI_ZAR_I_016_LOG&lt;br&gt;เก็บผลลง fidocs / newFidocs · countPass++&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;1270&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;d6&quot; value=&quot;ชนิดของ exception ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;535&quot; y=&quot;1260&quot; width=&quot;280&quot; height=&quot;80&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err5&quot; value=&quot;VR-05 : SQLException → printStackTrace() เท่านั้น&lt;br&gt;ไม่ถูกเก็บลง List errors จึงไม่ปรากฏในไฟล์ error&lt;br&gt;→ ทำรายการถัดไป&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;1390&quot; width=&quot;310&quot; height=&quot;80&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err6&quot; value=&quot;VR-06 : Exception → เก็บบรรทัดข้อความลง List errors&lt;br&gt;→ เขียน cancel_fidoc_errors_water.txt&lt;br&gt;→ ทำรายการถัดไป&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;1500&quot; width=&quot;310&quot; height=&quot;80&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err7&quot; value=&quot;VR-07 : cancelDueFromOpenItem() → log.error(&quot;เกิดข้อผิดพลาด&quot;)&lt;br&gt;เท่านั้น ไม่มีไฟล์สรุปและไม่มีไฟล์ error → ทำรายการถัดไป&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;1610&quot; width=&quot;310&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p7&quot; value=&quot;ครบทุกรายการ → เขียนไฟล์ผลลัพธ์&lt;br&gt;cancel_fidoc_water.txt / cancel_new_fidoc_water.txt (TIS-620)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;1400&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;err8&quot; value=&quot;VR-08 : exception นอก loop → printStackTrace() + throw ex&lt;br&gt;หยุดทั้งโปรแกรม ไฟล์ผลลัพธ์อาจไม่ถูกเขียน&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;190&quot; y=&quot;1520&quot; width=&quot;310&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;จบการทำงาน 1 รอบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;170&quot; y=&quot;1630&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;d1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p2&quot; target=&quot;d2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p3&quot; target=&quot;d3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p4&quot; target=&quot;d4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p01&quot; target=&quot;p5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p5&quot; target=&quot;d5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d1&quot; target=&quot;err1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;ไม่ (เรียก method โดยตรง)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d1&quot; target=&quot;p2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;ไม่ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d2&quot; target=&quot;err2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d2&quot; target=&quot;p3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d3&quot; target=&quot;err3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;ใช่ / ไม่เกี่ยวข้อง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d3&quot; target=&quot;p4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;ใช่ (ปิดบัญชีไปแล้ว)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d4&quot; target=&quot;p02&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d4&quot; target=&quot;p01&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p02&quot; target=&quot;p5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d5&quot; target=&quot;err4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;ไม่ (สำเร็จ)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d5&quot; target=&quot;p6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;err4&quot; target=&quot;d6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;SQLException&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d6&quot; target=&quot;err5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;Exception&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d6&quot; target=&quot;err6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;Exception (cancelDueFromOpenItem)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;d6&quot; target=&quot;err7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;ทำรายการถัดไป&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p6&quot; target=&quot;p3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e22&quot; value=&quot;ครบทุกรายการ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p3&quot; target=&quot;p7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e23&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p7&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e24&quot; value=&quot;เกิด exception&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p7&quot; target=&quot;err8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="920" height="1730" fill="#ffffff"/>
+<path d="M300,70 L300,106" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M300,290 L300,326" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M300,500 L300,536" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M300,730 L300,776" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M300,980 L300,1016" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M300,1080 L300,1126" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M420,145 L516,145" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="451.6" y="122" width="32.8" height="17" fill="#ffffff" stroke="none"/>
+<text x="468" y="131" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ใช่</text>
+<path d="M300,180 L300,216" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="200" y="196" width="200" height="17" fill="#ffffff" stroke="none"/>
+<text x="300" y="205" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ไม่ (เรียก method โดยตรง)</text>
+<path d="M420,365 L516,365" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="440.2" y="342" width="55.6" height="17" fill="#ffffff" stroke="none"/>
+<text x="468" y="351" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ไม่ได้</text>
+<path d="M300,400 L300,446" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="283.6" y="411" width="32.8" height="17" fill="#ffffff" stroke="none"/>
+<text x="300" y="420" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ได้</text>
+<path d="M420,580 L516,580" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="440.2" y="557" width="55.6" height="17" fill="#ffffff" stroke="none"/>
+<text x="468" y="566" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ไม่ใช่</text>
+<path d="M300,620 L300,666" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="222.8" y="636" width="154.4" height="17" fill="#ffffff" stroke="none"/>
+<text x="300" y="645" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ใช่ / ไม่เกี่ยวข้อง</text>
+<path d="M420,825 L516,825" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="387" y="802" width="162" height="17" fill="#ffffff" stroke="none"/>
+<text x="468" y="811" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ใช่ (ปิดบัญชีไปแล้ว)</text>
+<path d="M300,870 L300,906" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="272.2" y="881" width="55.6" height="17" fill="#ffffff" stroke="none"/>
+<text x="300" y="890" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ไม่ใช่</text>
+<path d="M675,855 L675,960 L440,960 L440,1050 L434,1050" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M420,1172 L516,1172" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="451.6" y="1149" width="32.8" height="17" fill="#ffffff" stroke="none"/>
+<text x="468" y="1158" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ใช่</text>
+<path d="M300,1215 L300,1266" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="249.4" y="1236" width="101.2" height="17" fill="#ffffff" stroke="none"/>
+<text x="300" y="1245" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ไม่ (สำเร็จ)</text>
+<path d="M675,1210 L675,1256" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M675,1340 L675,1386" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="717.4" y="1354" width="101.2" height="17" fill="#ffffff" stroke="none"/>
+<text x="768" y="1363" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">SQLException</text>
+<path d="M820,1300 L860,1300 L860,1540 L835,1540" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="822.8" y="1411" width="78.4" height="17" fill="#ffffff" stroke="none"/>
+<text x="862" y="1420" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">Exception</text>
+<path d="M820,1315 L878,1315 L878,1645 L835,1645" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="569.6" y="1616" width="260.8" height="17" fill="#ffffff" stroke="none"/>
+<text x="700" y="1625" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">Exception (cancelDueFromOpenItem)</text>
+<path d="M170,1305 L90,1305 L90,475 L166,475" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="35.6" y="891" width="108.8" height="17" fill="#ffffff" stroke="none"/>
+<text x="90" y="900" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ทำรายการถัดไป</text>
+<path d="M300,500 L470,500 L470,1435 L434,1435" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="419.4" y="991" width="101.2" height="17" fill="#ffffff" stroke="none"/>
+<text x="470" y="1000" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">ครบทุกรายการ</text>
+<path d="M300,1470 L300,1626" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M300,1470 L300,1500 L240,1500 L240,1516" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="179.8" y="1481" width="116.4" height="17" fill="#ffffff" stroke="none"/>
+<text x="238" y="1490" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#444">เกิด exception</text>
+<rect x="170" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="300" y="45" text-anchor="middle" dominant-baseline="central" font-size="11.5">เริ่ม — ผู้ดูแลระบบเรียกโปรแกรม</text>
+<polygon points="300,110 420,145 300,180 180,145" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="300" y="145" text-anchor="middle" dominant-baseline="central" font-size="12">เรียกผ่าน main() ?</text>
+<rect x="520" y="105" width="310" height="80" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="675" y="132" text-anchor="middle" dominant-baseline="central" font-size="10">VR-01 : ไม่มีการทำงานใด ๆ</text>
+<text x="675" y="145" text-anchor="middle" dominant-baseline="central" font-size="10">โค้ดใน main() บรรทัด 45-57 ถูก comment ทั้งหมด</text>
+<text x="675" y="158" text-anchor="middle" dominant-baseline="central" font-size="10">(ไม่มีข้อความแจ้ง จบทันที)</text>
+<rect x="170" y="220" width="260" height="70" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="300" y="242.5" text-anchor="middle" dominant-baseline="central" font-size="9.5">เรียก method โดยตรง : cancelFiDocs() /</text>
+<text x="300" y="255" text-anchor="middle" dominant-baseline="central" font-size="9.5">cancelDuePayment() / cancelDueFromOpenItem() /</text>
+<text x="300" y="267.5" text-anchor="middle" dominant-baseline="central" font-size="9.5">cancelOneDuePayment()</text>
+<polygon points="300,330 420,365 300,400 180,365" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="300" y="365" text-anchor="middle" dominant-baseline="central" font-size="11.5">ได้ชุดข้อมูลตั้งต้นหรือไม่ ?</text>
+<rect x="520" y="320" width="310" height="95" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="675" y="349.05" text-anchor="middle" dominant-baseline="central" font-size="9.3">VR-02 : cancelDuePayment() — query.append ถูก comment</text>
+<text x="675" y="361.35" text-anchor="middle" dominant-baseline="central" font-size="9.3">ทั้งหมด (บรรทัด 254-261) → sql = "" → SQLException</text>
+<text x="675" y="373.65" text-anchor="middle" dominant-baseline="central" font-size="9.3">VR-03 : cancelDueFromOpenItem() — Bapi_Zar_I_011 error</text>
+<text x="675" y="385.95" text-anchor="middle" dominant-baseline="central" font-size="9.3">→ bapiList = null → NullPointerException (บรรทัด 110)</text>
+<rect x="170" y="450" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="300" y="475" text-anchor="middle" dominant-baseline="central" font-size="11">วนทีละรายการ (while rs.next() / for)</text>
+<polygon points="300,540 420,580 300,620 180,580" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="300" y="573.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">docType = 'DI' ?</text>
+<text x="300" y="586.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">(เฉพาะ cancelDueFromOpenItem)</text>
+<rect x="520" y="545" width="310" height="70" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="675" y="573.5" text-anchor="middle" dominant-baseline="central" font-size="10">VR-04 : ข้ามรายการเงียบ ๆ ไม่มีข้อความ</text>
+<text x="675" y="586.5" text-anchor="middle" dominant-baseline="central" font-size="10">ไม่นับ count → ทำรายการถัดไป</text>
+<rect x="170" y="670" width="260" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="300" y="693.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">อ่าน fi_doc / fi_year / due_date</text>
+<text x="300" y="706.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">Thread.sleep(3000) หน่วง 3 วินาที</text>
+<polygon points="300,780 420,825 300,870 180,825" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="300" y="818.6" text-anchor="middle" dominant-baseline="central" font-size="9.8">due_date &lt; PostingDate ?</text>
+<text x="300" y="831.4" text-anchor="middle" dominant-baseline="central" font-size="9.8">(BapiUtils.setInVoidrBapiZarI016 · BR-04)</text>
+<rect x="520" y="785" width="310" height="70" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="675" y="813.5" text-anchor="middle" dominant-baseline="central" font-size="10">In_Voidr = "02" (พบความผิดพลาดข้ามเดือน)</text>
+<text x="675" y="826.5" text-anchor="middle" dominant-baseline="central" font-size="10">In_Budat = PostingDate</text>
+<rect x="170" y="910" width="260" height="70" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="300" y="938.75" text-anchor="middle" dominant-baseline="central" font-size="9.5">In_Voidr = "01" (พบความผิดพลาดภายในเดือน)</text>
+<text x="300" y="951.25" text-anchor="middle" dominant-baseline="central" font-size="9.5">In_Budat = null</text>
+<polygon points="188,1020 430,1020 412,1080 170,1080" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="300" y="1043.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">เรียก SAP BAPI_ZAR_I_016</text>
+<text x="300" y="1056.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">CallBapiZar.getDataBapiZarI016()</text>
+<polygon points="300,1130 420,1172.5 300,1215 180,1172.5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="300" y="1172.5" text-anchor="middle" dominant-baseline="central" font-size="10.5">SAP ตอบกลับ TYPE = 'E' หรือ 'A' ?</text>
+<rect x="520" y="1140" width="310" height="70" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="675" y="1168.5" text-anchor="middle" dominant-baseline="central" font-size="10">VR-09 : CallSapException</text>
+<text x="675" y="1181.5" text-anchor="middle" dominant-baseline="central" font-size="10">"เกิดข้อผิดพลาดจาก SAP  " + MESSAGE</text>
+<rect x="170" y="1270" width="260" height="70" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="300" y="1298.6" text-anchor="middle" dominant-baseline="central" font-size="9.8">INSERT BAPI_ZAR_I_016_LOG</text>
+<text x="300" y="1311.4" text-anchor="middle" dominant-baseline="central" font-size="9.8">เก็บผลลง fidocs / newFidocs · countPass++</text>
+<polygon points="675,1260 815,1300 675,1340 535,1300" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="675" y="1300" text-anchor="middle" dominant-baseline="central" font-size="11">ชนิดของ exception ?</text>
+<rect x="520" y="1390" width="310" height="80" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="675" y="1417.2" text-anchor="middle" dominant-baseline="central" font-size="9.8">VR-05 : SQLException → printStackTrace() เท่านั้น</text>
+<text x="675" y="1430" text-anchor="middle" dominant-baseline="central" font-size="9.8">ไม่ถูกเก็บลง List errors จึงไม่ปรากฏในไฟล์ error</text>
+<text x="675" y="1442.8" text-anchor="middle" dominant-baseline="central" font-size="9.8">→ ทำรายการถัดไป</text>
+<rect x="520" y="1500" width="310" height="80" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="675" y="1527.2" text-anchor="middle" dominant-baseline="central" font-size="9.8">VR-06 : Exception → เก็บบรรทัดข้อความลง List errors</text>
+<text x="675" y="1540" text-anchor="middle" dominant-baseline="central" font-size="9.8">→ เขียน cancel_fidoc_errors_water.txt</text>
+<text x="675" y="1552.8" text-anchor="middle" dominant-baseline="central" font-size="9.8">→ ทำรายการถัดไป</text>
+<rect x="520" y="1610" width="310" height="70" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="675" y="1638.85" text-anchor="middle" dominant-baseline="central" font-size="9.3">VR-07 : cancelDueFromOpenItem() → log.error("เกิดข้อผิดพลาด")</text>
+<text x="675" y="1651.15" text-anchor="middle" dominant-baseline="central" font-size="9.3">เท่านั้น ไม่มีไฟล์สรุปและไม่มีไฟล์ error → ทำรายการถัดไป</text>
+<rect x="170" y="1400" width="260" height="70" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="300" y="1428.85" text-anchor="middle" dominant-baseline="central" font-size="9.3">ครบทุกรายการ → เขียนไฟล์ผลลัพธ์</text>
+<text x="300" y="1441.15" text-anchor="middle" dominant-baseline="central" font-size="9.3">cancel_fidoc_water.txt / cancel_new_fidoc_water.txt (TIS-620)</text>
+<rect x="190" y="1520" width="310" height="70" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="345" y="1548.85" text-anchor="middle" dominant-baseline="central" font-size="9.3">VR-08 : exception นอก loop → printStackTrace() + throw ex</text>
+<text x="345" y="1561.15" text-anchor="middle" dominant-baseline="central" font-size="9.3">หยุดทั้งโปรแกรม ไฟล์ผลลัพธ์อาจไม่ถูกเขียน</text>
+<rect x="170" y="1630" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="300" y="1655" text-anchor="middle" dominant-baseline="central" font-size="12">จบการทำงาน 1 รอบ</text>
+</svg></div>
+      <h3>8.3 Sequence (Batch &harr; DB &harr; SAP &harr; File)</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180" height="930" viewBox="0 0 1180 930" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;CancelDue Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1180&quot; pageHeight=&quot;930&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l1&quot; value=&quot;ผู้ดูแลระบบ / ผู้พัฒนา&lt;br&gt;(เรียกโปรแกรมเอง)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;10&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;56&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l2&quot; value=&quot;CancelDue&lt;br&gt;(nha.process.auto)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;240&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;56&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l3&quot; value=&quot;Oracle DB — NHA&lt;br&gt;(AutoProcess.properties)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;480&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;56&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l4&quot; value=&quot;CallBapiZar → SAP&lt;br&gt;(ProxyProcessSapBean)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;720&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;56&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l5&quot; value=&quot;File System&lt;br&gt;c:\ (TIS-620)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;935&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;56&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l5&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;1. เรียก CancelDue.cancelFiDocs() โดยตรง (ไม่มี scheduler — main() ถูก comment ทั้งหมด)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;2. ProcessUtils.getJDBCConnection() — อ่าน jdbc_url / jdbc_username จาก resources/AutoProcess.properties&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;3. SELECT contract_id, fi_doc, due_no, due_date FROM ct_due_trn WHERE fi_doc IN (SELECT fi_doc FROM nok_fi_doc1) AND fi_year = '2007'&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;4. ResultSet : รายการ Due ที่ต้องยกเลิก (เรียงตาม contract_id, due_no desc, seq_no)&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;5. Thread.sleep(3000) — หน่วง 3 วินาที ต่อ 1 รายการ&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;6. NhaDateTimeUtil.getPostDate() : SELECT * FROM initial_program_config WHERE name = 'PostingDate'&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;7. VALUE = วันที่ Posting Date ที่ SAP เปิดให้บันทึกได้&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;8. BapiUtils.setInVoidrBapiZarI016() → In_Voidr = &quot;01&quot; (ภายในเดือน) หรือ &quot;02&quot; (ข้ามเดือน) + In_Budat  [BR-04]&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;9. connectSap() → BAPI_ZAR_I_016 (In_Belnr = fi_doc, In_Bukrs = 1000, In_Gjahr = fi_year, In_Voidr, In_Budat)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;10. O_Fidoc / O_Year = เลขที่เอกสารกลับรายการใหม่  (ถ้า TYPE = E/A → CallSapException &quot;เกิดข้อผิดพลาดจาก SAP  &quot;)&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;11. commitSap() แล้ว disConnectSap() — เปิด/ปิดการเชื่อมต่อใหม่ทุกรายการ&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;12. INSERT INTO BAPI_ZAR_I_016_LOG (CLCtrlBean.saveTbBapiZarI016Log — USER_ID = Amarin, PROGRAM_ID = CancelDue, IP = 192.168.61.243)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;13. FileMessagesUtils.writeLines → cancel_fidoc_water.txt และ cancel_new_fidoc_water.txt (append, TIS-620, CRLF)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;14. writeLines → cancel_fidoc_errors_water.txt (เขียนเมื่อ List errors ไม่ว่างเท่านั้น)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;15. AbstractNhaQueryUtils.closeResources(rs, st, con) — ปิดอย่างเดียว ไม่มี commit / rollback&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;16. System.out : ยกเลิกทั้งสิ้น N รายการ ผ่าน [M] รายการ&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="1180" height="930" fill="#ffffff"/>
+<path d="M110,76 L110,900" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M340,76 L340,900" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M580,76 L580,900" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M820,76 L820,900" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M1035,76 L1035,900" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M114,140 L335,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,184 L575,184" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,228 L575,228" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M576,272 L345,272" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340,344 L398,344 L398,362 L345,362" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,392 L575,392" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M576,436 L345,436" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340,472 L398,472 L398,490 L345,490" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,532 L815,532" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M816,576 L345,576" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,620 L815,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,664 L575,664" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,742 L1030,742" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,786 L1030,786" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M344,830 L575,830" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M336,874 L115,874" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<rect x="10" y="20" width="200" height="56" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="110" y="41.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">ผู้ดูแลระบบ / ผู้พัฒนา</text>
+<text x="110" y="54.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">(เรียกโปรแกรมเอง)</text>
+<rect x="240" y="20" width="200" height="56" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="340" y="41.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">CancelDue</text>
+<text x="340" y="54.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">(nha.process.auto)</text>
+<rect x="480" y="20" width="200" height="56" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="580" y="41.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">Oracle DB — NHA</text>
+<text x="580" y="54.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">(AutoProcess.properties)</text>
+<rect x="720" y="20" width="200" height="56" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="820" y="41.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">CallBapiZar → SAP</text>
+<text x="820" y="54.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">(ProxyProcessSapBean)</text>
+<rect x="935" y="20" width="200" height="56" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="1035" y="41.25" text-anchor="middle" dominant-baseline="central" font-size="10.5">File System</text>
+<text x="1035" y="54.75" text-anchor="middle" dominant-baseline="central" font-size="10.5">c:\ (TIS-620)</text>
+
+<rect x="114" y="122" width="429.95" height="14" fill="#ffffff"/>
+<text x="118" y="133" font-size="10" fill="#1f2d3d">1. เรียก CancelDue.cancelFiDocs() โดยตรง (ไม่มี scheduler — main() ถูก comment ทั้งหมด)</text>
+<rect x="344" y="166" width="512.4" height="14" fill="#ffffff"/>
+<text x="348" y="177" font-size="10" fill="#1f2d3d">2. ProcessUtils.getJDBCConnection() — อ่าน jdbc_url / jdbc_username จาก resources/AutoProcess.properties</text>
+<rect x="344" y="210" width="653.05" height="14" fill="#ffffff"/>
+<text x="348" y="221" font-size="10" fill="#1f2d3d">3. SELECT contract_id, fi_doc, due_no, due_date FROM ct_due_trn WHERE fi_doc IN (SELECT fi_doc FROM nok_fi_doc1) AND fi_year = '2007'</text>
+<rect x="344" y="254" width="410.55" height="14" fill="#ffffff"/>
+<text x="348" y="265" font-size="10" fill="#1f2d3d">4. ResultSet : รายการ Due ที่ต้องยกเลิก (เรียงตาม contract_id, due_no desc, seq_no)</text>
+<rect x="344" y="334" width="255.35" height="14" fill="#ffffff"/>
+<text x="348" y="345" font-size="10" fill="#1f2d3d">5. Thread.sleep(3000) — หน่วง 3 วินาที ต่อ 1 รายการ</text>
+<rect x="344" y="374" width="483.3" height="14" fill="#ffffff"/>
+<text x="348" y="385" font-size="10" fill="#1f2d3d">6. NhaDateTimeUtil.getPostDate() : SELECT * FROM initial_program_config WHERE name = 'PostingDate'</text>
+<rect x="344" y="418" width="274.75" height="14" fill="#ffffff"/>
+<text x="348" y="429" font-size="10" fill="#1f2d3d">7. VALUE = วันที่ Posting Date ที่ SAP เปิดให้บันทึกได้</text>
+<rect x="344" y="462" width="536.65" height="14" fill="#ffffff"/>
+<text x="348" y="473" font-size="10" fill="#1f2d3d">8. BapiUtils.setInVoidrBapiZarI016() → In_Voidr = "01" (ภายในเดือน) หรือ "02" (ข้ามเดือน) + In_Budat  [BR-04]</text>
+<rect x="344" y="514" width="536.65" height="14" fill="#ffffff"/>
+<text x="348" y="525" font-size="10" fill="#1f2d3d">9. connectSap() → BAPI_ZAR_I_016 (In_Belnr = fi_doc, In_Bukrs = 1000, In_Gjahr = fi_year, In_Voidr, In_Budat)</text>
+<rect x="344" y="558" width="551.2" height="14" fill="#ffffff"/>
+<text x="348" y="569" font-size="10" fill="#1f2d3d">10. O_Fidoc / O_Year = เลขที่เอกสารกลับรายการใหม่  (ถ้า TYPE = E/A → CallSapException "เกิดข้อผิดพลาดจาก SAP  ")</text>
+<rect x="344" y="602" width="357.2" height="14" fill="#ffffff"/>
+<text x="348" y="613" font-size="10" fill="#1f2d3d">11. commitSap() แล้ว disConnectSap() — เปิด/ปิดการเชื่อมต่อใหม่ทุกรายการ</text>
+<rect x="344" y="646" width="648.2" height="14" fill="#ffffff"/>
+<text x="348" y="657" font-size="10" fill="#1f2d3d">12. INSERT INTO BAPI_ZAR_I_016_LOG (CLCtrlBean.saveTbBapiZarI016Log — USER_ID = Amarin, PROGRAM_ID = CancelDue, IP = 192.168.61.243)</text>
+<rect x="344" y="724" width="551.2" height="14" fill="#ffffff"/>
+<text x="348" y="735" font-size="10" fill="#1f2d3d">13. FileMessagesUtils.writeLines → cancel_fidoc_water.txt และ cancel_new_fidoc_water.txt (append, TIS-620, CRLF)</text>
+<rect x="344" y="768" width="429.95" height="14" fill="#ffffff"/>
+<text x="348" y="779" font-size="10" fill="#1f2d3d">14. writeLines → cancel_fidoc_errors_water.txt (เขียนเมื่อ List errors ไม่ว่างเท่านั้น)</text>
+<rect x="344" y="812" width="459.05" height="14" fill="#ffffff"/>
+<text x="348" y="823" font-size="10" fill="#1f2d3d">15. AbstractNhaQueryUtils.closeResources(rs, st, con) — ปิดอย่างเดียว ไม่มี commit / rollback</text>
+<rect x="114" y="856" width="279.6" height="14" fill="#ffffff"/>
+<text x="118" y="867" font-size="10" fill="#1f2d3d">16. System.out : ยกเลิกทั้งสิ้น N รายการ ผ่าน [M] รายการ</text>
+<rect x="250" y="306" width="890" height="394" fill="none" stroke="#8e44ad" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="250" y="306" width="330" height="18" fill="#8e44ad"/>
+<text x="258" y="319" font-size="10.5" fill="#ffffff">loop : ทุก record ใน ResultSet (while rs.next())</text>
+</svg></div>
+      <p class="note">ไฟล์ <code>.svg</code> ทั้งสามเป็น draw.io SVG ที่แก้ไขได้ (ฝัง diagram XML ไว้ใน attribute <code>content</code>) เปิดแก้ต่อได้ที่ draw.io หรือ VS Code extension "Draw.io Integration" —
+        <code>CancelDue_SA_flow.svg</code>, <code>CancelDue_SA_validation.svg</code>, <code>CancelDue_SA_sequence.svg</code><br>
+        <strong>ไม่มี State Diagram</strong> เนื่องจากระบบเดิมไม่มีคอลัมน์สถานะ — สถานะถูกอนุมานจากค่าวันที่/ธง ซึ่งบันทึกไว้เป็น BR-09 แทน</p>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case &nbsp;·&nbsp; ช่อง "Covers" อ้างกลับไปยัง Business Rule / Processing Rule ที่ถูกทดสอบ</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:74px">ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th style="width:76px">ชนิด</th><th style="width:110px">Covers</th></tr>
+
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+            <td>ยกเลิกเอกสาร Due 1 รายการได้สำเร็จครบวงจร (happy path)</td>
+            <td>มี 1 แถวใน <code>CT_DUE_TRN</code> ที่ <code>FI_YEAR = '2007'</code> และ <code>FI_DOC</code> อยู่ใน <code>NOK_FI_DOC1</code> ; เอกสารนี้ยังไม่เคยถูกกลับรายการที่ SAP ; SAP และ DB ใช้งานได้ ; มีค่า <code>PostingDate</code> ใน <code>INITIAL_PROGRAM_CONFIG</code></td>
+            <td>เปิด comment <code>cancelFiDocs();</code> → compile → รัน</td>
+            <td>console แสดง <code>SQL ที่ใช้ในการค้นหา [...]</code> → <code>รอบที่ [1]</code> → <code>fidoc [...]</code> ; SAP สร้างเอกสารกลับรายการและคืน <code>O_FIDOC</code>/<code>O_YEAR</code> ; มีแถวใหม่ใน <code>BAPI_ZAR_I_016_LOG</code> ที่ <code>PROGRAM_ID = CancelDue</code> ; ไฟล์ <code>c:\cancel_fidoc_water.txt</code> และ <code>c:\cancel_new_fidoc_water.txt</code> มีบรรทัดใหม่ ; ไม่มีไฟล์ error ; console ปิดท้าย <code>ยกเลิกทั้งสิ้น 1 รายการ ผ่าน [1] รายการ</code></td>
+            <td>Positive</td><td>BR-02, BR-05, BR-06, BR-08, BR-11, BR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+            <td>เลือกรหัสยกเลิก <code>"01"</code> เมื่องวดยังไม่ปิดบัญชี</td>
+            <td>รายการที่ <code>DUE_DATE</code> &gt;= ค่า <code>PostingDate</code> เช่น <code>DUE_DATE = 20070301</code> และ <code>PostingDate = 20070201</code></td>
+            <td>รัน <code>cancelFiDocs()</code> กับรายการนี้</td>
+            <td>SAP ได้รับ <code>In_Voidr = "01"</code> และ <code>In_Budat = null</code> ; แถวใน <code>BAPI_ZAR_I_016_LOG</code> มี <code>IN_VOIDR = '01'</code></td>
+            <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+            <td>เลือกรหัสยกเลิก <code>"02"</code> พร้อมกำหนดวันที่บันทึกใหม่ เมื่องวดปิดบัญชีไปแล้ว</td>
+            <td>รายการที่ <code>DUE_DATE</code> &lt; ค่า <code>PostingDate</code> เช่น <code>DUE_DATE = 20061001</code> และ <code>PostingDate = 20070201</code></td>
+            <td>รัน <code>cancelFiDocs()</code> กับรายการนี้</td>
+            <td>SAP ได้รับ <code>In_Voidr = "02"</code> และ <code>In_Budat = 20070201</code> (= ค่า <code>PostingDate</code>) ; เอกสารกลับรายการฝั่ง SAP ลงวันที่ <code>PostingDate</code> ไม่ใช่วันที่เดิม ; แถว log มี <code>IN_VOIDR = '02'</code></td>
+            <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+            <td>ลำดับการยกเลิกภายในสัญญาเดียวกันเป็นจากงวดล่าสุดย้อนไปงวดเก่า</td>
+            <td>สัญญาเดียวมี 3 งวดใน <code>NOK_FI_DOC1</code> เช่น <code>DUE_NO</code> = 5, 6, 7</td>
+            <td>รัน <code>cancelFiDocs()</code></td>
+            <td>ลำดับ <code>รอบที่ [n]</code> เรียงตาม <code>DUE_NO</code> จากมากไปน้อย (7 → 6 → 5) ตรงกับ <code>order by contract_id, due_no desc, seq_no</code></td>
+            <td>Positive</td><td>BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+            <td>การหน่วงเวลา 3 วินาทีต่อรายการ</td>
+            <td>มี 5 รายการที่เข้าเงื่อนไข</td>
+            <td>จับเวลาตั้งแต่เริ่มลูปจนจบลูป</td>
+            <td>ใช้เวลารวมไม่น้อยกว่า 15 วินาที (5 × 3 วินาที) บวกเวลาเรียก SAP ; การหน่วงเกิดขึ้นแม้รายการก่อนหน้าจะล้มเหลว</td>
+            <td>Positive</td><td>BR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+            <td>ไฟล์ผลลัพธ์เขียนต่อท้าย ไม่เขียนทับ</td>
+            <td>มีไฟล์ <code>c:\cancel_fidoc_water.txt</code> จากการรันครั้งก่อนอยู่แล้ว</td>
+            <td>รัน <code>cancelFiDocs()</code> รอบที่สองกับข้อมูลชุดใหม่</td>
+            <td>เนื้อหาเดิมยังอยู่ครบและมีบรรทัดใหม่ต่อท้าย ; ไฟล์เข้ารหัส TIS-620 และจบบรรทัดด้วย CRLF ; ลำดับ <code>รายการที่ [n]</code> ของรอบใหม่เริ่มนับ 1 ใหม่</td>
+            <td>Positive</td><td>BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+            <td>บันทึก audit ครบทุกครั้งที่เรียก BAPI สำเร็จ</td>
+            <td>มี 3 รายการที่ยกเลิกสำเร็จ</td>
+            <td>รัน <code>cancelFiDocs()</code> แล้ว query <code>BAPI_ZAR_I_016_LOG</code></td>
+            <td>มี 3 แถวใหม่ ที่ <code>USER_ID = 'Amarin'</code>, <code>PROGRAM_ID = 'CancelDue'</code>, <code>IP = '192.168.61.243'</code>, <code>IN_BUKRS = '1000'</code> และ <code>O_FIDOC_RETURN</code>/<code>O_YEAR_RETURN</code> ตรงกับที่ SAP คืนมา</td>
+            <td>Positive</td><td>BR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+            <td>ข้อมูลใน <code>CT_DUE_TRN</code> ไม่ถูกเปลี่ยนแปลงหลังรัน</td>
+            <td>บันทึกภาพข้อมูล (snapshot) ของแถวที่จะยกเลิกไว้ก่อน</td>
+            <td>รัน <code>cancelFiDocs()</code> จนสำเร็จ แล้วเทียบข้อมูลอีกครั้ง</td>
+            <td>ทุกคอลัมน์เหมือนเดิมทั้งหมด — โดยเฉพาะ <code>FI_DOC</code>, <code>FI_YEAR</code> และ <code>DELETE_FLAG</code> ไม่เปลี่ยน (ยืนยันว่าโปรแกรมไม่เขียนกลับเข้าตารางธุรกรรม)</td>
+            <td>Positive</td><td>BR-06, BR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+            <td>เปิด/ปิดการเชื่อมต่อ SAP ใหม่ทุกรายการ</td>
+            <td>เปิด trace การเชื่อมต่อฝั่ง SAP / เฝ้าดู session</td>
+            <td>รัน <code>cancelFiDocs()</code> กับ 3 รายการ</td>
+            <td>พบรอบ <code>connectSap → executeSap → commitSap → disConnectSap</code> จำนวน 3 รอบแยกกัน ไม่มี session ค้างข้ามรายการ</td>
+            <td>Positive</td><td>BR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+            <td>การนับจำนวนรายการทั้งหมดกับจำนวนที่สำเร็จแยกกันถูกต้อง</td>
+            <td>มี 5 รายการ โดยจงใจให้ 2 รายการล้มเหลว (เช่นเอกสารถูกกลับรายการไปแล้ว)</td>
+            <td>รัน <code>cancelFiDocs()</code></td>
+            <td>บรรทัดสรุปแสดง <code>ยกเลิกทั้งสิ้น 5 รายการ ผ่าน [3] รายการ</code> ; ไฟล์สรุปมี 3 บรรทัด ไฟล์ error มี 2 บรรทัด</td>
+            <td>Positive</td><td>BR-12, VR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+            <td><code>cancelDueFromOpenItem()</code> ยกเลิกเฉพาะเอกสารประเภท Due</td>
+            <td>ลูกค้า 1 รายมี open item ที่ SAP ทั้งประเภท <code>DI</code> จำนวน 2 ใบ และประเภทอื่น (เช่น <code>DZ</code>) 3 ใบ</td>
+            <td>เปิด comment <code>cancelDueFromOpenItem("&lt;custCode&gt;", "&lt;keyDate&gt;");</code> → compile → รัน</td>
+            <td>console แสดง <code>รอบที่ [1]</code> และ <code>รอบที่ [2]</code> เท่านั้น ; เอกสารประเภทอื่นถูกข้ามโดยไม่มีข้อความใด ๆ และไม่ถูกนับ ; SAP ได้รับคำสั่งยกเลิกเพียง 2 ครั้ง</td>
+            <td>Negative</td><td>VR-04, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+            <td><code>cancelOneDuePayment()</code> ใช้รหัสยกเลิก <code>"01"</code> ตายตัว ไม่ผ่านกฎ BR-04</td>
+            <td>เลือกเอกสารที่ <code>DUE_DATE</code> &lt; <code>PostingDate</code> (ปกติควรได้ <code>"02"</code>)</td>
+            <td>เปิด comment <code>cancelOneDuePayment("&lt;fidoc&gt;", "&lt;fiyear&gt;");</code> → compile → รัน</td>
+            <td>SAP ได้รับ <code>In_Voidr = "01"</code> (ไม่ใช่ <code>"02"</code>) และไม่มี <code>In_Budat</code> ; ถ้างวดนั้นปิดบัญชีไปแล้ว SAP จะปฏิเสธด้วย error (VR-09) — ยืนยันความแตกต่างของพฤติกรรมระหว่าง entry point</td>
+            <td>Positive</td><td>BR-04, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+            <td>สั่งรันโปรแกรมตามสภาพโค้ดปัจจุบัน</td>
+            <td>ไม่แก้ไขโค้ดใด ๆ</td>
+            <td>สั่ง <code>java nha.process.auto.CancelDue</code> (จะใส่ argument หรือไม่ก็ได้)</td>
+            <td>โปรแกรมจบทันที <strong>โดยไม่มีข้อความใด ๆ</strong> ; ไม่มีการเชื่อมต่อฐานข้อมูล ไม่มีการเชื่อมต่อ SAP ไม่มีไฟล์ถูกสร้าง ไม่มีแถวใน <code>BAPI_ZAR_I_016_LOG</code></td>
+            <td>Negative</td><td>VR-01, BR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-14</span></td>
+            <td>เรียก <code>cancelDuePayment()</code> ตามสภาพโค้ดปัจจุบัน</td>
+            <td>ไม่แก้ไข SQL ที่ถูก comment ไว้ (บรรทัด 254-261)</td>
+            <td>เปิด comment <code>cancelDuePayment();</code> → compile → รัน</td>
+            <td>console แสดง <code>SQL ที่ใช้ในการค้นหา []</code> (วงเล็บว่าง) ตามด้วย stack trace ของ <code>SQLException</code> ; โปรแกรมหยุดทั้งหมด ; ไม่มีรายการใดถูกยกเลิกและไม่มีไฟล์ผลลัพธ์</td>
+            <td>Negative</td><td>VR-02, VR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-15</span></td>
+            <td><code>cancelDueFromOpenItem()</code> เมื่อเรียก BAPI_ZAR_I_011 ไม่สำเร็จ</td>
+            <td>ปิดการเชื่อมต่อ SAP หรือส่ง <code>custCode</code> ที่ทำให้ BAPI โยน exception</td>
+            <td>รัน <code>cancelDueFromOpenItem()</code></td>
+            <td>log แสดง <code>เกิดข้อผิดพลาด ในการเรียกใช้งาน Bapi_Zar_I_011</code> จากนั้นเกิด <code>NullPointerException</code> ที่บรรทัดวนลูป และโปรแกรมหยุด — ยืนยันว่าไม่มีการตรวจ <code>bapiList == null</code></td>
+            <td>Negative</td><td>VR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-16</span></td>
+            <td>เกิด <code>SQLException</code> ระหว่างอ่านข้อมูลของรายการหนึ่ง</td>
+            <td>จำลองให้การอ่านคอลัมน์ล้มเหลว (เช่นปิด connection ระหว่างลูป หรือแก้ชื่อคอลัมน์ให้ไม่ตรง)</td>
+            <td>รัน <code>cancelFiDocs()</code> ที่มีหลายรายการ</td>
+            <td>เห็น stack trace ของ <code>SQLException</code> ; โปรแกรม <strong>ทำรายการถัดไปต่อ</strong> ; รายการนี้ <strong>ไม่ปรากฏในไฟล์ <code>cancel_fidoc_errors_water.txt</code></strong> (ต่างจาก TC-17) และไม่นับเข้า <code>countPass</code></td>
+            <td>Negative</td><td>VR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-17</span></td>
+            <td>เกิดข้อผิดพลาดจาก SAP ระหว่างยกเลิกรายการหนึ่ง</td>
+            <td>มี 3 รายการ โดยรายการที่ 2 เป็นเอกสารที่ถูกกลับรายการไปแล้ว</td>
+            <td>รัน <code>cancelFiDocs()</code></td>
+            <td>รายการที่ 1 และ 3 สำเร็จ ; รายการที่ 2 ถูกข้าม ; ไฟล์ <code>c:\cancel_fidoc_errors_water.txt</code> ถูกสร้าง/ต่อท้าย และมีบรรทัด <code>รายการที่ [2] contractId [...] OLD FI_DOC [...] OLD FI_YEAR [2007] error [...]</code> ; สรุปแสดง <code>ยกเลิกทั้งสิ้น 3 รายการ ผ่าน [2] รายการ</code></td>
+            <td>Negative</td><td>VR-06, VR-09, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-18</span></td>
+            <td><code>cancelDueFromOpenItem()</code> เมื่อยกเลิกรายการหนึ่งไม่สำเร็จ</td>
+            <td>ลูกค้ามี open item ประเภท <code>DI</code> 3 ใบ โดยใบที่ 2 กลับรายการไปแล้ว</td>
+            <td>รัน <code>cancelDueFromOpenItem()</code></td>
+            <td>log แสดง <code>เกิดข้อผิดพลาด</code> พร้อม exception ของใบที่ 2 ; ใบที่ 1 และ 3 ยังทำงานต่อจนจบ ; <strong>ไม่มีไฟล์สรุปและไม่มีไฟล์ error ถูกสร้างเลย</strong> ผลตรวจสอบได้จาก console/log เท่านั้น</td>
+            <td>Negative</td><td>VR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-19</span></td>
+            <td>โปรแกรมหยุดกลางคันหลังยกเลิกไปแล้วบางส่วน</td>
+            <td>มี 5 รายการ ทำให้เกิดข้อผิดพลาดนอกลูปหลังยกเลิกไปแล้ว 3 รายการ (เช่น ตัดสิทธิ์เขียนไฟล์ที่ <code>c:</code> หรือปิด DB)</td>
+            <td>รัน <code>cancelFiDocs()</code></td>
+            <td>เห็น stack trace แล้วโปรแกรมจบ ; บรรทัดสรุปใน <code>finally</code> ยังแสดงผล ; <strong>เอกสาร 3 ใบถูกยกเลิกที่ SAP ไปแล้วจริงและย้อนกลับไม่ได้</strong> แต่ไฟล์ <code>cancel_new_fidoc_water.txt</code> ไม่ถูกเขียน ทำให้คู่เลขเอกสารเดิม/ใหม่สูญหาย — ต้องกู้จาก <code>BAPI_ZAR_I_016_LOG</code> แทน</td>
+            <td>Negative</td><td>VR-08, BR-07, BR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-20</span></td>
+            <td>ยกเลิกเอกสารที่ถูกกลับรายการไปแล้ว</td>
+            <td>เอกสารใน <code>NOK_FI_DOC1</code> เคยถูกยกเลิกจากการรันครั้งก่อน</td>
+            <td>รัน <code>cancelFiDocs()</code> ซ้ำกับข้อมูลชุดเดิม</td>
+            <td>SAP ตอบกลับ return row ที่ <code>TYPE = 'E'</code> ทำให้เกิด <code>CallSapException</code> ที่ขึ้นต้นด้วย <code>เกิดข้อผิดพลาดจาก SAP  </code> ; รายการถูกบันทึกลงไฟล์ error (VR-06) ; <strong>ไม่มีแถวใหม่ใน <code>BAPI_ZAR_I_016_LOG</code></strong> เพราะ exception เกิดก่อนบรรทัดบันทึก log ; รายการอื่นทำงานต่อได้</td>
+            <td>Negative</td><td>VR-09, VR-06, BR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-21</span></td>
+            <td>ไม่มีค่า <code>PostingDate</code> ในตารางตั้งค่า</td>
+            <td>ลบ/เปลี่ยนชื่อแถว <code>NAME = 'PostingDate'</code> ใน <code>INITIAL_PROGRAM_CONFIG</code></td>
+            <td>รัน <code>cancelFiDocs()</code></td>
+            <td>log แสดง <code>เกิดข้อผิดพลาดในการกำหนดค่า PostingDate : กรุณาตรวจสอบ</code> ; <code>getPostDate()</code> คืน <code>null</code> ทำให้ <code>dueDate.compareTo(null)</code> เกิด <code>NullPointerException</code> ในทุกรายการ → ทุกรายการถูกเก็บเป็น error (VR-06) และไม่มีเอกสารใดถูกยกเลิก</td>
+            <td>Negative</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-22</span></td>
+            <td>บันทึกแถว audit ล้มเหลวแต่โปรแกรมไม่แจ้งเตือน</td>
+            <td>ทำให้ <code>INSERT</code> ลง <code>BAPI_ZAR_I_016_LOG</code> ล้มเหลว (เช่นตัดสิทธิ์ INSERT ของ user ฐานข้อมูล)</td>
+            <td>รัน <code>cancelFiDocs()</code> 1 รายการ</td>
+            <td>เอกสารถูกยกเลิกที่ SAP สำเร็จ ; ไฟล์สรุปมีบรรทัดใหม่ ; <code>countPass = 1</code> ; แต่ <strong>ไม่มีแถวใน <code>BAPI_ZAR_I_016_LOG</code></strong> และเห็นเพียง <code>log.error</code> — ยืนยันว่าข้อผิดพลาดถูกกลืน (บรรทัด <code>//throw ex;</code> ถูก comment ไว้)</td>
+            <td>Negative</td><td>BR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-23</span></td>
+            <td>ไม่พบรายการที่เข้าเงื่อนไข</td>
+            <td>ตาราง <code>NOK_FI_DOC1</code> ว่าง หรือไม่มี <code>FI_DOC</code> ที่ตรงกับ <code>FI_YEAR = '2007'</code></td>
+            <td>รัน <code>cancelFiDocs()</code></td>
+            <td>ไม่เข้าลูปเลย ; <strong>ยังคงเขียนไฟล์ <code>cancel_fidoc_water.txt</code> และ <code>cancel_new_fidoc_water.txt</code> ด้วย List ว่าง</strong> (ไฟล์ถูกสร้างแต่ไม่มีบรรทัดใหม่) ; ไม่มีไฟล์ error ; สรุปแสดง <code>ยกเลิกทั้งสิ้น 0 รายการ ผ่าน [0] รายการ</code> — <span class="mismatch">ไม่มีการแจ้งเตือนว่าไม่พบข้อมูล</span></td>
+            <td>Negative</td><td>BR-02, BR-08, BR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-24</span></td>
+            <td>ตาราง <code>NOK_FI_DOC1</code> ไม่มีอยู่ในฐานข้อมูล</td>
+            <td>ยังไม่ได้สร้างตารางทำงานนี้</td>
+            <td>รัน <code>cancelFiDocs()</code></td>
+            <td>เกิด <code>SQLException</code> (<code>ORA-00942: table or view does not exist</code>) ที่ <code>executeQuery</code> ซึ่งอยู่นอกลูป → โปรแกรมหยุดทั้งหมดตาม VR-08 — ยืนยันว่าตารางนี้เป็น pre-condition ที่ผู้ดูแลระบบต้องเตรียมเอง</td>
+            <td>Negative</td><td>VR-08, BR-02</td></tr>
+      </table>
+      </div>
+      <p class="note">ทุก TC ที่แตะ SAP ควรทดสอบบนระบบทดสอบ (SAP QAS) เท่านั้น เนื่องจากการยกเลิกเอกสารบัญชี <strong>commit ทันทีทีละรายการและย้อนกลับไม่ได้</strong> (BR-07)</p>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+      <p><strong>ประเด็นที่ต้องยืนยันกับผู้ใช้งาน / ฝ่าย IT ก่อนพัฒนาระบบใหม่</strong></p>
+      <ol>
+        <li><strong>โปรแกรมนี้ยังถูกใช้งานอยู่หรือไม่ และต้อง migrate หรือไม่</strong> — คำสั่งเรียกทุกบรรทัดใน <code>main()</code> ถูก comment ไว้ทั้งหมด และค่าที่ฝังในโค้ด (<code>fi_year = '2007'</code>, ตาราง <code>NOK_FI_DOC1</code>, IP <code>192.168.61.243</code>) บ่งชี้ว่าเป็นเครื่องมือแก้ข้อมูลเฉพาะกิจของงานใดงานหนึ่งในอดีต
+            ขอให้ยืนยันว่ายังมีการนำมาใช้อยู่หรือไม่ ถ้ายังใช้ ใช้ผ่าน entry point ตัวใด และในระบบใหม่ต้องการให้เป็นหน้าจอสำหรับผู้ใช้ หรือเป็น job ที่กำหนดพารามิเตอร์ได้จากภายนอกแทนการแก้โค้ด</li>
+        <li><strong>ตาราง <code>NOK_FI_DOC1</code> ไม่ปรากฏใน <code>existing_schema.sql</code></strong> — ยึดตาม SQL ในระบบเดิมว่าตารางนี้มีอยู่จริง (น่าจะเป็นตารางทำงานที่สร้างขึ้นเฉพาะกิจ) ขอให้ยืนยันว่าใครเป็นผู้สร้างและใส่ข้อมูล ใช้เกณฑ์อะไรคัดเลือก <code>FI_DOC</code> เข้าตาราง และในระบบใหม่จะแทนที่ด้วยอะไร (หน้าจอเลือกรายการ / เงื่อนไขค้นหา / ไฟล์นำเข้า)</li>
+        <li><strong>เงื่อนไข <code>FI_YEAR = '2007'</code> ถูกฝังไว้ในโค้ด 2 จุด</strong> (ทั้งใน WHERE ของ SQL และตัวแปร <code>fiYear</code> ที่ส่งเข้า SAP) ขอบเขตงานจึงถูกตรึงไว้ที่ปีบัญชี 2007 ขอให้ยืนยันว่าเป็นเจตนาเดิมของงานนั้น ๆ และในระบบใหม่ปีบัญชีควรเป็นพารามิเตอร์ที่ผู้ใช้เลือกได้</li>
+        <li><strong>ผลการยกเลิกไม่ถูกเขียนกลับเข้า <code>CT_DUE_TRN</code></strong> (BR-06) — หลังรันเสร็จ ข้อมูลฝั่ง SAP กับฝั่ง Oracle จะไม่ตรงกัน ขอให้ยืนยันว่ามีขั้นตอนอื่นนอกโปรแกรมนี้ที่ปรับปรุงข้อมูล (เช่นรัน SQL ด้วยมือโดยใช้ไฟล์ <code>cancel_new_fidoc_water.txt</code> เป็นตัวตั้ง หรือรันโปรแกรมอื่นต่อ) และในระบบใหม่ควรรวมการปรับปรุงนี้เข้าไปในรายการเดียวกันหรือไม่</li>
+        <li><strong>ไฟล์ผลลัพธ์เขียนลงไดรฟ์ <code>c:</code> โดยตรง</strong> ซึ่งเป็น root ของไดรฟ์บนเครื่องที่รัน และ <strong>ไม่ได้อ่าน path จาก <code>AutoProcess.properties</code></strong> เหมือน batch ตัวอื่น ขอให้ยืนยันว่าในระบบใหม่จะเก็บผลลัพธ์ที่ใด (ตารางฐานข้อมูล / ไฟล์บน share / ให้ผู้ใช้ดาวน์โหลด)</li>
+        <li><strong>ค่า <code>IP = 192.168.61.243</code>, <code>USER_ID = Amarin</code>, <code>PROGRAM_ID = CancelDue</code> ถูกฝังไว้ในโค้ด</strong> และถูกบันทึกลง <code>BAPI_ZAR_I_016_LOG</code> ทุกครั้ง ขอให้ยืนยันว่าค่าเหล่านี้ตรงกับที่ใช้จริงบน production หรือไม่ และในระบบใหม่ควรบันทึกผู้ใช้จริงที่สั่งงานแทนค่าคงที่</li>
+        <li><strong><code>cancelDuePayment()</code> รันไม่ได้ตามสภาพปัจจุบัน</strong> (VR-02 — SQL ถูก comment ทั้งหมด) ขอให้ยืนยันว่าถูกเลิกใช้ไปแล้ว หรือมี SQL ฉบับที่ใช้จริงเก็บไว้ที่อื่น เพื่อพิจารณาว่าจะ migrate หรือไม่</li>
+        <li><strong><code>callBapiZarI024()</code> เรียกไม่ถึงในสภาพปัจจุบัน</strong> — เป็น <code>private</code> และผู้เรียกรายเดียวคือบรรทัดที่ถูก comment ใน <code>main()</code> ขอให้ยืนยันว่าฟังก์ชันกลับรายการ/รับรู้รายได้ผ่าน <code>BAPI_ZAR_I_024</code> นี้ยังต้องการในระบบใหม่หรือไม่</li>
+        <li><strong>ไม่มีกลไกกู้คืนเมื่อโปรแกรมหยุดกลางคัน</strong> (BR-07, VR-08) — การยกเลิกฝั่ง SAP commit ทีละรายการ ถ้าโปรแกรมล้มก่อนเขียนไฟล์ คู่เลขเอกสารเดิม/ใหม่จะสูญหาย (กู้ได้จาก <code>BAPI_ZAR_I_016_LOG</code> เท่านั้น) ขอให้ยืนยันว่าระบบใหม่ต้องมีการบันทึกความคืบหน้าและกลับมาทำต่อ (resume) หรือไม่</li>
+        <li><strong>ข้อผิดพลาดชนิด <code>SQLException</code> ในระดับรายการหายไปจากไฟล์ error</strong> (VR-05) — ถูก <code>printStackTrace()</code> อย่างเดียว ไม่ถูกเก็บลง <code>List errors</code> ทำให้ตรวจสอบย้อนหลังไม่ได้ ขอให้ยืนยันว่าเป็นพฤติกรรมที่ยอมรับได้หรือควรแก้ในระบบใหม่</li>
+        <li><strong>การบันทึก audit ล้มเหลวแบบเงียบ</strong> (BR-11) — <code>CLCtrlBean.saveTbBapiZarI016Log()</code> กลืน exception (<code>//throw ex;</code> ถูก comment) ทำให้เอกสารอาจถูกยกเลิกจริงโดยไม่มีร่องรอยในฐานข้อมูล ขอให้ยืนยันว่าระบบใหม่ต้องถือว่าการบันทึก audit ล้มเหลวเป็นข้อผิดพลาดร้ายแรงหรือไม่</li>
+        <li><strong>การหน่วงเวลา 3 วินาทีต่อรายการ</strong> (BR-03) ทำให้ประมวลผลได้ราว 1,200 รายการ/ชั่วโมง ขอให้ยืนยันเหตุผลเดิม (จำกัดภาระ SAP / รอ SAP ประมวลผลให้เสร็จ) และปริมาณงานสูงสุดที่เคยรันจริง เพื่อประเมินว่าระบบใหม่ยังต้องหน่วงเท่าเดิมหรือไม่</li>
+        <li><strong>ไม่มี Scheduler หรือ cron ใด ๆ ใน source</strong> ขอให้ยืนยันจากฝ่ายปฏิบัติการว่ามีสคริปต์ภายนอกที่เรียกโปรแกรมนี้หรือไม่ (หลักฐานในโค้ดชี้ว่าเป็นการรันด้วยมือทั้งหมด)</li>
+        <li><strong>รหัสผ่านฐานข้อมูลเก็บเป็น plain text ใน <code>AutoProcess.properties</code></strong> (<code>jdbc_password=fetest</code>) ขอให้ยืนยันแนวทางจัดเก็บ credential ของระบบใหม่</li>
+        <li><strong>ความไม่สอดคล้องภายในโค้ด (ไม่กระทบผลลัพธ์ แต่ควรทราบก่อน migrate)</strong> —
+            (ก) <code>cancelDueFromOpenItem()</code> ใส่ <code>companycode = "1000"</code> ตรง ๆ ขณะที่ method อื่นใช้ <code>NhaConstants.IN_BUKRS</code> ;
+            (ข) ประกาศ <code>Comparator comparator = new NPLItemComparator();</code> ไว้แต่บรรทัด <code>Collections.sort(...)</code> ถูก comment — รายการ open item จึงประมวลผลตามลำดับที่ SAP ส่งกลับ ขอให้ยืนยันว่าลำดับการยกเลิกไม่มีผลต่อความถูกต้องทางบัญชี ;
+            (ค) comment หัวไฟล์ระบุ <code>ใช้สำหรับตั้ง DUE</code> ซึ่งไม่ตรงกับสิ่งที่โค้ดทำ ;
+            (ง) class <code>nha.process.bean.CancelDueBean</code> มีอยู่ในโปรเจกต์แต่ <code>CancelDue.java</code> ไม่ได้ import และไม่ได้ใช้งานเลย</li>
+      </ol>
+      </div>
+      <p class="note"><strong>ผลการ cross-check กับ <code>existing_schema.sql</code>:</strong> ทุกคอลัมน์ที่โปรแกรมอ่านจาก <code>CT_DUE_TRN</code> (<code>CONTRACT_ID</code>, <code>FI_DOC</code>, <code>FI_YEAR</code>, <code>DUE_NO</code>, <code>DUE_DATE</code>, <code>SEQ_NO</code>) มีอยู่จริงและชนิด/ขนาดสอดคล้องกับการใช้งาน
+        (<code>DUE_DATE VARCHAR2(8)</code> ตรงกับ <code>yyyyMMdd</code>, <code>FI_YEAR VARCHAR2(4)</code> ตรงกับค่า <code>'2007'</code>, <code>CONTRACT_ID NUMBER</code> ตรงกับ <code>rs.getInt()</code>) ;
+        <code>INITIAL_PROGRAM_CONFIG</code> และ <code>BAPI_ZAR_I_016_LOG</code> มีครบทุกคอลัมน์ที่ใช้ — <strong>ไม่พบ mismatch ด้านชนิด/ขนาดของคอลัมน์</strong> ;
+        มีเพียงตาราง <code>NOK_FI_DOC1</code> ที่ไม่ปรากฏในไฟล์ schema (ดูข้อ 2)</p>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ (Reference Project)</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>nhaWEB/src/nha/process/auto/CancelDue.java:29-37, 43-63</code></td><td>comment หัว class + <code>main()</code> ที่ถูก comment ทั้งหมด</td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td><td><code>CancelDue.java:43-63, 149, 192, 223</code> ; <code>ProcessUtils.java:80-110</code> ; <code>CallBapiZar.java:1472-1561</code></td><td>ไม่พบ Scheduler / cron ใด ๆ ใน source</td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>CancelDue.java:45-58, 149, 155-157</code> ; <code>AutoProcess.properties</code> ; <code>NhaDateTimeUtil.java:1593-1633</code></td><td>รวมเงื่อนไข <code>PostingDate</code> และตาราง <code>NOK_FI_DOC1</code></td></tr>
+        <tr><td>4.1 Command-line Arguments</td><td><code>CancelDue.java:43-63</code></td><td>ยืนยันว่าไม่มีการอ่าน <code>args[n]</code> เลย</td></tr>
+        <tr><td>4.2 Hard-coded Parameters</td><td><code>CancelDue.java:69, 74-75, 87-88, 113, 120, 156, 174, 180, 192, 197, 223-228, 291, 296, 316-319, 338-344</code></td><td>ค่าคงที่ที่ฝังในโค้ดทุกตัว</td></tr>
+        <tr><td>4.3 Derived Values</td><td><code>NhaDateTimeUtil.java:247-253, 398-400, 1571-1578, 1593-1633, 1643</code> ; <code>BapiUtils.java:336-352</code></td><td><code>PostingDate</code>, <code>In_Voidr</code>, <code>In_Budat</code>, การแปลงวันที่</td></tr>
+        <tr><td>4.4 Config File Keys</td><td><code>nhaWEB/src/resources/AutoProcess.properties</code> ; <code>ProcessUtils.java:80-110, 125-127</code></td><td>โปรแกรมใช้เฉพาะ 4 key ของ JDBC</td></tr>
+        <tr><td>5. Business Rules (BR-01..BR-12)</td><td><code>CancelDue.java</code> ทั้งไฟล์ ; <code>BapiUtils.java:331-367</code> ; <code>CallBapiZar.java:1458-1561</code> ; <code>CLCtrlBean.java:2226-2260</code> ; <code>FileMessagesUtils.java:27-29, 163-200</code> ; <code>AbstractNhaQueryUtils.java:70-88</code></td><td>BR-04 คือกฎหลัก ; BR-09 แทน State Diagram</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules (VR-01..VR-09)</td><td><code>CancelDue.java:45-58, 94-99, 110, 113, 213-220, 231-233, 254-266, 306-324</code> ; <code>CallBapiZar.java:1531-1533</code> ; <code>NhaConstants.java:580</code></td><td>ข้อความ error ทุกข้อความคัดลอกแบบ verbatim</td></tr>
+        <tr><td>7. Process Flow</td><td><code>CancelDue.java:139-239</code></td><td>เส้นทางหลัก <code>cancelFiDocs()</code></td></tr>
+        <tr><td>8. Diagrams</td><td>สังเคราะห์จาก Section 5-7</td><td>ไฟล์ <code>.svg</code> 3 ไฟล์ในโฟลเดอร์เดียวกัน (draw.io แก้ไขได้)</td></tr>
+        <tr><td>9. Test Scenarios</td><td>สังเคราะห์จาก Section 5 และ 6</td><td>ทุก TC อ้าง BR-/VR- ที่ครอบคลุม</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>เทียบ <code>CancelDue.java</code> กับ <code>../nha-backend/db/existing_schema.sql</code></td><td>ตาราง <code>NOK_FI_DOC1</code> ไม่ปรากฏในไฟล์ schema (ยึดตาม SQL ระบบเดิม) ; <code>nha/process/bean/CancelDueBean.java</code> มีอยู่แต่ไม่ถูก import โดย <code>CancelDue.java</code></td></tr>
+        <tr><td>Appendix A</td><td><code>CancelDue.java:153-157, 251-261</code> ; <code>NhaDateTimeUtil.java:1643-1660</code> ; <code>CLCtrlBean.java:2226-2260</code> ; <code>CallBapiZar.java</code></td><td>SQL ทุกบรรทัดคัดลอก verbatim</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดในภาคผนวกนี้คัดลอกแบบ verbatim จาก
+        <code>nhaWEB/src/nha/process/auto/CancelDue.java</code>,
+        <code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code> และ
+        <code>nhaEJB/ejbModule/nha/cl/session/CLCtrlBean.java</code>
+        โดยจัดบรรทัด/ย่อหน้าใหม่เพื่อให้อ่านง่ายเท่านั้น — ชื่อตาราง ชื่อคอลัมน์ เงื่อนไข WHERE, sub-query, ลำดับ ORDER BY และตำแหน่ง <code>?</code> ไม่มีการเปลี่ยนแปลง
+        ระบบใหม่ยังไม่มี SQL ของตัวเอง เอกสารส่วนนี้จึงใช้เป็นฐานในการ map ไปเป็น MyBatis mapper<br>
+        <strong>หมายเหตุ:</strong> A.2 ถึง A.4 เป็น SQL ที่ <strong>ถูก comment ไว้ในระบบเดิม</strong> จึงคงเครื่องหมาย <code>//</code> ไว้ตามต้นฉบับ — เก็บไว้เพราะเป็นหลักฐานของเงื่อนไขการคัดเลือกรายการที่เคยใช้จริง</p>
+
+      <h3>A.1 <code>cancelFiDocs()</code> — SELECT (ค้นหารายการ Due ที่ต้องยกเลิก)</h3>
+      <pre>select contract_id, fi_doc, due_no, due_date from ct_due_trn
+where fi_doc in (select fi_doc from nok_fi_doc1) and fi_year = '2007'
+order by contract_id, due_no desc, seq_no</pre>
+      <p class="note">ประกอบจาก <code>StringBuffer</code> 3 บรรทัด (<code>CancelDue.java:155-157</code>) แล้วส่งเข้า <code>Statement.executeQuery(sql)</code> —
+        <strong>ไม่มี bind parameter</strong> (ไม่ใช้ <code>PreparedStatement</code>) ค่า <code>'2007'</code> ฝังอยู่ใน SQL โดยตรง ;
+        คอลัมน์ที่ถูกอ่านจริง: <code>fi_doc</code> (String), <code>contract_id</code> (int), <code>due_date</code> (String) — <code>due_no</code> ถูก select มาแต่ใช้เพื่อการเรียงลำดับเท่านั้น ไม่ได้อ่านค่า ;
+        ตาราง <code>nok_fi_doc1</code> ไม่ปรากฏใน <code>existing_schema.sql</code> (ยึดตาม query — ดู Section 10 ข้อ 2)</p>
+
+      <h3>A.2 <code>cancelFiDocs()</code> — SELECT ทางเลือกที่ถูก comment ไว้ (ค้นตามสัญญาและช่วงวันที่)</h3>
+      <pre>//	query.append(" select fi_doc from ct_due_trn where contract_id = 4002480 and user_id = 'Auto' and due_date &lt; '20060401'order by due_date desc, seq_no ");</pre>
+      <p class="note"><code>CancelDue.java:153</code> — แสดงเงื่อนไขอีกแบบที่เคยใช้: เจาะจง <code>contract_id</code> เดียว, เฉพาะรายการที่ตั้งโดยระบบอัตโนมัติ (<code>user_id = 'Auto'</code>) และเฉพาะงวดก่อนวันที่กำหนด เรียงจากงวดใหม่ไปเก่า
+        (<code>CT_DUE_TRN.USER_ID</code> = <code>VARCHAR2(15)</code> "รหัสผู้บันทึกข้อมูล" ตาม schema)</p>
+
+      <h3>A.3 <code>cancelDuePayment()</code> — SELECT ที่ถูก comment ไว้ทั้งชุด (ค้นตามโครงการและช่วงเลขสัญญา)</h3>
+      <pre>//	query.append(" select contract_id, fi_doc, fi_year, due_no ");
+//	query.append(" from ct_due_trn where contract_id in ( ");
+//	query.append(" select contract_id from ct_contract a where proj_id = 412006 ");
+//	query.append(" and contract_id between 3000000 and 3999999 ");
+//	query.append(" and exists (select '' from ct_due_trn b where a.contract_id = b.contract_id) ");
+//	query.append(" ) ");
+//	query.append(" and (delete_flag is null or delete_flag &lt;&gt; 'Y') ");
+//	query.append(" order by due_no desc, fi_doc desc ");</pre>
+      <p class="note"><code>CancelDue.java:254-261</code> — เพราะทุกบรรทัดถูก comment ผลลัพธ์คือ <code>sql = ""</code> ซึ่งทำให้ <code>executeQuery("")</code> เกิด <code>SQLException</code> (VR-02)<br>
+        เงื่อนไขที่ SQL ชุดนี้แสดง: เลือกรายการ Due ของสัญญาในโครงการ <code>PROJ_ID = 412006</code> ที่เลขสัญญาอยู่ในช่วง 3,000,000-3,999,999 และมีรายการ Due อยู่จริง โดย <strong>ตัดรายการที่ถูกลบแบบ soft delete ออก</strong> (<code>delete_flag</code>)
+        — <code>delete_flag</code> ในบรรทัดนี้อ้างถึงคอลัมน์ของ <code>ct_due_trn</code> (query ชั้นนอก) ซึ่งมีอยู่จริงตาม schema (<code>VARCHAR2(1)</code> "สถานะถูกลบ") ;
+        <code>CT_CONTRACT.PROJ_ID</code> เป็น <code>VARCHAR2(20)</code> ตาม schema แต่ถูกเทียบกับตัวเลข <code>412006</code> โดยไม่ใส่ single quote — Oracle จะแปลงชนิดให้โดยอัตโนมัติ (implicit conversion)</p>
+
+      <h3>A.4 <code>cancelDuePayment()</code> — SELECT ทางเลือกที่ถูก comment ไว้ (ค้นตามวันที่และงวด)</h3>
+      <pre>//	rs = st.executeQuery("select contract_id, fi_doc,  fi_year, due_date from ct_due_trn where due_date = '20061001' and due_no = '4910' order by contract_id, seq_no");</pre>
+      <p class="note"><code>CancelDue.java:251</code> — เลือกรายการ Due ของงวดหนึ่งทั้งหมด (ทุกสัญญา) ตามวันที่ตั้ง Due และเลขงวด
+        (<code>DUE_NO</code> เป็น <code>NUMBER(4)</code> ตาม schema แต่ถูกเทียบกับ string <code>'4910'</code> — Oracle แปลงชนิดให้โดยอัตโนมัติ)</p>
+
+      <h3>A.5 <code>NhaDateTimeUtil.queryDefaultPostingDate()</code> — SELECT (อ่านค่า Posting Date ที่ SAP เปิดให้บันทึก)</h3>
+      <pre>SELECT * FROM initial_program_config WHERE name = ? </pre>
+      <p class="note"><code>NhaDateTimeUtil.java:1643-1660</code> — bind parameter: <code>? 1</code> → <code>NhaConstants.DEFAULT_POST_DATE</code> = <code>"PostingDate"</code> ;
+        อ่านค่าจากคอลัมน์ <code>VALUE</code> (<code>NhaConstants.FIELD_NAME_VALUE</code>) แล้วเก็บไว้ใน static <code>DEFAULT_POST_DATE</code> จึง <strong>อ่านจากฐานข้อมูลเพียงครั้งเดียวต่อการรัน 1 ครั้ง</strong>
+        (ถ้ามีการเปลี่ยนค่า <code>PostingDate</code> ระหว่างที่โปรแกรมกำลังรัน จะไม่มีผลจนกว่าจะรันใหม่) ;
+        เปิด connection แยกด้วย <code>NhaConnection.getJDBCConnection()</code> ไม่ใช่ connection เดียวกับที่ <code>cancelFiDocs()</code> ใช้ ;
+        ถ้าเกิดข้อผิดพลาดจะ <code>log.error</code> แล้วคืน <code>null</code> ซึ่งนำไปสู่ NPE ใน BR-04 (ดู TC-21) ;
+        ตาราง <code>INITIAL_PROGRAM_CONFIG</code>: <code>NAME VARCHAR2(50) NOT NULL</code> (Primary Key เชิงตรรกะ), <code>VALUE VARCHAR2(200)</code></p>
+
+      <h3>A.6 <code>CLCtrlBean.saveTbBapiZarI016Log()</code> — INSERT (บันทึก log การเรียก BAPI ยกเลิกเอกสาร)</h3>
+      <pre>INSERT INTO BAPI_ZAR_I_016_LOG(IN_BELNR,IN_BUKRS,IN_GJAHR,IN_VOIDR,USER_ID,PROGRAM_ID ,LAST_DATE ,
+                               O_FIDOC_RETURN ,O_YEAR_RETURN ,O_COMPANY_RETURN ,IP)
+VALUES(?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note"><code>CLCtrlBean.java:2226-2260</code> — bind parameter ตามลำดับ:
+        <code>? 1</code> → <code>IN_BELNR</code> = <code>bean.getInBelnr()</code> (เลขเอกสาร FI เดิมที่ยกเลิก) ;
+        <code>? 2</code> → <code>IN_BUKRS</code> = <code>"1000"</code> ;
+        <code>? 3</code> → <code>IN_GJAHR</code> = ปีบัญชี (<code>"2007"</code>) ;
+        <code>? 4</code> → <code>IN_VOIDR</code> = <code>"01"</code> หรือ <code>"02"</code> (ผลของ BR-04) ;
+        <code>? 5</code> → <code>USER_ID</code> = <code>"Amarin"</code> ;
+        <code>? 6</code> → <code>PROGRAM_ID</code> = <code>"CancelDue"</code> ;
+        <code>? 7</code> → <code>LAST_DATE</code> = <code>NhaDateTimeUtil.getNowTimestampForLastDate()</code> ;
+        <code>? 8</code> → <code>O_FIDOC_RETURN</code> = <code>export.getOFidoc()</code> (เลขเอกสารกลับรายการใหม่) ;
+        <code>? 9</code> → <code>O_YEAR_RETURN</code> = <code>export.getOYear()</code> ;
+        <code>? 10</code> → <code>O_COMPANY_RETURN</code> = <code>export.getOCompany()</code> ;
+        <code>? 11</code> → <code>IP</code> = <code>"192.168.61.243"</code><br>
+        เรียกจาก <code>CallBapiZar.java:1543</code> หลังตรวจ return table ผ่านแล้วเท่านั้น ; ใช้ <code>getXAConnection()</code> ก่อน ถ้าไม่ได้จึง fallback เป็น <code>NhaConnection.getJDBCConnection()</code> ;
+        <span class="mismatch">ครอบด้วย try/catch ที่ <code>log.error("", ex);</code> และบรรทัด <code>//throw ex;</code> ถูก comment ไว้ — INSERT ที่ล้มเหลวจะไม่ทำให้โปรแกรมหยุด</span> (BR-11, TC-22)</p>
+
+      <h3>A.SAP SAP Integration</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>BAPI / RFC</th><th>เรียกเมื่อใด</th><th>ข้อมูลที่ส่งเข้า (input)</th><th>ผลลัพธ์ที่ใช้ต่อ</th><th>Method / Class ที่เรียก</th></tr>
+        <tr><td><code>BAPI_ZAR_I_016</code><br>(Reverse รายการบันทึกบัญชี)</td>
+            <td>ทุกรายการที่ต้องยกเลิก — เรียกจากทั้ง 4 entry point (<code>cancelFiDocs()</code>, <code>cancelDuePayment()</code>, <code>cancelDueFromOpenItem()</code>, <code>cancelOneDuePayment()</code>)</td>
+            <td><code>BapiZarI016Bean</code> : <code>In_Belnr</code> = <code>FI_DOC</code> ที่จะยกเลิก, <code>In_Bukrs</code> = <code>NhaConstants.IN_BUKRS</code> (<code>"1000"</code>), <code>In_Gjahr</code> = <code>FI_YEAR</code>, <code>In_Voidr</code> = <code>"01"</code>/<code>"02"</code> (BR-04), <code>In_Budat</code> = <code>postDate</code> เมื่อ <code>In_Voidr = "02"</code> มิฉะนั้น <code>null</code> ; พร้อมข้อมูลผู้เรียก <code>userId</code>/<code>programId</code>/<code>ip</code> จาก <code>populateBapiZarI016()</code></td>
+            <td><code>O_FIDOC</code> / <code>O_YEAR</code> = เลขที่เอกสารกลับรายการใหม่ → เขียนลงไฟล์ <code>cancel_new_fidoc_water.txt</code> และลง <code>BAPI_ZAR_I_016_LOG</code> (ไม่เขียนกลับ <code>CT_DUE_TRN</code> — BR-06)</td>
+            <td><code>CancelDue.java:78, 125, 203, 299</code> → <code>CallBapiZar.getDataBapiZarI016(bean):1458</code> → worker <code>:1472-1561</code></td></tr>
+        <tr><td><code>BAPI_ZAR_I_011</code><br>(แสดง open item ของลูกหนี้)</td>
+            <td>เฉพาะ <code>cancelDueFromOpenItem()</code> — ใช้ค้นหารายการหนี้คงค้างของลูกค้า 1 ราย เพื่อหาเอกสารที่จะยกเลิก</td>
+            <td><code>BapiZarI011Bean</code> : <code>Company_code</code> = <code>"1000"</code>, <code>Customer</code> = <code>custCode</code>, <code>Keydate</code> = <code>keyDate</code>, <code>Noteditems</code> = <code>"X"</code></td>
+            <td><code>List</code> ของ <code>LineitemsRowBean</code> — ใช้ <code>getDocType()</code> (กรอง <code>"DI"</code> — VR-04), <code>getDocNo()</code>, <code>getFiscYear()</code>, <code>getPstngDate()</code> ส่งต่อเข้า <code>BAPI_ZAR_I_016</code></td>
+            <td><code>CancelDue.java:96</code> → <code>CallBapiZar.getDataBapiZarI011(bean)</code><br><em>อ่านอย่างเดียว — ไม่มี <code>commitSap()</code> และไม่บันทึก log ลงฐานข้อมูล</em></td></tr>
+        <tr><td><code>BAPI_ZAR_I_024</code><br>(กลับรายการ / รับรู้รายได้)</td>
+            <td><span class="mismatch">ปัจจุบันไม่ถูกเรียก</span> — <code>callBapiZarI024()</code> เป็น <code>private</code> และผู้เรียกรายเดียวคือบรรทัดที่ถูก comment ใน <code>main()</code> (บรรทัด 49)</td>
+            <td><code>BapiZarI024Bean</code> : <code>In_Belnr</code> = <code>fiDoc</code>, <code>Gjahr</code> = <code>fiYear</code>, <code>In_Bukrs</code> = <code>"1000"</code>, <code>In_Budat</code> = <code>In_Bldat</code> = วันที่ปัจจุบัน (<code>yyyyMMdd</code>), <code>In_Bdcmode</code> = <code>"N"</code></td>
+            <td><code>O_FIDOC</code> / <code>O_COMPANY</code> / <code>O_YEAR</code> — เขียนลง log4j debug เท่านั้น ไม่ถูกนำไปใช้ต่อ</td>
+            <td><code>CancelDue.java:346</code> → <code>CallBapiZar.getDataBapiZarI024(bapiBean)</code><br><em>ดัก <code>CallSapException</code> แล้ว log <code>[เกิดข้อผิดพลาดใน เรียก bapi SAP รับรู้รายได้] </code> โดยไม่โยนต่อ</em></td></tr>
+        <tr><td colspan="5"><strong>การเชื่อมต่อ:</strong> ทุก BAPI ถูกเรียกแบบ <code>connection = false</code> ทำให้ <code>CallBapiZar</code> สร้าง <code>ProxyProcessSapBean</code> และ <code>connectSap()</code> ใหม่ทุกครั้ง แล้ว <code>disConnectSap()</code> ใน <code>finally</code> (BR-05) ;
+            <strong>การตรวจข้อผิดพลาด:</strong> อ่าน return table ถ้าพบแถวที่ <code>TYPE = 'E'</code> หรือ <code>'A'</code> จะโยน <code>CallSapException</code> ที่มีข้อความ <code>เกิดข้อผิดพลาดจาก SAP  </code> + <code>MESSAGE</code> จาก SAP (VR-09 ; <code>NhaConstants.ERROR_ON_SAP</code>, <code>CallBapiZar.java:1531-1533</code>)</td></tr>
+      </table>
+      </div>
+
+      <div class="doc-footer">
+        CancelDue — โปรแกรมยกเลิกการตั้ง Due (Cancel Due) · SA Document · Version 1.0 · 10/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

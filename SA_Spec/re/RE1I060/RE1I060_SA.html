@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RE1I060 - บันทึกข้อมูลผู้จอง (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>บันทึกข้อมูลผู้จอง</h1>
+      <p class="refid">Ref ID: RE1I060 &nbsp;|&nbsp; Module: RE</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>RE1I060 (จอรายการ) / RE1I060_1 (จอรายละเอียด)</td></tr>
+        <tr><td>ชื่อจอ</td><td>บันทึกข้อมูลผู้จอง</td></tr>
+        <tr><td>Module</td><td>RE</td></tr>
+        <tr><td>Program ID</td><td>RE1I060 / RE1I060_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>21/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>21/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/re/RE1I060.jsp</li>
+        <li>nhaWEB/WebContent/nha/re/RE1I060frm.jsp</li>
+        <li>nhaWEB/src/nha/re/action/RE1I060Action.java</li>
+        <li>nhaWEB/src/nha/re/action/PrepareRE1I060Action.java</li>
+        <li>nhaWEB/src/nha/re/action/query/utils/REQueryUtils.java (queryReCustBookRe1i020, line 924-1187)</li>
+        <li>nhaEJB/ejbModule/nha/re/session/RECtrlBean.java (deleteReCustBook, line 314)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-re.xml (RE1I060Form, line 1025-1086)</li>
+        <li>nhaWEB/WebContent/includes/validate.js, includes/main-js.js (error/confirm constants)</li>
+        <li>nhaWEB/src/resources/message.properties (รหัสข้อความ 00013)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <strong>RE1I060 (บันทึกข้อมูลผู้จอง)</strong> เป็นจอรายการ (List) สำหรับ <strong>ค้นหาและจัดการข้อมูลผู้จอง</strong>
+      ในตาราง <code>RE_CUST_BOOK</code> ของระบบงาน Real Estate (RE)
+      ผู้ใช้ระบุเงื่อนไขค้นหา (เลขที่บัตรประชาชน / ชื่อ-นามสกุล / เล่มที่ / เลขที่จอง / ลำดับที่เอกสาร / โครงการ)
+      ระบบจะแสดงรายการผู้จองในตารางผลลัพธ์ พร้อมสถานะผู้จอง (right_status)</p>
+      <p>จากจอรายการ ผู้ใช้สามารถ:</p>
+      <ul>
+        <li><strong>เพิ่มข้อมูล</strong> — กดปุ่มเพิ่ม (addRow) เปิดจอรายละเอียด <code>RE1I060_1</code> ในโหมด add</li>
+        <li><strong>ดู/แก้ไขรายละเอียด</strong> — คลิกแถวในตาราง เปิดจอ <code>RE1I060_1</code> ในโหมด update (ส่ง row index)</li>
+        <li><strong>ลบ</strong> — เลือกแถว (checkbox) แล้วกดลบ (removeRow) ระบบลบข้อมูลผู้จองออกจาก <code>RE_CUST_BOOK</code>
+        ตาม PK (RE_YEAR, RESERVE_ID) ทั้งนี้ผู้จองบางสถานะลบไม่ได้ (ดู BR-04)</li>
+      </ul>
+      <p>เป็นจุดเริ่มต้นของ flow งานจองโครงการ (booking) ซึ่งเชื่อมไปยังจอรายละเอียดผู้จอง RE1I060_1 สำหรับบันทึก/แก้ไขข้อมูลผู้จองแบบเต็มฟอร์ม</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>โค้ดอ้างอิงควบคุมสิทธิ์ผ่าน framework <code>FWStandard</code> ด้วย <code>programID = "RE1I060"</code>
+      (กำหนดใน RE1I060.jsp) สิทธิ์รายเมนู/ปุ่มถูกบริหารโดยระบบสิทธิ์กลางของ framework
+      ไม่มีการ hard-code role เฉพาะใน Action</p>
+      <table>
+        <tr><th>Actor / Role</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่งานจอง (ผู้ใช้ที่มีสิทธิ์เมนู RE1I060)</td>
+          <td>ค้นหา (query), เพิ่ม (add), แก้ไข (clickRow → update), ลบ (delete)</td>
+          <td>ปุ่มเพิ่ม/ลบในตารางเปิดใช้งานจาก struts-config (<code>displayAddButton=true</code>, <code>displayRemoveButton=true</code>)</td></tr>
+      </table>
+      <div class="warn-box">สิทธิ์ระดับ role/permission ที่แท้จริงขึ้นกับการตั้งค่าเมนูในระบบสิทธิ์กลาง — ดู Section 10 ข้อ 1</div>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ login และมีสิทธิ์เข้าถึงเมนู RE1I060</li>
+        <li>มีข้อมูลพื้นฐาน (master) ครบ: โครงการ <code>CL_PROJECT</code> (PROJ_TYPE='01'), แบบบ้าน <code>CL_MODEL</code>,
+        คำนำหน้าชื่อ <code>CL_TITLE</code>, ที่ตั้ง/จังหวัด/อำเภอ <code>CL_LOCATION</code>,
+        สถานะผู้จอง <code>RE_RIGHT_STATUS</code>, ประเภทผู้จอง <code>RE_RESERVE_TYPE</code></li>
+        <li>การลบได้เฉพาะรายการที่มีอยู่จริงในตาราง และสถานะไม่ติดเงื่อนไขห้ามลบ (BR-04)</li>
+        <li>การเข้าจอ (PrepareRE1I060Action) จะ register LOV โครงการ (<code>RE1I060ProjIdLov</code>, เงื่อนไข <code>PROJ_TYPE = '01'</code>) และล้างฟอร์ม/ตาราง</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 ฟอร์มค้นหา (Search Criteria)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th>
+          <th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th>
+          <th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>เลขที่บัตรประชาชน :</td><td>pId</td><td>RE_CUST_BOOK.PERSONAL_ID</td><td>text</td><td>17</td>
+          <td>CHAR(13)</td><td><span class="mismatch">mismatch</span></td><td>No</td><td>manual</td><td>-</td>
+          <td>editable</td><td>17 หลักมีขีด → ตัดขีดเหลือ 13 ก่อน query (Action: ถ้า length==17 ตัด substring)</td>
+          <td>onblur=checkID(this) ตรวจรูปแบบบัตร; form กำหนด maxlength=17 (รวมขีด) แต่ DB เก็บ 13 หลัก</td>
+        </tr>
+        <tr>
+          <td>ชื่อ :</td><td>fName</td><td>RE_CUST_BOOK.FIRST_NAME</td><td>text</td><td>50</td>
+          <td>VARCHAR2(50)</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>editable</td>
+          <td>ค้นแบบ LIKE %fName% (Action เติม %)</td><td>-</td>
+        </tr>
+        <tr>
+          <td>นามสกุล :</td><td>lName</td><td>RE_CUST_BOOK.LAST_NAME</td><td>text</td><td>(ไม่กำหนด)</td>
+          <td>VARCHAR2(50)</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>editable</td>
+          <td>ค้นแบบ LIKE %lName%</td><td>JSP ไม่ระบุ maxlength → ควรกำหนด 50 ตาม DB</td>
+        </tr>
+        <tr>
+          <td>เล่มที่ :</td><td>bookId1</td><td>RE_CUST_BOOK.BOOK_ID</td><td>text</td><td>(ไม่กำหนด)</td>
+          <td>VARCHAR2(10)</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>editable</td>
+          <td>ค้นแบบเท่ากับ (=)</td><td>field ชื่อ bookId1; Action map คีย์ bookId+"1"</td>
+        </tr>
+        <tr>
+          <td>เลขที่จอง :</td><td>docId1</td><td>RE_CUST_BOOK.DOC_ID</td><td>text</td><td>(ไม่กำหนด)</td>
+          <td>VARCHAR2(10)</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>editable</td>
+          <td>ค้นแบบเท่ากับ (=)</td><td>-</td>
+        </tr>
+        <tr>
+          <td>ลำดับที่เอกสาร :</td><td>docSeq1</td><td>RE_CUST_BOOK.DOC_SEQ</td><td>text</td><td>(ไม่กำหนด)</td>
+          <td>VARCHAR2(10)</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>editable</td>
+          <td>ค้นแบบเท่ากับ (=)</td><td>-</td>
+        </tr>
+        <tr>
+          <td>โครงการ :</td><td>projCode1</td><td>CL_PROJECT.PROJ_CODE</td><td>lov</td><td>20</td>
+          <td>VARCHAR2(20)</td><td>OK</td><td>No</td><td>LOV (RE1I060ProjIdLov)</td><td>-</td>
+          <td>editable</td><td>upperCase อัตโนมัติ; เลือกแล้ว set projCode1/projName1/projId1</td>
+          <td>LOV เงื่อนไข <code>PROJ_TYPE = '01'</code>; ค้นจริงด้วย projId (projId1)</td>
+        </tr>
+        <tr>
+          <td>ชื่อโครงการ :</td><td>projName1</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td><td>254</td>
+          <td>VARCHAR2(200)</td><td><span class="mismatch">mismatch</span></td><td>No</td><td>LOV (auto-fill)</td><td>-</td>
+          <td>readonly</td><td>-</td><td>form maxlength=254 มากกว่า DB 200 → ควรปรับเป็น 200</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุ: ฟิลด์ <code>projId1</code> (hidden) เก็บ PROJ_ID ของระบบที่ใช้เป็นเงื่อนไข query จริง
+      (<code>rec.proj_id = ?</code>) ส่วน projCode1/projName1 เป็นค่าแสดงผลที่ได้จาก LOV</p>
+
+      <h3>4.2 คอลัมน์ตารางผลลัพธ์ (Result Table — RE1I060_Table)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ลำดับคอลัมน์</th><th>Label (verbatim)</th><th>Field (bean)</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>ชื่อโครงการ</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>-</td></tr>
+        <tr><td>1</td><td>เลขที่บัตรประชาชน</td><td>personalId</td><td>RE_CUST_BOOK.PERSONAL_ID</td><td>แสดงรูปแบบ X-XXXX-XXXXX-XX-X เมื่อ personalType ≠ '3' และยาว 13 หลัก</td></tr>
+        <tr><td>2</td><td>ชื่อ</td><td>firstName</td><td>RE_CUST_BOOK.FIRST_NAME</td><td>-</td></tr>
+        <tr><td>3</td><td>นามสกุล</td><td>lastName</td><td>RE_CUST_BOOK.LAST_NAME</td><td>-</td></tr>
+        <tr><td>4</td><td>สถานะผู้จอง</td><td>rightDescr</td><td>RE_RIGHT_STATUS.RIGHT_DESCR</td><td>แสดงคำอธิบายสถานะ (join จาก right_status)</td></tr>
+        <tr><td>5 (hidden)</td><td>-</td><td>rightStatus</td><td>RE_CUST_BOOK.RIGHT_STATUS</td><td>ใช้ตรวจเงื่อนไขห้ามลบ (BR-04)</td></tr>
+        <tr><td>6 (hidden)</td><td>-</td><td>projNameHide</td><td>CL_PROJECT.PROJ_NAME</td><td>ใช้แสดงในข้อความเตือนตอนลบ</td></tr>
+        <tr><td>7 (hidden)</td><td>-</td><td>firstNameHide</td><td>RE_CUST_BOOK.FIRST_NAME</td><td>ใช้แสดงในข้อความเตือนตอนลบ</td></tr>
+        <tr><td>8 (hidden)</td><td>-</td><td>lastNameHide</td><td>RE_CUST_BOOK.LAST_NAME</td><td>ใช้แสดงในข้อความเตือนตอนลบ</td></tr>
+      </table>
+      </div>
+      <p class="note">PK ของแถวที่ใช้ตอนลบคือ <code>reYear</code> (RE_CUST_BOOK.RE_YEAR) + <code>reserveId</code> (RE_CUST_BOOK.RESERVE_ID)
+      ซึ่งอยู่ใน bean แต่ไม่ได้แสดงเป็นคอลัมน์</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>การค้นหาแบบ dynamic WHERE</strong> —
+        เงื่อนไขใน WHERE จะถูกเพิ่มเฉพาะฟิลด์ที่ผู้ใช้กรอก (length != 0):
+        proj_id (=), personal_id (=), first_name (LIKE %..%), last_name (LIKE %..%), book_id (=), doc_id (=), doc_seq (=)
+        เรียงผลลัพธ์ตาม personalId และจำกัดจำนวนแถวด้วย <code>getLimitedRowNum(sql, REMaxRow)</code>
+        (ref: REQueryUtils.queryReCustBookRe1i020)</li>
+
+        <li><span class="tag tag-br">BR-02</span> <strong>เงื่อนไขฐานของ query (fixed filter)</strong> —
+        ทุกการค้นหาบังคับเงื่อนไข: <code>clp.PROJ_TYPE = '01'</code>, <code>clp.PROJ_STATUS &lt;&gt; '02'</code>
+        (ไม่เอาโครงการสถานะ 02) และ <code>nvl(rec.lot_flag,'x') &lt;&gt; 'Y'</code> (ไม่เอารายการที่ lot_flag = 'Y')
+        (ref: queryReCustBookRe1i020 WHERE clause)</li>
+
+        <li><span class="tag tag-br">BR-03</span> <strong>การแปลงเลขบัตรประชาชน (input)</strong> —
+        ก่อนค้นหา ถ้า pId ยาว 17 ตัว (มีขีด) Action จะตัดขีดออกเป็น 13 หลักด้วย
+        <code>pIds.substring(0,1)+substring(2,6)+substring(7,12)+substring(13,15)+substring(16)</code>
+        แล้วใช้ค้นด้วย <code>rec.personal_id = ?</code> (ref: RE1I060Action.fwQuery)</li>
+
+        <li><span class="tag tag-br">BR-04</span> <strong>เงื่อนไขห้ามลบตามสถานะผู้จอง</strong> —
+        เมื่อกดลบ ถ้าแถวที่เลือกมี <code>rightStatus</code> เท่ากับ
+        <code>41, 42, 43, 51, 61, 62, 63</code> ระบบจะแสดงเตือนและ <strong>ไม่อนุญาตให้ลบ</strong>:
+        “คุณ{ชื่อ} {นามสกุล} โปรเจ็ค{ชื่อโครงการ} ไม่สามารถลบได้ต้องทำการยกเลิกการจองเท่านั้น”
+        (กรณีเลือกหลายแถว เช็ก 41/42/43/61/62/63; กรณีเลือกแถวเดียว เพิ่ม 51)
+        (ref: RE1I060frm.jsp → tableRE1I060_TableSubmit('removeRow'))</li>
+
+        <li><span class="tag tag-br">BR-05</span> <strong>การลบข้อมูล (delete by PK)</strong> —
+        ระบบรวบรวมแถวที่เลือก แล้วลบทีละรายการตาม PK <code>(RE_YEAR, RESERVE_ID)</code> ผ่าน EJB entity bean
+        <code>ReCustBookLocalHome.remove(new ReCustBookPK(reYear, reserveId))</code>
+        (ผลลัพธ์เทียบเท่า <code>DELETE FROM RE_CUST_BOOK WHERE RE_YEAR=? AND RESERVE_ID=?</code>)
+        จากนั้นลบแถวออกจากตารางหน้าจอ (ref: RE1I060Action.fwDelete → RECtrlBean.deleteReCustBook)</li>
+
+        <li><span class="tag tag-br">BR-06</span> <strong>กรณีค้นหาไม่พบ</strong> —
+        ถ้า query คืน 0 แถว Action จะ <code>resetform()</code> (ล้างฟิลด์เงื่อนไข + ตาราง)
+        และแสดงข้อความรหัส <code>00013</code> = “ไม่พบข้อมูลใน SAP”
+        (ref: RE1I060Action.fwQuery → handleException(...,"00013",...))</li>
+
+        <li><span class="tag tag-br">BR-07</span> <strong>การแสดงเลขบัตรประชาชนในตาราง (output)</strong> —
+        ถ้า <code>personalType ≠ '3'</code> และ personal_id ยาว 13 หลัก จะ format เป็น
+        <code>X-XXXX-XXXXX-XX-X</code>; ถ้า personalType = '3' (ชาวต่างประเทศ) แสดงตามค่าจริงไม่ใส่ขีด
+        (ref: queryReCustBookRe1i020 mapping bean.setPersonalId)</li>
+
+        <li><span class="tag tag-br">BR-08</span> <strong>การเปิดจอรายละเอียด (navigation)</strong> —
+        คลิกแถว → <code>submitForm('clickRow')</code> ส่ง row index ไปยัง
+        <code>/nha/re/prepareRE1I060_1.do?mode=update&amp;row={n}</code>;
+        กดเพิ่ม (addRow) → <code>submitForm('add')</code> forward ไป
+        <code>prepareRE1I060_1.do?mode=add</code> (ref: RE1I060Action.fwClickRow / fwAdd + struts-config)</li>
+
+        <li><span class="tag tag-br">BR-09</span> <strong>Status ระบบ (code-logic ไม่มีคอลัมน์ status แยก)</strong> —
+        สถานะผู้จองเก็บใน <code>RE_CUST_BOOK.RIGHT_STATUS</code> (VARCHAR2(2)) และผูกคำอธิบายจาก
+        <code>RE_RIGHT_STATUS.RIGHT_DESCR</code> โค้ดใช้ค่ารหัสนี้ตัดสินสิทธิ์ลบ (BR-04) โดยตรง
+        ไม่มีตาราง/คอลัมน์ status เพิ่มเติม การเปลี่ยนสถานะทำผ่านกระบวนการอื่นนอกจอนี้ (เช่น ยกเลิกการจอง)</li>
+
+        <li><span class="tag tag-br">BR-10</span> <strong>UI control / paging</strong> —
+        ตารางแสดง 15 แถว/หน้า (<code>table.setPageSize(15)</code> ใน Action; ส่วน struts-config ตั้ง pageSize=14)
+        ฟิลด์ projName1 เป็น readonly (auto-fill จาก LOV) ปุ่มเพิ่ม/ลบในตารางเปิดจาก
+        <code>displayAddButton=true</code>/<code>displayRemoveButton=true</code> (ref: struts-config + Action)</li>
+      </ul>
+      <div class="warn-box">ความหมายของรหัสสถานะ 41/42/43/51/61/62/63 (BR-04) อ้างจาก <code>RE_RIGHT_STATUS</code> —
+      โปรดยืนยันคำอธิบายสถานะกับผู้ใช้ (ดู Section 10 ข้อ 4)</div>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field / จุดตรวจ</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>การเลือกแถวก่อนลบ</td>
+          <td>ต้องเลือก checkbox อย่างน้อย 1 แถว (count &gt;= 1)</td>
+          <td><code>กรุณาเลือกรายการที่ต้องการลบ</code> (ThNha001)</td>
+          <td>กดปุ่มลบในตาราง (removeRow)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>สถานะของแถวที่จะลบ</td>
+          <td>rightStatus ต้องไม่อยู่ในชุด 41/42/43/51/61/62/63 (ดู BR-04)</td>
+          <td><code>คุณ{ชื่อ} {นามสกุล} โปรเจ็ค{ชื่อโครงการ} ไม่สามารถลบได้ต้องทำการยกเลิกการจองเท่านั้น</code></td>
+          <td>กดปุ่มลบ ก่อนยืนยัน</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>ยืนยันก่อนลบ</td>
+          <td>ผู้ใช้ต้องกดยืนยัน (confirm)</td>
+          <td><code>ต้องการลบข้อมูลหรือไม่</code> (ThW004)</td>
+          <td>ผ่าน VR-01, VR-02 แล้ว ก่อน submitForm('delete')</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>รูปแบบเลขบัตรประชาชน</td>
+          <td>ตรวจรูปแบบ/check digit ของเลขบัตร</td>
+          <td>(ข้อความจาก <code>checkID()</code> / checkCardIdNo มาตรฐานของ framework)</td>
+          <td>onblur ที่ช่อง เลขที่บัตรประชาชน (pId)</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุ: ในฟอร์มมีฟังก์ชัน <code>validateForm()</code> (ตรวจ required ของ bookId1/docId1/docSeq1/projCode1/pId/fName/lName
+      แบบ “อย่างน้อย 1 เงื่อนไข”, error = <code>กรุณาระบุเงื่อนไขอย่างน้อย 1 เงื่อนไข</code> / ThE025)
+      แต่ปุ่มค้นหาเรียก <code>beforeSubmit()</code> ซึ่ง <code>submitForm('query')</code> ตรง ๆ ไม่ได้เรียก validateForm()
+      ดังนั้น validateForm() ไม่ถูกใช้งานในเส้นทางค้นหาปัจจุบัน (ดู Section 10 ข้อ 5)</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p><strong>ค้นหา:</strong> ผู้ใช้กรอกเงื่อนไข → กดปุ่ม “ค้นหา” → <code>beforeSubmit()</code> → <code>submitForm('query')</code>
+      → <code>RE1I060Action.fwQuery</code> เรียก <code>queryReCustBookRe1i020(...)</code> สร้าง dynamic WHERE (BR-01/BR-02)
+      → ถ้าพบ แสดงตาราง (15 แถว/หน้า); ถ้าไม่พบ ล้างฟอร์มและแจ้ง 00013 (BR-06)</p>
+      <p><strong>เพิ่ม/ดูรายละเอียด:</strong> กดเพิ่ม (addRow) → forward <code>prepareRE1I060_1.do?mode=add</code>;
+      หรือคลิกแถว → <code>fwClickRow</code> → <code>prepareRE1I060_1.do?mode=update&amp;row={n}</code> (BR-08)</p>
+      <p><strong>ลบ:</strong> เลือกแถว → กดลบ → ตรวจเลือกอย่างน้อย 1 แถว (VR-01) → ตรวจสถานะห้ามลบ (VR-02/BR-04)
+      → ยืนยัน (VR-03) → <code>fwDelete</code> → <code>deleteReCustBook(reYear[], reserveId[])</code> ลบตาม PK (BR-05) → refresh ตาราง</p>
+      <p>รายละเอียดเชิงภาพดูแผนภาพในหัวข้อถัดไป (Section 8)</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="760" height="760" viewBox="0 0 760 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M280,70 L280,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,165 L280,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="258" y="178" width="44" height="16" fill="#fff"/><text x="280" y="186" text-anchor="middle" dominant-baseline="central" font-size="11">ค้นหา</text>
+  <path d="M280,260 L280,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M380,340 L470,340" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="404" y="326" width="42" height="16" fill="#fff"/><text x="425" y="334" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่พบ</text>
+  <path d="M280,375 L280,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="262" y="390" width="36" height="16" fill="#fff"/><text x="280" y="398" text-anchor="middle" dominant-baseline="central" font-size="11">พบ</text>
+  <path d="M280,470 L280,515" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M180,560 L120,560 L120,635" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="98" y="575" width="44" height="16" fill="#fff"/><text x="120" y="583" text-anchor="middle" dominant-baseline="central" font-size="11">ดู/เพิ่ม</text>
+  <path d="M380,555 L380,625" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="362" y="585" width="30" height="16" fill="#fff"/><text x="380" y="593" text-anchor="middle" dominant-baseline="central" font-size="11">ลบ</text>
+  <path d="M480,662 L540,662" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="486" y="648" width="36" height="16" fill="#fff"/><text x="504" y="656" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ได้</text>
+  <path d="M380,700 L380,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="344" y="708" width="72" height="16" fill="#fff"/><text x="380" y="716" text-anchor="middle" dominant-baseline="central" font-size="11">ได้ + ยืนยัน</text>
+  <rect x="180" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="280" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+  <rect x="180" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="133" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกเงื่อนไขค้นหา</text>
+  <text x="280" y="149" text-anchor="middle" dominant-baseline="central" font-size="11">(เลขที่บัตร/ชื่อ/โครงการ ฯลฯ)</text>
+  <polygon points="180,235 280,210 380,235 280,260" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="280" y="235" text-anchor="middle" dominant-baseline="central" font-size="12">Query RE_CUST_BOOK</text>
+  <polygon points="280,305 380,340 280,375 180,340" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="340" text-anchor="middle" dominant-baseline="central" font-size="12">พบข้อมูล?</text>
+  <rect x="470" y="313" width="200" height="55" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="570" y="333" text-anchor="middle" dominant-baseline="central" font-size="12">แสดง error 00013</text>
+  <text x="570" y="349" text-anchor="middle" dominant-baseline="central" font-size="12">+ ล้างฟอร์ม</text>
+  <rect x="180" y="420" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="438" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงตารางผู้จอง</text>
+  <text x="280" y="454" text-anchor="middle" dominant-baseline="central" font-size="11">(15 แถว/หน้า)</text>
+  <polygon points="280,515 380,550 280,585 180,550" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="280" y="550" text-anchor="middle" dominant-baseline="central" font-size="12">เลือกการทำงาน</text>
+  <rect x="20" y="635" width="200" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="120" y="655" text-anchor="middle" dominant-baseline="central" font-size="12">คลิกแถว/เพิ่มข้อมูล</text>
+  <text x="120" y="671" text-anchor="middle" dominant-baseline="central" font-size="11">→ เปิดจอ RE1I060_1</text>
+  <polygon points="380,625 480,662 380,700 280,662" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="380" y="655" text-anchor="middle" dominant-baseline="central" font-size="11">ลบ: สถานะลบได้?</text>
+  <text x="380" y="671" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-04)</text>
+  <rect x="540" y="630" width="200" height="65" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="640" y="652" text-anchor="middle" dominant-baseline="central" font-size="12">แจ้งลบไม่ได้</text>
+  <text x="640" y="672" text-anchor="middle" dominant-baseline="central" font-size="11">ต้องยกเลิกการจอง</text>
+  <polygon points="280,730 480,730 480,780 280,780" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="380" y="747" text-anchor="middle" dominant-baseline="central" font-size="11">DELETE RE_CUST_BOOK</text>
+  <text x="380" y="763" text-anchor="middle" dominant-baseline="central" font-size="11">(RE_YEAR, RESERVE_ID)</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์แก้ไขได้: <code>RE1I060_SA_flow.svg</code> (เปิดใน draw.io / VS Code Draw.io Integration ได้)</p>
+
+      <h3>8.2 Validation / Decision Logic (Delete)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="640" height="640" viewBox="0 0 640 640"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M230,70 L230,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M330,147 L410,147" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="338" y="133" width="50" height="16" fill="#fff"/><text x="363" y="141" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่เลือก</text>
+  <path d="M230,185 L230,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="206" y="198" width="40" height="16" fill="#fff"/><text x="226" y="206" text-anchor="middle" dominant-baseline="central" font-size="11">เลือก</text>
+  <path d="M330,270 L410,270" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="354" y="256" width="30" height="16" fill="#fff"/><text x="369" y="264" text-anchor="middle" dominant-baseline="central" font-size="11">ใช่</text>
+  <path d="M230,310 L230,360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="204" y="325" width="42" height="16" fill="#fff"/><text x="225" y="333" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่ใช่</text>
+  <path d="M330,397 L410,397" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="358" y="383" width="26" height="16" fill="#fff"/><text x="371" y="391" text-anchor="middle" dominant-baseline="central" font-size="11">No</text>
+  <path d="M230,435 L230,480" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="206" y="450" width="30" height="16" fill="#fff"/><text x="221" y="458" text-anchor="middle" dominant-baseline="central" font-size="11">Yes</text>
+  <path d="M230,530 L230,575" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <rect x="130" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กดลบ (เลือกแถว)</text>
+  <polygon points="230,110 330,147 230,185 130,147" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="141" text-anchor="middle" dominant-baseline="central" font-size="11">เลือก ≥ 1 แถว?</text>
+  <text x="230" y="157" text-anchor="middle" dominant-baseline="central" font-size="11">(VR-01)</text>
+  <rect x="410" y="120" width="200" height="55" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="510" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">ThNha001</text>
+  <text x="510" y="158" text-anchor="middle" dominant-baseline="central" font-size="11">เลือกรายการที่ต้องการลบ</text>
+  <polygon points="230,230 330,270 230,310 130,270" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="263" text-anchor="middle" dominant-baseline="central" font-size="10">สถานะ = 41/42/43/</text>
+  <text x="230" y="277" text-anchor="middle" dominant-baseline="central" font-size="10">51/61/62/63? (VR-02)</text>
+  <rect x="410" y="243" width="200" height="55" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="510" y="263" text-anchor="middle" dominant-baseline="central" font-size="11">แจ้งลบไม่ได้</text>
+  <text x="510" y="281" text-anchor="middle" dominant-baseline="central" font-size="11">ต้องยกเลิกการจอง</text>
+  <polygon points="230,360 330,397 230,435 130,397" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="390" text-anchor="middle" dominant-baseline="central" font-size="11">ยืนยันลบ?</text>
+  <text x="230" y="406" text-anchor="middle" dominant-baseline="central" font-size="11">(ThW004)</text>
+  <rect x="410" y="373" width="200" height="50" rx="10" fill="#f8cecc" stroke="#b85450"/>
+  <text x="510" y="398" text-anchor="middle" dominant-baseline="central" font-size="12">ยกเลิก (ไม่ลบ)</text>
+  <rect x="130" y="480" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="498" text-anchor="middle" dominant-baseline="central" font-size="11">DELETE RE_CUST_BOOK</text>
+  <text x="230" y="514" text-anchor="middle" dominant-baseline="central" font-size="11">+ reload ตาราง</text>
+  <rect x="130" y="575" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="600" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์แก้ไขได้: <code>RE1I060_SA_validation.svg</code></p>
+
+      <h3>8.3 Sequence (User ↔ System ↔ DB)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="820" height="560" viewBox="0 0 820 560"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <line x1="100" y1="60" x2="100" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="310" y1="60" x2="310" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="530" y1="60" x2="530" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="740" y1="60" x2="740" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <rect x="30" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="100" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="230" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="310" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ RE1I060</text>
+  <rect x="450" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="530" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">RE1I060Action</text>
+  <rect x="670" y="20" width="140" height="40" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="740" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">DB RE_CUST_BOOK</text>
+  <text x="105" y="92" font-size="12">1. กรอกเงื่อนไข + ค้นหา</text>
+  <path d="M100,100 L310,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="315" y="132" font-size="12">2. submitForm('query')</text>
+  <path d="M310,140 L530,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="172" font-size="12">3. queryReCustBookRe1i020(...)</text>
+  <path d="M530,180 L740,180" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="212" font-size="12">4. rows / empty</text>
+  <path d="M740,220 L530,220" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="315" y="252" font-size="12">5. แสดงตาราง / error 00013</text>
+  <path d="M530,260 L310,260" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="105" y="302" font-size="12">6. กดลบ (เลือกแถว, ยืนยัน)</text>
+  <path d="M100,310 L310,310" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="315" y="342" font-size="12">7. submitForm('delete')</text>
+  <path d="M310,350 L530,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="382" font-size="12">8. deleteReCustBook(RE_YEAR,RESERVE_ID)</text>
+  <path d="M530,390 L740,390" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="422" font-size="12">9. OK</text>
+  <path d="M740,430 L530,430" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="315" y="462" font-size="12">10. ลบแถว + refresh ตาราง</text>
+  <path d="M530,470 L310,470" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+      <p class="note">ไฟล์แก้ไขได้: <code>RE1I060_SA_sequence.svg</code></p>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>ค้นหาผู้จองด้วยเลขที่บัตรประชาชน</td>
+          <td>มีข้อมูลผู้จองใน RE_CUST_BOOK (โครงการ PROJ_TYPE='01', PROJ_STATUS≠'02', lot_flag≠'Y')</td>
+          <td>1) กรอกเลขบัตร 13/17 หลัก 2) กดค้นหา</td>
+          <td>แสดงตารางผู้จองที่ตรง (เลขบัตรในตารางมีขีดรูปแบบ X-XXXX-XXXXX-XX-X), 15 แถว/หน้า</td>
+          <td>Positive</td><td>BR-01, BR-02, BR-03, BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ค้นหาด้วยชื่อ (partial)</td>
+          <td>มีผู้จองชื่อขึ้นต้น/มีคำที่ค้น</td>
+          <td>1) กรอก “ชื่อ” บางส่วน 2) ค้นหา</td>
+          <td>แสดงทุกแถวที่ first_name LIKE %ค่า%</td>
+          <td>Positive</td><td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ค้นหาด้วยโครงการ (LOV)</td>
+          <td>มีโครงการ PROJ_TYPE='01'</td>
+          <td>1) เลือกโครงการจาก LOV 2) ค้นหา</td>
+          <td>แสดงผู้จองเฉพาะ proj_id ที่เลือก; projName auto-fill</td>
+          <td>Positive</td><td>BR-01, BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>ค้นหาไม่พบข้อมูล</td>
+          <td>เงื่อนไขที่ไม่มีในระบบ</td>
+          <td>1) กรอกค่าที่ไม่มี 2) ค้นหา</td>
+          <td>แสดงข้อความ <code>ไม่พบข้อมูลใน SAP</code> (00013) และล้างฟอร์ม</td>
+          <td>Negative</td><td>BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>กดลบโดยไม่เลือกแถว</td>
+          <td>มีรายการในตาราง</td>
+          <td>1) ไม่ติ๊ก checkbox 2) กดลบ</td>
+          <td>แสดง <code>กรุณาเลือกรายการที่ต้องการลบ</code> (ThNha001), ไม่ลบ</td>
+          <td>Negative</td><td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>ลบแถวที่สถานะห้ามลบ</td>
+          <td>มีแถว rightStatus ∈ {41,42,43,51,61,62,63}</td>
+          <td>1) ติ๊กแถวนั้น 2) กดลบ</td>
+          <td>แสดง <code>คุณ{ชื่อ} {นามสกุล} โปรเจ็ค{ชื่อโครงการ} ไม่สามารถลบได้ต้องทำการยกเลิกการจองเท่านั้น</code>, ไม่ลบ</td>
+          <td>Negative</td><td>VR-02, BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ลบแถวสถานะปกติ + ยืนยัน</td>
+          <td>มีแถว rightStatus นอกชุดห้ามลบ</td>
+          <td>1) ติ๊กแถว 2) กดลบ 3) ยืนยัน “ต้องการลบข้อมูลหรือไม่”</td>
+          <td>ลบออกจาก RE_CUST_BOOK ตาม PK (RE_YEAR,RESERVE_ID) และแถวหายจากตาราง</td>
+          <td>Positive</td><td>VR-03, BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>ยกเลิกการยืนยันลบ</td>
+          <td>เลือกแถวสถานะปกติ</td>
+          <td>1) กดลบ 2) กด “ยกเลิก” ที่ confirm</td>
+          <td>ไม่มีการลบ ข้อมูลคงเดิม</td>
+          <td>Negative</td><td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>เพิ่มข้อมูล (เปิดจอรายละเอียด)</td>
+          <td>อยู่ที่จอรายการ</td>
+          <td>1) กดปุ่มเพิ่มในตาราง</td>
+          <td>เปิดจอ RE1I060_1 โหมด add (prepareRE1I060_1.do?mode=add)</td>
+          <td>Positive</td><td>BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>คลิกแถวเพื่อดู/แก้ไข</td>
+          <td>มีรายการในตาราง</td>
+          <td>1) คลิกที่แถว</td>
+          <td>เปิดจอ RE1I060_1 โหมด update พร้อม row index (prepareRE1I060_1.do?mode=update&amp;row={n})</td>
+          <td>Positive</td><td>BR-08</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>สิทธิ์ role/permission:</strong> โค้ดอ้างอิงไม่ได้ hard-code role เฉพาะ ใช้ระบบสิทธิ์กลางของ framework ผ่าน programID=RE1I060
+          — โปรดยืนยันว่า role/กลุ่มผู้ใช้ใดมีสิทธิ์ ค้นหา/เพิ่ม/แก้ไข/ลบ บนจอนี้</li>
+          <li><strong>maxlength mismatch (pId):</strong> ฟอร์มกำหนด <code>maxlength=17</code> (รวมขีด) แต่ DB
+          <code>RE_CUST_BOOK.PERSONAL_ID = CHAR(13)</code> — ระบบใหม่ควรเก็บ 13 หลัก (ตัดขีด) เหมือนระบบเดิม โปรดยืนยันแนวทาง</li>
+          <li><strong>maxlength mismatch (projName1):</strong> ฟอร์มกำหนด <code>maxlength=254</code> แต่ DB
+          <code>CL_PROJECT.PROJ_NAME = VARCHAR2(200)</code> — ควรปรับเป็น 200</li>
+          <li><strong>ความหมายรหัสสถานะห้ามลบ:</strong> สถานะ <code>41/42/43/51/61/62/63</code> (BR-04/VR-02) คือสถานะที่ลบไม่ได้
+          (ต้องยกเลิกการจองแทน) ค่าคำอธิบายมาจาก <code>RE_RIGHT_STATUS.RIGHT_DESCR</code>
+          — โปรดยืนยันรายการรหัส+คำอธิบายให้ครบ และยืนยันว่า “51” ใช้เฉพาะกรณีเลือกแถวเดียว (ตามโค้ดเดิม สาขา multi-row ไม่เช็ก 51)</li>
+          <li><strong>validateForm() ไม่ถูกเรียกตอนค้นหา:</strong> ฟอร์มมี validateForm() (บังคับอย่างน้อย 1 เงื่อนไข, ThE025)
+          แต่ปุ่มค้นหาเรียก beforeSubmit()→submitForm('query') ตรง ๆ จึงไม่บังคับ — โปรดยืนยันว่าระบบใหม่ต้องการบังคับกรอกอย่างน้อย 1 เงื่อนไขหรือไม่</li>
+          <li><strong>ข้อความ 00013 = “ไม่พบข้อมูลใน SAP”:</strong> ใช้เป็นข้อความเมื่อค้นไม่พบ (BR-06) ทั้งที่ข้อมูลมาจาก DB ไม่ใช่ SAP
+          — โปรดยืนยันข้อความที่ต้องการใช้ในระบบใหม่ (เช่น “ไม่พบข้อมูล”)</li>
+          <li><strong>การลบผ่าน EJB entity bean:</strong> ระบบเดิมลบผ่าน <code>ReCustBookLocalHome.remove(PK)</code> (ไม่ใช่ SQL DELETE ตรง)
+          ซึ่งหากมี cascade/ตารางลูกที่ผูกกับ RE_CUST_BOOK อาจมีพฤติกรรมต่อเนื่อง — โปรดยืนยันว่าระบบใหม่ลบเฉพาะ RE_CUST_BOOK หรือมีตารางลูกต้องลบด้วย</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>RE1I060.jsp, RE1I060frm.jsp, RE1I060Action.java</td><td>title + flow</td></tr>
+        <tr><td>2 Actors</td><td>RE1I060.jsp (programID), struts-config-re.xml</td><td>FWStandard programID</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PrepareRE1I060Action.java, REQueryUtils (WHERE base filter)</td><td>LOV + master tables</td></tr>
+        <tr><td>4 Fields (search)</td><td>RE1I060frm.jsp, struts-config-re.xml (RE1I060Form)</td><td>+ existing_schema.sql</td></tr>
+        <tr><td>4 Fields (table)</td><td>struts-config-re.xml (column[0..8])</td><td>verbatim labels</td></tr>
+        <tr><td>5 Business Rules</td><td>RE1I060Action.java, RE1I060frm.jsp, REQueryUtils.queryReCustBookRe1i020, RECtrlBean.deleteReCustBook</td><td>logic + delete</td></tr>
+        <tr><td>6 Validation</td><td>RE1I060frm.jsp (tableRE1I060_TableSubmit), validate.js, main-js.js</td><td>error/confirm consts</td></tr>
+        <tr><td>7 Process Flow</td><td>RE1I060Action.java (fwQuery/fwDelete/fwClickRow/fwAdd), struts-config-re.xml</td><td>forwards</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived from Section 5 + 6</td><td>-</td></tr>
+        <tr><td>Appendix SQL</td><td>REQueryUtils.queryReCustBookRe1i020 (line 924-1187)</td><td>verbatim SQL</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ด้านล่างถอดมาแบบ verbatim จาก
+      <code>nhaWEB/src/nha/re/action/query/utils/REQueryUtils.java</code> (จัดบรรทัด/ย่อหน้าเพื่ออ่านง่ายเท่านั้น
+      ไม่เปลี่ยนชื่อตาราง/คอลัมน์/JOIN/WHERE/เครื่องหมาย <code>?</code>)</p>
+
+      <h3>A.1 queryReCustBookRe1i020 — SELECT (ค้นหารายการผู้จอง)</h3>
+      <pre>select rec.RE_YEAR reYear, rec.RESERVE_ID reserveId, clp.proj_code projCode, clp.proj_name projName,
+       rec.model_id modelId, clm.model_code modelCode, clm.model_name modelName, rec.house_no houseNo,
+       rec.personal_id personalId, rec.first_name firstName, rec.last_name lastName,
+       rec.right_status rightStatus, rrs.right_descr rightDescr, rec.proj_id projId,
+       rec.RESERVE_DATE reserveDate, rec.TITLE_CODE titleCode, clt.TITLE_NAME titleName,
+       clts.TITLE_NAME spouseTitleName, rec.last_date lastDate, rec.SPOUSE_PER_ID spousePerId,
+       rec.BIRTH_DATE birthDate, rec.age age,
+       rec.REASON1 reason1, rec.REASON2 reason2, rec.REASON3 reason3, rec.REASON4 reason4,
+       rec.REASON5 reason5, rec.REASON6 reason6, rec.REASON6_DESCR reason6Descr,
+       rec.EXPECTED expected, rec.SON_TOTAL sonTotal, rec.FAMILY_TOTAL familyTotal,
+       rec.RENT_RATE rentRate, rec.MAX_RATE maxRate, rec.OLD_PROVINCE oldProvince,
+       cllold.loc_name oldProvinceName, rec.sex sex, rec.RESERVE_TYPE reserveType,
+       rer.TYPE_DESCR reserveTypeDescr, rec.RESERVE_DOC_TYPE reserveDocType, rec.BOOK_ID bookId,
+       rec.DOC_ID docId, rec.DOC_SEQ docSeq, rec.BILL_ID billId,
+       rec.COMPANY_CODE companyCode, rec.COMPANY_NAME companyName, rec.LIVE_STATUS liveStatus,
+       rec.LIVE_STATUS_DESCR liveStatusDescr, rec.MARITAL_STATUS miritalStatus,
+       rec.MARITAL_STAT_DESCR miritalStatDescr, rec.PERSONAL_TYPE personalType,
+       rec.SPOUSE_TITLE spouseTitleCode, rec.SPOUSE_FNAME spouseFname, rec.SPOUSE_LNAME spouseLname,
+       rec.OCCUPATION occupation, rec.OCCUPATION_DESCR occupationDescr,
+       rec.OWN_INCOME ownIncome, rec.SPOUSE_INCOME spouseIncome,
+       rec.P_NAME pName, rec.P_NO pNo, rec.P_MOO pMoo, rec.P_SOI pSoi, rec.P_ROAD pRoad,
+       rec.P_DISTRICT pDistrict, rec.P_PROV_CODE pProvCode, cll.loc_name pProvName,
+       rec.P_AMP_CODE pAmpCode, rec.P_POSTCODE pPostCode,
+       decode(rec.P_AMP_CODE,'99',rec.P_AMP_NAME,clla.loc_name) pAmpName,
+       rec.W_NAME wName, rec.W_NO wNo, rec.W_MOO wMoo, rec.W_SOI wSoi, rec.W_ROAD wRoad,
+       rec.W_DISTRICT wDistrict, rec.W_PROV_CODE wProvCode, cll2.loc_name wProvName,
+       rec.W_AMP_CODE wAmpCode, rec.W_POSTCODE wPostCode, rec.W_TEL wTel, rec.W_MOBILE wMobile,
+       rec.W_E_MAIL wEMail, rec.W_FAX wFax,
+       decode(rec.W_AMP_CODE,'99',rec.W_AMP_NAME,clla2.loc_name) wAmpName,
+       rec.C_NAME cName, rec.C_NO cNo, rec.C_MOO cMoo, rec.C_SOI cSoi, rec.C_ROAD cRoad,
+       rec.C_DISTRICT cDistrict, rec.C_PROV_CODE cProvCode, cll3.loc_name cProvName,
+       rec.C_AMP_CODE cAmpCode, rec.C_POSTCODE cPostCode, rec.C_TEL cTel, rec.C_MOBILE cMobile,
+       rec.C_E_MAIL cEMail, rec.C_FAX cFax,
+       decode(rec.C_AMP_CODE,'99',rec.C_AMP_NAME,clla3.loc_name) cAmpName, rec.DOC_SEND docSend,
+       RIGHT_NO, RIGHT_DATE
+from   re_cust_book rec, cl_project clp, cl_model clm, cl_title clt, cl_title clts,
+       cl_location cll, cl_location clla, cl_location cll2, cl_location clla2,
+       cl_location cll3, cl_location clla3, re_right_status rrs,
+       cl_location cllold, re_reserve_type rer
+where  rec.proj_id = clp.proj_id(+) and clp.proj_type = '01'
+  and  rec.proj_id = clm.proj_id(+) and rec.model_id = clm.model_id(+)
+  and  rec.title_code = clt.title_code(+) and rec.SPOUSE_TITLE = clts.title_code(+)
+  and  decode(rec.P_PROV_CODE,null,'00', cll.AMP_CODE(+)) = '00'  and rec.P_PROV_CODE = cll.prov_code(+)
+  and  decode(rec.P_PROV_CODE,null,'00', clla.AMP_CODE(+)) = '00' and rec.P_PROV_CODE = clla.PROV_CODE(+)
+  and  decode(rec.W_PROV_CODE,null,'00', cll2.AMP_CODE(+)) = '00'  and rec.W_PROV_CODE = cll2.prov_code(+)
+  and  decode(rec.W_PROV_CODE,null,'00', clla2.AMP_CODE(+)) = '00' and rec.W_PROV_CODE = clla2.PROV_CODE(+)
+  and  decode(rec.C_PROV_CODE,null,'00', cll3.AMP_CODE(+)) = '00'  and rec.C_PROV_CODE = cll3.prov_code(+)
+  and  decode(rec.C_PROV_CODE,null,'00', clla3.AMP_CODE(+)) = '00' and rec.C_PROV_CODE = clla3.PROV_CODE(+)
+  and  rec.right_status = rrs.right_status(+) and rec.RESERVE_TYPE = rer.TYPE_CODE(+)
+  and  decode(rec.OLD_PROVINCE,null,'00', cllold.AMP_CODE(+)) = '00'  and rec.OLD_PROVINCE = cllold.prov_code(+)
+  and  clp.PROJ_STATUS &lt;&gt; '02' and nvl(rec.lot_flag,'x') &lt;&gt; 'Y'
+  and  rec.proj_id = ?          -- ถ้า proj_id (projId1) ไม่ว่าง
+  and  rec.personal_id = ?      -- ถ้า pId ไม่ว่าง (ตัดขีดเหลือ 13 หลักก่อน)
+  and  rec.first_name like ?    -- ถ้า fName ไม่ว่าง (bind = %fName%)
+  and  rec.last_name like ?     -- ถ้า lName ไม่ว่าง (bind = %lName%)
+  and  rec.book_id = ?          -- ถ้า bookId1 ไม่ว่าง
+  and  rec.doc_id = ?           -- ถ้า docId1 ไม่ว่าง
+  and  rec.doc_seq = ?          -- ถ้า docSeq1 ไม่ว่าง
+order by personalId
+-- จากนั้นห่อด้วย getLimitedRowNum(sql, REMaxRow) เพื่อจำกัดจำนวนแถว</pre>
+      <p class="note">Bind parameters (เพิ่มเฉพาะเงื่อนไขที่ผู้ใช้กรอก, เรียงตามลำดับ):
+      <code>? 1</code> → proj_id (projId1, CL_PROJECT.PROJ_ID),
+      <code>? 2</code> → personal_id (RE_CUST_BOOK.PERSONAL_ID, ตัดขีด 13 หลัก),
+      <code>? 3</code> → %first_name% (RE_CUST_BOOK.FIRST_NAME),
+      <code>? 4</code> → %last_name% (RE_CUST_BOOK.LAST_NAME),
+      <code>? 5</code> → book_id (RE_CUST_BOOK.BOOK_ID),
+      <code>? 6</code> → doc_id (RE_CUST_BOOK.DOC_ID),
+      <code>? 7</code> → doc_seq (RE_CUST_BOOK.DOC_SEQ).
+      หมายเหตุ: <code>RE_CUST_BOOK</code> มีหลายคอลัมน์ (BIRTH_DATE, AGE, REASON1-6, RENT_RATE, COMPANY_CODE ฯลฯ)
+      และตาราง <code>CL_MODEL</code>, <code>CL_TITLE</code>, <code>RE_RESERVE_TYPE</code> ที่ใช้ใน query นี้ถือเป็นแหล่งความจริงของการมีอยู่ของคอลัมน์/ตาราง
+      แม้บางคอลัมน์อาจไม่ปรากฏใน existing_schema.sql (schema อาจไม่ครบ)</p>
+
+      <h3>A.2 deleteReCustBook — DELETE (ลบผู้จองตาม PK)</h3>
+      <pre>-- ระบบเดิมลบผ่าน EJB entity bean (ReCustBookLocalHome.remove(ReCustBookPK))
+-- เทียบเท่ากับ SQL ต่อไปนี้ (ทำซ้ำต่อแต่ละแถวที่เลือก):
+DELETE FROM RE_CUST_BOOK
+WHERE RE_YEAR = ?
+  AND RESERVE_ID = ?</pre>
+      <p class="note">Bind parameters: <code>? 1</code> → reYear (RE_CUST_BOOK.RE_YEAR), <code>? 2</code> → reserveId (RE_CUST_BOOK.RESERVE_ID).
+      ที่มา: RE1I060Action.fwDelete รวบรวม reYear[]/reserveId[] จากแถวที่เลือก แล้วเรียก
+      RECtrlBean.deleteReCustBook ซึ่งวนลูป <code>home.remove(new ReCustBookPK(reYear[i], reserveId[i]))</code>
+      (ไม่ใช่ SQL DELETE ตรง — ถ้ามี cascade ของ entity bean จะมีผลต่อตารางลูกตามการ map ของ CMP)</p>
+
+      <div class="doc-footer">
+        RE1I060 — บันทึกข้อมูลผู้จอง · SA Document · Version 1.0 · 21/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM1I040 - การ Filter ใบเสร็จที่ไม่แสดง</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .bug-box { background-color: #fdecea; border-left: 4px solid #c0392b; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-design { background-color: #2c5d99; }
+    .tag-criteria { background-color: #16a085; }
+    .tag-bug { background-color: #c0392b; }
+    .tag-label { background-color: #e0a800; }
+    .tag-minor { background-color: #7f8c8d; }
+
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @media (max-width: 640px) {
+      body { padding: 8px; }
+      .cover, .content { padding-left: 16px; padding-right: 16px; }
+    }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .info-box, .warn-box, .bug-box { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="cover">
+    <p class="doctype">Legacy Analysis</p>
+    <h1>การ Filter ใบเสร็จที่ไม่แสดงบนหน้าจอ</h1>
+    <p class="refid">PM1I040 - ระบบสอบถามใบเสร็จ (Reference Project)</p>
+  </div>
+
+  <div class="content">
+
+    <table class="doc-meta">
+      <tr><td>คำถาม</td><td>หน้า PM1I040 มีการ filter ให้ใบเสร็จไม่แสดงในบางกรณีหรือไม่ อย่างไร</td></tr>
+      <tr><td>คำตอบ</td><td><strong>มี</strong> - ใบเสร็จบางกลุ่มไม่แสดง แม้เลือกสถานะ "ทั้งหมด" ทั้งจากการออกแบบ SQL และจาก bug ในโค้ด</td></tr>
+      <tr><td>ขอบเขต</td><td>Reference project เท่านั้น (ยังไม่ได้เทียบกับหน้าจอที่ migrate แล้ว)</td></tr>
+      <tr><td>Source</td><td>
+        <code>nhaWEB/src/nha/pm/action/PM1I040Action.java</code> (<code>fwQuery</code>, <code>reset</code>)<br>
+        <code>nhaWEB/src/nha/pm/action/PreparePM1I040Action.java</code><br>
+        <code>nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</code> - <code>queryPM1I040Table()</code> บรรทัด 6637-6841<br>
+        <code>nhaWEB/WebContent/nha/pm/PM1I040frm.jsp</code> (<code>checkNullBeforeQuery()</code>)<br>
+        <code>nha-backend/db/existing_schema.sql</code> (PM_BILL, PM_BILL_TRAN, PM_REG_DET)
+      </td></tr>
+      <tr><td>วันที่</td><td>29/09/2569</td></tr>
+    </table>
+
+    <div class="toc">
+      <h2>สารบัญ</h2>
+      <ol>
+        <li><a href="#s-summary">สรุปภาพรวม</a></li>
+        <li><a href="#s-fixed">Filter ที่ฝังใน SQL เสมอ</a></li>
+        <li><a href="#s-criteria">Filter จากเงื่อนไขค้นหา</a></li>
+        <li><a href="#s-bug">Bug ที่ทำให้ใบเสร็จไม่แสดง</a></li>
+        <li><a href="#s-label">Label สถานะไม่ตรงกับ schema</a></li>
+        <li><a href="#s-minor">ประเด็นเล็กน้อย</a></li>
+      </ol>
+    </div>
+
+    <h2 id="s-summary">1. สรุปภาพรวม</h2>
+    <table>
+      <tr><th style="width:150px">ประเภท</th><th>สาเหตุ</th><th>ผลกระทบ</th></tr>
+      <tr><td><span class="tag tag-design">ตามการออกแบบ</span></td>
+        <td>SQL join บังคับให้ใบเสร็จต้องอยู่ใน stock และช่วงเบิกของ BP เดียวกัน</td>
+        <td>ใบเสร็จนอกเงื่อนไขไม่แสดงเลย ไม่ว่าจะค้นอย่างไร</td></tr>
+      <tr><td><span class="tag tag-criteria">เงื่อนไขค้นหา</span></td>
+        <td>วันที่ default = วันนี้, สถานะแบบ prefix, การเทียบแบบ <code>=</code> ตรงตัว</td>
+        <td>ถ้าไม่แก้วันที่ เห็นเฉพาะใบเสร็จวันนี้ / สถานะ 5 ค้นเฉพาะไม่ได้</td></tr>
+      <tr><td><span class="tag tag-bug">Bug</span></td>
+        <td><code>personalId</code> อ่านค่าจาก field บ้านเลขที่ (<code>houseNoStd</code>)</td>
+        <td>ค้นด้วยบ้านเลขที่ (houseNoStd) แล้วไม่พบข้อมูลทุกครั้ง / ค้นด้วยเลขบัตรไม่ filter</td></tr>
+      <tr><td><span class="tag tag-label">Label</span></td>
+        <td>decode สถานะใช้ <code>'34'</code> แต่ schema ระบุ <code>24</code></td>
+        <td>ใบเสร็จยังแสดง แต่ label สถานะว่างหรือจัดกลุ่มผิด</td></tr>
+      <tr><td><span class="tag tag-minor">เล็กน้อย</span></td>
+        <td><code>noStart.equals("")</code> ก่อนเช็ค null</td>
+        <td>ถ้าค่าเป็น null เกิด NullPointerException และแสดง "ไม่พบข้อมูล"</td></tr>
+    </table>
+
+    <h2 id="s-fixed">2. Filter ที่ฝังใน SQL เสมอ <span class="tag tag-design">ตามการออกแบบ</span></h2>
+    <p>ส่วน <code>where</code> คงที่ของ <code>queryPM1I040Table()</code> (user ปิดไม่ได้):</p>
+<pre>from PM_BILL bill, PM_BILL_TRAN tran, PM_REG_DET det, CL_PROJECT proj
+where 1=1
+  and det.BILL_TYPE = '1'
+  and det.REG_ID = tran.REG_ID(+)
+  and trim(tran.NO_START) between trim(det.NO_START) and trim(det.NO_END)
+  and tran.BP_CODE = bill.BP_CODE(+)
+  and trim(bill.BILL_NO) between trim(tran.NO_START) and trim(tran.NO_END)
+  and bill.PROJ_ID = proj.PROJ_ID(+)
+  and length(bill.BILL_NO) = length(tran.NO_START)</pre>
+
+    <div class="info-box">
+      ถึงจะเขียน <code>(+)</code> ไว้ แต่เงื่อนไข <code>between</code> และ <code>length</code> ที่ไม่มี <code>(+)</code>
+      ทำให้ทั้งหมดกลายเป็น <strong>inner join</strong> ใบเสร็จจะแสดงก็ต่อเมื่อผ่านครบทุกข้อด้านล่าง
+    </div>
+
+    <div class="scroll-x">
+    <table>
+      <tr><th>ใบเสร็จที่ไม่แสดง</th><th>เงื่อนไขที่ตัดออก</th><th>ความหมาย</th></tr>
+      <tr><td>ใบเสร็จจาก stock <code>BILL_TYPE = '2'</code> (แบบกำหนดราคา)</td>
+        <td><code>det.BILL_TYPE = '1'</code></td>
+        <td>รับเฉพาะใบเสร็จแบบหน้างาน (<code>PM_REG_DET.BILL_TYPE</code>: 1-แบบหน้างาน, 2-แบบกำหนดราคา)</td></tr>
+      <tr><td>เลขใบเสร็จไม่อยู่ในช่วงเบิกใดๆ ของ <code>PM_BILL_TRAN</code></td>
+        <td><code>trim(bill.BILL_NO) between trim(tran.NO_START) and trim(tran.NO_END)</code></td>
+        <td>ใบเสร็จต้องเคยถูกเบิกจ่าย (ตารางเบิกจ่ายใบเสร็จ)</td></tr>
+      <tr><td>ช่วงเบิกไม่อยู่ในช่วง stock ของ <code>PM_REG_DET</code></td>
+        <td><code>trim(tran.NO_START) between trim(det.NO_START) and trim(det.NO_END)</code></td>
+        <td>ช่วงเบิกต้องอยู่ใน stock ที่รับจากโรงงาน</td></tr>
+      <tr><td><code>bill.BP_CODE</code> ไม่ตรงกับ BP ของรายการเบิก</td>
+        <td><code>tran.BP_CODE = bill.BP_CODE</code></td>
+        <td>ใบเสร็จที่ออกโดยหน่วยงานอื่นที่ไม่ใช่หน่วยงานที่เบิกเล่มไป จะไม่แสดง</td></tr>
+      <tr><td>จำนวนหลักของเลขใบเสร็จไม่เท่ากับเลขเริ่มต้นของช่วงเบิก เช่น ใบเสร็จ 13 หลัก แต่ช่วงเบิกเป็นเลขความยาวอื่น</td>
+        <td><code>length(bill.BILL_NO) = length(tran.NO_START)</code></td>
+        <td>เงื่อนไขนี้ <span class="mismatch">ไม่ได้ trim</span> ต่างจาก <code>between</code> ที่ trim ค่า - ถ้ามีช่องว่างต่อท้ายก็ไม่แสดง</td></tr>
+    </table>
+    </div>
+    <p>หมายเหตุ: <code>between</code> ทั้งหมดเป็นการเปรียบเทียบแบบ string (<code>VARCHAR2</code>) ไม่ใช่ตัวเลข</p>
+
+    <h2 id="s-criteria">3. Filter จากเงื่อนไขค้นหา <span class="tag tag-criteria">เงื่อนไขค้นหา</span></h2>
+
+    <h3>3.1 วันที่ใบเสร็จ</h3>
+<pre>and (bill.BILL_DATE between ? and ? or bill.BILL_DATE is null)</pre>
+    <ul>
+      <li>ค่า default ของวันที่เริ่มต้นและวันที่สิ้นสุดคือ <strong>วันนี้</strong> ทั้งคู่ (ตั้งใน <code>PreparePM1I040Action</code> และ <code>reset()</code>)
+        ถ้า user ไม่แก้วันที่ จะเห็นเฉพาะใบเสร็จของวันนี้</li>
+      <li><code>BILL_DATE</code> เป็น <code>VARCHAR2(8)</code> และค่าที่ bind คือ <code>yyyyMMdd</code>
+        (ยืนยันจาก <code>NhaDateTimeUtil.getGeneralEnglishFormat</code>) การเทียบ string จึงถูกต้อง</li>
+      <li><code>or bill.BILL_DATE is null</code> ทำให้ใบเสร็จที่ไม่มีวันที่แสดงเสมอ ไม่ว่าจะเลือกช่วงวันที่ใด</li>
+    </ul>
+
+    <h3>3.2 สถานะใบเสร็จ</h3>
+    <p>ต้องเลือกเสมอ (บังคับโดย <code>checkNullBeforeQuery()</code> - "กรุณาระบุสถานะใบเสร็จ")</p>
+    <table>
+      <tr><th style="width:90px">ค่า</th><th style="width:130px">Label</th><th>เงื่อนไข SQL</th><th>สถานะที่ได้</th></tr>
+      <tr><td><code>5</code></td><td>ทั้งหมด</td><td>ไม่ filter สถานะ</td><td>ทุกสถานะ</td></tr>
+      <tr><td><code>1</code></td><td>ใช้งาน</td><td><code>bill.STATUS = '1'</code></td><td>1</td></tr>
+      <tr><td><code>2</code></td><td>ยกเลิก</td><td><code>bill.STATUS like '2%'</code></td><td>20, 21, 22, 23, 24</td></tr>
+      <tr><td><code>3</code></td><td>คืนเงิน</td><td><code>bill.STATUS like '3%'</code></td><td>3, 31, 32, 34</td></tr>
+      <tr><td><code>4</code></td><td>โอนเงิน</td><td><code>bill.STATUS = '4'</code></td><td>4</td></tr>
+    </table>
+    <div class="warn-box">
+      ใบเสร็จที่มี <code>STATUS = '5'</code> ใน DB (schema เรียก "ทวงถามใบเสร็จ" ส่วน decode เรียก "ปิดอายัดยึดคืน")
+      <strong>ค้นเฉพาะไม่ได้</strong> เพราะค่า <code>5</code> ใน dropdown ถูกใช้เป็น "ทั้งหมด" จะเห็นได้เฉพาะตอนเลือก "ทั้งหมด"
+    </div>
+
+    <h3>3.3 เงื่อนไขอื่น</h3>
+    <table>
+      <tr><th>Field บนหน้าจอ</th><th>เงื่อนไข SQL</th></tr>
+      <tr><td>เลขที่ใบเสร็จ (เริ่ม - สิ้นสุด)</td><td><code>bill.BILL_NO between ? and ?</code> หรือ <code>= ?</code> ถ้ากรอกเฉพาะเลขเริ่ม</td></tr>
+      <tr><td>หน่วยงาน</td><td><code>bill.BP_CODE = ?</code></td></tr>
+      <tr><td>ผู้เบิก</td><td><code>tran.ACTION_NAME = ?</code></td></tr>
+      <tr><td>โครงการ</td><td><code>bill.PROJ_ID = ?</code></td></tr>
+      <tr><td>บ้านเลขที่ (houseNoAct / houseNoStd)</td><td><code>bill.HOUSE_NO_ACT = ?</code> / <code>bill.HOUSE_NO_STD = ?</code></td></tr>
+      <tr><td>ชื่อ / นามสกุล</td><td><code>bill.NAME = ?</code> / <code>bill.SURNAME = ?</code></td></tr>
+    </table>
+    <p>ทั้งหมดเทียบแบบ <code>=</code> ตรงตัว ไม่มี <code>like</code> - พิมพ์ชื่อไม่ครบหรือมีช่องว่างเกินจะไม่พบข้อมูล</p>
+
+    <h2 id="s-bug">4. Bug ที่ทำให้ใบเสร็จไม่แสดง <span class="tag tag-bug">Bug</span></h2>
+    <p><code>PM1I040Action.fwQuery</code>:</p>
+<pre>String houseNoStd = (String)actionForm.get(KEY_STRING_HOUSE_NO_STD);
+String personalId = (String)actionForm.get(KEY_STRING_HOUSE_NO_STD);  // ควรเป็น KEY_STRING_PERSONAL_ID</pre>
+    <div class="bug-box">
+      <ul style="margin:0">
+        <li><strong>กรอกเลขบัตรประชาชน:</strong> ระบบไม่ได้ใช้ค่านี้เลย จึงไม่มีการ filter ตามเลขบัตร</li>
+        <li><strong>กรอก houseNoStd:</strong> SQL จะมีทั้ง <code>bill.HOUSE_NO_STD = ?</code> และ <code>bill.PERSONAL_ID = ?</code>
+          โดย bind ค่าบ้านเลขที่ทั้งสองตัว ผลคือ <span class="mismatch">ไม่พบข้อมูลทุกครั้ง</span></li>
+      </ul>
+    </div>
+
+    <h2 id="s-label">5. Label สถานะไม่ตรงกับ schema <span class="tag tag-label">Label</span></h2>
+    <p>ใบเสร็จยังแสดงในตาราง แต่ label สถานะผิดหรือว่าง</p>
+<pre>decode(bill.STATUS,'1','ใช้งาน','20','ยกเลิกไม่ได้ใช้งาน','21','ยกเลิกในวันเดียวกันปกติ',
+       '22','ยกเลิกกรณีพิเศษ','23','ยกเลิกข้ามวันปกติ','34','ยกเลิกข้ามวันกรณีพิเศษ',
+       '3','คืนเงิน','4','โอนเงิน','5','ปิดอายัดยึดคืน','','non-identifier') STATUS</pre>
+    <table>
+      <tr><th style="width:90px">STATUS</th><th>Schema comment (<code>PM_BILL.STATUS</code>)</th><th>decode ใน SQL</th><th>ผล</th></tr>
+      <tr><td><code>24</code></td><td>ยกเลิกข้ามวันกรณีพิเศษ</td><td class="mismatch">ไม่มี</td><td>แสดง label ว่าง</td></tr>
+      <tr><td><code>31</code></td><td>คืนเงินบน FE</td><td class="mismatch">ไม่มี</td><td>แสดง label ว่าง</td></tr>
+      <tr><td><code>32</code></td><td>คืนเงินบน SAP</td><td class="mismatch">ไม่มี</td><td>แสดง label ว่าง</td></tr>
+      <tr><td><code>34</code></td><td>ไม่มีใน schema</td><td>ยกเลิกข้ามวันกรณีพิเศษ</td><td>ถ้ามีข้อมูลจริง จะอยู่ในกลุ่ม "คืนเงิน" (<code>3%</code>) ไม่ใช่กลุ่ม "ยกเลิก"</td></tr>
+      <tr><td><code>5</code></td><td>ทวงถามใบเสร็จ</td><td>ปิดอายัดยึดคืน</td><td>label ไม่ตรงกับ schema</td></tr>
+    </table>
+
+    <h2 id="s-minor">6. ประเด็นเล็กน้อย <span class="tag tag-minor">เล็กน้อย</span></h2>
+    <ul>
+      <li><code>queryPM1I040Table()</code> เรียก <code>noStart.equals("")</code> ก่อนเช็ค <code>noStart != null</code>
+        ถ้าค่าเป็น null จะเกิด NullPointerException และ <code>handleException</code> แสดงข้อความ "00007" (ไม่พบข้อมูล)</li>
+    </ul>
+
+    <div class="info-box">
+      <strong>สรุป:</strong> ข้อ 2 เป็น filter ตามการออกแบบ คือแสดงเฉพาะใบเสร็จหน้างานที่อยู่ในช่วงเบิกของ BP เดียวกันและจำนวนหลักตรงกัน
+      ส่วนข้อ 4 เป็น bug ที่ทำให้ค้นด้วยบ้านเลขที่ (houseNoStd) แล้วไม่พบข้อมูลเลย
+    </div>
+
+    <div class="doc-footer">PM1I040 - Receipt Filter Analysis (Reference Project) - 29/09/2569</div>
+  </div>
+</div>
+</body>
+</html>

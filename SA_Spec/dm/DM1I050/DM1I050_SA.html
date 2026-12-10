@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM1I050 - บันทึกข้อมูลการส่งฟ้อง (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>บันทึกข้อมูลการส่งฟ้อง</h1>
+      <p class="refid">Ref ID: DM1I050 &nbsp;|&nbsp; Module: DM</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>DM1I050 (จอรายการ) / DM1I050_1 (จอบันทึก popup)</td></tr>
+        <tr><td>ชื่อจอ</td><td>บันทึกข้อมูลการส่งฟ้อง</td></tr>
+        <tr><td>Module</td><td>DM (บริหารหนี้ค้าง / Debt Management)</td></tr>
+        <tr><td>Program ID</td><td>DM1I050 / DM1I050_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>20/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>20/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/dm/DM1I050.jsp, DM1I050frm.jsp (จอรายการ + เงื่อนไขค้นหา)</li>
+        <li>nhaWEB/WebContent/nha/dm/DM1I050_1.jsp, DM1I050_1frm.jsp (จอบันทึกการส่งฟ้อง popup)</li>
+        <li>nhaWEB/src/nha/dm/action/DM1I050Action.java (fwQuery, executeTable, fwCancel)</li>
+        <li>nhaWEB/src/nha/dm/action/PrepareDM1I050_1Action.java (โหลดข้อมูลแถวเข้า popup)</li>
+        <li>nhaWEB/src/nha/dm/action/DM1I050_1Action.java (fwSave, fwCancel)</li>
+        <li>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java (queryDM1i050, findByCustCode, processDm1i050, queryinBeanForCode)</li>
+        <li>nhaWEB/src/nha/dm/action/DM1I030_1Action.java (getDataBapiZarI003 — เรียก SAP)</li>
+        <li>nhaEJB/ejbModule/bapiUtil/zar/CallBapiZar.java (BAPI_ZAR_I_003)</li>
+        <li>nhaEJB/ejbModule/nha/common/utils/NhaConstants.java (STATUS_A/C/D)</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-dm-ek.xml (DM1I050Form, DM1I050_Table, action mappings)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>DM1I050</code> ใช้สำหรับ <strong>บันทึกข้อมูลการส่งฟ้อง</strong> ของสัญญาที่อยู่ในขั้นตอนบริหารหนี้ค้าง (Debt Management) โดยผู้ใช้ค้นหาสัญญาตามเงื่อนไข หน่วยงาน / โครงการ / ช่วงบ้านเลขที่ จากนั้นเลือกสัญญาจากตารางเพื่อเปิดจอบันทึก (popup <code>DM1I050_1</code> หัวข้อ "บันทึกข้อมูลการส่งฟ้อง") แล้วบันทึกสถานะการส่งฟ้อง วันที่ส่งฟ้อง ขั้นตอนระหว่างการฟ้อง ข้อหา และรายละเอียดการดำเนินคดีรายชั้นศาล (ชั้นต้น / อุทธรณ์ / ฎีกา)</p>
+      <p>ตำแหน่งใน flow: เป็นขั้นตอนหลังจากที่สัญญาถูกเปลี่ยนสถานะเข้าสู่กระบวนการส่งฟ้อง (จอนี้ทำงานกับสัญญาที่ <code>CT_CONTRACT.DM_STATUS_CODE</code> อยู่ในกลุ่ม <code>C01, C04, C05, C06, C18, C20–C26</code>) เมื่อบันทึกสำเร็จ ระบบจะปรับสถานะสัญญาและซิงค์สถานะลูกหนี้ไปยัง SAP ผ่าน <code>BAPI_ZAR_I_003</code></p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>จอนี้เป็นจอประเภท Update (จาก <code>DM1I050.jsp</code>: <code>pageType="u"</code>). โหมดผู้ใช้ถูกแยกใน <code>PrepareDM1I050_1Action</code> ผ่าน 2 ฟังก์ชันสิทธิ์ ซึ่งมีผลต่อ "รายการสถานะส่งฟ้อง" ที่แสดงใน dropdown:</p>
+      <table>
+        <tr><th>Actor / สิทธิ์</th><th>ที่มา (โค้ด)</th><th>ผลต่อจอ</th></tr>
+        <tr><td>ผู้ใช้สิทธิ์เปลี่ยนสถานะคดี (law)</td><td><code>NhaAuthenUtil.userChangeLaw()</code> → ckuser</td><td>โหลด list สถานะจาก <code>NAME_DM_STATUS_LAW_SN</code></td></tr>
+        <tr><td>ผู้ใช้ทั่วไป (normal)</td><td><code>NhaAuthenUtil.userIn()</code> → ckusernor</td><td>โหลด list สถานะจาก <code>NAME_DM_STATUS_NOR</code></td></tr>
+        <tr><td>ผู้ใช้อื่น (default)</td><td>else</td><td>โหลด list สถานะจาก <code>NAME_DM_STATUS_LAW</code></td></tr>
+      </table>
+      <p class="note">หน่วยงาน (BP_CODE) ของผู้ใช้ถูกดึงจาก <code>nhaOrg.getBpCode()</code> ใน Prepare แต่ในโค้ดที่ตรวจสอบ ไม่ได้นำมาบังคับกรอง (ไม่ได้ถูกใช้เป็นเงื่อนไข query ของจอนี้) — ดู Section 10.</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีสัญญาใน <code>CT_CONTRACT</code> ที่ <code>CT_STATUS_CODE IN ('A01','A03','A05')</code> และ <code>DM_STATUS_CODE IN ('C01','C04','C05','C06','C18','C20','C21','C22','C23','C24','C25','C26')</code> และมี record ใน <code>DM_NOTICE</code> (มีหนังสือบอกเลิก/ออกหนังสือแล้ว) — จึงจะค้นเจอ (BR-01)</li>
+        <li>ต้องมีข้อมูล master: <code>CL_BUSINESS_PLACE</code> (หน่วยงาน), <code>CL_PROJECT</code> (โครงการ), <code>DM_STATUS</code> / <code>DM_SUB_STATUS</code> (สถานะ), <code>DM_ALLEGATION</code> (ข้อหา), <code>DM_COURT_PLACE</code> (ศาล) ครบถ้วน</li>
+        <li>ต้องระบุเงื่อนไขค้นหา หน่วยงาน และ โครงการ เป็นอย่างน้อย (บังคับ — BR/VR)</li>
+        <li>การเชื่อมต่อ SAP ต้องพร้อมใช้งานในขั้นตอนบันทึก (จอเรียก <code>BAPI_ZAR_I_003</code> เพื่อ update สถานะลูกหนี้; ถ้า SAP error ระบบจะ rollback ทั้ง transaction)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+
+      <h3>4.1 เงื่อนไขค้นหา (จอ DM1I050 — DM1I050frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr><td>หน่วยงาน*</td><td>bpCode</td><td>CL_BUSINESS_PLACE.BP_CODE</td><td>text + LOV (dmBusinessPlace)</td><td>5</td><td>—</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV</td><td>—</td><td>Yes</td><td>—</td><td>เปลี่ยนค่าจะ clear projCode/projId/บ้านเลขที่</td></tr>
+        <tr><td>ชื่อหน่วยงาน</td><td>bpName</td><td>CL_BUSINESS_PLACE.BP_NAME</td><td>text (readonly)</td><td>254</td><td>—</td><td>OK</td><td>No</td><td>auto จาก LOV</td><td>—</td><td>No</td><td>—</td><td>readonly แสดงผลอย่างเดียว</td></tr>
+        <tr><td>โครงการ*</td><td>projCode</td><td>CL_PROJECT.PROJ_CODE</td><td>text + LOV (dm1i020ProjIdLov)</td><td>20</td><td>—</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV (กรอง BP_CODE)</td><td>—</td><td>Yes</td><td>upperCase</td><td>ต้องระบุหน่วยงานก่อน; เก็บ projId (hidden) ใช้เป็น bind param จริง</td></tr>
+        <tr><td>ชื่อโครงการ</td><td>projName</td><td>CL_PROJECT.PROJ_NAME</td><td>text (readonly)</td><td>254</td><td>—</td><td>OK</td><td>No</td><td>auto จาก LOV</td><td>—</td><td>No</td><td>—</td><td>readonly</td></tr>
+        <tr><td>ตั้งแต่บ้านเลขที่</td><td>stHouseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text + LOV (dm1i020_1stHouseLov)</td><td>— (size=12)</td><td>—</td><td>OK</td><td>No</td><td>LOV (กรอง proj_id + DM_STATUS)</td><td>—</td><td>Yes</td><td>—</td><td>ต้องระบุโครงการก่อน</td></tr>
+        <tr><td>ถึงบ้านเลขที่</td><td>endHouseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text + LOV (dm1i020_1endHouseLov)</td><td>— (size=12)</td><td>—</td><td>OK</td><td>No</td><td>LOV</td><td>—</td><td>Yes</td><td>—</td><td>ใช้คู่กับ ตั้งแต่บ้านเลขที่ (between)</td></tr>
+        <tr><td>(hidden)</td><td>projId</td><td>CL_PROJECT.PROJ_ID</td><td>hidden</td><td>—</td><td>—</td><td>OK</td><td>—</td><td>auto</td><td>—</td><td>—</td><td>—</td><td>bind param จริงของ query (ไม่ใช่ projCode)</td></tr>
+      </table>
+      </div>
+
+      <h3>4.2 ตารางผลลัพธ์ (DM1I050_Table — struts-config-dm-ek.xml)</h3>
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>เลขที่สัญญา</td><td>contractNo</td><td>CT_CONTRACT.CONTRACT_NO</td><td>—</td></tr>
+        <tr><td>1</td><td>บ้านเลขที่</td><td>houseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>label field = <code>houseNoStd</code> (struts) แต่ bean set ด้วย <code>HouseNoStd</code> — ดู Section 10</td></tr>
+        <tr><td>2</td><td>ชื่อลูกค้า</td><td>FLname</td><td>CL_TITLE.TITLE_NAME ‖ CT_CONTRACT.CUST_FIRST_NAME1 ‖ ' ' ‖ CUST_LAST_NAME1</td><td>คำนวณจาก concat ใน SQL</td></tr>
+        <tr><td>3</td><td>สถานะส่งฟ้อง</td><td>dmStatusName</td><td>DM_STATUS.DM_STATUS_NAME</td><td>map จาก CT_CONTRACT.DM_STATUS_CODE</td></tr>
+      </table>
+      <p class="note">ตารางเป็น read-only แบบ manual (<code>displayAddButton/EditButton/RemoveButton = false</code>), pageSize=14 (struts) / 15 (set ใน Action), คลิกแถวเพื่อเปิด popup.</p>
+
+      <h3>4.3 จอบันทึกการส่งฟ้อง (popup DM1I050_1 — DM1I050_1frm.jsp)</h3>
+      <p>ส่วนหัว (readonly แสดงข้อมูลสัญญาที่เลือก):</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Editable</th><th>หมายเหตุ</th></tr>
+        <tr><td>หน่วยงาน</td><td>bpCode / bpName</td><td>CL_BUSINESS_PLACE.BP_CODE / BP_NAME</td><td>text readonly</td><td>20 / 100</td><td>— / —</td><td>OK</td><td>No</td><td>No</td><td>tabindex=-1</td></tr>
+        <tr><td>โครงการ</td><td>projCode / projName</td><td>CL_PROJECT.PROJ_CODE / PROJ_NAME</td><td>text readonly</td><td>20 / 100</td><td>— / —</td><td>OK</td><td>No</td><td>No</td><td>—</td></tr>
+        <tr><td>แบบบ้าน/อาคาร</td><td>modelName</td><td>CL_MODEL.MODEL_NAME</td><td>text readonly</td><td>100</td><td>—</td><td>OK</td><td>No</td><td>No</td><td>—</td></tr>
+        <tr><td>ทำเล/ชั้น</td><td>subModelName</td><td>CL_SUB_MODEL.SUB_MODEL_NAME</td><td>text readonly</td><td>100</td><td>—</td><td>OK</td><td>No</td><td>No</td><td>—</td></tr>
+        <tr><td>บ้านเลขที่ตามผัง</td><td>HouseNoStd</td><td>CT_CONTRACT.HOUSE_NO_STD</td><td>text readonly</td><td>12</td><td>—</td><td>OK</td><td>No</td><td>No</td><td>—</td></tr>
+        <tr><td>เลขที่สัญญา</td><td>contractNo</td><td>CT_CONTRACT.CONTRACT_NO</td><td>text readonly</td><td>13</td><td>—</td><td>OK</td><td>No</td><td>No</td><td>—</td></tr>
+        <tr><td>สถานะสัญญา</td><td>dmStatusName</td><td>DM_STATUS.DM_STATUS_NAME</td><td>text readonly</td><td>100</td><td>80</td><td>OK</td><td>No</td><td>No</td><td>—</td></tr>
+      </table>
+      </div>
+      <p>ส่วนบันทึก (editable):</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr><td>วันที่ส่งฟ้อง*</td><td>statusDate</td><td>DM_NOTICE_STATUS.STATUS_DATE</td><td>date picker</td><td>—</td><td>CHAR(8)</td><td>OK</td><td><span class="required">Yes</span></td><td>manual</td><td>yyyyMMdd ↔ จอแสดง dd/MM/yyyy (พ.ศ.)</td><td>VR-08</td></tr>
+        <tr><td>ส่งฟ้อง</td><td>dmStatusLawList</td><td>DM_STATUS.DM_STATUS_CODE</td><td>select (webui)</td><td>—</td><td>VARCHAR2(4)</td><td>OK</td><td><span class="required">Yes</span></td><td>list ตามสิทธิ์</td><td>code → name</td><td>VR-05; ค่าที่เลือกกลายเป็น DM_STATUS_CODE ใหม่</td></tr>
+        <tr><td>หมายเหตุ</td><td>dmRemark</td><td>DM_NOTICE_SUB_STATUS.DM_REMARK</td><td>textarea</td><td>— (cols40 rows3)</td><td>200</td><td>OK</td><td>No</td><td>manual</td><td>—</td><td>—</td></tr>
+        <tr><td>วันที่ดำเนินการ*</td><td>subStatusDate</td><td>DM_NOTICE_SUB_STATUS.SUB_STATUS_DATE</td><td>date picker</td><td>—</td><td>CHAR(8)</td><td>OK</td><td><span class="required">Yes</span></td><td>manual</td><td>yyyyMMdd ↔ dd/MM/yyyy</td><td>VR-06</td></tr>
+        <tr><td>สถานะระหว่างฟ้อง*</td><td>dmSubStatusCode / dmSubStatusName</td><td>DM_NOTICE_SUB_STATUS.DM_SUB_STATUS_CODE / DM_SUB_STATUS.DM_SUB_STATUS_NAME</td><td>text + LOV (subDMLov)</td><td>— (size15)</td><td>VARCHAR2(4) / 80</td><td>OK</td><td><span class="required">Yes</span></td><td>LOV (เงื่อนไขตามสถานะ)</td><td>code → name</td><td>VR-07</td></tr>
+        <tr><td>ข้อหา/ฐานความผิด</td><td>allegationCode / allegationName</td><td>DM_NOTICE.ALLEGATION_CODE / DM_ALLEGATION.ALLEGATION_NAME</td><td>text + LOV (allegationLov)</td><td>— (size18)</td><td>VARCHAR2(4) / 200</td><td>OK</td><td>No</td><td>LOV</td><td>code → name</td><td>—</td></tr>
+        <tr><td>ข้อหา/ฐานความผิด</td><td>allegationDesc</td><td>DM_NOTICE.ALLEGATION_DESC</td><td>text</td><td>50</td><td>255</td><td>OK</td><td>No</td><td>manual</td><td>—</td><td>form maxlength น้อยกว่า DB (จำกัด 50)</td></tr>
+        <tr><td>ชั้นศาล</td><td>lawType</td><td>(ควบคุม UI เท่านั้น)</td><td>select</td><td>—</td><td>—</td><td>n/a</td><td>No</td><td>fixed list</td><td>1=ชั้นต้น,2=อุทธรณ์,3=ฎีกา</td><td>toggle block lawType1/2/3 (BR-06)</td></tr>
+        <tr><td>เลขที่คดีดำ (ชั้นต้น/อุทธรณ์/ฎีกา)</td><td>courtStep1No / 2No / 3No</td><td>DM_NOTICE.COURT_STEP1_NO / 2 / 3</td><td>text</td><td>50</td><td>VARCHAR2(20)</td><td><span class="mismatch">mismatch</span></td><td>No</td><td>manual</td><td>—</td><td>form 50 &gt; DB 20</td></tr>
+        <tr><td>เลขที่คดีแดง (ชั้นต้น/อุทธรณ์/ฎีกา)</td><td>courtResultStep1No / 2No / 3No</td><td>DM_NOTICE.COURTRESULT_STEP1_NO / 2 / 3</td><td>text</td><td>50</td><td>VARCHAR2(20)</td><td><span class="mismatch">mismatch</span></td><td>No</td><td>manual</td><td>—</td><td>form 50 &gt; DB 20</td></tr>
+        <tr><td>ศาลที่ส่งฟ้อง (ชั้นต้น)</td><td>courtPlaceCode1 / courtPlaceName1</td><td>DM_NOTICE.COURT_PLACE_CODE1 / DM_COURT_PLACE.COURT_PLACE_NAME</td><td>text + LOV (courtPlace1Lov)</td><td>— (size20)</td><td>VARCHAR2(5) / 100</td><td>OK</td><td>No</td><td>LOV (กรอง dm_status+court_level)</td><td>code → name</td><td>—</td></tr>
+        <tr><td>ศาลที่ส่งฟ้อง (อุทธรณ์)</td><td>courtPlaceCode2 / courtPlaceName2</td><td>DM_NOTICE.COURT_PLACE_CODE2 / DM_COURT_PLACE.COURT_PLACE_NAME</td><td>text + LOV (courtPlace2Lov)</td><td>— (size20)</td><td>VARCHAR2(5) / 100</td><td>OK</td><td>No</td><td>LOV</td><td>code → name</td><td>—</td></tr>
+        <tr><td>ทุนทรัพย์ฟ้อง (ชั้น 1/2/3)</td><td>prosecuteAmtStep1/2/3</td><td>DM_NOTICE.PROSECUTE_AMT_STEP1/2/3</td><td>text (number)</td><td>— (size10)</td><td>NUMBER(14,2)</td><td>OK</td><td>No</td><td>manual</td><td>addCommas; บันทึกเป็น intValue (ตัดทศนิยม)</td><td>BR-05</td></tr>
+        <tr><td>ค่าธรรมเนียมศาล (ชั้น 1/2/3)</td><td>courtFeeStep1/2/3</td><td>DM_NOTICE.COURT_FEE_STEP1/2/3</td><td>text (number)</td><td>— (size7)</td><td>NUMBER(10,2)</td><td>OK</td><td>No</td><td>manual</td><td>addCommas; intValue</td><td>BR-05</td></tr>
+        <tr><td>ค่านำหมาย (ชั้น 1/2/3)</td><td>indictCostStep1/2/3</td><td>DM_NOTICE.INDICT_COST_STEP1/2/3</td><td>text (number)</td><td>— (size7)</td><td>NUMBER(10,2)</td><td>OK</td><td>No</td><td>manual</td><td>addCommas; intValue</td><td>BR-05</td></tr>
+        <tr><td>ค่านำคำบังคับ (ชั้น 1/2/3)</td><td>fiatCostStep1/2/3</td><td>DM_NOTICE.FIAT_COST_STEP1/2/3</td><td>text (number)</td><td>— (size7)</td><td>NUMBER(10,2)</td><td>OK</td><td>No</td><td>manual</td><td>addCommas; intValue</td><td>BR-05</td></tr>
+        <tr><td>ค่าตั้งเรื่องบังคับคดี (ชั้น 1/2/3)</td><td>forceCostStep1/2/3</td><td>DM_NOTICE.FORCE_COST_STEP1/2/3</td><td>text (number)</td><td>— (size7)</td><td>NUMBER(10,2)</td><td>OK</td><td>No</td><td>manual</td><td>addCommas; intValue</td><td>BR-05</td></tr>
+        <tr><td>คำพิพากษา (ชั้น 1/2/3)</td><td>fiatStep1/2/3</td><td>DM_NOTICE.FIAT_STEP1/2/3</td><td>textarea</td><td>— (cols60 rows3)</td><td>VARCHAR2(255)</td><td>OK</td><td>No</td><td>manual</td><td>—</td><td>—</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> <strong>ขอบเขตสัญญาที่แสดงในตาราง (queryDM1i050):</strong> ระบบแสดงเฉพาะสัญญาที่ <code>CT_CONTRACT.CT_STATUS_CODE IN ('A01','A03','A05')</code> และ <code>DM_STATUS_CODE IN ('C01','C04','C05','C06','C18','C20','C21','C22','C23','C24','C25','C26')</code> และมี record ใน <code>DM_NOTICE</code> ที่ <code>PROCESS_MMYYYY</code> เป็นค่าล่าสุด (<code>= max(process_mmyyyy) per contract_id</code>) และ <code>CONTRACT_TYPE_CODE</code> อยู่ในชุดที่กำหนด (30/40/50/60/70/80/90 หรือ 10 ที่ substr(contract_no,7,2) ∈ 01,05 หรือ 20 ที่ ∈ 02,06,08) — ดู Appendix A.1</li>
+        <li><span class="tag tag-br">BR-02</span> <strong>การปรับสถานะสัญญา (processDm1i050, ลูปตาม findByCustCode):</strong> ระบบหาทุกสัญญาที่ <code>CUST_CODE</code> เดียวกัน (findByCustCode) แล้ว <code>UPDATE CT_CONTRACT SET DM_STATUS_CODE = ? WHERE CUST_CODE = ? AND CT_STATUS_CODE IN ('A01','A03','A05')</code> — กล่าวคือเปลี่ยนสถานะบริหารหนี้ของทุกสัญญาในกลุ่มลูกค้าเดียวกันพร้อมกัน (ดู Section 10)</li>
+        <li><span class="tag tag-br">BR-03</span> <strong>การบันทึก DM_NOTICE_STATUS (insert vs update) ขึ้นกับสถานะเดิม:</strong> ถ้า <code>oldDmStatusCode ∈ ('C01','C04','C18')</code> → <code>INSERT</code> แถวใหม่เข้า <code>DM_NOTICE_STATUS</code> (และ insert <code>DM_NOTICE_SUB_STATUS</code> ถ้ามี dmSubStatusCode); มิฉะนั้น → <code>UPDATE DM_NOTICE_STATUS</code> ด้วย key (CONTRACT_ID, PROCESS_MMYYYY, oldDmStatusCode) — ดู Appendix A.4</li>
+        <li><span class="tag tag-br">BR-04</span> <strong>การบันทึก DM_NOTICE_SUB_STATUS (ในสาขา update):</strong> ถ้า <code>oldDmSubStatusCode != dmSubStatusCode</code> → <code>INSERT</code> sub-status แถวใหม่; ถ้าเท่ากัน → <code>UPDATE</code> sub-status เดิมด้วย key (CONTRACT_ID, PROCESS_MMYYYY, oldDmSubStatusCode) — ดู Appendix A.4</li>
+        <li><span class="tag tag-br">BR-05</span> <strong>การคำนวณ/แปลงค่าเงิน:</strong> ฟิลด์จำนวนเงินทั้งหมด (prosecuteAmt, courtFee, indictCost, fiatCost, forceCost ทั้ง 3 ชั้น) จอใช้ <code>addCommas</code> แสดงผล และฝั่ง Action แปลงด้วย <code>new BigDecimal(value.replaceAll(",",""))</code> ก่อนบันทึก แต่ตอน setInt ลง DB ใช้ <code>.intValue()</code> ⇒ <strong>ตัดทศนิยมทิ้ง</strong> ทั้งที่คอลัมน์ DB เป็น NUMBER(14,2)/(10,2) — ดู Section 10. ค่าว่างจะถูกบันทึกเป็น <code>BLANK_VALUE</code></li>
+        <li><span class="tag tag-br">BR-06</span> <strong>UI control ตามชั้นศาล (lawType):</strong> dropdown "ชั้นศาล" (1=ชั้นต้น, 2=อุทธรณ์, 3=ฎีกา) ควบคุมการแสดง block รายละเอียดคดี ผ่าน JS <code>$(document).ready</code> + <code>changeWinList()</code>: ค่า 1 → แสดง <code>#lawType1</code>, 2 → <code>#lawType2</code>, 3 → <code>#lawType3</code>, อื่น → ซ่อนทั้งหมด. การเปลี่ยน dropdown set <code>lawTypeD = lawType</code> แล้ว <code>submitForm('refresh')</code></li>
+        <li><span class="tag tag-br">BR-07</span> <strong>เงื่อนไข LOV แบบ dynamic ตามสถานะส่งฟ้อง (สถานะระหว่างฟ้อง / ศาล):</strong> ตัวเลือกใน LOV <code>subDMLov</code> และ <code>courtPlaceLov</code> เปลี่ยนตามค่าที่เลือกในช่อง "ส่งฟ้อง" (dmStatusLawListSelectText) และ oldDmStatusCode เช่น เมื่อ "ส่ง กด.2 พิจารณาส่งฟ้อง" + C20 → จำกัด <code>DM_SUB_STATUS_CODE IN ('G00','G05')</code>; "กด.2 ส่งฟ้อง (กทม.)" → ศาล <code>dm_status_code='C21' and court_level='1'</code> เป็นต้น (ดูตารางใน DM1I050_1frm.jsp)</li>
+        <li><span class="tag tag-br">BR-08</span> <strong>ระบบไม่มีคอลัมน์ "status" แยกต่างหาก — สถานะคดีถูกถอดจากค่า code/วันที่ในโค้ด:</strong>
+          <ul>
+            <li><code>CT_CONTRACT.DM_STATUS_CODE</code> = สถานะบริหารหนี้ค้างปัจจุบัน (จอนี้แก้ค่านี้)</li>
+            <li><code>oldDmStatusCode</code> (เก็บค่าก่อนแก้) ใช้ตัดสินใจ insert/update (BR-03)</li>
+            <li>กลุ่มรหัส <code>C20–C25</code> = ส่งฟ้องระดับศาลต่าง ๆ (C21 กทม., C22 ภภ.1/2, C23 ภภ.3/4, C24 ภภ.5/6, C25 ภภ.7/8) — เห็นได้จากเงื่อนไข LOV ศาล; <code>DM_NOTICE.CANCEL_DATE/CANCEL_CAUSE</code> บอกว่าหนังสือถูกยกเลิกหรือไม่</li>
+          </ul>
+          กล่าวคือ "สถานะ" derive จากค่า DM_STATUS_CODE / DM_SUB_STATUS_CODE / วันที่ ในโค้ด ไม่ใช่จาก state machine</li>
+        <li><span class="tag tag-br">BR-09</span> <strong>การ sync สถานะไป SAP:</strong> หลังบันทึกสำเร็จ ระบบเรียก <code>queryinBeanForCode(contractId)</code> เพื่ออ่าน <code>ct_status_code, cust_status_code, dm_status_code</code> ปัจจุบันของสัญญา แล้วเรียก <code>getDataBapiZarI003(custCode, dmStatusCode, ctStatusCode, custStatusCode)</code> ส่งเข้า <code>BAPI_ZAR_I_003</code> เพื่อ update สถานะลูกหนี้ใน SAP (STATUSA=สถานะสัญญา, STATUSC=สถานะบริหารหนี้ค้าง, STATUSD=สถานะลูกค้า). ถ้า SAP error (<code>CallSapException</code>) → <code>conn.rollback()</code> ทั้ง transaction — ดู Appendix A.5</li>
+        <li><span class="tag tag-br">BR-10</span> <strong>ปุ่มยกเลิก (DM1I050_1):</strong> กด "ยกเลิก" → <code>fwCancel</code> → forward ไป <code>/openerReloadAndClosePopup.jsp?programID=DM1I050_1</code> (ปิด popup และ reload จอเรียก ถ้าตั้งค่า autoSearch/autoRefresh)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th><th>ที่มา</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>bpCode, projCode</td><td>ต้องระบุ หน่วยงาน และ โครงการ (ไม่ว่างทั้งคู่)</td><td><code>กรุณาระบุเงื่อนไขในการค้นหาไม่ครบ</code></td><td>กดปุ่ม ค้นหา (beforeSubmit)</td><td>DM1I050frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>bpCode (ก่อนเปิด LOV โครงการ)</td><td>ต้องระบุหน่วยงานก่อนเลือกโครงการ</td><td><code>กรุณาระบุหน่วยงาน</code></td><td>คลิกปุ่ม LOV โครงการ (callprojid)</td><td>DM1I050frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>endHouseNoStd, stHouseNoStd</td><td><code>parseInt(endHouseNoStd) &gt;= parseInt(stHouseNoStd)</code></td><td><code>ถึงบ้านเลขที่ต้องมากกว่าหรือเท่ากับบ้านเลขที่</code></td><td>กดปุ่ม ค้นหา (beforeSubmit)</td><td>DM1I050frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>stHouseNoStd, endHouseNoStd</td><td>ต้องระบุทั้งสองช่อง หรือเว้นทั้งสอง (ห้ามระบุข้างเดียว)</td><td><code>กรุณาระบุทั้งตั้งแต่บ้านเลขที่และถึงบ้านเลขที่</code></td><td>กดปุ่ม ค้นหา (beforeSubmit)</td><td>DM1I050frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>dmStatusLawListSelectText (ส่งฟ้อง)</td><td>ต้องเลือกค่าใน list "ส่งฟ้อง" (ไม่ว่าง)</td><td><code>กรุณาเลือกส่งฟ้อง</code></td><td>กดปุ่ม ตกลง (checkCommitForm, action != cancel)</td><td>DM1I050_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>subStatusDate (วันที่ดำเนินการ)</td><td>ต้องระบุวันที่ดำเนินการ</td><td><code>กรุณาระบุวันที่ดำเนินการ</code></td><td>กดปุ่ม ตกลง (checkCommitForm)</td><td>DM1I050_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>dmSubStatusCode (สถานะระหว่างฟ้อง)</td><td>ต้องเลือกขั้นตอนระหว่างการส่งฟ้อง</td><td><code>กรุณาเลือกขั้นตอนระหว่างการส่งฟ้อง</code></td><td>กดปุ่ม ตกลง (checkCommitForm)</td><td>DM1I050_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td><td>statusDate (วันที่ส่งฟ้อง)</td><td>ต้องระบุวันที่ส่งฟ้อง</td><td><code>กรุณาระบุวันที่ส่งฟ้อง</code></td><td>กดปุ่ม ตกลง (checkCommitForm)</td><td>DM1I050_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td><td>projCode (ก่อนเปิด LOV บ้านเลขที่)</td><td>ต้องระบุโครงการก่อนเลือกบ้านเลขที่</td><td><code>กรุณาระบุข้อมูล โครงการ</code></td><td>คลิกปุ่ม LOV ตั้งแต่/ถึงบ้านเลขที่ (openLovStHouse/EndHouse)</td><td>DM1I050frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-10</span></td><td>(ข้อมูลซ้ำ)</td><td>เมื่อ mode=aerror (key ซ้ำ)</td><td><code>ข้อมูลซ้ำ กรุณาตรวจสอบ</code></td><td>หลัง submit (server set mode)</td><td>DM1I050_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-11</span></td><td>(ไม่พบข้อมูล)</td><td>query แล้ว size = 0</td><td>error code <code>00013</code> (ค้นหาไม่พบ — handleException)</td><td>หลังกดค้นหา (fwQuery)</td><td>DM1I050Action.java</td></tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุ: <code>chkprocessMMYYY()</code> (ตรวจรูปแบบ mm/yyyy ด้วยข้อความ <code>กรุณาระบุรุปแบบ mm/yyyy</code>) ปรากฏใน JS แต่ field <code>processMMYYY</code> เป็น hidden ในจอนี้ จึงไม่ถูกเรียกในเส้นทางปกติ — ดู Section 10.</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p>กระบวนการหลักของจอนี้ (อ้างอิงไดอะแกรมใน Section 8):</p>
+      <ol>
+        <li>ผู้ใช้เปิดจอ DM1I050 กรอกเงื่อนไข หน่วยงาน (บังคับ) + โครงการ (บังคับ) และเลือกช่วงบ้านเลขที่ (ไม่บังคับ) ผ่าน LOV</li>
+        <li>กดปุ่ม "ค้นหา" → JS <code>beforeSubmit()</code> ตรวจ VR-01/03/04 → ถ้าผ่าน <code>submitForm('query')</code></li>
+        <li>Server: <code>DM1I050Action.fwQuery</code> เรียก <code>DMQueryUtils.queryDM1i050(bpCode, projId, stHouseNoStd, endHouseNoStd)</code>; ถ้า size=0 → reset form + error 00013; ถ้าพบ → set rows (pageSize 15) แสดงตาราง</li>
+        <li>ผู้ใช้คลิกแถวในตาราง → JS <code>tableDM1I050_TableClickToRow</code> เปิด popup <code>prepareDM1I050_1.do?mode=add&row=N</code> (1000x650)</li>
+        <li>Server: <code>PrepareDM1I050_1Action</code> โหลดข้อมูลแถวเข้าฟอร์ม popup, map LOV (subDMLov, allegationLov, courtPlace1/2Lov), set dropdown สถานะตามสิทธิ์ผู้ใช้</li>
+        <li>ผู้ใช้กรอกข้อมูลส่งฟ้อง (สถานะ, วันที่, ขั้นตอน, ข้อหา, รายละเอียดคดีตามชั้นศาล) แล้วกด "ตกลง" → JS <code>checkCommitForm('ok')</code> ตรวจ VR-05/06/07/08</li>
+        <li>Server: <code>DM1I050_1Action.fwSave</code> → <code>DMQueryUtils.processDm1i050(bean)</code>: UPDATE CT_CONTRACT, INSERT/UPDATE DM_NOTICE_STATUS + DM_NOTICE_SUB_STATUS, UPDATE DM_NOTICE (รายละเอียดคดี) → เรียก SAP <code>BAPI_ZAR_I_003</code> → commit (หรือ rollback ถ้า error)</li>
+        <li>แสดง alert <code>00001</code> (บันทึกสำเร็จ) → forward <code>openerReloadAndClosePopup.jsp</code> ปิด popup และ reload ตาราง</li>
+      </ol>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="540" height="900" viewBox="0 0 540 900"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M220,70 L220,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M220,165 L220,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M320,245 L450,245 L450,218" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="360" y="238" text-anchor="middle" font-size="12"><tspan>ไม่ครบ</tspan></text>
+  <path d="M220,280 L220,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="234" y="305" font-size="12">ครบ</text>
+  <path d="M220,375 L220,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M320,455 L450,455 L450,428" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="360" y="448" text-anchor="middle" font-size="12">ไม่พบ</text>
+  <path d="M220,490 L220,535" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="234" y="515" font-size="12">พบ</text>
+  <path d="M220,585 L220,630" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M220,680 L220,725" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M220,775 L220,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M320,845 L380,845" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="120" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="220" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดจอ DM1I050</text>
+  <rect x="120" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="220" y="132" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220">กรอกเงื่อนไข: หน่วยงาน,</tspan><tspan x="220" dy="16">โครงการ, บ้านเลขที่</tspan></text>
+  <polygon points="220,210 320,245 220,280 120,245" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="245" text-anchor="middle" dominant-baseline="central" font-size="12">เงื่อนไขครบ? (VR-01..04)</text>
+  <rect x="380" y="218" width="140" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="450" y="243" text-anchor="middle" dominant-baseline="central" font-size="12">แสดง alert เตือน</text>
+  <polygon points="120,350 130,325 310,325 320,350 310,375 130,375" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="220" y="350" text-anchor="middle" dominant-baseline="central" font-size="12">Query รายการ (queryDM1i050)</text>
+  <polygon points="220,420 320,455 220,490 120,455" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="220" y="455" text-anchor="middle" dominant-baseline="central" font-size="12">พบข้อมูล?</text>
+  <rect x="380" y="428" width="140" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="450" y="453" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="450">Error 00013</tspan><tspan x="450" dy="15">+ เคลียร์ฟอร์ม</tspan></text>
+  <rect x="120" y="535" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="220" y="560" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงตารางผลลัพธ์</text>
+  <rect x="120" y="630" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="220" y="655" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="220">คลิกแถว เปิด popup</tspan><tspan x="220" dy="16">DM1I050_1</tspan></text>
+  <rect x="120" y="725" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="220" y="750" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="220">กรอกข้อมูลส่งฟ้อง + กด ตกลง</tspan><tspan x="220" dy="15">(BR-02..06)</tspan></text>
+  <polygon points="120,845 130,820 310,820 320,845 310,870 130,870" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="220" y="845" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="220">processDm1i050 +</tspan><tspan x="220" dy="15">SAP BAPI_ZAR_I_003</tspan></text>
+  <rect x="380" y="820" width="140" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="450" y="845" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="450">ปิด popup +</tspan><tspan x="450" dy="15">reload ตาราง</tspan></text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="760" viewBox="0 0 560 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M240,70 L240,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M240,190 L240,230" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="254" y="212" font-size="12">ใช่</text>
+  <path d="M240,310 L240,350" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="254" y="332" font-size="12">ใช่</text>
+  <path d="M240,430 L240,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="254" y="452" font-size="12">ใช่</text>
+  <path d="M240,550 L240,590" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="254" y="572" font-size="12">ใช่</text>
+  <path d="M240,670 L240,700" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="254" y="690" font-size="12">ใช่</text>
+  <path d="M340,150 L470,150 L470,350" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#arrowV)"/>
+  <text x="405" y="143" text-anchor="middle" font-size="11" fill="#b85450">ไม่</text>
+  <path d="M340,270 L470,270 L470,350" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#arrowV)"/>
+  <text x="405" y="263" text-anchor="middle" font-size="11" fill="#b85450">ไม่</text>
+  <path d="M340,390 L400,390" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#arrowV)"/>
+  <text x="370" y="383" text-anchor="middle" font-size="11" fill="#b85450">ไม่</text>
+  <path d="M340,510 L470,510 L470,430" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#arrowV)"/>
+  <text x="405" y="503" text-anchor="middle" font-size="11" fill="#b85450">ไม่</text>
+  <path d="M340,630 L470,630 L470,430" fill="none" stroke="#b85450" stroke-width="1.3" marker-end="url(#arrowV)"/>
+  <text x="405" y="623" text-anchor="middle" font-size="11" fill="#b85450">ไม่</text>
+  <rect x="140" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">กด ค้นหา / ตกลง</text>
+  <polygon points="240,110 340,150 240,190 140,150" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="150" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="240">VR-01/02: หน่วยงาน+</tspan><tspan x="240" dy="14">โครงการครบ?</tspan></text>
+  <polygon points="240,230 340,270 240,310 140,270" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="270" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="240">VR-03: ถึงบ้าน &gt;=</tspan><tspan x="240" dy="14">ตั้งแต่บ้าน?</tspan></text>
+  <polygon points="240,350 340,390 240,430 140,390" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="390" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="240">VR-04: ระบุ ตั้งแต่/ถึง</tspan><tspan x="240" dy="14">บ้าน คู่กัน?</tspan></text>
+  <polygon points="240,470 340,510 240,550 140,510" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="510" text-anchor="middle" dominant-baseline="central" font-size="11">VR-05: เลือกส่งฟ้องแล้ว?</text>
+  <polygon points="240,590 340,630 240,670 140,630" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="630" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="240">VR-06..08: วันที่+</tspan><tspan x="240" dy="14">ขั้นตอน ครบ?</tspan></text>
+  <rect x="140" y="700" width="200" height="45" rx="22" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="722" text-anchor="middle" dominant-baseline="central" font-size="13">ดำเนินการต่อ</text>
+  <rect x="400" y="350" width="140" height="80" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="390" text-anchor="middle" dominant-baseline="central" font-size="11"><tspan x="470">แสดง alert</tspan><tspan x="470" dy="15">ตามข้อความ</tspan><tspan x="470" dy="15">+ หยุด</tspan></text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User ↔ System ↔ DB ↔ SAP)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1020" height="660" viewBox="0 0 1020 660"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <line x1="100" y1="60" x2="100" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="310" y1="60" x2="310" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="535" y1="60" x2="535" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="755" y1="60" x2="755" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="940" y1="60" x2="940" y2="640" stroke="#999" stroke-dasharray="4 4"/>
+  <rect x="30" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="100" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="230" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="310" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ DM1I050 / _1</text>
+  <rect x="450" y="20" width="170" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="535" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Backend (DMQueryUtils)</text>
+  <rect x="680" y="20" width="150" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="755" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">DB (Oracle)</text>
+  <rect x="880" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="940" y="40" text-anchor="middle" dominant-baseline="central" font-size="11">SAP (BAPI_ZAR_I_003)</text>
+  <text x="205" y="95" text-anchor="middle" font-size="12">1. กรอกเงื่อนไข + ค้นหา</text>
+  <path d="M100,100 L310,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="422" y="135" text-anchor="middle" font-size="12">2. fwQuery -&gt; queryDM1i050</text>
+  <path d="M310,140 L535,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="645" y="175" text-anchor="middle" font-size="12">3. SELECT รายการ</text>
+  <path d="M535,180 L755,180" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="525" y="215" text-anchor="middle" font-size="12">4. ตารางผลลัพธ์</text>
+  <path d="M755,220 L310,220" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="205" y="255" text-anchor="middle" font-size="11">5. คลิกแถว -&gt; prepareDM1I050_1</text>
+  <path d="M100,260 L310,260" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="205" y="295" text-anchor="middle" font-size="12">6. กรอกข้อมูล + กด ตกลง</text>
+  <path d="M100,300 L310,300" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="422" y="335" text-anchor="middle" font-size="12">7. fwSave -&gt; processDm1i050</text>
+  <path d="M310,340 L535,340" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="645" y="375" text-anchor="middle" font-size="10">8. UPDATE/INSERT DM tables</text>
+  <path d="M535,380 L755,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="737" y="415" text-anchor="middle" font-size="10">9. getDataBapiZarI003 (STATUSA/C/D)</text>
+  <path d="M535,420 L940,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="737" y="455" text-anchor="middle" font-size="11">10. ผลการ update SAP</text>
+  <path d="M940,460 L535,460" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="422" y="495" text-anchor="middle" font-size="12">11. commit / rollback</text>
+  <path d="M535,500 L310,500" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="205" y="535" text-anchor="middle" font-size="11">12. alert 00001 + ปิด popup</text>
+  <path d="M310,540 L100,540" fill="none" stroke="#444" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาสำเร็จ</td><td>มีสัญญาตามเงื่อนไข BR-01</td><td>เลือกหน่วยงาน + โครงการ → กดค้นหา</td><td>ตารางแสดงรายการ (เลขที่สัญญา/บ้านเลขที่/ชื่อลูกค้า/สถานะส่งฟ้อง)</td><td>Positive</td><td>BR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>บันทึกการส่งฟ้องสำเร็จ + sync SAP</td><td>เลือกแถวจาก TC-01</td><td>คลิกแถว → กรอก สถานะส่งฟ้อง, วันที่ส่งฟ้อง, วันที่ดำเนินการ, สถานะระหว่างฟ้อง → กด ตกลง</td><td>alert 00001 (บันทึกสำเร็จ), ปิด popup, CT_CONTRACT.DM_STATUS_CODE / DM_NOTICE_STATUS / DM_NOTICE ถูก update, เรียก BAPI_ZAR_I_003</td><td>Positive</td><td>BR-02,03,04,09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>ค้นหาโดยไม่ระบุหน่วยงาน/โครงการ</td><td>—</td><td>เว้นหน่วยงานหรือโครงการ → กดค้นหา</td><td>alert <code>กรุณาระบุเงื่อนไขในการค้นหาไม่ครบ</code></td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>เปิด LOV โครงการก่อนระบุหน่วยงาน</td><td>—</td><td>เว้นหน่วยงาน → คลิก LOV โครงการ</td><td>alert <code>กรุณาระบุหน่วยงาน</code></td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>ถึงบ้านเลขที่ &lt; ตั้งแต่บ้านเลขที่</td><td>ระบุหน่วยงาน+โครงการ</td><td>ตั้งแต่บ้าน=10, ถึงบ้าน=5 → ค้นหา</td><td>alert <code>ถึงบ้านเลขที่ต้องมากกว่าหรือเท่ากับบ้านเลขที่</code></td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>ระบุบ้านเลขที่ข้างเดียว</td><td>ระบุหน่วยงาน+โครงการ</td><td>ระบุเฉพาะ ตั้งแต่บ้าน เว้น ถึงบ้าน → ค้นหา</td><td>alert <code>กรุณาระบุทั้งตั้งแต่บ้านเลขที่และถึงบ้านเลขที่</code></td><td>Negative</td><td>VR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>กดตกลงโดยไม่เลือกส่งฟ้อง</td><td>เปิด popup</td><td>เว้นช่อง ส่งฟ้อง → กด ตกลง</td><td>alert <code>กรุณาเลือกส่งฟ้อง</code></td><td>Negative</td><td>VR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>กดตกลงโดยไม่ระบุวันที่ดำเนินการ</td><td>เลือกส่งฟ้องแล้ว</td><td>เว้น วันที่ดำเนินการ → กด ตกลง</td><td>alert <code>กรุณาระบุวันที่ดำเนินการ</code></td><td>Negative</td><td>VR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>กดตกลงโดยไม่เลือกสถานะระหว่างฟ้อง</td><td>เลือกส่งฟ้อง+วันที่ดำเนินการแล้ว</td><td>เว้น สถานะระหว่างฟ้อง → กด ตกลง</td><td>alert <code>กรุณาเลือกขั้นตอนระหว่างการส่งฟ้อง</code></td><td>Negative</td><td>VR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>กดตกลงโดยไม่ระบุวันที่ส่งฟ้อง</td><td>กรอกครบยกเว้นวันที่ส่งฟ้อง</td><td>เว้น วันที่ส่งฟ้อง → กด ตกลง</td><td>alert <code>กรุณาระบุวันที่ส่งฟ้อง</code></td><td>Negative</td><td>VR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>ค้นหาไม่พบ</td><td>ระบุเงื่อนไขที่ไม่มีข้อมูล</td><td>ค้นหา</td><td>error 00013 + เคลียร์ฟอร์มเงื่อนไข</td><td>Negative</td><td>VR-11</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td><td>เปลี่ยนชั้นศาลแล้ว block เปลี่ยน</td><td>เปิด popup</td><td>เลือกชั้นศาล = อุทธรณ์ (2)</td><td>แสดง block lawType2 เท่านั้น (ซ่อน 1,3)</td><td>Positive</td><td>BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td><td>บันทึกค่าเงินมีทศนิยม</td><td>เปิด popup</td><td>กรอก ทุนทรัพย์ฟ้อง = 1,234.56 → กด ตกลง</td><td>ค่าที่บันทึกใน DB = 1234 (ทศนิยมถูกตัด — ยืนยันพฤติกรรมระบบเดิม)</td><td>Negative</td><td>BR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-14</span></td><td>บันทึกของลูกค้าที่มีหลายสัญญา</td><td>custCode มี &gt;1 สัญญา (A01/A03/A05)</td><td>บันทึกการส่งฟ้อง 1 สัญญา</td><td>ทุกสัญญาของ custCode เดียวกันถูก update DM_STATUS_CODE พร้อมกัน (ยืนยันกับ user)</td><td>Positive</td><td>BR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-15</span></td><td>SAP error → rollback</td><td>SAP ไม่พร้อม / ส่ง error</td><td>กด ตกลง</td><td>throw CallSapException → rollback transaction (CT_CONTRACT/DM_NOTICE ไม่เปลี่ยน)</td><td>Negative</td><td>BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-16</span></td><td>กดยกเลิกใน popup</td><td>เปิด popup</td><td>กด ยกเลิก</td><td>ปิด popup โดยไม่บันทึก, reload จอเรียกตาม autoSearch/autoRefresh</td><td>Positive</td><td>BR-10</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>maxlength ไม่ตรง DB (เลขที่คดีดำ/แดง):</strong> ฟอร์ม <code>courtStep1/2/3No</code> และ <code>courtResultStep1/2/3No</code> ตั้ง <code>maxlength=50</code> แต่ DB <code>DM_NOTICE.COURT_STEP*_NO / COURTRESULT_STEP*_NO</code> เป็น <code>VARCHAR2(20)</code> → กรอกเกิน 20 ตัวจะบันทึกไม่ได้/ตัดข้อมูล. ขอยืนยันขนาดที่ถูกต้อง (ระบบใหม่ควรจำกัด 20).</li>
+          <li><strong>ค่าเงินถูกตัดทศนิยม (BR-05):</strong> Action บันทึกค่าเงินด้วย <code>setInt(.intValue())</code> ทั้งที่คอลัมน์เป็น NUMBER(14,2)/(10,2) → ทศนิยมหาย. ขอยืนยันว่าระบบใหม่ต้องเก็บทศนิยมหรือคงพฤติกรรมเดิม (ปัดเป็นจำนวนเต็ม).</li>
+          <li><strong>update CT_CONTRACT แบบกว้างตาม CUST_CODE (BR-02):</strong> SQL update สถานะของ <em>ทุกสัญญา</em> ที่ CUST_CODE เดียวกัน (ไม่ใช่เฉพาะสัญญาที่เลือก) — มี comment ในโค้ดที่ตั้งใจใช้ contract_id แต่ถูก comment ออก. ขอยืนยันว่าตั้งใจให้กระทบทุกสัญญาของลูกค้า หรือควรจำกัดเฉพาะสัญญาที่เลือก.</li>
+          <li><strong>field ตารางผลลัพธ์ไม่ตรง bean property:</strong> struts กำหนด <code>column[1].field = houseNoStd</code> แต่ bean/SQL ใช้ alias <code>HouseNoStd</code> (H ตัวใหญ่). ขอยืนยันว่าคอลัมน์บ้านเลขที่แสดงผลถูกต้องในระบบเดิม (อาจ map ไม่ตรงตัวพิมพ์).</li>
+          <li><strong>BP_CODE ของผู้ใช้ไม่ถูกใช้กรอง:</strong> Prepare ดึง <code>nhaOrg.getBpCode()</code> แต่ query ของจอใช้ bpCode จากเงื่อนไขที่ผู้ใช้กรอกเอง ไม่ได้บังคับให้เห็นเฉพาะหน่วยงานตน. ขอยืนยันว่าผู้ใช้เห็นได้ทุกหน่วยงานหรือควรจำกัดตามสิทธิ์.</li>
+          <li><strong>chkprocessMMYYY ไม่ทำงานในจอนี้:</strong> JS ตรวจรูปแบบ mm/yyyy มีอยู่ แต่ <code>processMMYYY</code> เป็น hidden จึงไม่ถูกเรียก. ในระบบใหม่ค่า PROCESS_MMYYYY มาจากแถวที่เลือก (ไม่ให้กรอก) — ขอยืนยันว่าไม่ต้องมีช่องกรอกเดือน/ปี.</li>
+          <li><strong>การพึ่งพา SAP ตอนบันทึก:</strong> ถ้า SAP ใช้งานไม่ได้ จะบันทึกไม่ได้เลย (rollback ทั้ง transaction). ขอยืนยันนโยบาย: ระบบใหม่ควร hard-fail เหมือนเดิม หรืออนุญาตให้บันทึก DB ก่อนแล้วซิงค์ SAP ทีหลัง.</li>
+          <li><strong>ตาราง/คอลัมน์ที่อ้างในควรตรวจกับ schema:</strong> ตารางที่ใช้ (DM_NOTICE, DM_NOTICE_STATUS, DM_NOTICE_SUB_STATUS, DM_STATUS, DM_SUB_STATUS, DM_ALLEGATION, DM_COURT_PLACE, CT_CONTRACT_CODE, CL_TITLE) — ทุกตารางพบใน existing_schema.sql ยกเว้นยังไม่ได้ตรวจ <code>CT_CONTRACT_CODE</code> และ <code>CL_TITLE</code> โดยละเอียด (ใช้เป็น outer join เสริม). ให้ถือว่า query เป็น source of truth.</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>DM1I050.jsp, DM1I050_1frm.jsp (title), DM1I050Action, queryDM1i050</td><td>ชื่อจอ "บันทึกข้อมูลการส่งฟ้อง"</td></tr>
+        <tr><td>2 Actors/Roles</td><td>PrepareDM1I050_1Action (userChangeLaw / userIn)</td><td>list สถานะตามสิทธิ์</td></tr>
+        <tr><td>3 Pre-conditions</td><td>queryDM1i050 (WHERE), processDm1i050 (SAP)</td><td>—</td></tr>
+        <tr><td>4 Field Spec</td><td>DM1I050frm.jsp, DM1I050_1frm.jsp, struts-config-dm-ek.xml, existing_schema.sql</td><td>—</td></tr>
+        <tr><td>5 Business Rules</td><td>queryDM1i050, findByCustCode, processDm1i050, queryinBeanForCode, DM1I050_1frm.jsp (JS lawType), getDataBapiZarI003</td><td>—</td></tr>
+        <tr><td>6 Validation</td><td>DM1I050frm.jsp (beforeSubmit), DM1I050_1frm.jsp (checkCommitForm), DM1I050Action (00013)</td><td>—</td></tr>
+        <tr><td>7 Process Flow</td><td>struts-config-dm-ek.xml (action mappings), DM1I050Action, DM1I050_1Action</td><td>—</td></tr>
+        <tr><td>8 Diagrams</td><td>synthesized จาก Action + QueryUtils + JSP</td><td>—</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived จาก Section 5 + 6</td><td>—</td></tr>
+        <tr><td>10 Remarks</td><td>gap analysis (form vs DB, โค้ด comment)</td><td>—</td></tr>
+        <tr><td>A Appendix SQL</td><td>DMQueryUtils.java (line 60–96, 971–1110, 1142–1228, 1229–1560)</td><td>verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดถอดมาแบบ verbatim จาก <code>nhaWEB/src/nha/dm/action/query/utils/DMQueryUtils.java</code> (จัดบรรทัด/ย่อหน้าเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อตาราง/คอลัมน์/เงื่อนไข/เครื่องหมาย <code>?</code>).</p>
+
+      <h3>A.1 queryDM1i050 — SELECT (ค้นหารายการสัญญาเพื่อบันทึกส่งฟ้อง)</h3>
+      <pre>select distinct ctc.CONTRACT_NO contractNo , ctc.HOUSE_NO_STD HouseNoStd , ctc.HOUSE_NO_ACT HouseNoAct ,
+       clt.TITLE_NAME||ctc.CUST_FIRST_NAME1||' '||ctc.CUST_LAST_NAME1  FLname ,
+       dmn.NOTICE_NO noticeNo , dms.DM_STATUS_NAME dmStatusName , ctc.DM_STATUS_CODE dmStatusCode , ctc.CUST_CODE custCode ,
+       clp.proj_code projCode, clp.proj_name projName, clp.proj_code, clp.proj_id projId, ctCode.CONTRACT_CODE_NAME contractCodeName,
+       clm.model_name modelName, clm.model_code, ctc.model_id modelId, cls.SUB_MODEL_NAME subModelName, dmns.status_date statusDate ,
+       dmn.CANCEL_CAUSE cancelCause , dmn.CANCEL_DATE cancelDate , dmn.CONTRACT_ID contractId, dmn.PROCESS_MMYYYY processMMYYYY ,
+       clb.bp_name bpName, clb.bp_code bpCode,
+       dmsn.SUB_STATUS_DATE substatusdate, dmsn.DM_SUB_STATUS_CODE dmsubstatuscode, dmss.DM_SUB_STATUS_NAME dmsubstatusName , dmsn.dm_remark
+       ,DMN.COURT_STEP1_NO,DMN.COURTRESULT_STEP1_NO,DMN.PROSECUTE_AMT_STEP1,DMN.COURT_FEE_STEP1,DMN.INDICT_COST_STEP1,DMN.FIAT_COST_STEP1,DMN.FORCE_COST_STEP1,DMN.FIAT_STEP1
+       ,DMN.COURT_STEP2_NO,DMN.COURTRESULT_STEP2_NO,DMN.PROSECUTE_AMT_STEP2,DMN.COURT_FEE_STEP2,DMN.INDICT_COST_STEP2,DMN.FIAT_COST_STEP2,DMN.FORCE_COST_STEP2,DMN.FIAT_STEP2
+       ,DMN.COURT_STEP3_NO,DMN.COURTRESULT_STEP3_NO,DMN.PROSECUTE_AMT_STEP3,DMN.COURT_FEE_STEP3,DMN.INDICT_COST_STEP3,DMN.FIAT_COST_STEP3,DMN.FORCE_COST_STEP3,DMN.FIAT_STEP3
+       ,DMN.ALLEGATION_CODE,AL.ALLEGATION_NAME,DMN.ALLEGATION_DESC,DMN.COURT_PLACE_CODE1,DP1.COURT_PLACE_NAME COURT_PLACE_NAME1,DMN.COURT_PLACE_CODE2,DP2.COURT_PLACE_NAME COURT_PLACE_NAME2
+from CT_CONTRACT ctc , CL_TITLE clt , DM_NOTICE dmn , DM_STATUS dms , DM_ALLEGATION al,
+     cl_project clp, cl_model clm, CL_BUSINESS_PLACE clb, CL_SUB_MODEL cls , CT_CONTRACT_CODE ctCode , DM_NOTICE_STATUS dmns, DM_COURT_PLACE DP1, DM_COURT_PLACE DP2
+     ,( select contract_id, process_mmyyyy, dm_sub_status_code, sub_status_date, dm_remark
+          from DM_NOTICE_SUB_STATUS ds
+         where ds.process_mmyyyy = (select max(dx.process_mmyyyy) from DM_NOTICE_SUB_STATUS dx where ds.contract_id = dx.contract_id )
+           and ds.sub_status_date = (select max(dz.sub_status_date) from DM_NOTICE_SUB_STATUS dz where ds.contract_id = dz.contract_id and ds.process_mmyyyy = dz.process_mmyyyy )
+           and ds.last_date = (select max(dv.last_date) from DM_NOTICE_SUB_STATUS dv where ds.contract_id = dv.contract_id and ds.process_mmyyyy = dv.process_mmyyyy ) ) dmsn, DM_SUB_STATUS dmss
+where dmn.CONTRACT_ID = ctc.CONTRACT_ID
+  and ctc.TITLE_ID1 = clt.TITLE_CODE(+)
+  and ctc.DM_STATUS_CODE = dms.DM_STATUS_CODE(+) and DMN.COURT_PLACE_CODE1 = DP1.COURT_PLACE_CODE(+) and DMN.COURT_PLACE_CODE2 = DP2.COURT_PLACE_CODE(+)
+  and ctc.proj_id = clp.proj_id(+)
+  and ctc.proj_id = clm.proj_id(+)
+  and ctc.model_id = clm.model_id(+)
+  and ctc.proj_id = cls.proj_id(+)
+  and ctc.SUB_MODEL_ID = cls.SUB_MODEL_ID(+)
+  and ctc.CT_STATUS_CODE in ('A01','A03','A05')
+  and ctc.DM_STATUS_CODE IN ('C01','C04','C05','C06','C18','C20','C21','C22','C23','C24','C25','C26')
+  and ctc.CONTRACT_CODE = ctCode.CONTRACT_CODE(+)
+  and clp.bp_code = clb.bp_code(+)
+  and dmn.contract_id = dmsn.contract_id(+) and dmn.process_mmyyyy = dmsn.process_mmyyyy(+) and dmsn.DM_SUB_STATUS_CODE = dmss.DM_SUB_STATUS_CODE(+)
+  and ctc.contract_id = dmns.contract_id(+)
+  and ctc.dm_status_code = dmns.dm_status_code(+)
+  and dmn.process_mmyyyy = dmns.process_mmyyyy and dmn.ALLEGATION_CODE = AL.ALLEGATION_CODE(+)
+  and dmn.process_mmyyyy = (select max(dmn1.process_mmyyyy) from dm_notice dmn1 where dmn.contract_id = dmn1.contract_id)
+  and clb.bp_code = ?                              -- ถ้า bpCode ระบุ
+  and clp.proj_id = ?                              -- ถ้า projId ระบุ
+  and ctc.HOUSE_NO_STD between ? and ?             -- ถ้า stHouseNoStd ระบุ (st, end)
+  and ctc.contract_id in (select contract_id from ct_contract where
+        ctc.contract_id = contract_id and ( contract_type_code in ('30','40','50','60','70','80','90')
+        or contract_type_code ='10' and substr(contract_no,7,2) in ('01','05')
+        or contract_type_code ='20' and substr(contract_no,7,2) in ('02','06','08') ))
+order by ctc.house_no_std</pre>
+      <p class="note">Bind params (ตามลำดับ เมื่อมีค่า): <code>? 1</code> = bpCode → CL_BUSINESS_PLACE.BP_CODE; <code>? 2</code> = projId → CL_PROJECT.PROJ_ID; <code>? 3</code> = stHouseNoStd, <code>? 4</code> = endHouseNoStd → CT_CONTRACT.HOUSE_NO_STD (between). เงื่อนไข house มีก็ต่อเมื่อ stHouseNoStd ไม่ว่าง.</p>
+
+      <h3>A.2 findByCustCode — SELECT (หาทุกสัญญาของลูกค้าเดียวกัน ก่อนบันทึก)</h3>
+      <pre>select ctc.CONTRACT_NO contractNo , ctc.HOUSE_NO_STD HouseNoStd , ctc.HOUSE_NO_ACT HouseNoAct ,
+       clt.TITLE_NAME||ctc.CUST_FIRST_NAME1||' '||ctc.CUST_LAST_NAME1 FLname ,
+       dmn.NOTICE_NO noticeNo , dms.DM_STATUS_NAME dmStatusName , ctc.DM_STATUS_CODE dmStatusCode , ctc.CUST_CODE custCode ,
+       clp.proj_code projCode, clp.proj_name projName, clp.proj_code, clp.proj_id projId, ctCode.CONTRACT_CODE_NAME contractCodeName,
+       clm.model_name modelName, clm.model_code, ctc.model_id modelId, cls.SUB_MODEL_NAME subModelName,
+       dmn.CANCEL_CAUSE cancelCause , dmn.CANCEL_DATE cancelDate , dmn.CONTRACT_ID contractId, dmn.PROCESS_MMYYYY processMMYYYY , clb.bp_name bpName, clb.bp_code bpCode
+from CT_CONTRACT ctc , CL_TITLE clt , DM_NOTICE dmn , DM_STATUS dms ,
+     cl_project clp, cl_model clm, CL_BUSINESS_PLACE clb, CL_SUB_MODEL cls , CT_CONTRACT_CODE ctCode
+where dmn.CONTRACT_ID = ctc.CONTRACT_ID
+  and ctc.TITLE_ID1 = clt.TITLE_CODE(+)
+  and ctc.DM_STATUS_CODE = dms.DM_STATUS_CODE(+)
+  and ctc.proj_id = clp.proj_id(+)
+  and ctc.proj_id = clm.proj_id(+)
+  and ctc.model_id = clm.model_id(+)
+  and ctc.proj_id = cls.proj_id(+)
+  and ctc.SUB_MODEL_ID = cls.SUB_MODEL_ID(+)
+  and ctc.CT_STATUS_CODE in ('A01','A03','A05')
+  and ctc.DM_STATUS_CODE IN ('C01','C04','C05','C06','C9X','C18','C20','C21','C22','C23','C24','C25','C26')
+  and ctc.CONTRACT_CODE = ctCode.CONTRACT_CODE(+)
+  and clp.bp_code = clb.bp_code(+)
+  and ctc.cust_code = ?            -- ถ้า custCode ระบุ
+  and dmn.CONTRACT_ID = ?          -- ถ้า custCode ระบุ
+  and dmn.PROCESS_MMYYYY = ?       -- ถ้า custCode ระบุ
+order by ctc.CONTRACT_NO</pre>
+      <p class="note">Bind params: <code>? 1</code> = custCode → CT_CONTRACT.CUST_CODE; <code>? 2</code> = contractId → DM_NOTICE.CONTRACT_ID; <code>? 3</code> = processDate → DM_NOTICE.PROCESS_MMYYYY. ผลลัพธ์ถูกใช้เป็น loop ใน processDm1i050.</p>
+
+      <h3>A.3 queryinBeanForCode — SELECT (อ่านสถานะปัจจุบันของสัญญาเพื่อส่ง SAP)</h3>
+      <pre>select dm_status_code dmStatusCode , ct_status_code ctStatusCode , cust_status_code custStatusCode
+from ct_contract
+where contract_id = ? and ct_status_code in ('A01','A03','A05')</pre>
+      <p class="note">Bind params: <code>? 1</code> = contractId (แปลงเป็น String) → CT_CONTRACT.CONTRACT_ID. ใช้เติม ctStatusCode/custStatusCode ก่อนเรียก BAPI_ZAR_I_003.</p>
+
+      <h3>A.4 processDm1i050 — UPDATE / INSERT (บันทึกการส่งฟ้อง ใน transaction เดียว)</h3>
+      <p class="note">เป็นกระบวนการหลายขั้น ภายในลูปของผลลัพธ์ findByCustCode (A.2) ลำดับ: A.4.1 → A.4.2/A.4.3 (สาขาตาม oldDmStatusCode) → A.4.4. ทั้งหมดอยู่ใน 1 transaction (setAutoCommit(false)).</p>
+
+      <h4>A.4.1 UPDATE CT_CONTRACT (เปลี่ยน DM_STATUS_CODE ของทุกสัญญาในลูกค้าเดียวกัน)</h4>
+      <pre>Update CT_CONTRACT
+   Set DM_STATUS_CODE = ?, LAST_DATE = sysdate, USER_ID = ?
+ Where CUST_CODE = ? AND CT_STATUS_CODE IN ('A01','A03','A05')</pre>
+      <p class="note">Bind: <code>? 1</code> = dmStatusCode (ใหม่); <code>? 2</code> = userId; <code>? 3</code> = custCode.</p>
+
+      <h4>A.4.2 INSERT DM_NOTICE_STATUS / DM_NOTICE_SUB_STATUS — เมื่อ oldDmStatusCode ∈ ('C04','C18','C01')</h4>
+      <pre>insert into DM_NOTICE_STATUS (CONTRACT_ID, PROCESS_MMYYYY, DM_STATUS_CODE, STATUS_DATE, USER_ID, LAST_DATE )
+values (?,?,?,?,?, sysdate);
+
+-- ถ้า dmSubStatusCode != ''
+insert into DM_NOTICE_SUB_STATUS (CONTRACT_ID, PROCESS_MMYYYY, DM_SUB_STATUS_CODE, SUB_STATUS_DATE, DM_REMARK, USER_ID, LAST_DATE )
+values (?,?,?,?,?,?, sysdate);</pre>
+      <p class="note">DM_NOTICE_STATUS binds: <code>? 1</code> contractId, <code>? 2</code> processMMYYY, <code>? 3</code> dmStatusCode, <code>? 4</code> statusDate, <code>? 5</code> userId. DM_NOTICE_SUB_STATUS binds: <code>? 1</code> contractId, <code>? 2</code> processMMYYY, <code>? 3</code> dmSubStatusCode, <code>? 4</code> subStatusDate, <code>? 5</code> dmRemark, <code>? 6</code> userId.</p>
+
+      <h4>A.4.3 UPDATE DM_NOTICE_STATUS / DM_NOTICE_SUB_STATUS — สาขา else (สถานะเดิมอื่น ๆ)</h4>
+      <pre>Update DM_NOTICE_STATUS
+   Set DM_STATUS_CODE = ?, STATUS_DATE = ?, USER_ID = ?, LAST_DATE = sysdate
+ Where CONTRACT_ID = ? and PROCESS_MMYYYY = ? and DM_STATUS_CODE = ?;
+
+-- ถ้า oldDmSubStatusCode != dmSubStatusCode  -> INSERT sub-status ใหม่
+insert into DM_NOTICE_SUB_STATUS (CONTRACT_ID, PROCESS_MMYYYY, DM_SUB_STATUS_CODE, SUB_STATUS_DATE, DM_REMARK, USER_ID, LAST_DATE )
+values (?,?,?,?,?,?, sysdate);
+
+-- ถ้า oldDmSubStatusCode = dmSubStatusCode  -> UPDATE sub-status เดิม
+Update DM_NOTICE_SUB_STATUS
+   Set DM_SUB_STATUS_CODE = ?, SUB_STATUS_DATE = ?, DM_REMARK = ?, USER_ID = ?, LAST_DATE = sysdate
+ Where CONTRACT_ID = ? and PROCESS_MMYYYY = ? and DM_SUB_STATUS_CODE = ?;</pre>
+      <p class="note">Update DM_NOTICE_STATUS binds: <code>? 1</code> dmStatusCode, <code>? 2</code> statusDate, <code>? 3</code> userId, <code>? 4</code> contractId, <code>? 5</code> processMMYYY, <code>? 6</code> oldDmStatusCode. Update sub-status binds: <code>? 1</code> dmSubStatusCode, <code>? 2</code> subStatusDate, <code>? 3</code> dmRemark, <code>? 4</code> userId, <code>? 5</code> contractId, <code>? 6</code> processMMYYY, <code>? 7</code> oldDmSubStatusCode.</p>
+
+      <h4>A.4.4 UPDATE DM_NOTICE (รายละเอียดการดำเนินคดี 3 ชั้นศาล)</h4>
+      <pre>UPDATE DM_NOTICE
+   SET COURT_STEP1_NO = ?, COURTRESULT_STEP1_NO = ?, PROSECUTE_AMT_STEP1 = ?, COURT_FEE_STEP1 = ?, INDICT_COST_STEP1 = ?,
+       FIAT_COST_STEP1 = ?, FORCE_COST_STEP1 = ?, FIAT_STEP1 = ?,
+       COURT_STEP2_NO = ?, COURTRESULT_STEP2_NO = ?, PROSECUTE_AMT_STEP2 = ?, COURT_FEE_STEP2 = ?, INDICT_COST_STEP2 = ?,
+       FIAT_COST_STEP2 = ?, FORCE_COST_STEP2 = ?, FIAT_STEP2 = ?,
+       COURT_STEP3_NO = ?, COURTRESULT_STEP3_NO = ?, PROSECUTE_AMT_STEP3 = ?, COURT_FEE_STEP3 = ?, INDICT_COST_STEP3 = ?,
+       FIAT_COST_STEP3 = ?, FORCE_COST_STEP3 = ?, FIAT_STEP3 = ?,
+       ALLEGATION_CODE = ?, ALLEGATION_DESC = ?, COURT_PLACE_CODE1 = ?, COURT_PLACE_CODE2 = ?, USER_ID = ?, LAST_DATE = SYSDATE
+ where contract_id = ? and process_mmyyyy = ?</pre>
+      <p class="note">Bind 1–24 = ค่ารายชั้น (ว่าง → BLANK_VALUE, ค่าเงิน → intValue), 25 ALLEGATION_CODE, 26 ALLEGATION_DESC, 27 COURT_PLACE_CODE1, 28 COURT_PLACE_CODE2, 29 userId, 30 contractId, 31 processMMYYY.</p>
+
+      <h3>A.5 SAP Integration</h3>
+      <table>
+        <tr><th>หัวข้อ</th><th>รายละเอียด</th></tr>
+        <tr><td>BAPI/RFC</td><td><code>BAPI_ZAR_I_003</code> (Update สถานะลูกหนี้)</td></tr>
+        <tr><td>Trigger</td><td>หลัง processDm1i050 บันทึก DB สำเร็จ (ภายใน transaction เดียว) — และเรียกอีกครั้งใน DM1I050_1Action.fwSave หลัง processDm1i050</td></tr>
+        <tr><td>Input (table IMPORT_TAB_INPUT_TABLE)</td><td>แต่ละแถว = {ICustomer = custCode, Name, Value} โดยส่งสูงสุด 3 แถว: <br>• Name=<code>STATUSA</code> ("STATUSA", สถานะสัญญา) Value=ctStatusCode (ถ้าไม่ null)<br>• Name=<code>STATUSC</code> ("STATUSC", สถานะบริหารหนี้ค้าง) Value=dmStatusCode (ถ้าไม่ null)<br>• Name=<code>STATUSD</code> ("STATUSD", สถานะลูกค้า) Value=custStatusCode (ถ้าไม่ null)</td></tr>
+        <tr><td>Output (RETURN table)</td><td>list ReturnRow {Type, Message, MessageV1/V2/V3}; ถ้า Type = 'E' หรือ 'A' → โยน <code>CallSapException</code></td></tr>
+        <tr><td>Java method ที่เรียก</td><td><code>DM1I030_1Action.getDataBapiZarI003(custCode, dmStatusCode, ctStatusCode, custStatusCode)</code> → <code>CallBapiZar.getDataBapiZarI003(iCustomer, inPut)</code> → ProxyBapiZarI003BapiBean.executeSap</td></tr>
+        <tr><td>ผลกระทบเมื่อ error</td><td><code>conn.rollback()</code> ใน processDm1i050 (ยกเลิกการบันทึก DB ทั้งหมด)</td></tr>
+        <tr><td>Source</td><td>nhaWEB/src/nha/dm/action/DM1I050_1Action.java; nhaWEB/src/nha/dm/action/DM1I030_1Action.java (line 686–725); nhaEJB/ejbModule/bapiUtil/zar/CallBapiZar.java (line 389–470); nhaEJB/ejbModule/nha/common/utils/NhaConstants.java (STATUS_A/C/D)</td></tr>
+      </table>
+
+      <div class="doc-footer">
+        DM1I050 — บันทึกข้อมูลการส่งฟ้อง · SA Document · Version 1.0 · 20/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

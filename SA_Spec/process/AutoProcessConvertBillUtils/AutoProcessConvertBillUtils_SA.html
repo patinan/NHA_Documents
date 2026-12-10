@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessConvertBillUtils - ระบบแปลงใบเสร็จจากระบบเก่า (Convert Bill) (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ระบบแปลงใบเสร็จจากระบบเก่า (Convert Bill)</h1>
+      <p class="refid">Ref ID: AutoProcessConvertBillUtils &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessConvertBillUtils</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>ระบบแปลงใบเสร็จจากระบบเก่า (Convert Bill) (Batch Job — Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessConvertBillUtils</code> / Engine: <code>ProcessConvertBillUtils.process()</code></td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>11/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>11/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessConvertBillUtils.java</code> (orchestrator, 92 บรรทัด)</li>
+        <li><code>nhaWEB/src/nha/process/auto/ProcessConvertBillUtils.java</code> (engine, 2,424 บรรทัด)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ConvertBillFactory.java</code></li>
+        <li><code>nhaWEB/src/nha/process/bean/ConvertBillProcess.java</code> (abstract)</li>
+        <li><code>nhaWEB/src/nha/process/bean/ConvertBillDebtorProcess.java</code> (1,021 บรรทัด)</li>
+        <li><code>nhaWEB/src/nha/process/bean/ConvertBillCreditorProcess.java</code>, <code>ConvertBillOtherProcess.java</code></li>
+        <li><code>nhaWEB/src/nha/process/bean/ConvertBillPstBean.java</code>, <code>ConvertBillMoneyBean.java</code>, <code>ConvertBillTermOfPaymentBean.java</code></li>
+        <li><code>nhaWEB/src/nha/process/bean/BillDetailBean.java</code>, <code>BillItemDetailBean.java</code>, <code>BillAccountDetailBean.java</code></li>
+        <li><code>nhaWEB/src/nha/process/comparator/SortItemComparator.java</code></li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code></li>
+        <li><code>nhaWEB/src/resources/AutoProcess.properties</code></li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaConstants.java</code>, <code>FileMessagesUtils.java</code></li>
+        <li><code>nhaWEB/src/nha/util/NHAConstant/NHAConstant.java</code></li>
+        <li><code>nhaEJB/ejbModule/bapiUtil/zap/CallBapiZap.java</code>, <code>bapiUtil/zar/CallBapiZar.java</code></li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> (ตรวจสอบชนิดและขนาดคอลัมน์)</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p><code>AutoProcessConvertBillUtils</code> เป็นโปรแกรม batch ที่ทำหน้าที่ <b>แปลง (convert) ใบเสร็จจากระบบเก่าเข้าสู่ระบบใหม่</b>
+      ตรงตาม JavaDoc ของเมธอดหลัก <code>ProcessConvertBillUtils.process()</code> ที่ระบุว่า
+      <em>&quot;ใช้สำหรับทำการ ประมวลผล Convert ใบเสร็จ จากระบบเก่า&quot;</em></p>
+      <p>การทำงานแบ่งเป็น 2 ขั้นตอนใหญ่</p>
+      <ol>
+        <li><b>ขั้นดึงข้อมูล</b> — อ่านใบเสร็จจากฐานข้อมูล Oracle ของระบบเก่า (schema <code>onlinedba</code> และ <code>rcc</code>)
+        มาพักไว้ในตาราง <code>DOCCONTROL_TEMP</code> และ <code>RCBILL_D_TEMP</code> ของฐานข้อมูลระบบใหม่</li>
+        <li><b>ขั้นแปลงข้อมูล</b> — อ่านใบเสร็จจากตารางพัก จับคู่กับสัญญาและผังบัญชีของระบบใหม่ แยกประเภทเป็น
+        ลูกหนี้ / เจ้าหนี้ / อื่นๆ ตัดหนี้กับรายการค้างชำระที่ดึงจาก SAP แล้วบันทึกลงตาราง <code>PM_*_BATCH</code>
+        เพื่อให้ระบบใหม่นำไปตั้งหนี้และ post เข้า SAP ต่อไป</li>
+      </ol>
+      <p><b>ลักษณะการใช้งาน</b> โปรแกรมนี้มีร่องรอยชัดเจนว่าเป็นเครื่องมือสำหรับการ<b>ย้ายข้อมูลครั้งเดียว (one-time cutover)</b>
+      ในช่วงปี 2549 มิใช่งานประจำที่รันตามรอบ ข้อสังเกตที่พบจากโค้ดโดยตรง</p>
+      <ul>
+        <li><code>main()</code> กำหนดวันที่ไว้ตายตัวเป็น <code>fromDate = toDate = &quot;20060901&quot;</code> และไม่รับ <code>args[]</code> เลย</li>
+        <li>ไม่พบการอ้างถึง class นี้ในไฟล์ scheduler, XML, properties หรือ .bat ใดๆ ในโปรเจกต์อ้างอิง</li>
+        <li>มีเมธอด <code>calAmountTermBeforeMayInt()</code> พร้อมคอมเมนต์ <em>&quot;ใช้สำหรับนับจำนวน term ก่อนที่จะถึงเดือน 5 ปี 2549&quot;</em></li>
+        <li>ใน <code>ConvertBillCreditorProcess</code> มีเงื่อนไขผูกกับช่วงวันที่ <code>20060520</code> ถึง <code>20060531</code></li>
+        <li>ส่วนหัวไฟล์ระบุ <code>Copyright (c) 2548</code></li>
+      </ul>
+      <p class="note">ประเด็นนี้ถูกยกไปขอการยืนยันในหัวข้อ 10 ข้อ 1 เนื่องจากมีผลโดยตรงต่อการตัดสินใจว่าจะ migrate โปรแกรมนี้หรือไม่</p>
+
+      <hr>
+      <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>โปรแกรมไม่มีหน้าจอและไม่มีผู้ใช้ปลายทาง ถูกสั่งงานผ่านเมธอด <code>main()</code> โดยตรง
+      ผู้ใช้ที่ถูกบันทึกลงฐานข้อมูลคือค่าคงที่ <code>&quot;Auto&quot;</code> ที่ส่งเข้าไปเป็น <code>userId</code></p>
+      <table>
+        <tr><th style="width:230px">Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>ผู้ดูแลระบบ (ผู้สั่งรัน)</td><td>รัน <code>main()</code> ด้วยตนเอง ไม่มี scheduler ผูกไว้ ไม่มีการรับพารามิเตอร์จากบรรทัดคำสั่ง</td></tr>
+        <tr><td><code>AutoProcessConvertBillUtils</code></td><td>ตัวตั้งต้น กำหนดค่าคงที่ทั้ง 6 ตัวแล้วเรียก engine พร้อมดักจับข้อผิดพลาดระดับบนสุด</td></tr>
+        <tr><td><code>ProcessConvertBillUtils</code> (Engine)</td><td>ตรรกะทั้งหมด ตั้งแต่เปิดการเชื่อมต่อ ดึงข้อมูลระบบเก่า วนประมวลผลใบเสร็จ จนถึงเขียนไฟล์ข้อผิดพลาด</td></tr>
+        <tr><td>ฐานข้อมูลระบบเก่า (Oracle)<br>schema <code>onlinedba</code>, <code>rcc</code></td>
+            <td>แหล่งข้อมูลต้นทาง อ่านอย่างเดียว เชื่อมต่อแยกต่างหากจากฐานข้อมูลหลักผ่าน <code>getJDBCConvertConnection()</code>
+            <br><span class="mismatch">ปัจจุบันไม่ได้กำหนดค่าเชื่อมต่อไว้ (ดู VR-01 และหัวข้อ 10 ข้อ 2)</span></td></tr>
+        <tr><td>ฐานข้อมูลระบบใหม่ NHAFE (Oracle)</td>
+            <td>ปลายทางของข้อมูล และเป็นแหล่งข้อมูลอ้างอิง (สัญญา ผังบัญชี โครงการ) เชื่อมต่อผ่าน <code>ProcessUtils.getJDBCConnection()</code></td></tr>
+        <tr><td>SAP</td><td>ให้ข้อมูลรายการหนี้ค้าง (<code>BAPI_ZAR_I_011</code>) และข้อมูล vendor (<code>BAPI_ZAP_I_002</code>)
+            โดยใช้ company code <code>1000</code></td></tr>
+        <tr><td>ระบบไฟล์ (ไดรฟ์ D ของเครื่องที่รัน)</td><td>ที่เก็บไฟล์บันทึกข้อผิดพลาดรายใบเสร็จ (ดู BR-16)</td></tr>
+      </table>
+      <p class="note">ตรวจสอบด้วยการค้นทั้งโปรเจกต์อ้างอิงแล้ว: <code>ProcessConvertBillUtils.process()</code>
+      มีจุดเรียกใช้เพียงจุดเดียวคือ <code>AutoProcessConvertBillUtils.main()</code> ไม่มีหน้าจอหรือ Action ใดเรียกใช้
+      ส่วนเมธอด <code>processConvertBills()</code> และ <code>processConvertData()</code> ใน orchestrator เป็น private และไม่มีผู้เรียก (dead code)</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ไฟล์ <code>resources/AutoProcess.properties</code> ต้องอยู่ใน classpath และต้องมีคีย์
+        <code>jdbc_driver_class</code>, <code>jdbc_url</code>, <code>jdbc_username</code>, <code>jdbc_password</code>
+        สำหรับฐานข้อมูลระบบใหม่</li>
+        <li>ต้องมีคีย์ <code>convert_jdbc_driver_class</code>, <code>convert_jdbc_url</code>, <code>convert_jdbc_username</code>,
+        <code>convert_jdbc_password</code> สำหรับฐานข้อมูลระบบเก่า
+        <span class="mismatch">ซึ่งในไฟล์ที่ส่งมอบถูก comment ไว้ทั้ง 4 บรรทัด</span> ถ้าไม่แก้ไข โปรแกรมจะหยุดทันทีตาม VR-01</li>
+        <li>ต้องมี Oracle JDBC driver (<code>oracle.jdbc.driver.OracleDriver</code>) ใน classpath</li>
+        <li>ฐานข้อมูลระบบเก่าต้องเข้าถึงได้ และผู้ใช้ที่กำหนดต้องมีสิทธิ์อ่าน schema <code>onlinedba</code> และ <code>rcc</code></li>
+        <li>ตารางอ้างอิงในระบบใหม่ต้องมีข้อมูลพร้อม ได้แก่ <code>PM_MAPPING</code>, <code>PM_MAPPING_SPECIAL</code>,
+        <code>CL_OLD_NEW_ACCOUNT</code>, <code>CL_OLD_ACCOUNT</code>, <code>CL_OLD_LOCATION</code>, <code>CL_PROJECT</code>,
+        <code>CL_MODEL</code>, <code>CL_BUSINESS_PLACE</code>, <code>PM_COST_CTR</code>, <code>PM_PROFIT_CTR</code>,
+        <code>CT_CONTRACT</code>, <code>CT_TERM_OF_PAYMENT</code></li>
+        <li>ต้องเชื่อมต่อ SAP ได้ สำหรับใบเสร็จกลุ่มลูกหนี้และกลุ่มเจ้าหนี้ที่ไม่มีรหัสลูกค้า</li>
+        <li>ไดรฟ์ <code>D:</code> ของเครื่องที่รันต้องเขียนได้ (โปรแกรมสร้างโฟลเดอร์เองได้ถ้ายังไม่มี)</li>
+        <li>ถ้าต้องการรันซ้ำสำหรับใบเสร็จเดิม ต้องลบแถวของใบเสร็จนั้นออกจาก <code>PM_BILL_BATCH</code> ก่อน มิฉะนั้นจะถูกคัดออกตาม VR-08</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+
+      <h3>4.1 Command-line Arguments</h3>
+      <p><code>main(String[] args)</code> <b>ไม่ได้อ่านค่าจาก <code>args</code> เลยแม้แต่ตัวเดียว</b>
+      ไม่มีการตรวจจำนวน argument และไม่มีการแจ้งเตือนหากผู้สั่งรันส่งค่าเข้ามา
+      ค่าที่ใช้งานจริงคือค่าคงที่ 6 ตัวที่เขียนไว้ในโค้ดและส่งเข้า <code>ProcessConvertBillUtils.process()</code></p>
+      <div class="scroll-x"><table>
+        <tr><th>พารามิเตอร์</th><th>ค่าที่กำหนดในโค้ด</th><th>ความหมาย (verbatim จาก JavaDoc)</th><th>หมายเหตุ</th></tr>
+        <tr><td><code>fromDate</code></td><td><code>"20060901"</code></td><td>วันที่เริ่มต้น Convert</td>
+            <td>รูปแบบ <code>yyyyMMdd</code> เขียนตายตัว ไม่สามารถเปลี่ยนได้โดยไม่แก้ซอร์ส</td></tr>
+        <tr><td><code>toDate</code></td><td><code>"20060901"</code></td><td>วันที่สิ้นสุด Convert</td>
+            <td>เท่ากับ <code>fromDate</code> จึงประมวลผลเพียง 1 วัน</td></tr>
+        <tr><td><code>batchNo</code></td><td><code>30</code></td><td>-</td>
+            <td>เขียนลง <code>BATCH_NO</code> ของทุกตาราง batch ชนิด <code>NUMBER(38)</code></td></tr>
+        <tr><td><code>userId</code></td><td><code>"Auto"</code></td><td>รหัสผู้ใช้งาน</td>
+            <td>ลง <code>USER_ID</code> และ <code>CASHIER_ID</code> ทั้งคู่ คอลัมน์รองรับ <code>VARCHAR2(15)</code></td></tr>
+        <tr><td><code>billNo</code></td><td><code>null</code></td><td>เลขที่ใบเสร็จ</td>
+            <td>ถ้าไม่ว่างจะจำกัดให้ประมวลผลใบเดียว ในโค้ดมีบรรทัดตัวอย่าง <code>// billNo = "002131003";</code> comment ไว้</td></tr>
+        <tr><td><code>convert</code></td><td><code>true</code></td>
+            <td>Flag ที่ใช้เพื่อบอกว่าจะดึง ข้อมูลจากระบบเก่าหรือไม่</td>
+            <td>เป็น <code>true</code> เสมอ จึงบังคับให้ต้องเชื่อมต่อฐานข้อมูลระบบเก่าทุกครั้ง</td></tr>
+      </table></div>
+
+      <h3>4.2 ค่าคงที่ที่ใช้จำแนกประเภทข้อมูล</h3>
+      <div class="scroll-x"><table>
+        <tr><th>กลุ่ม</th><th>ค่า</th><th>ความหมาย</th><th>ที่มา</th></tr>
+        <tr><td>accGroup</td><td>1 / 2 / 3</td><td>ลูกหนี้ / เจ้าหนี้ / อื่นๆ</td><td><code>CL_OLD_NEW_ACCOUNT.ACC_GROUP</code> ผ่าน <code>ConvertBillFactory</code></td></tr>
+        <tr><td>DOCTYPE</td><td><code>'B'</code> / <code>'O'</code></td><td>ใบเสร็จจาก <code>onlinedba</code> / จาก <code>rcc</code></td><td>กำหนดใน SQL ของ <code>convertDocControl()</code></td></tr>
+        <tr><td>BATCH_TYPE</td><td><code>"2"</code></td><td>เกิดจากการ convert ใบเสร็จ</td><td>ค่าคงที่ในโค้ด</td></tr>
+        <tr><td>BILL_TYPE</td><td><code>"4"</code></td><td>เกิดจากการ convert ใบเสร็จ</td><td>ค่าคงที่ในโค้ด</td></tr>
+        <tr><td>PAY_TYPE</td><td><code>"CH"</code></td><td>เงินสด</td><td>ค่าคงที่ใน <code>insertPMBillPayBatchBean()</code></td></tr>
+        <tr><td>BLART</td><td><code>"RI"</code> / <code>"RD"</code></td><td>ประเภทเอกสารฝั่ง SAP</td><td>ดู BR-19 — ในทางปฏิบัติได้ <code>"RI"</code> เสมอ</td></tr>
+        <tr><td>บัญชีเงินสด / เงินล่วงหน้า / ภาษี</td><td><code>H0261</code>, <code>H0262</code>, <code>D0042</code>, <code>H0122</code>, <code>H0132</code></td>
+            <td>บัญชีตั้งต้นที่ใช้ประจำ</td><td><code>NhaConstants.java</code></td></tr>
+        <tr><td>SMC / SPV</td><td><code>A0271</code>, <code>A0281</code>, <code>A0291</code>, <code>A0301</code></td><td>รหัสฝั่ง SAP หลังแปลง</td><td>ดู BR-18</td></tr>
+      </table></div>
+
+      <h3>4.3 ค่าที่คำนวณขณะทำงาน</h3>
+      <div class="scroll-x"><table>
+        <tr><th>ค่า</th><th>เมธอดที่คำนวณ</th><th>สูตร / รูปแบบ</th><th>ตัวอย่าง</th></tr>
+        <tr><td><code>accGroup</code> ของใบเสร็จ</td><td><code>queryAccountList()</code></td>
+            <td>ค่าน้อยที่สุดของ <code>acc_group</code> ในบรรดารายการบัญชีของใบเสร็จ (เริ่มเทียบจาก "3")</td><td>1</td></tr>
+        <tr><td><code>totalAmount</code></td><td><code>queryAccountList()</code></td>
+            <td>ผลรวม <code>amount</code> ทุกบรรทัด ทศนิยม 2 ตำแหน่ง <code>ROUND_HALF_UP</code></td><td>1500.00</td></tr>
+        <tr><td><code>YYYYMM</code></td><td><code>insertActionAndItem()</code></td>
+            <td><code>billBean.getUsedDate0().substring(0, 6)</code></td><td><code>200609</code></td></tr>
+        <tr><td><code>blart</code></td><td><code>setItemListAndVatList()</code></td>
+            <td>ได้ <code>"RI"</code> เสมอ (ดู BR-19)</td><td><code>RI</code></td></tr>
+        <tr><td><code>LAST_DATE</code></td><td><code>NhaDateTimeUtil.getNowTimestampForLastDate()</code></td>
+            <td>เวลาปัจจุบันขณะบันทึก ชนิด <code>TIMESTAMP(6)</code></td><td>-</td></tr>
+        <tr><td>ฐานภาษี (เงินต้นไม่รวม VAT)</td><td><code>calculatePrincipalExcludeVat()</code></td>
+            <td><code>(amount * 100) / 107</code> ทศนิยม 2 ตำแหน่ง <code>ROUND_HALF_UP</code></td><td>107.00 &rarr; 100.00</td></tr>
+      </table></div>
+
+      <h3>4.4 คีย์ใน AutoProcess.properties</h3>
+      <div class="scroll-x"><table>
+        <tr><th>คีย์</th><th>ค่า (verbatim)</th><th>ใช้ทำอะไร</th></tr>
+        <tr><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td>driver ของฐานข้อมูลระบบใหม่</td></tr>
+        <tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td><td>ฐานข้อมูลระบบใหม่ (ปลายทาง)</td></tr>
+        <tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ผู้ใช้ฐานข้อมูลระบบใหม่</td></tr>
+        <tr><td><code>jdbc_password</code></td><td><code>fetest</code></td><td>รหัสผ่านฐานข้อมูลระบบใหม่ (เก็บเป็น plain text)</td></tr>
+        <tr><td><code>#convert_jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.64:1521:Oracle</code></td>
+            <td><span class="mismatch">ถูก comment</span> — ฐานข้อมูลระบบเก่า (ต้นทาง)</td></tr>
+        <tr><td><code>#convert_jdbc_username</code></td><td><code>fedev</code></td><td><span class="mismatch">ถูก comment</span></td></tr>
+        <tr><td><code>#convert_jdbc_password</code></td><td><code>development</code></td><td><span class="mismatch">ถูก comment</span></td></tr>
+        <tr><td><code>#convert_jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td><span class="mismatch">ถูก comment</span></td></tr>
+      </table></div>
+      <p class="note">หัวข้อในไฟล์เขียนกำกับไว้ว่า <code>#การติดต่อฐานข้อมูลระบบเก่า</code> ทั้ง 4 บรรทัดอยู่ติดกันที่บรรทัด 55-58
+      และเป็นตำแหน่งเดียวในไฟล์ที่ปรากฏคีย์เหล่านี้ ไม่มีค่าสำรองที่ยังเปิดใช้งานอยู่ที่อื่น<br>
+      ตำแหน่งไฟล์บันทึกข้อผิดพลาดของ batch นี้ <b>ไม่ได้</b> อ่านจาก properties แต่เขียนตายตัวในโค้ด (ดู BR-16)
+      ต่างจาก batch อื่นในแพ็กเกจเดียวกันที่ใช้คีย์เช่น <code>due_message_file_path</code></p>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+      <p><span class="tag tag-br">BR-01</span> <strong>วัตถุประสงค์และขอบเขตของการแปลงข้อมูล</strong></p>
+      <div>แปลง <b>ใบเสร็จ</b> จากระบบเก่าเข้าสู่ตารางพัก (batch) ของระบบใหม่ ตาม JavaDoc ของ <code>ProcessConvertBillUtils.process()</code> ว่า <em>&quot;ใช้สำหรับทำการ ประมวลผล Convert ใบเสร็จ จากระบบเก่า&quot;</em> ผลลัพธ์คือแถวในตาราง <code>PM_BATCH_GRP</code>, <code>PM_BILL_BATCH</code>, <code>PM_BILL_ITEM_BATCH</code>, <code>PM_BILL_PAY_BATCH</code>, <code>PM_BILL_POST_BATCH</code>, <code>PM_BILL_ACTION_BATCH</code> และ <code>PM_BILL_DOC_BATCH</code> ซึ่งเป็นข้อมูลตั้งต้นให้ระบบใหม่ส่งต่อไปยัง SAP</div>
+      <p><span class="tag tag-br">BR-02</span> <strong>ธง convert เป็นตัวกำหนดว่าจะดึงข้อมูลจากระบบเก่าหรือไม่</strong></p>
+      <div><code>process()</code> บรรทัด 67 ตรวจ <code>if(convert)</code> ถ้าเป็น true จะเปิดการเชื่อมต่อฐานข้อมูลระบบเก่า (<code>getJDBCConvertConnection()</code>) แล้วเรียก <code>convertData()</code> เพื่อคัดลอกข้อมูลลงตารางพัก <code>DOCCONTROL_TEMP</code> และ <code>RCBILL_D_TEMP</code> ก่อน ถ้าเป็น false จะข้ามขั้นตอนนี้ทั้งหมดและทำงานกับข้อมูลที่มีอยู่แล้วในตารางพัก <br><code>main()</code> ส่งค่า <code>convert = true</code> เสมอ</div>
+      <p><span class="tag tag-br">BR-03</span> <strong>เงื่อนไขการคัดใบเสร็จออกจากระบบเก่า (2 แหล่งข้อมูล UNION กัน)</strong></p>
+      <div><code>convertDocControl()</code> และ <code>convertRCBillD()</code> อ่านจาก 2 แหล่งแล้วนำมา UNION กัน <ul><li><b>สาขาที่ 1 (DOCTYPE = 'B')</b> : <code>onlinedba.doccontrol</code> + <code>onlinedba.rcbill_d</code> เงื่อนไข <code>doc.doctype = 'B'</code>, <code>'AR'||doc.docno = rc.bill_no</code>, <code>doc.status = 'A'</code></li><li><b>สาขาที่ 2 (DOCTYPE = 'O')</b> : <code>rcc.rcbill_h</code> + <code>rcc.rcbill_d</code> เงื่อนไข <code>t1.bill_status = 'A'</code> และ <code>t1.bill_group IN ('AA','AB','BA','BB','CA','CB','CC','CD','CE','CF','DA','T1')</code></li></ul>สาขาที่ 1 ยังจำกัดด้วยรายการหน่วยงาน (locationId) ดังนี้<pre>((doc.locationId BETWEEN '180101' AND '200204')
+ OR (doc.locationId IN ('041301', '041304', '041303'))
+ OR (rc.projectId LIKE '4%' AND doc.locationId NOT IN ('040300','040301','040302','040304','040305','040400'))
+ OR (rc.projectId LIKE '5%' AND doc.locationId NOT IN ('040300','040301','040302','040304','040305','040400'))
+ OR (rc.projectId = '157411') OR (rc.projectId = '127130'))</pre>ช่วงวันที่ (<code>doc.usedDate0</code> / <code>t1.receive_date</code>) จะถูกใส่<b>ก็ต่อเมื่อ</b> fromDate และ toDate ไม่ว่างทั้งคู่</div>
+      <p><span class="tag tag-br">BR-04</span> <strong>การแปลงรหัสบัญชีเก่าและการยุบยอดรวม</strong></p>
+      <div><code>convertRCBillD()</code> แปลงรหัสบัญชีด้วย <code>DECODE</code> ทั้งใน SELECT list และใน GROUP BY ตามตารางนี้<pre>0807 -> 0853    0861 -> 0853    0874 -> 0853    0895 -> 0853
+0852 -> 0853    0849 -> 0853    0777 -> 0534    0770 -> 0530
+0532 -> 0530    0533 -> 0531    0536 -> 0534    นอกนั้นคงค่าเดิม</pre>จากนั้น <code>GROUP BY bill_no, รหัสบัญชีที่แปลงแล้ว, start_yy, start_mm, end_yy, end_mm, start_term</code> โดยใช้ <code>SUM(amount)</code> และ <code>SUM(transfer_amt)</code> ส่วนคอลัมน์อื่นใช้ <code>MAX()</code> ผลคือ <b>บรรทัดที่ถูกแปลงไปเป็นรหัสบัญชีเดียวกันจะถูกยุบรวมเป็นบรรทัดเดียว</b></div>
+      <p><span class="tag tag-br">BR-05</span> <strong>การกำหนดกลุ่มบัญชี (accGroup) และการเลือก class ประมวลผล</strong></p>
+      <div><code>queryAccountList()</code> กำหนด <code>accGroup</code> ของใบเสร็จ = ค่าที่<b>น้อยที่สุด</b>ของ <code>cl_old_new_account.acc_group</code> ในบรรดารายการบัญชีของใบเสร็จนั้น (เริ่มต้นที่ &quot;3&quot; แล้วลดลงเมื่อเจอค่าน้อยกว่า) และกำหนด <code>totalAmount</code> = ผลรวมจำนวนเงินทุกบรรทัด<br>จากนั้น <code>ConvertBillFactory.getInstance(accGroup)</code> เลือก class ดังนี้<table><tr><th>accGroup</th><th>ความหมาย</th><th>Class ที่ใช้</th></tr><tr><td>1</td><td>กลุ่มบัญชีลูกหนี้</td><td><code>ConvertBillDebtorProcess</code></td></tr><tr><td>2</td><td>กลุ่มบัญชีเจ้าหนี้</td><td><code>ConvertBillCreditorProcess</code></td></tr><tr><td>3</td><td>กลุ่มบัญชีอื่นๆ</td><td><code>ConvertBillOtherProcess</code></td></tr><tr><td>อื่น</td><td>ไม่ตรงกลุ่มใด</td><td>คืนค่า <code>null</code> (ดู VR-06)</td></tr></table><p class="note">ค่าตั้งต้นของ <code>minAccGroup</code> คือ &quot;3&quot; พร้อมคอมเมนต์ว่า <em>&quot;กำหนดค่าที่น้อยที่สุดของ Group ให้เป็น 3 ไว้ก่อนเนื่องจากว่า Group ที่มีอยู่จริงๆ มี 1 - 3 เท่านั้น&quot;</em> และจะถูกแทนที่ก็ต่อเมื่อ <code>accGroup.compareTo(minAccGroup) &lt; 0</code> ดังนั้นค่าที่มากกว่า &quot;3&quot; (เช่น &quot;4&quot;) จะไม่มีผล ใบเสร็จยังคงได้ accGroup = 3 ค่าเดียวที่ทำให้ Factory คืน <code>null</code> ได้จริงคือ &quot;0&quot;</p></div>
+      <p><span class="tag tag-br">BR-06</span> <strong>เงื่อนไขการเลือกใบเสร็จที่จะประมวลผล และการกันประมวลผลซ้ำ</strong></p>
+      <div><code>queryBills()</code> เลือกใบเสร็จจากตารางพักโดยเชื่อม <code>DOCCONTROL_TEMP</code> กับ <code>RCBILL_D_TEMP</code> ด้วย <code>decode(DOC.DOCTYPE,'B','AR'||DOC.DOCNO,DOC.DOCNO) = RC.BILL_NO</code> และกรองช่วงวันที่ด้วย <code>TO_CHAR(DOC.USEDDATE0,'YYYYMMDD') BETWEEN ? AND ?</code><br>เชื่อมแบบ <b>outer join</b> ไปยัง <code>ct_contract</code> (<code>ct_status_code in ('A01','A03','A05')</code>) ด้วย <code>old_proj_code(+)</code> / <code>old_house_no_std(+)</code> จึงเป็นเหตุให้ <code>cust_code</code> อาจเป็น null ได้ (ดู VR-02)<br>ชื่อและที่อยู่ถูกประกอบขึ้นดังนี้<pre>NAME = decode(CT.CUST_FIRST_NAME1, null, rcb.bankidname,
+              CT.CUST_FIRST_NAME1||'  '||CT.CUST_LAST_NAME1)
+ADDR = trim(C_NUMBER||' '||C_MOO||' '||C_SOI||' '||C_STREET||' '||
+            C_DISTRICT||' '||C_AMPHUR||' '||C_PROVINCE||' '||C_POSTCODE)</pre>มีเงื่อนไขคัดออก 2 ข้อคือ VR-08 และ VR-09</div>
+      <p><span class="tag tag-br">BR-07</span> <strong>รายการบัญชีที่ใช้บ่อย (defaultAccountBean) ถูกสร้างครั้งเดียวต่อการรัน</strong></p>
+      <div>ใน loop ของ <code>process()</code> มีเงื่อนไข <code>if(defaultAccountBean == null)</code> ดังนั้น Map นี้จะถูกสร้าง<b>เพียงครั้งเดียวตอนใบเสร็จใบแรก</b> แล้วใช้ซ้ำกับทุกใบเสร็จ เพื่อลดจำนวนครั้งที่ต้อง query <code>PM_MAPPING</code> (ตรงกับคอมเมนต์ในโค้ดว่า <em>&quot;เพื่อว่าจะได้นำไปใช้งาน โดยไม่ต้องทำการ query ขึ้นมาใหม่&quot;</em>)<br>ค่าที่ผูกกับใบเสร็จแต่ละใบไม่ได้ค้างอยู่ เพราะเวลานำไปใช้ <code>getDefaultAcction()</code> จะ <code>getClone()</code> ออกมาก่อน แล้วเรียก <code>initialDefaultAccount()</code> เพื่อกำหนดค่า bpCode / baCode / usedDate0 / custCode / materialNumber ของใบเสร็จปัจจุบันใหม่ทุกครั้ง<br>รายการที่ถูก put ไว้ล่วงหน้า: <code>H0261</code> (เงินสด), <code>D0042</code> (เงินล่วงหน้า), <code>H0122</code> (ภาษี), <code>H0132</code> (ภาษีรอนำส่ง), <code>A0271/A0281/A0291/A0301</code> (SMC SPV), <code>A0121</code>, <code>H0262</code>, <code>A0011</code>, <code>A0231</code>, <code>A0081</code>, <code>D0011</code>, <code>A0211</code></div>
+      <p><span class="tag tag-br">BR-08</span> <strong>การคัดลอกค่าจากใบเสร็จเข้ารายการบัญชีถูกควบคุมด้วยธง 'Y' ใน PM_MAPPING</strong></p>
+      <div>ทั้ง <code>queryAccountList()</code> และ <code>getAccountBeanFromMapping()</code> ใช้รูปแบบเดียวกันคือ <code>if(STRING_Y.equals(rs.getString(...)))</code> จึงจะคัดลอกค่าจากใบเสร็จลงรายการบัญชี มิฉะนั้นปล่อยเป็น null<table><tr><th>คอลัมน์ใน PM_MAPPING</th><th>ถ้าเป็น 'Y' จะกำหนดค่า</th></tr><tr><td><code>bp_code</code></td><td><code>billBean.getBpCodeProfix()</code></td></tr><tr><td><code>bp_code_owner</code></td><td><code>billBean.getBaCodeProfix()</code></td></tr><tr><td><code>chk_pay_date</code></td><td><code>billBean.getUsedDate0()</code></td></tr><tr><td><code>cust_vend</code></td><td><code>billBean.getCustCode()</code></td></tr><tr><td><code>mat_no</code></td><td><code>billBean.getMaterialNumber()</code></td></tr></table></div>
+      <p><span class="tag tag-br">BR-09</span> <strong>ขั้นตอนการประมวลผลใบเสร็จกลุ่มลูกหนี้ (accGroup = 1) — การทำงานหลักของ batch</strong></p>
+      <div><code>ConvertBillDebtorProcess.process()</code> ทำตามลำดับต่อไปนี้<ol><li>ตั้งค่า <code>zarI011Bean.setCustomer(custCode)</code> และ <code>setKeydate(usedDate0)</code> แล้วเรียก <code>CallBapiZar.getDataBapiZarI011()</code> เพื่อขอรายการหนี้ค้าง (open item) จาก SAP</li><li><code>setItemListAndVatList()</code> คัดแยกรายการที่ได้ ดู VR-03, VR-10, VR-11 และแยกรายการภาษีออกเมื่อ <code>mwart = 'A'</code> และ <code>mwskz = 'DS'</code> เข้า <code>vatList</code> ที่เหลือเข้า <code>itemList</code> จากนั้นนำรายการจาก <code>queryInPaymentTrans()</code> มาต่อท้าย แล้วเรียงทั้งสอง List ด้วย <code>SortItemComparator</code> (ดู BR-17)</li><li>สร้าง <code>ConvertBillMoneyBean</code> โดย <code>goAheadAmount</code> และ <code>totalTaxAmount</code> เริ่มที่ 0</li><li><code>convertAccount()</code> ยุบรวมบัญชีเก่าเข้าบัญชีใหม่ (523&gt;520, 529&gt;527, D0061&gt;D0011, A0141&gt;A0211) รวมถึง <code>convertAccountSMCSPV()</code> และ <code>convertAccount530()</code></li><li><code>insertPMBatchGrp()</code> ด้วย batchType = &quot;2&quot;</li><li><code>insertPMBillBatch()</code> โดยส่ง custCode ของใบเสร็จ และ vendorCode = null</li><li><code>insertPMBillPayBatchBean()</code> ด้วย seqNo = 0</li><li><code>insertPMBillPostBatch()</code> ด้วยค่า <code>blart</code> ที่ได้จากขั้นที่ 2 (ดู BR-19)</li><li>วน <code>accountList</code> เพิ่ม seqNo ทีละ 1 แล้วแยกตาม accGroup ของแต่ละบรรทัด: ค่า &quot;1&quot; เรียก <code>setTabDocTabAction()</code> เพื่อตัดหนี้กับ <code>itemList</code> (เขียน <code>PM_BILL_DOC_BATCH</code> + <code>PM_BILL_ACTION_BATCH</code> ต่อรายการหนี้ที่จับคู่ได้ จัดการภาษีผ่าน <code>insertItemVat()</code> โดยดูจาก fi_doc และจัดการ SMC SPV ผ่าน <code>setSMCSPVToTabAction()</code> แล้วลบรายการที่ใช้แล้วออกจาก List) ส่วนค่า &quot;2&quot; และ &quot;3&quot; เรียก <code>insertActionAndItem()</code></li><li>ถ้า <code>goAheadAmount</code> เป็นบวก เพิ่มบรรทัดเงินรับล่วงหน้าด้วยบัญชี <code>D0042</code></li><li>ถ้า <code>totalTaxAmount</code> เป็นบวก เพิ่มบรรทัดภาษีด้วยบัญชี <code>H0122</code> และกำหนด <code>mwskz = &quot;O7&quot;</code> (คอมเมนต์ในโค้ดเขียนว่า <em>&quot;mwskz ใส่ค่าเป็น โอ7&quot;</em>)</li><li><code>insertTotalAmount()</code> ปิดท้าย (ดู BR-14)</li></ol></div>
+      <p><span class="tag tag-br">BR-10</span> <strong>ขั้นตอนการประมวลผลใบเสร็จกลุ่มเจ้าหนี้ (accGroup = 2)</strong></p>
+      <div><code>ConvertBillCreditorProcess.process()</code> ต่างจากกลุ่มอื่นตรงการค้นหา vendor <ol><li>ถ้า <code>custCode</code> ว่าง จะค้นหา vendor จาก SAP โดยตั้ง <code>zarI002Bean.setFieldname(&quot;NAME1&quot;)</code> และ <code>setFieldvalue(&quot;*&quot; + billBean.getBankIdName() + &quot;*&quot;)</code> แล้วเรียก <code>CallBapiZap.getDataBapiZapI002()</code> ใช้เฉพาะแถวแรก (<code>break</code>) แล้วนำ <code>vendor</code>, <code>name1</code>, <code>idNo</code> และที่อยู่ (address + district + city + postalCode) มาทับข้อมูลในใบเสร็จ ถ้าไม่พบให้ดู VR-07</li><li>เรียก <code>insertPMBatchGrp()</code> / <code>insertPMBillBatch()</code> (ส่ง custCode = null, vendorCode ที่ได้) / <code>insertPMBillPayBatchBean()</code> / <code>insertPMBillPostBatch()</code> ด้วย blart = &quot;RI&quot;</li><li>วน <code>accountList</code> เรียก <code>insertActionAndItem()</code> ทุกบรรทัด แล้วปิดท้ายด้วย <code>insertTotalAmount()</code></li></ol><p class="note">หมายเหตุจากโค้ด: ในลูปมีบล็อก <code>if(STRING_Y.equals(accountBean.getDivisionCustGrp())){ }</code> ที่ว่างเปล่า และมีเงื่อนไข <code>if/else</code> บน accGroup ที่ทั้งสองฝั่งเรียกคำสั่งเดียวกัน จึงไม่มีผลต่อการทำงาน</p></div>
+      <p><span class="tag tag-br">BR-11</span> <strong>ขั้นตอนการประมวลผลใบเสร็จกลุ่มอื่นๆ (accGroup = 3)</strong></p>
+      <div><code>ConvertBillOtherProcess.process()</code> เป็นรูปแบบพื้นฐานที่สุด ไม่เรียก SAP เลย<ol><li><code>insertPMBatchGrp(bpCodeProfix, billNo, batchNo, &quot;2&quot;)</code></li><li><code>insertPMBillBatch(billBean, null, null, batchNo, userId)</code> (ไม่มีทั้ง custCode และ vendorCode)</li><li><code>insertPMBillPayBatchBean(billBean, 0, batchNo)</code></li><li><code>insertPMBillPostBatch(billBean, &quot;RI&quot;, userId)</code></li><li>วน <code>accountList</code> เพิ่ม seqNo แล้วเรียก <code>insertActionAndItem()</code> ทุกบรรทัด</li><li>เพิ่ม seqNo อีก 1 แล้วเรียก <code>insertTotalAmount()</code></li></ol></div>
+      <p><span class="tag tag-br">BR-12</span> <strong>ขอบเขตของ transaction เป็นราย 'ใบเสร็จ' ไม่ใช่ทั้ง batch</strong></p>
+      <div><code>process()</code> ตั้ง <code>con.setAutoCommit(false)</code> เพียงครั้งเดียว แต่ภายใน loop ของใบเสร็จมี try/catch ของตัวเอง <ul><li>สำเร็จ: <code>con.commit()</code> ทันทีหลัง <code>convertBill.process()</code></li><li>ผิดพลาด: <code>log.error(&quot;เกิดข้อผิดพลาด&quot;, ex)</code> แล้ว <code>con.rollback()</code> จากนั้นเก็บข้อความลง List <code>errors</code> และ<b>วนต่อไปยังใบเสร็จถัดไป</b></li></ul>ดังนั้นใบเสร็จที่ผิดพลาด 1 ใบจะไม่ทำให้ใบอื่นเสียหาย<br>ขั้นตอนดึงข้อมูลจากระบบเก่า (<code>convertData()</code>) มี <code>con.commit()</code> แยกของตัวเอง 1 ครั้ง หลังโหลดตารางพักทั้งสองเสร็จ และใน catch ไม่มีการ rollback (เพียง log แล้ว throw ต่อ)</div>
+      <p><span class="tag tag-br">BR-13</span> <strong>ระบบเดิมไม่มีคอลัมน์สถานะ — สถานะถูกสื่อด้วยค่าคงที่และธง</strong></p>
+      <div>batch นี้ไม่ได้อ่านหรือเขียนคอลัมน์ &quot;status&quot; ที่เป็นสถานะกระบวนการเลย สถานะถูกสื่อผ่านค่าต่อไปนี้แทน<table><tr><th>คอลัมน์ / ค่า</th><th>ความหมายที่โค้ดกำหนด</th></tr><tr><td><code>PM_BILL_BATCH.BILL_TYPE = '4'</code></td><td>คอมเมนต์ว่า &quot;เกิดจากการ convert ใบเสร็จ&quot;</td></tr><tr><td><code>PM_BILL_BATCH.BATCH_TYPE = '2'</code></td><td>คอมเมนต์ว่า &quot;เกิดจากการ convert ใบเสร็จ&quot; (ใช้กับทุกตาราง batch)</td></tr><tr><td><code>PM_BILL_BATCH.STATUS = '1'</code></td><td>คอมเมนต์ว่า &quot;ค่าเป็นค่าปกติ&quot;</td></tr><tr><td><code>PM_BILL_BATCH.DR_CASH = 'Y'</code></td><td>รับเป็นเงินสด</td></tr><tr><td><code>PM_BILL_DOC_BATCH.FLAG = 'F'</code></td><td>ค่าคงที่ <code>STRING_F</code></td></tr><tr><td><code>PM_AMT_ABNORMAL_TRANSFER_LOG.ERROR_FLAG</code></td><td>'1' = มีมากกว่า 1 รหัสลูกค้า, '2' = ยอดผิดปกติและมี cust_code, '3' = ยอดผิดปกติและไม่มี cust_code</td></tr><tr><td>การมีแถวใน <code>PM_BILL_BATCH</code></td><td>ใช้แทนสถานะ &quot;แปลงแล้ว&quot; — เป็นตัวกันประมวลผลซ้ำตาม VR-08</td></tr></table></div>
+      <p><span class="tag tag-br">BR-14</span> <strong>สูตรคำนวณจำนวนเงิน</strong></p>
+      <div><b>ยอดรวมปิดท้ายใบเสร็จ</b> — <code>insertTotalAmount()</code> เลือกบัญชีตามเครื่องหมายของยอดรวม<pre>ถ้า totalAmount.signum() == -1  ->  ใช้บัญชี H0262 และใช้ค่า .abs()
+มิฉะนั้น                        ->  ใช้บัญชี H0261 ตามค่าเดิม</pre><b>การปรับเครื่องหมาย</b> — <code>insertActionAndItem()</code> บังคับให้ยอดเป็นบวกเสมอ<pre>if(accountBean.getAmount().signum() == -1){
+    accountBean.setAmount(accountBean.getAmount().abs());
+}</pre>ดังนั้นทุกจำนวนเงินที่บันทึกจะเป็นค่าบวก ส่วนความหมาย เดบิต/เครดิต สื่อผ่านการเลือกบัญชีและคอลัมน์ <code>SHKZG</code> แทน<br><b>การถอด VAT ออกจากเงินต้น</b> — <code>calculatePrincipalExcludeVat()</code><pre>// สูตร ที่ใช้ในการคำนวณ  (จำนวนเงิน * 100) / 107
+BigDecimal principal = amount.multiply(HUNDRED_BIGDECIMAL).setScale(2, BigDecimal.ROUND_HALF_UP);
+principal = principal.divide(VAT_BIGDECIMAL, 2, BigDecimal.ROUND_HALF_UP);
+return principal;</pre>โดย <code>HUNDRED_BIGDECIMAL = 100</code> และ <code>VAT_BIGDECIMAL = 107</code> (VAT 7%) ทุกขั้นใช้ทศนิยม 2 ตำแหน่ง ปัดแบบ <code>ROUND_HALF_UP</code> และ <code>ZERO_BIG_DECIMAL = new BigDecimal(0.).setScale(2, ROUND_HALF_UP)</code></div>
+      <p><span class="tag tag-br">BR-15</span> <strong>การเลือกใช้ SAP BAPI ตามกลุ่มบัญชี</strong></p>
+      <div>batch เรียก SAP 2 บริการ โดยสร้าง request bean ไว้ล่วงหน้าครั้งเดียวใน <code>process()</code> แล้วใช้ซ้ำทุกใบเสร็จ (แก้เฉพาะฟิลด์ที่เปลี่ยนไปในแต่ละใบ)<table><tr><th>กลุ่ม</th><th>BAPI</th><th>เรียกเมื่อใด</th><th>นำผลไปใช้</th></tr><tr><td>ลูกหนี้ (1)</td><td><code>CallBapiZar.getDataBapiZarI011</code></td><td>ทุกใบเสร็จของกลุ่มนี้</td><td>รายการหนี้ค้าง (open item) และรายการภาษี เพื่อนำไปตัดหนี้</td></tr><tr><td>เจ้าหนี้ (2)</td><td><code>CallBapiZap.getDataBapiZapI002</code></td><td>เฉพาะเมื่อใบเสร็จไม่มี cust_code</td><td>vendor code พร้อมชื่อและที่อยู่</td></tr><tr><td>อื่นๆ (3)</td><td>ไม่เรียก</td><td>-</td><td>-</td></tr></table>ค่าคงที่ที่ใช้: <code>COMPANY_CODE = &quot;1000&quot;</code>, <code>STRING_X = &quot;X&quot;</code>, <code>BapiZapI002Bean.maxCnt = 100</code>, <code>tabname = &quot;LFA1&quot;</code>, <code>BapiZarI011Bean.noteditems = &quot;X&quot;</code></div>
+      <p><span class="tag tag-br">BR-16</span> <strong>การบันทึกข้อผิดพลาดลงไฟล์</strong></p>
+      <div>ข้อความผิดพลาดของแต่ละใบเสร็จถูกสะสมใน List แล้วเขียนลงไฟล์ครั้งเดียวในบล็อก <code>finally</code> <pre>if(!errors.isEmpty()){
+    FileMessagesUtils.writeLines("d:", "convert_bill_errors.txt", errors, false, false, false, true);
+}</pre>พารามิเตอร์ตัวสุดท้าย (<code>autoSeparateFileByYearAndMonth = true</code>) ทำให้ <code>FileMessagesUtils</code> สร้างโฟลเดอร์ย่อยตามปีและชื่อเดือนภาษาไทย ไฟล์จริงจึงอยู่ที่ <code>d:/&lt;ปี พ.ศ.&gt;/&lt;ชื่อเดือนภาษาไทย&gt;/convert_bill_errors.txt</code> ไม่ใช่ <code>d:/convert_bill_errors.txt</code><br><code>newFileIfDateNotEqual = false</code> จึงเขียนต่อท้ายไฟล์เดิมข้ามวัน และ <code>writeDateTime = false</code> จึงไม่มีเวลานำหน้าบรรทัด<br>เขียนด้วย encoding <code>TIS620</code> ขึ้นบรรทัดใหม่ด้วย <code>\r\n</code> รูปแบบบรรทัดคือ<pre>"เลขที่ใบเสร็จ [" + billBean.getBillNo() + "] รหัส [" + billBean.getCustCode()
+ + "] ชื่อ [" + billBean.getName() + "] ข้อผิดพลาด [" + ex.getMessage() + "]"</pre><p class="note">ตำแหน่งและชื่อไฟล์ถูกเขียนตายตัวในโค้ด ไม่ได้อ่านจาก <code>AutoProcess.properties</code> ต่างจาก batch อื่นในแพ็กเกจเดียวกัน</p></div>
+      <p><span class="tag tag-br">BR-17</span> <strong>ลำดับการเรียงรายการหนี้ก่อนนำไปตัดชำระ</strong></p>
+      <div><code>SortItemComparator</code> เรียงรายการใน <code>itemList</code> และ <code>vatList</code> ตามลำดับความสำคัญ 3 ชั้นคือ <b>sort_flag</b> แล้ว <b>due_date</b> แล้ว <b>sort_id</b> โดยค่า <code>sortFlag</code> และ <code>sortId</code> มาจาก <code>PM_MAPPING</code> ผ่าน <code>setItemDetail()</code> ลำดับนี้เป็นตัวกำหนดว่าเงินที่รับมาจะถูกนำไปตัดหนี้รายการใดก่อน</div>
+      <p><span class="tag tag-br">BR-18</span> <strong>การแปลง mapping id ฝั่ง FE ให้เป็นรูปแบบ SAP (SMC / SPV)</strong></p>
+      <div><code>convertSmcSpvMappingId()</code> แปลงรหัสตามตารางนี้ก่อนนำไปเปรียบเทียบเพื่อตัดบัญชี (JavaDoc: <em>&quot;ใช้สำหรับ convert mappingId ของทาง FE ให้เป็นแบบ SAP เพื่อใช้สำหรับเปรียบเทียบเพื่อทำการตัดบัญชี&quot;</em>)<pre>H0142 -> A0271    H0162 -> A0281    H0152 -> A0291    H0212 -> A0301
+นอกนั้นคืนค่าเดิม</pre>ผลลัพธ์ถูกเก็บไว้ที่ <code>compareMappingId</code> ส่วน <code>isSMCSPV()</code> ตรวจว่ารหัสเป็นหนึ่งใน <code>A0271 / A0281 / A0291 / A0301</code> หรือไม่<br><code>putSMCSPVAccount()</code> เตรียมคู่บัญชีไว้ล่วงหน้า โดยคอมเมนต์ระบุว่า<em>&quot;จำเป็นต้องเรียงลำดับด้วยเสมอ&quot;</em><pre>A0271 &lt;- [H0142 (H), H0601 (S)]      A0281 &lt;- [H0162 (H), H0611 (S)]
+A0291 &lt;- [H0152 (H), H0621 (S)]      A0301 &lt;- [H0212 (H), H0631 (S)]</pre></div>
+      <p><span class="tag tag-br">BR-19</span> <strong>การกำหนดประเภทเอกสาร (BLART) ของใบเสร็จกลุ่มลูกหนี้</strong></p>
+      <div><code>setItemListAndVatList()</code> คืนค่า <code>blart</code> ที่ถูกนำไปเขียนลง <code>PM_BILL_POST_BATCH.BLART</code> <pre>String zumsk = "";                      // บรรทัด 391
+...
+if(!isBlankOrNull(item.getSpGlInd()) &amp;&amp; !isBlankOrNull(item.getZumsk())){
+    if("A".equals(zumsk)){              // บรรทัด 441
+        zumsk = "A";
+    }
+}
+...
+if(zumsk.equals("A")){ blart = "RD"; } else { blart = "RI"; }   // บรรทัด 491</pre>ตัวแปร <code>zumsk</code> ถูกกำหนดเป็นค่าว่างตอนประกาศ และจุดกำหนดค่าเพียงจุดเดียวถูกครอบด้วยเงื่อนไขที่เปรียบเทียบตัวมันเองกับ &quot;A&quot; ซึ่งเป็นจริงไม่ได้ ดังนั้น <b>blart มีค่าเป็น &quot;RI&quot; เสมอ</b> และสาขา &quot;RD&quot; ไม่มีทางถูกใช้งาน (ดูหัวข้อ 10 ข้อ 7) ส่วนกลุ่มเจ้าหนี้และกลุ่มอื่นๆ ส่งค่า &quot;RI&quot; ตรงๆ อยู่แล้ว</div>
+      <p><span class="tag tag-br">BR-20</span> <strong>กฎตรวจจับใบเสร็จผิดปกติ — เขียนไว้ครบแต่ไม่ถูกเรียกใช้</strong></p>
+      <div>มีเมธอด 3 ตัวที่ตรวจจับใบเสร็จผิดปกติและบันทึกลง <code>PM_AMT_ABNORMAL_TRANSFER_LOG</code> <table><tr><th>เมธอด</th><th>ERROR_FLAG</th><th>สิ่งที่ตรวจจับ</th></tr><tr><td><code>saveLogBillsHaveMoreThan1CustCode()</code></td><td>'1'</td><td>บ้านหลังเดียวกัน (old_proj_code + old_house_no_std + material_number + contract_type_code) มีรหัสลูกค้ามากกว่า 1 ราย ในสัญญาสถานะ A01/A03/A05 (<code>HAVING COUNT(*) &gt; 1</code>)</td></tr><tr><td><code>saveLogBillsHaveProblemAmountAndHaveCustCode()</code></td><td>'2'</td><td>ยอดเงินผิดปกติ (<code>t1.amount &lt; 0</code> หรือทุกบรรทัดหักกลบเป็นศูนย์) และยังจับคู่กับสัญญาที่มี cust_code ได้</td></tr><tr><td><code>saveLogBillsHaveProblemAmountAndNotHaveCustCode()</code></td><td>'3'</td><td>ยอดเงินผิดปกติแบบเดียวกัน แต่โครงการ+บ้านไม่อยู่ในสัญญาที่ใช้งานอยู่เลย จึงหา cust_code ไม่ได้ (SELECT คืน <code>NULL cust_code</code>)</td></tr></table>ทั้งสามเมธอดเพียง<b>บันทึก log</b> ไม่ได้ข้ามใบเสร็จหรือหยุด batch<br><span class="mismatch">ไม่มีจุดเรียกใช้เมธอดทั้งสามในโค้ดทั้งระบบ</span> และใน <code>process()</code> บรรทัด 85-88 มีคอมเมนต์ค้างไว้ว่า <em>&quot;@todo save log ในส่วนของ ใบเสร็จเงินติดลบ หรือ มีมากกว่า 1 cust_code&quot;</em> ผลตามมาคือเงื่อนไขคัดกรอง VR-09 ใน <code>queryBills()</code> ไม่เคยคัดใบเสร็จใดออกเลย เพราะไม่มีอะไรเขียนตารางนั้น</div>
+
+      <hr>
+      <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x"><table>
+        <tr><th style="width:70px">ID</th><th style="width:30%">เงื่อนไข</th><th style="width:32%">ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>อ่านค่า <code>convert_jdbc_driver_class</code> / <code>convert_jdbc_url</code> / <code>convert_jdbc_username</code> / <code>convert_jdbc_password</code> จาก <code>AutoProcess.properties</code> ไม่ได้ (ปัจจุบันถูก comment ไว้ทั้ง 4 บรรทัด)</td><td><code>MissingResourceException</code> (ข้อความจาก JVM) จากนั้น <code>main()</code> log ว่า <code>เกิดข้อผิดพลาด</code></td><td><b>หยุดทั้ง batch</b> ตั้งแต่ขั้นตอนแรก ยังไม่มีการอ่านใบเสร็จใดๆ</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>ใบเสร็จอยู่ในกลุ่มบัญชีลูกหนี้ (<code>accGroup == 1</code>) แต่ <code>custCode</code> เป็น null</td><td><code>เกิดข้อผิดพลาดเนื่องจากว่า ไม่พบรหัสลูกค้า</code></td><td>ข้ามใบเสร็จนั้น (rollback + เก็บลงไฟล์ error) แล้วทำใบถัดไป</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>รหัสลูกค้าเดียวกันปรากฏในใบเสร็จมากกว่า 1 ใบภายในการรันรอบเดียวกัน (ตรวจด้วย <code>Set custCodes</code>)</td><td><code>ลูกค้ามีใบเสร็จหลายใบ ในการประมวลผล</code></td><td>ข้ามใบเสร็จนั้น (rollback + เก็บลงไฟล์ error) แล้วทำใบถัดไป</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>มีบรรทัดรายการบัญชีที่ไม่มี <code>acc_group</code> หรือไม่มี <code>mapping_id</code></td><td><code>เกิดข้อผิดพลาด มีรายการบัญชี ที่ไม่มีกลุ่มบัญชี (acc_group) หรือ ไม่มี mapping_id</code></td><td>ข้ามใบเสร็จนั้น (rollback + เก็บลงไฟล์ error) แล้วทำใบถัดไป</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>จำนวนเงินของ<b>ทุก</b>บรรทัดในใบเสร็จเป็น 0 (นับด้วย <code>countAmountZero</code> เทียบกับขนาดของ List)</td><td><code>เกิดข้อผิดพลาด เนื่องจากว่าจำนวนเงิน ของทุกรายการในใบเสร็จ มีค่าเป็น 0</code></td><td>ข้ามใบเสร็จนั้น (rollback + เก็บลงไฟล์ error) แล้วทำใบถัดไป</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td><code>accGroup</code> ไม่ใช่ 1, 2 หรือ 3 ทำให้ <code>ConvertBillFactory.getInstance()</code> คืนค่า <code>null</code></td><td><code>ตรวจสอบประเภทกลุ่มบัญชีแล้ว ไม่ตรงกับประเภทบัญชีใดเลย</code> (เขียนผ่าน <code>log.info</code> เท่านั้น) จากนั้นเกิด <code>NullPointerException</code> ตอนเรียก <code>convertBill.process(...)</code></td><td>ข้ามใบเสร็จนั้น (rollback + เก็บลงไฟล์ error) แล้วทำใบถัดไป — โค้ดไม่ได้ตรวจค่า null ก่อนใช้งาน</td></tr>
+        <tr><td><span class="tag tag-vr">VR-07</span></td><td>ใบเสร็จกลุ่มเจ้าหนี้ที่ไม่มี <code>custCode</code> และค้นหา vendor จาก SAP แล้วได้ผลลัพธ์เป็น null</td><td><code>ค้นไม่พบ vender code</code> (ก่อนหน้านั้น log ว่า <code>เกิดข้อผิดพลาดในการ Call BapiZapI002 </code>)</td><td>ข้ามใบเสร็จนั้น (rollback + เก็บลงไฟล์ error) แล้วทำใบถัดไป</td></tr>
+        <tr><td><span class="tag tag-vr">VR-08</span></td><td>เลขที่ใบเสร็จมีอยู่แล้วใน <code>PM_BILL_BATCH</code> (<code>not exists</code> ใน <code>queryBills()</code>)</td><td>ไม่มีข้อความ — เป็นเงื่อนไขใน SQL</td><td>ไม่ถูกเลือกมาประมวลผลตั้งแต่ต้น เป็นกลไกกันการแปลงซ้ำเมื่อรันใหม่</td></tr>
+        <tr><td><span class="tag tag-vr">VR-09</span></td><td>เลขที่ใบเสร็จอยู่ใน <code>PM_AMT_ABNORMAL_TRANSFER_LOG</code> ภายในช่วงวันที่เดียวกัน</td><td>ไม่มีข้อความ — เป็นเงื่อนไขใน SQL</td><td>ไม่ถูกเลือกมาประมวลผล <span class="mismatch">แต่ในทางปฏิบัติไม่เคยคัดอะไรออก</span> เพราะไม่มีโค้ดใดเขียนตารางนี้ (ดู BR-20)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-10</span></td><td>รายการ open item จาก SAP ที่ <code>clrDocNo</code> เป็นค่าว่าง</td><td>ไม่มีข้อความ — <code>continue</code> เงียบๆ</td><td>ข้ามรายการหนี้บรรทัดนั้น ไม่นำมาตัดหนี้ (ใบเสร็จยังทำงานต่อ) — <span class="mismatch">ทิศทางของเงื่อนไขขัดกับคอมเมนต์เหนือบรรทัด ดูหัวข้อ 10 ข้อ 6</span></td></tr>
+        <tr><td><span class="tag tag-vr">VR-11</span></td><td>รายการ open item ที่ <code>spGlInd</code> ไม่เป็น null และไม่ใช่ &quot;X&quot; หรือ &quot;F&quot;</td><td>ไม่มีข้อความ — <code>continue</code> เงียบๆ</td><td>ข้ามรายการหนี้บรรทัดนั้น ไม่นำมาตัดหนี้ (ใบเสร็จยังทำงานต่อ)</td></tr>
+        <tr><td><span class="tag tag-vr">VR-12</span></td><td>จำนวนเงินของบรรทัดที่จะบันทึกมีค่า <code>signum() != 1</code> (คือเป็นศูนย์หรือติดลบ)</td><td>ไม่มีข้อความ — ไม่มีทั้ง log และ exception</td><td>ไม่บันทึกบรรทัดนั้นลงตาราง เมธอดคืนค่าตามปกติ มีผลกับ <code>insertPMBillItemBatch()</code>, <code>insertPMBillActionBatch()</code> และ <code>insertPMBillDocBatch()</code></td></tr>
+        <tr><td><span class="tag tag-vr">VR-13</span></td><td>เกิด <code>SQLException</code> ระหว่างดึงข้อมูลจากระบบเก่าลงตารางพัก</td><td><code>เกิดข้อผิดพลาดในการ Convert ข้อมูลจากระบบเก่า</code> (ก่อนหน้านั้นอาจมี <code>เกิดข้อผิดพลาดในการค้นหาข้อมูล DOC_CONTROL จากระบบเดิม </code>)</td><td><b>หยุดทั้ง batch</b> ก่อนเข้าลูปใบเสร็จ ข้อมูลขั้น convert ไม่ถูก commit</td></tr>
+      </table></div>
+      <p class="note"><b>รูปแบบบรรทัดในไฟล์ข้อผิดพลาด</b> — ทุก VR ที่ระบุว่า &quot;เก็บลงไฟล์ error&quot; จะถูกเขียนเป็นบรรทัดเดียวในรูปแบบต่อไปนี้
+      ที่ <code>d:/&lt;ปี พ.ศ.&gt;/&lt;ชื่อเดือนภาษาไทย&gt;/convert_bill_errors.txt</code> เข้ารหัส <code>TIS620</code> ขึ้นบรรทัดใหม่ด้วย <code>\r\n</code>
+      และเขียนต่อท้ายไฟล์เดิม (append) ไม่มีวันเวลานำหน้าบรรทัด</p>
+      <pre>เลขที่ใบเสร็จ [&lt;billNo&gt;] รหัส [&lt;custCode&gt;] ชื่อ [&lt;name&gt;] ข้อผิดพลาด [&lt;ex.getMessage()&gt;]</pre>
+      <p class="note">ข้อความของ VR-01 ถึง VR-07 จะปรากฏในช่อง <code>&lt;ex.getMessage()&gt;</code> ส่วน VR-08 ถึง VR-12
+      ไม่ทำให้เกิดบรรทัดในไฟล์ เพราะเป็นการคัดออกใน SQL หรือการข้ามแบบเงียบในโค้ด<br>
+      ใน <code>catch</code> ของลูปใบเสร็จมีคอมเมนต์ค้างไว้ว่า
+      <em>&quot;@todo ส่วนด้านล่างนี้ต้องทำการ บันทึกข้อผิดพลาดของใบเสร็จ นี้เข้าสู่ตาราง ช่วยทำต่อด้วยนะ&quot;</em>
+      แสดงว่าผู้พัฒนาเดิมตั้งใจให้บันทึกลงตารางด้วย แต่ยังไม่ได้ทำ ปัจจุบันมีเพียงไฟล์เท่านั้น</p>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับ batch (ภาพรวมการทำงานทั้งรอบ)</h3>
+      <ol>
+        <li><code>main()</code> กำหนดค่าคงที่ทั้ง 6 ตัว พิมพ์เวลาเริ่มต้น แล้วเรียก <code>process()</code> ภายใน try/catch</li>
+        <li>เปิดการเชื่อมต่อฐานข้อมูลระบบใหม่ และตั้ง <code>setAutoCommit(false)</code></li>
+        <li>เนื่องจาก <code>convert = true</code> จึงเปิดการเชื่อมต่อฐานข้อมูลระบบเก่า แล้วเรียก <code>convertData()</code>
+        เพื่อโหลด <code>DOCCONTROL_TEMP</code> และ <code>RCBILL_D_TEMP</code> แล้ว commit หนึ่งครั้ง จากนั้นปิดการเชื่อมต่อระบบเก่า</li>
+        <li>เตรียม <code>PreparedStatement</code> 13 ตัวและรวมไว้ใน <code>ConvertBillPstBean</code>
+        พร้อมสร้าง request bean ของ SAP สองตัวไว้ใช้ซ้ำ</li>
+        <li>เรียก <code>queryBills()</code> เพื่อดึงรายการใบเสร็จทั้งหมดที่ต้องแปลงมาเก็บใน List ครั้งเดียว</li>
+        <li>วนประมวลผลทีละใบเสร็จ (รายละเอียดในหัวข้อ 7.2) โดยแต่ละใบมี try/catch ของตัวเอง</li>
+        <li>เมื่อจบลูป ถ้ามีข้อผิดพลาดสะสม ให้เขียนลงไฟล์ จากนั้นปิด statement ทั้งหมดและปิดการเชื่อมต่อ</li>
+        <li><code>process()</code> คืนค่า <code>true</code> เสมอเมื่อทำงานจนจบ แม้จะมีใบเสร็จที่ล้มเหลวก็ตาม
+        แล้ว <code>main()</code> พิมพ์เวลาสิ้นสุด</li>
+      </ol>
+
+      <h3>7.2 ระดับใบเสร็จ (การทำงานต่อ 1 record)</h3>
+      <ol>
+        <li>พิมพ์บรรทัดความคืบหน้า <code>เข้ามาทำงานในรอบที่ [n] เลขที่ใบเสร็จ [...] รหัสลูกค้า [...]</code></li>
+        <li><code>setBillDetail()</code> เติมข้อมูลสัญญา โครงการ แบบบ้าน และ profit centre ลงในใบเสร็จ</li>
+        <li>ถ้าเป็นใบแรกของรอบ สร้าง <code>defaultAccountBean</code> (ดู BR-07)</li>
+        <li><code>queryAccountList()</code> ดึงรายการบัญชีของใบเสร็จ พร้อมกำหนด <code>accGroup</code> และยอดรวม
+        ระหว่างนี้อาจเกิด VR-04 หรือ VR-05</li>
+        <li>ตรวจ VR-02 (ลูกหนี้แต่ไม่มีรหัสลูกค้า)</li>
+        <li><code>ConvertBillFactory.getInstance()</code> เลือก class ตาม <code>accGroup</code> (อาจเกิด VR-06)</li>
+        <li>เรียก <code>convertBill.process()</code> ซึ่งจะเขียนข้อมูลลงตาราง <code>PM_*_BATCH</code> ตามกลุ่มบัญชี
+        (ดู BR-09, BR-10, BR-11) ระหว่างนี้อาจเรียก SAP และอาจเกิด VR-03, VR-07, VR-10, VR-11, VR-12</li>
+        <li>สำเร็จ &rarr; <code>con.commit()</code> / ผิดพลาด &rarr; <code>con.rollback()</code> แล้วเก็บข้อความไว้เขียนลงไฟล์
+        จากนั้นไปยังใบเสร็จถัดไปเสมอ</li>
+      </ol>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Batch Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="1910" viewBox="0 0 760 1910" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessConvertBillUtils Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;760&quot; pageHeight=&quot;1910&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n_start&quot; value=&quot;เริ่ม main()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_param&quot; value=&quot;กำหนดพารามิเตอร์คงที่ในโค้ด&amp;#10;(20060901 / batchNo=30 / Auto)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_condb&quot; value=&quot;เชื่อมต่อ DB ใหม่ (nhafe)&amp;#10;setAutoCommit(false)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_conv&quot; value=&quot;convert = true ? (BR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;320&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_oldcfg&quot; value=&quot;อ่าน convert_jdbc_* ได้ ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_pull&quot; value=&quot;ดึงระบบเก่า onlinedba / rcc&amp;#10;-&amp;gt; DOCCONTROL_TEMP, RCBILL_D_TEMP&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_cmt1&quot; value=&quot;con.commit() จบขั้น convert&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_prep&quot; value=&quot;เตรียม PreparedStatement 13 ตัว&amp;#10;+ bean BAPI (ZAP_I_002 / ZAR_I_011)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_query&quot; value=&quot;queryBills() อ่าน DOCCONTROL_TEMP&amp;#10;+ RCBILL_D_TEMP + CT_CONTRACT&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_bill&quot; value=&quot;วนใบเสร็จ: setBillDetail()&amp;#10;+ queryAccountList() (VR-04, VR-05)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;920&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_cust&quot; value=&quot;accGroup=1 และไม่มี&amp;#10;cust_code ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1020&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_fact&quot; value=&quot;ConvertBillFactory.getInstance()&amp;#10;ลูกหนี้ / เจ้าหนี้ / อื่นๆ (BR-05)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_core&quot; value=&quot;convertBill.process()&amp;#10;เขียน PM_*_BATCH 7 ตาราง&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_ok&quot; value=&quot;สำเร็จ ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1320&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_cmt2&quot; value=&quot;con.commit() ต่อ 1 ใบเสร็จ (BR-12)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_next&quot; value=&quot;มีใบเสร็จถัดไป ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1520&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_errf&quot; value=&quot;เขียน convert_bill_errors.txt&amp;#10;(TIS620) ถ้ามีข้อผิดพลาด&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_close&quot; value=&quot;ปิด statement / connection&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_end&quot; value=&quot;จบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_cfg&quot; value=&quot;MissingResourceException&amp;#10;หยุดทั้ง batch (VR-01)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;430&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_cust&quot; value=&quot;throw ไม่พบรหัสลูกค้า (VR-02)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1030&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_roll&quot; value=&quot;con.rollback()&amp;#10;+ เก็บข้อความผิดพลาด&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1330&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;nt_cfg&quot; value=&quot;AutoProcess.properties&amp;#10;jdbc_url = ...@192.168.142.137:1521:fedb10&amp;#10;jdbc_username = nhafe&amp;#10;#convert_jdbc_url      &amp;lt;- ถูก comment&amp;#10;#convert_jdbc_username &amp;lt;- ถูก comment&amp;#10;#convert_jdbc_password &amp;lt;- ถูก comment&amp;#10;#convert_jdbc_driver_class &amp;lt;- ถูก comment&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8DC;strokeColor=#D6B656;align=left;verticalAlign=top;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;88&quot; width=&quot;320&quot; height=&quot;118&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;nt_sap&quot; value=&quot;เชื่อมต่อ SAP เพื่ออะไร ?&amp;#10;ลูกหนี้ : CallBapiZar.getDataBapiZarI011&amp;#10;  -&amp;gt; ดึงรายการหนี้ค้าง (open item) มาตัดหนี้&amp;#10;เจ้าหนี้ : CallBapiZap.getDataBapiZapI002&amp;#10;  -&amp;gt; ค้นหา vendor code เมื่อไม่มี cust_code&amp;#10;สร้าง bean ครั้งเดียว ใช้ซ้ำทุกใบเสร็จ&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8DC;strokeColor=#D6B656;align=left;verticalAlign=top;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;1174&quot; width=&quot;330&quot; height=&quot;118&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_start_n_param&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_start&quot; target=&quot;n_param&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_param_n_condb&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_param&quot; target=&quot;n_condb&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_pull_n_cmt1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_pull&quot; target=&quot;n_cmt1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_cmt1_n_prep&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_cmt1&quot; target=&quot;n_prep&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_prep_n_query&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_prep&quot; target=&quot;n_query&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_query_n_bill&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_query&quot; target=&quot;n_bill&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_fact_n_core&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_fact&quot; target=&quot;n_core&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_cmt2_n_next&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_cmt2&quot; target=&quot;n_next&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_errf_n_close&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_errf&quot; target=&quot;n_close&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_n_close_n_end&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_close&quot; target=&quot;n_end&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_condb_conv&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_condb&quot; target=&quot;n_conv&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_conv_oldcfg&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_conv&quot; target=&quot;n_oldcfg&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_oldcfg_pull&quot; value=&quot;ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_oldcfg&quot; target=&quot;n_pull&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_bill_cust&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_bill&quot; target=&quot;n_cust&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_cust_fact&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_cust&quot; target=&quot;n_fact&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_core_ok&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_core&quot; target=&quot;n_ok&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_ok_cmt2&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_ok&quot; target=&quot;n_cmt2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_next_errf&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_next&quot; target=&quot;n_errf&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_oldcfg_err&quot; value=&quot;ไม่ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_oldcfg&quot; target=&quot;e_cfg&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_cust_err&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_cust&quot; target=&quot;e_cust&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_ok_err&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_ok&quot; target=&quot;e_roll&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_cust_roll&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;e_cust&quot; target=&quot;e_roll&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_roll_next&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;e_roll&quot; target=&quot;n_next&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_conv_prep&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_conv&quot; target=&quot;n_prep&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_next_bill&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_next&quot; target=&quot;n_bill&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_nt_cfg&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_param&quot; target=&quot;nt_cfg&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_nt_sap&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_core&quot; target=&quot;nt_sap&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<path d="M170.0,70 L170.0,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,170 L170.0,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,570 L170.0,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,670 L170.0,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,770 L170.0,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,870 L170.0,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,1170 L170.0,1220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,1470 L170.0,1520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,1670 L170.0,1720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,1770 L170.0,1820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,270 L170.0,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,390 L170.0,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,490 L170.0,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,970 L170.0,1020" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,1090 L170.0,1120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,1270 L170.0,1320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,1390 L170.0,1420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170.0,1590 L170.0,1620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,455 L400,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,1055 L400,1055" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,1355 L400,1355" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M640,1055 L725,1055 L725,1355 L640,1355" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M520,1380 L520,1555 L280,1555" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,355 L340,355 L340,745 L300,745" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M60,1555 L20,1555 L20,945 L40,945" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M300,145 L370,145" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M300,1245 L370,1245" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="159" y="393" width="22" height="16" fill="#ffffff" stroke="none"/><text x="170" y="402" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="289" y="333" width="42" height="16" fill="#ffffff" stroke="none"/><text x="310" y="342" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ใช่</text>
+<rect x="159" y="493" width="22" height="16" fill="#ffffff" stroke="none"/><text x="170" y="502" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ได้</text>
+<rect x="319" y="437" width="42" height="16" fill="#ffffff" stroke="none"/><text x="340" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ได้</text>
+<rect x="149" y="1093" width="42" height="16" fill="#ffffff" stroke="none"/><text x="170" y="1102" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ใช่</text>
+<rect x="329" y="1037" width="22" height="16" fill="#ffffff" stroke="none"/><text x="340" y="1046" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="149" y="1393" width="42" height="16" fill="#ffffff" stroke="none"/><text x="170" y="1402" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">สำเร็จ</text>
+<rect x="314" y="1337" width="63" height="16" fill="#ffffff" stroke="none"/><text x="345" y="1346" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่สำเร็จ</text>
+<rect x="152" y="1593" width="35" height="16" fill="#ffffff" stroke="none"/><text x="170" y="1602" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่มี</text>
+<rect x="27" y="1533" width="22" height="16" fill="#ffffff" stroke="none"/><text x="38" y="1542" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">มี</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="12">เริ่ม main()</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="138.5" text-anchor="middle" dominant-baseline="central" font-size="11">กำหนดพารามิเตอร์คงที่ในโค้ด</text>
+<text x="170.0" y="151.5" text-anchor="middle" dominant-baseline="central" font-size="11">(20060901 / batchNo=30 / Auto)</text>
+<rect x="40" y="220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="238.5" text-anchor="middle" dominant-baseline="central" font-size="11">เชื่อมต่อ DB ใหม่ (nhafe)</text>
+<text x="170.0" y="251.5" text-anchor="middle" dominant-baseline="central" font-size="11">setAutoCommit(false)</text>
+<polygon points="170.0,320 280,355.0 170.0,390 60,355.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="355.0" text-anchor="middle" dominant-baseline="central" font-size="11">convert = true ? (BR-02)</text>
+<polygon points="170.0,420 280,455.0 170.0,490 60,455.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="455.0" text-anchor="middle" dominant-baseline="central" font-size="11">อ่าน convert_jdbc_* ได้ ?</text>
+<polygon points="58,520 300,520 282,570 40,570" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="539.0" text-anchor="middle" dominant-baseline="central" font-size="10">ดึงระบบเก่า onlinedba / rcc</text>
+<text x="170.0" y="551.0" text-anchor="middle" dominant-baseline="central" font-size="10">-&gt; DOCCONTROL_TEMP, RCBILL_D_TEMP</text>
+<rect x="40" y="620" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="645.0" text-anchor="middle" dominant-baseline="central" font-size="11">con.commit() จบขั้น convert</text>
+<rect x="40" y="720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="739.0" text-anchor="middle" dominant-baseline="central" font-size="10">เตรียม PreparedStatement 13 ตัว</text>
+<text x="170.0" y="751.0" text-anchor="middle" dominant-baseline="central" font-size="10">+ bean BAPI (ZAP_I_002 / ZAR_I_011)</text>
+<polygon points="58,820 300,820 282,870 40,870" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="839.0" text-anchor="middle" dominant-baseline="central" font-size="10">queryBills() อ่าน DOCCONTROL_TEMP</text>
+<text x="170.0" y="851.0" text-anchor="middle" dominant-baseline="central" font-size="10">+ RCBILL_D_TEMP + CT_CONTRACT</text>
+<rect x="40" y="920" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="939.0" text-anchor="middle" dominant-baseline="central" font-size="10">วนใบเสร็จ: setBillDetail()</text>
+<text x="170.0" y="951.0" text-anchor="middle" dominant-baseline="central" font-size="10">+ queryAccountList() (VR-04, VR-05)</text>
+<polygon points="170.0,1020 280,1055.0 170.0,1090 60,1055.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="1048.5" text-anchor="middle" dominant-baseline="central" font-size="11">accGroup=1 และไม่มี</text>
+<text x="170.0" y="1061.5" text-anchor="middle" dominant-baseline="central" font-size="11">cust_code ?</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1139.0" text-anchor="middle" dominant-baseline="central" font-size="10">ConvertBillFactory.getInstance()</text>
+<text x="170.0" y="1151.0" text-anchor="middle" dominant-baseline="central" font-size="10">ลูกหนี้ / เจ้าหนี้ / อื่นๆ (BR-05)</text>
+<rect x="40" y="1220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1238.5" text-anchor="middle" dominant-baseline="central" font-size="11">convertBill.process()</text>
+<text x="170.0" y="1251.5" text-anchor="middle" dominant-baseline="central" font-size="11">เขียน PM_*_BATCH 7 ตาราง</text>
+<polygon points="170.0,1320 280,1355.0 170.0,1390 60,1355.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="1355.0" text-anchor="middle" dominant-baseline="central" font-size="11">สำเร็จ ?</text>
+<rect x="40" y="1420" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1445.0" text-anchor="middle" dominant-baseline="central" font-size="11">con.commit() ต่อ 1 ใบเสร็จ (BR-12)</text>
+<polygon points="170.0,1520 280,1555.0 170.0,1590 60,1555.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170.0" y="1555.0" text-anchor="middle" dominant-baseline="central" font-size="11">มีใบเสร็จถัดไป ?</text>
+<polygon points="58,1620 300,1620 282,1670 40,1670" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170.0" y="1639.0" text-anchor="middle" dominant-baseline="central" font-size="10">เขียน convert_bill_errors.txt</text>
+<text x="170.0" y="1651.0" text-anchor="middle" dominant-baseline="central" font-size="10">(TIS620) ถ้ามีข้อผิดพลาด</text>
+<rect x="40" y="1720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170.0" y="1745.0" text-anchor="middle" dominant-baseline="central" font-size="11">ปิด statement / connection</text>
+<rect x="40" y="1820" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170.0" y="1845.0" text-anchor="middle" dominant-baseline="central" font-size="12">จบ</text>
+<rect x="400" y="430" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520.0" y="449.0" text-anchor="middle" dominant-baseline="central" font-size="10">MissingResourceException</text>
+<text x="520.0" y="461.0" text-anchor="middle" dominant-baseline="central" font-size="10">หยุดทั้ง batch (VR-01)</text>
+<rect x="400" y="1030" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520.0" y="1055.0" text-anchor="middle" dominant-baseline="central" font-size="10">throw ไม่พบรหัสลูกค้า (VR-02)</text>
+<rect x="400" y="1330" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520.0" y="1349.0" text-anchor="middle" dominant-baseline="central" font-size="10">con.rollback()</text>
+<text x="520.0" y="1361.0" text-anchor="middle" dominant-baseline="central" font-size="10">+ เก็บข้อความผิดพลาด</text>
+<path d="M370,88 L676,88 L690,102 L690,206 L370,206 Z" fill="#FFF8DC" stroke="#D6B656"/>
+<path d="M676,88 L676,102 L690,102" fill="none" stroke="#D6B656"/>
+<text x="379" y="104" font-size="10" font-weight="bold">AutoProcess.properties</text>
+<text x="379" y="118" font-size="10">jdbc_url = ...@192.168.142.137:1521:fedb10</text>
+<text x="379" y="132" font-size="10">jdbc_username = nhafe</text>
+<text x="379" y="146" font-size="10">#convert_jdbc_url      &lt;- ถูก comment</text>
+<text x="379" y="160" font-size="10">#convert_jdbc_username &lt;- ถูก comment</text>
+<text x="379" y="174" font-size="10">#convert_jdbc_password &lt;- ถูก comment</text>
+<text x="379" y="188" font-size="10">#convert_jdbc_driver_class &lt;- ถูก comment</text>
+<path d="M370,1174 L686,1174 L700,1188 L700,1292 L370,1292 Z" fill="#FFF8DC" stroke="#D6B656"/>
+<path d="M686,1174 L686,1188 L700,1188" fill="none" stroke="#D6B656"/>
+<text x="379" y="1190" font-size="10" font-weight="bold">เชื่อมต่อ SAP เพื่ออะไร ?</text>
+<text x="379" y="1204" font-size="10">ลูกหนี้ : CallBapiZar.getDataBapiZarI011</text>
+<text x="379" y="1218" font-size="10">  -&gt; ดึงรายการหนี้ค้าง (open item) มาตัดหนี้</text>
+<text x="379" y="1232" font-size="10">เจ้าหนี้ : CallBapiZap.getDataBapiZapI002</text>
+<text x="379" y="1246" font-size="10">  -&gt; ค้นหา vendor code เมื่อไม่มี cust_code</text>
+<text x="379" y="1260" font-size="10">สร้าง bean ครั้งเดียว ใช้ซ้ำทุกใบเสร็จ</text>
+</svg>      </div>
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="755" height="2010" viewBox="0 0 755 2010" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessConvertBillUtils Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;755&quot; pageHeight=&quot;2010&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v0&quot; value=&quot;รับ 1 ใบเสร็จ จาก queryBills()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;setBillDetail() อ่าน CT_CONTRACT,&amp;#10;CL_PROJECT, CL_MODEL, PM_COST_CTR&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;queryAccountList() อ่าน PM_MAPPING,&amp;#10;RCBILL_D_TEMP, DOCCONTROL_TEMP&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;ทุกบรรทัดมี acc_group&amp;#10;และ mapping_id ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;320&quot; width=&quot;270&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;จำนวนเงินทุกบรรทัด&amp;#10;เป็น 0 ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;420&quot; width=&quot;270&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;accGroup = MIN(acc_group)&amp;#10;totalAmount = SUM(amount)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;accGroup = 1 และ&amp;#10;ไม่มี cust_code ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;620&quot; width=&quot;270&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;accGroup อยู่ใน 1 / 2 / 3 ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;720&quot; width=&quot;270&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;accGroup = 1 (ลูกหนี้) ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;820&quot; width=&quot;270&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;CallBapiZar.getDataBapiZarI011&amp;#10;ดึงรายการหนี้ค้าง (open item)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;920&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;cust_code ซ้ำในรอบนี้ ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;1020&quot; width=&quot;270&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;คัด open item: ข้าม clrDocNo ว่าง (VR-10)&amp;#10;spGl ต้องเป็น null / X / F (VR-11)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;แยก VAT (mwart=A, mwskz=DS)&amp;#10;เรียงด้วย SortItemComparator&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;convertAccount() รวมบัญชีเก่าเข้าบัญชีใหม่&amp;#10;523&amp;gt;520, 529&amp;gt;527, D0061&amp;gt;D0011, A0141&amp;gt;A0211&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1320&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v14&quot; value=&quot;เจ้าหนี้ไม่มี cust_code:&amp;#10;CallBapiZap.getDataBapiZapI002 หา vendor&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1420&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v15&quot; value=&quot;insertPMBatchGrp / PMBillBatch&amp;#10;/ PayBatch / PostBatch&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1520&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v16&quot; value=&quot;วนรายการบัญชี -&amp;gt; ActionBatch + ItemBatch&amp;#10;(ข้ามยอดที่ signum != 1)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1620&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v17&quot; value=&quot;ลูกหนี้: เงินล่วงหน้า D0042 /&amp;#10;ภาษี H0122 (mwskz = O7)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1720&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v18&quot; value=&quot;insertTotalAmount H0261 (+) / H0262 (-)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1820&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v19&quot; value=&quot;con.commit() ผ่าน 1 ใบเสร็จ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1920&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x3&quot; value=&quot;VR-04 throw มีรายการบัญชี ที่ไม่มี&amp;#10;กลุ่มบัญชี (acc_group) หรือ ไม่มี mapping_id&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;330&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x4&quot; value=&quot;VR-05 throw จำนวนเงิน ของทุกรายการ&amp;#10;ในใบเสร็จ มีค่าเป็น 0&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;430&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x6&quot; value=&quot;VR-02 throw ไม่พบรหัสลูกค้า&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;630&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x7&quot; value=&quot;VR-06 Factory คืน null&amp;#10;-&amp;gt; NullPointerException&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;730&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x10&quot; value=&quot;VR-03 throw ลูกค้ามีใบเสร็จหลายใบ&amp;#10;ในการประมวลผล&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;1030&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x14&quot; value=&quot;VR-07 throw ค้นไม่พบ vender code&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;1430&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;xroll&quot; value=&quot;catch -&amp;gt; con.rollback()&amp;#10;+ เก็บบรรทัดลง convert_bill_errors.txt&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430&quot; y=&quot;1930&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev0v1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v0&quot; target=&quot;v1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev1v2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev5v6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev9v10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev11v12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev12v13&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev14v15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v14&quot; target=&quot;v15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev15v16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v15&quot; target=&quot;v16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev16v17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v16&quot; target=&quot;v17&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev17v18&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v17&quot; target=&quot;v18&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev18v19&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v18&quot; target=&quot;v19&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev2v3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev3v4&quot; value=&quot;ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev4v5&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev6v7&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev7v8&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev8v9&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev10v11&quot; value=&quot;ไม่ซ้ำ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev13v14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v13&quot; target=&quot;v14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ebv3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;x3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ebv4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;x4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ebv6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;x6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ebv7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;x7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ebv10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;x10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ebv14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v14&quot; target=&quot;x14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev8skip&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;eroll&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x14&quot; target=&quot;xroll&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<path d="M190.0,70 L190.0,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,170 L190.0,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,570 L190.0,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,970 L190.0,1020" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1170 L190.0,1220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1270 L190.0,1320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1470 L190.0,1520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1570 L190.0,1620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1670 L190.0,1720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1770 L190.0,1820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1870 L190.0,1920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,270 L190.0,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,390 L190.0,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,490 L190.0,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,690 L190.0,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,790 L190.0,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,890 L190.0,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1090 L190.0,1120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M190.0,1370 L190.0,1420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M325,355 L430,355" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M325,455 L430,455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M325,655 L430,655" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M325,755 L430,755" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M325,1055 L430,1055" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M340,1445 L430,1455" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M55,855 L20,855 L20,1445 L40,1445" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M680,1455 L715,1455 L715,1955 L680,1955" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="179" y="393" width="22" height="16" fill="#ffffff" stroke="none"/><text x="190" y="402" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ครบ</text>
+<rect x="374" y="337" width="42" height="16" fill="#ffffff" stroke="none"/><text x="395" y="346" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ครบ</text>
+<rect x="169" y="493" width="42" height="16" fill="#ffffff" stroke="none"/><text x="190" y="502" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ใช่</text>
+<rect x="389" y="437" width="22" height="16" fill="#ffffff" stroke="none"/><text x="400" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="169" y="693" width="42" height="16" fill="#ffffff" stroke="none"/><text x="190" y="702" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ใช่</text>
+<rect x="389" y="637" width="22" height="16" fill="#ffffff" stroke="none"/><text x="400" y="646" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="179" y="793" width="22" height="16" fill="#ffffff" stroke="none"/><text x="190" y="802" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="377" y="737" width="42" height="16" fill="#ffffff" stroke="none"/><text x="398" y="746" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ใช่</text>
+<rect x="179" y="893" width="22" height="16" fill="#ffffff" stroke="none"/><text x="190" y="902" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="15" y="833" width="42" height="16" fill="#ffffff" stroke="none"/><text x="36" y="842" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ใช่</text>
+<rect x="169" y="1093" width="42" height="16" fill="#ffffff" stroke="none"/><text x="190" y="1102" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ซ้ำ</text>
+<rect x="389" y="1037" width="22" height="16" fill="#ffffff" stroke="none"/><text x="400" y="1046" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ซ้ำ</text>
+<rect x="40" y="20" width="300" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="190.0" y="45.0" text-anchor="middle" dominant-baseline="central" font-size="11">รับ 1 ใบเสร็จ จาก queryBills()</text>
+<rect x="40" y="120" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="139.0" text-anchor="middle" dominant-baseline="central" font-size="10">setBillDetail() อ่าน CT_CONTRACT,</text>
+<text x="190.0" y="151.0" text-anchor="middle" dominant-baseline="central" font-size="10">CL_PROJECT, CL_MODEL, PM_COST_CTR</text>
+<rect x="40" y="220" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="239.0" text-anchor="middle" dominant-baseline="central" font-size="10">queryAccountList() อ่าน PM_MAPPING,</text>
+<text x="190.0" y="251.0" text-anchor="middle" dominant-baseline="central" font-size="10">RCBILL_D_TEMP, DOCCONTROL_TEMP</text>
+<polygon points="190.0,320 325,355.0 190.0,390 55,355.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190.0" y="348.5" text-anchor="middle" dominant-baseline="central" font-size="11">ทุกบรรทัดมี acc_group</text>
+<text x="190.0" y="361.5" text-anchor="middle" dominant-baseline="central" font-size="11">และ mapping_id ?</text>
+<polygon points="190.0,420 325,455.0 190.0,490 55,455.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190.0" y="448.5" text-anchor="middle" dominant-baseline="central" font-size="11">จำนวนเงินทุกบรรทัด</text>
+<text x="190.0" y="461.5" text-anchor="middle" dominant-baseline="central" font-size="11">เป็น 0 ?</text>
+<rect x="40" y="520" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="538.5" text-anchor="middle" dominant-baseline="central" font-size="11">accGroup = MIN(acc_group)</text>
+<text x="190.0" y="551.5" text-anchor="middle" dominant-baseline="central" font-size="11">totalAmount = SUM(amount)</text>
+<polygon points="190.0,620 325,655.0 190.0,690 55,655.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190.0" y="648.5" text-anchor="middle" dominant-baseline="central" font-size="11">accGroup = 1 และ</text>
+<text x="190.0" y="661.5" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่มี cust_code ?</text>
+<polygon points="190.0,720 325,755.0 190.0,790 55,755.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190.0" y="755.0" text-anchor="middle" dominant-baseline="central" font-size="11">accGroup อยู่ใน 1 / 2 / 3 ?</text>
+<polygon points="190.0,820 325,855.0 190.0,890 55,855.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190.0" y="855.0" text-anchor="middle" dominant-baseline="central" font-size="11">accGroup = 1 (ลูกหนี้) ?</text>
+<rect x="40" y="920" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="939.0" text-anchor="middle" dominant-baseline="central" font-size="10">CallBapiZar.getDataBapiZarI011</text>
+<text x="190.0" y="951.0" text-anchor="middle" dominant-baseline="central" font-size="10">ดึงรายการหนี้ค้าง (open item)</text>
+<polygon points="190.0,1020 325,1055.0 190.0,1090 55,1055.0" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="190.0" y="1055.0" text-anchor="middle" dominant-baseline="central" font-size="11">cust_code ซ้ำในรอบนี้ ?</text>
+<rect x="40" y="1120" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="1139.0" text-anchor="middle" dominant-baseline="central" font-size="10">คัด open item: ข้าม clrDocNo ว่าง (VR-10)</text>
+<text x="190.0" y="1151.0" text-anchor="middle" dominant-baseline="central" font-size="10">spGl ต้องเป็น null / X / F (VR-11)</text>
+<rect x="40" y="1220" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="1239.0" text-anchor="middle" dominant-baseline="central" font-size="10">แยก VAT (mwart=A, mwskz=DS)</text>
+<text x="190.0" y="1251.0" text-anchor="middle" dominant-baseline="central" font-size="10">เรียงด้วย SortItemComparator</text>
+<rect x="40" y="1320" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="1339.5" text-anchor="middle" dominant-baseline="central" font-size="9">convertAccount() รวมบัญชีเก่าเข้าบัญชีใหม่</text>
+<text x="190.0" y="1350.5" text-anchor="middle" dominant-baseline="central" font-size="9">523&gt;520, 529&gt;527, D0061&gt;D0011, A0141&gt;A0211</text>
+<rect x="40" y="1420" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="1439.0" text-anchor="middle" dominant-baseline="central" font-size="10">เจ้าหนี้ไม่มี cust_code:</text>
+<text x="190.0" y="1451.0" text-anchor="middle" dominant-baseline="central" font-size="10">CallBapiZap.getDataBapiZapI002 หา vendor</text>
+<rect x="40" y="1520" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="1538.5" text-anchor="middle" dominant-baseline="central" font-size="11">insertPMBatchGrp / PMBillBatch</text>
+<text x="190.0" y="1551.5" text-anchor="middle" dominant-baseline="central" font-size="11">/ PayBatch / PostBatch</text>
+<rect x="40" y="1620" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="1639.0" text-anchor="middle" dominant-baseline="central" font-size="10">วนรายการบัญชี -&gt; ActionBatch + ItemBatch</text>
+<text x="190.0" y="1651.0" text-anchor="middle" dominant-baseline="central" font-size="10">(ข้ามยอดที่ signum != 1)</text>
+<rect x="40" y="1720" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="1739.0" text-anchor="middle" dominant-baseline="central" font-size="10">ลูกหนี้: เงินล่วงหน้า D0042 /</text>
+<text x="190.0" y="1751.0" text-anchor="middle" dominant-baseline="central" font-size="10">ภาษี H0122 (mwskz = O7)</text>
+<rect x="40" y="1820" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="190.0" y="1845.0" text-anchor="middle" dominant-baseline="central" font-size="11">insertTotalAmount H0261 (+) / H0262 (-)</text>
+<rect x="40" y="1920" width="300" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="190.0" y="1945.0" text-anchor="middle" dominant-baseline="central" font-size="11">con.commit() ผ่าน 1 ใบเสร็จ</text>
+<rect x="430" y="330" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="555.0" y="349.5" text-anchor="middle" dominant-baseline="central" font-size="9">VR-04 throw มีรายการบัญชี ที่ไม่มี</text>
+<text x="555.0" y="360.5" text-anchor="middle" dominant-baseline="central" font-size="9">กลุ่มบัญชี (acc_group) หรือ ไม่มี mapping_id</text>
+<rect x="430" y="430" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="555.0" y="449.5" text-anchor="middle" dominant-baseline="central" font-size="9">VR-05 throw จำนวนเงิน ของทุกรายการ</text>
+<text x="555.0" y="460.5" text-anchor="middle" dominant-baseline="central" font-size="9">ในใบเสร็จ มีค่าเป็น 0</text>
+<rect x="430" y="630" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="555.0" y="655.0" text-anchor="middle" dominant-baseline="central" font-size="10">VR-02 throw ไม่พบรหัสลูกค้า</text>
+<rect x="430" y="730" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="555.0" y="749.0" text-anchor="middle" dominant-baseline="central" font-size="10">VR-06 Factory คืน null</text>
+<text x="555.0" y="761.0" text-anchor="middle" dominant-baseline="central" font-size="10">-&gt; NullPointerException</text>
+<rect x="430" y="1030" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="555.0" y="1049.5" text-anchor="middle" dominant-baseline="central" font-size="9">VR-03 throw ลูกค้ามีใบเสร็จหลายใบ</text>
+<text x="555.0" y="1060.5" text-anchor="middle" dominant-baseline="central" font-size="9">ในการประมวลผล</text>
+<rect x="430" y="1430" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="555.0" y="1455.0" text-anchor="middle" dominant-baseline="central" font-size="10">VR-07 throw ค้นไม่พบ vender code</text>
+<rect x="430" y="1930" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="555.0" y="1949.5" text-anchor="middle" dominant-baseline="central" font-size="9">catch -&gt; con.rollback()</text>
+<text x="555.0" y="1960.5" text-anchor="middle" dominant-baseline="central" font-size="9">+ เก็บบรรทัดลง convert_bill_errors.txt</text>
+</svg>      </div>
+      <h3>8.3 Sequence (Batch &harr; Engine &harr; DB &harr; SAP &harr; File)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1325" height="946" viewBox="0 0 1325 946" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessConvertBillUtils Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1325&quot; pageHeight=&quot;946&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;L1&quot; value=&quot;ผู้ดูแลระบบ / main()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;30&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L2&quot; value=&quot;ProcessConvertBillUtils&amp;#10;(Engine)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;245&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L3&quot; value=&quot;DB ระบบเก่า&amp;#10;(onlinedba / rcc)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L4&quot; value=&quot;DB ใหม่ NHAFE&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;675&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L5&quot; value=&quot;SAP&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;890&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L6&quot; value=&quot;ไฟล์ convert_bill_errors.txt&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1105&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m0&quot; value=&quot;1. process(20060901, 20060901, 30, &amp;quot;Auto&amp;quot;, null, true)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L1&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;2. getJDBCConnection() / setAutoCommit(false)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;3. getJDBCConvertConnection()  [VR-01]&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;4. MissingResourceException (convert_jdbc_* ถูก comment)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m4&quot; value=&quot;5. SELECT onlinedba.doccontrol + rcc.rcbill_h / rcbill_d&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m5&quot; value=&quot;6. แถวข้อมูลใบเสร็จระบบเก่า&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m6&quot; value=&quot;7. INSERT DOCCONTROL_TEMP + RCBILL_D_TEMP แล้ว commit()&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m7&quot; value=&quot;8. queryBills() (ข้ามใบที่มีใน PM_BILL_BATCH แล้ว)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m8&quot; value=&quot;9. รายการใบเสร็จที่ต้องแปลง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m9&quot; value=&quot;10. setBillDetail() + queryAccountList()&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m10&quot; value=&quot;11. BAPI_ZAR_I_011 (ลูกหนี้: ขอ open item)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m11&quot; value=&quot;12. รายการหนี้ค้าง + VAT&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L5&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m12&quot; value=&quot;13. BAPI_ZAP_I_002 (เจ้าหนี้: ค้นหา vendor)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m13&quot; value=&quot;14. vendor code / ชื่อ / ที่อยู่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L5&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m14&quot; value=&quot;15. INSERT PM_*_BATCH 7 ตาราง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m15&quot; value=&quot;16. commit() เมื่อใบเสร็จนั้นสำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m16&quot; value=&quot;17. rollback() เมื่อใบเสร็จนั้นผิดพลาด&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m17&quot; value=&quot;18. เขียนบรรทัดข้อผิดพลาด (TIS620, CRLF)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m18&quot; value=&quot;19. return true&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<path d="M125.0,108 L340.0,108" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340.0,150 L770.0,150" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340.0,192 L555.0,192" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M555.0,234 L340.0,234" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340.0,276 L555.0,276" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M555.0,318 L340.0,318" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340.0,360 L770.0,360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340.0,402 L770.0,402" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M770.0,444 L340.0,444" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340.0,486 L770.0,486" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340.0,528 L985.0,528" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M985.0,570 L340.0,570" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340.0,612 L985.0,612" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M985.0,654 L340.0,654" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340.0,696 L770.0,696" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340.0,738 L770.0,738" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340.0,780 L770.0,780" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340.0,822 L1200.0,822" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<path d="M340.0,864 L125.0,864" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<line x1="125.0" y1="74" x2="125.0" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="340.0" y1="74" x2="340.0" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="555.0" y1="74" x2="555.0" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="770.0" y1="74" x2="770.0" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="985.0" y1="74" x2="985.0" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="1200.0" y1="74" x2="1200.0" y2="924" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="44" y="88" width="378" height="16" fill="#ffffff" stroke="none"/><text x="232.5" y="97" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">1. process(20060901, 20060901, 30, "Auto", null, true)</text>
+<rect x="398" y="130" width="315" height="16" fill="#ffffff" stroke="none"/><text x="555.0" y="139" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">2. getJDBCConnection() / setAutoCommit(false)</text>
+<rect x="314" y="172" width="266" height="16" fill="#ffffff" stroke="none"/><text x="447.5" y="181" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">3. getJDBCConvertConnection()  [VR-01]</text>
+<rect x="252" y="214" width="392" height="16" fill="#ffffff" stroke="none"/><text x="447.5" y="223" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">4. MissingResourceException (convert_jdbc_* ถูก comment)</text>
+<rect x="252" y="256" width="392" height="16" fill="#ffffff" stroke="none"/><text x="447.5" y="265" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">5. SELECT onlinedba.doccontrol + rcc.rcbill_h / rcbill_d</text>
+<rect x="353" y="298" width="189" height="16" fill="#ffffff" stroke="none"/><text x="447.5" y="307" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">6. แถวข้อมูลใบเสร็จระบบเก่า</text>
+<rect x="362" y="340" width="385" height="16" fill="#ffffff" stroke="none"/><text x="555.0" y="349" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">7. INSERT DOCCONTROL_TEMP + RCBILL_D_TEMP แล้ว commit()</text>
+<rect x="380" y="382" width="350" height="16" fill="#ffffff" stroke="none"/><text x="555.0" y="391" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">8. queryBills() (ข้ามใบที่มีใน PM_BILL_BATCH แล้ว)</text>
+<rect x="460" y="424" width="189" height="16" fill="#ffffff" stroke="none"/><text x="555.0" y="433" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">9. รายการใบเสร็จที่ต้องแปลง</text>
+<rect x="415" y="466" width="280" height="16" fill="#ffffff" stroke="none"/><text x="555.0" y="475" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">10. setBillDetail() + queryAccountList()</text>
+<rect x="516" y="508" width="294" height="16" fill="#ffffff" stroke="none"/><text x="662.5" y="517" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">11. BAPI_ZAR_I_011 (ลูกหนี้: ขอ open item)</text>
+<rect x="578" y="550" width="168" height="16" fill="#ffffff" stroke="none"/><text x="662.5" y="559" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">12. รายการหนี้ค้าง + VAT</text>
+<rect x="512" y="592" width="301" height="16" fill="#ffffff" stroke="none"/><text x="662.5" y="601" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">13. BAPI_ZAP_I_002 (เจ้าหนี้: ค้นหา vendor)</text>
+<rect x="550" y="634" width="224" height="16" fill="#ffffff" stroke="none"/><text x="662.5" y="643" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">14. vendor code / ชื่อ / ที่อยู่</text>
+<rect x="454" y="676" width="203" height="16" fill="#ffffff" stroke="none"/><text x="555.0" y="685" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">15. INSERT PM_*_BATCH 7 ตาราง</text>
+<rect x="432" y="718" width="245" height="16" fill="#ffffff" stroke="none"/><text x="555.0" y="727" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">16. commit() เมื่อใบเสร็จนั้นสำเร็จ</text>
+<rect x="422" y="760" width="266" height="16" fill="#ffffff" stroke="none"/><text x="555.0" y="769" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">17. rollback() เมื่อใบเสร็จนั้นผิดพลาด</text>
+<rect x="630" y="802" width="280" height="16" fill="#ffffff" stroke="none"/><text x="770.0" y="811" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">18. เขียนบรรทัดข้อผิดพลาด (TIS620, CRLF)</text>
+<rect x="180" y="844" width="105" height="16" fill="#ffffff" stroke="none"/><text x="232.5" y="853" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">19. return true</text>
+<rect x="30" y="20" width="190" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="125.0" y="47.0" text-anchor="middle" dominant-baseline="central" font-size="11">ผู้ดูแลระบบ / main()</text>
+<rect x="245" y="20" width="190" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="340.0" y="40.5" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessConvertBillUtils</text>
+<text x="340.0" y="53.5" text-anchor="middle" dominant-baseline="central" font-size="11">(Engine)</text>
+<rect x="460" y="20" width="190" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="555.0" y="40.5" text-anchor="middle" dominant-baseline="central" font-size="11">DB ระบบเก่า</text>
+<text x="555.0" y="53.5" text-anchor="middle" dominant-baseline="central" font-size="11">(onlinedba / rcc)</text>
+<rect x="675" y="20" width="190" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="770.0" y="47.0" text-anchor="middle" dominant-baseline="central" font-size="11">DB ใหม่ NHAFE</text>
+<rect x="890" y="20" width="190" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="985.0" y="47.0" text-anchor="middle" dominant-baseline="central" font-size="11">SAP</text>
+<rect x="1105" y="20" width="190" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1200.0" y="47.0" text-anchor="middle" dominant-baseline="central" font-size="11">ไฟล์ convert_bill_errors.txt</text>
+</svg>      </div>
+      <p class="note">ไฟล์ <code>.svg</code> ทั้งสามในโฟลเดอร์เดียวกับเอกสารนี้เป็น draw.io SVG ที่แก้ไขได้
+      เปิดด้วย draw.io หรือส่วนขยาย &quot;Draw.io Integration&quot; ของ VS Code ได้โดยตรง</p>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x"><table>
+        <tr><th style="width:64px">ID</th><th style="width:15%">คำอธิบาย</th><th style="width:19%">Pre-condition</th>
+            <th style="width:16%">Steps</th><th style="width:27%">Expected result</th><th style="width:70px">ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>แปลงใบเสร็จกลุ่มลูกหนี้สำเร็จครบวงจร</td><td>(*) มีใบเสร็จใน DOCCONTROL_TEMP/RCBILL_D_TEMP วันที่ 20060901 ที่จับคู่สัญญาสถานะ A01/A03/A05 ได้ และ SAP ตอบ open item กลับมา</td><td>รัน batch แล้วตรวจตาราง PM_* หลังจบงาน</td><td>มีแถวใน PM_BATCH_GRP, PM_BILL_BATCH (BILL_TYPE='4', BATCH_TYPE='2', STATUS='1', DR_CASH='Y', BILL_COUNT=1), PM_BILL_PAY_BATCH (PAY_TYPE='CH', MAPPING_ID='H0261'), PM_BILL_POST_BATCH, PM_BILL_ACTION_BATCH, PM_BILL_ITEM_BATCH และ PM_BILL_DOC_BATCH ของใบเสร็จนั้น และข้อมูลถูก commit</td><td>Positive</td><td>BR-01, BR-05, BR-09, BR-12, BR-13</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>แปลงใบเสร็จกลุ่มเจ้าหนี้ที่มีรหัสลูกค้าอยู่แล้ว</td><td>(*) ใบเสร็จที่ queryAccountList คำนวณ accGroup = 2 และมี cust_code</td><td>รัน batch แล้วตรวจ PM_BILL_BATCH ของใบเสร็จนั้น</td><td>ไม่มีการเรียก BAPI_ZAP_I_002 และ PM_BILL_BATCH.VENDOR_CODE เป็น null, PM_BILL_POST_BATCH.BLART = 'RI'</td><td>Positive</td><td>BR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>แปลงใบเสร็จกลุ่มเจ้าหนี้ที่ไม่มีรหัสลูกค้า และค้นหา vendor สำเร็จ</td><td>(*) ใบเสร็จ accGroup = 2, cust_code เป็น null, มี bankIdName ที่ค้นเจอใน SAP (LFA1)</td><td>รัน batch แล้วตรวจ log การเรียก SAP และ PM_BILL_BATCH</td><td>เรียก BAPI_ZAP_I_002 ด้วย fieldname='NAME1' และ fieldvalue='*'+bankIdName+'*' แล้วนำแถวแรกมาใช้ PM_BILL_BATCH.VENDOR_CODE มีค่า และคอลัมน์ NAME / PERSONAL_ID / ADDR ถูกทับด้วยค่าจาก SAP</td><td>Positive</td><td>BR-10, BR-15</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>แปลงใบเสร็จกลุ่มอื่นๆ</td><td>(*) ใบเสร็จที่ accGroup = 3</td><td>รัน batch แล้วตรวจผลลัพธ์</td><td>ไม่มีการเรียก SAP เลย, PM_BILL_BATCH ทั้ง CUSTOMER_CODE และ VENDOR_CODE เป็น null, มีบรรทัด action/item ตามจำนวนรายการบัญชี แล้วปิดท้ายด้วยบรรทัดยอดรวม</td><td>Positive</td><td>BR-11</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>ขั้นตอนดึงข้อมูลจากระบบเก่าทำงานและ commit</td><td>กำหนดค่า convert_jdbc_* ให้ชี้ไปยังฐานข้อมูลระบบเก่าที่ใช้งานได้ และมีข้อมูลในช่วงวันที่ที่กำหนด</td><td>รัน batch แล้วดู console และนับแถวในตารางพัก</td><td>console แสดง 'เริ่มต้น Convert Data DOCCONTROL' และ 'สิ้นสุด Convert Data DOCCONTROL จำนวน [n] รายการ' เช่นเดียวกับ RCBILL_D และมีแถวถูกเขียนลง DOCCONTROL_TEMP และ RCBILL_D_TEMP แล้ว commit ครั้งเดียว</td><td>Positive</td><td>BR-02, BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>การแปลงรหัสบัญชีและการยุบยอดรวมใน RCBILL_D_TEMP</td><td>ในระบบเก่ามีใบเสร็จเดียวกันที่มีบรรทัดรหัสบัญชี 0807 และ 0861 ในงวดเดียวกัน</td><td>รันเฉพาะขั้นตอน convert แล้วดูแถวใน RCBILL_D_TEMP</td><td>ทั้งสองบรรทัดถูกแปลงเป็น 0853 และยุบรวมเหลือแถวเดียว โดย AMOUNT เป็นผลบวกของทั้งสองบรรทัด</td><td>Positive</td><td>BR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>หน่วยงานนอกรายการที่กำหนดจะไม่ถูกดึงมา</td><td>ในระบบเก่ามีใบเสร็จที่ locationId = '040300' และ projectId ขึ้นต้นด้วย '4'</td><td>รันขั้นตอน convert แล้วค้นหาใบเสร็จนั้นในตารางพัก</td><td>ไม่มีแถวของใบเสร็จนั้นใน DOCCONTROL_TEMP และ RCBILL_D_TEMP</td><td>Negative</td><td>BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>ใบเสร็จฝั่ง rcc ที่ bill_group นอกรายการจะไม่ถูกดึงมา</td><td>ในระบบเก่ามีแถว rcc.rcbill_h ที่ bill_status = 'A' แต่ bill_group = 'ZZ'</td><td>รันขั้นตอน convert แล้วค้นหาใบเสร็จนั้น</td><td>ไม่มีแถวของใบเสร็จนั้นในตารางพัก เพราะ bill_group ไม่อยู่ในรายการ 12 ค่าที่กำหนด</td><td>Negative</td><td>BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>กันการแปลงซ้ำเมื่อรัน batch อีกครั้ง</td><td>(*) รัน batch จนสำเร็จ 1 รอบแล้ว โดยไม่ลบข้อมูลใน PM_BILL_BATCH</td><td>รัน batch ซ้ำด้วยช่วงวันที่เดิม</td><td>queryBills ไม่คืนใบเสร็จที่แปลงไปแล้ว จึงไม่มีแถวซ้ำเพิ่มในตาราง PM_*</td><td>Negative</td><td>VR-08, BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>การระบุเลขที่ใบเสร็จเพียงใบเดียว</td><td>(*) แก้ค่า billNo ใน main() เป็นเลขที่ใบเสร็จที่ต้องการ (โค้ดเดิมมีตัวอย่าง "002131003" comment ไว้)</td><td>รัน batch แล้วนับใบเสร็จที่ถูกประมวลผล</td><td>queryBills ต่อท้ายเงื่อนไข and x.bill_no = ? และประมวลผลเพียงใบเดียว</td><td>Positive</td><td>BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-11</span></td><td>ใบเสร็จกลุ่มลูกหนี้ที่หารหัสลูกค้าไม่ได้</td><td>(*) ใบเสร็จที่ projectid/houseid ไม่ตรงกับสัญญาใดที่สถานะ A01/A03/A05 ทำให้ outer join ได้ cust_code เป็น null และ accGroup คำนวณได้เป็น 1</td><td>รัน batch แล้วดูไฟล์ error</td><td>ใบเสร็จถูกข้าม ข้อมูล rollback และไฟล์ error มีบรรทัดที่มีข้อความ 'เกิดข้อผิดพลาดเนื่องจากว่า ไม่พบรหัสลูกค้า'</td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-12</span></td><td>ไม่ได้กำหนดค่าเชื่อมต่อฐานข้อมูลระบบเก่า</td><td>ใช้ AutoProcess.properties ตามที่ส่งมอบ (convert_jdbc_* ถูก comment ทั้ง 4 บรรทัด)</td><td>รัน batch ตามปกติ</td><td>เกิด MissingResourceException ตั้งแต่ getJDBCConvertConnection() batch หยุดทันที ไม่มีใบเสร็จใดถูกประมวลผล และไม่มีไฟล์ error ถูกสร้าง</td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-13</span></td><td>ลูกค้ารายเดียวมีใบเสร็จหลายใบในรอบเดียวกัน</td><td>(*) มีใบเสร็จกลุ่มลูกหนี้ 2 ใบที่มี cust_code เดียวกันในช่วงวันที่เดียวกัน</td><td>รัน batch แล้วดูไฟล์ error</td><td>ใบแรกผ่าน ใบที่สองถูกข้ามพร้อมข้อความ 'ลูกค้ามีใบเสร็จหลายใบ ในการประมวลผล'</td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-14</span></td><td>รายการบัญชีไม่มี acc_group หรือ mapping_id</td><td>(*) ทำให้ cl_old_new_account.acc_group เป็น null สำหรับบัญชีที่ใบเสร็จอ้างถึง</td><td>รัน batch แล้วดูไฟล์ error</td><td>ใบเสร็จถูกข้ามพร้อมข้อความ 'เกิดข้อผิดพลาด มีรายการบัญชี ที่ไม่มีกลุ่มบัญชี (acc_group) หรือ ไม่มี mapping_id'</td><td>Negative</td><td>VR-04</td></tr>
+        <tr><td><span class="tag tag-tc">TC-15</span></td><td>ทุกบรรทัดในใบเสร็จมีจำนวนเงินเป็นศูนย์</td><td>(*) ใบเสร็จที่ RCBILL_D_TEMP.AMOUNT = 0 ทุกบรรทัด</td><td>รัน batch แล้วดูไฟล์ error</td><td>ใบเสร็จถูกข้ามพร้อมข้อความ 'เกิดข้อผิดพลาด เนื่องจากว่าจำนวนเงิน ของทุกรายการในใบเสร็จ มีค่าเป็น 0'</td><td>Negative</td><td>VR-05</td></tr>
+        <tr><td><span class="tag tag-tc">TC-16</span></td><td>กลุ่มบัญชีอยู่นอกช่วง 1-3</td><td>(*) ทำให้ cl_old_new_account.acc_group ของทุกบรรทัดในใบเสร็จมีค่าที่เรียงลำดับก่อน '3' แต่ไม่ใช่ '1' หรือ '2' — ใช้ได้เฉพาะค่า '0' เท่านั้น (ค่าอย่าง '4' ใช้ไม่ได้ เพราะ minAccGroup ตั้งต้นที่ '3' และลดลงเมื่อเจอค่าที่น้อยกว่าเท่านั้น จึงยังได้ accGroup = 3)</td><td>รัน batch แล้วดู log และไฟล์ error</td><td>log แสดง 'ตรวจสอบประเภทกลุ่มบัญชีแล้ว ไม่ตรงกับประเภทบัญชีใดเลย' จากนั้นเกิด NullPointerException ใบเสร็จถูกข้ามและ rollback</td><td>Negative</td><td>VR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-17</span></td><td>ค้นหา vendor จาก SAP ไม่พบ</td><td>(*) ใบเสร็จกลุ่มเจ้าหนี้ที่ไม่มี cust_code และ bankIdName ที่ค้นใน SAP แล้วไม่พบ</td><td>รัน batch แล้วดูไฟล์ error</td><td>ใบเสร็จถูกข้ามพร้อมข้อความ 'ค้นไม่พบ vender code'</td><td>Negative</td><td>VR-07</td></tr>
+        <tr><td><span class="tag tag-tc">TC-18</span></td><td>รายการหนี้จาก SAP ที่ clrDocNo เป็นค่าว่างจะถูกข้าม</td><td>(*) ใบเสร็จกลุ่มลูกหนี้ที่ SAP คืน open item ทั้งที่มีและไม่มี clrDocNo</td><td>รัน batch แล้วเทียบจำนวนบรรทัดใน PM_BILL_DOC_BATCH กับจำนวน open item ที่ SAP คืนมา</td><td>เฉพาะรายการที่ clrDocNo ไม่ว่างเท่านั้นที่ถูกนำมาตัดหนี้ รายการที่ clrDocNo ว่างถูกข้ามโดยไม่มีข้อความใด (โปรดเทียบกับหัวข้อ 10 ข้อ 6 ก่อนสรุปว่าถูกต้องหรือไม่)</td><td>Negative</td><td>VR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-19</span></td><td>รายการหนี้ที่ special GL ไม่ใช่ X หรือ F จะถูกข้าม</td><td>(*) SAP คืน open item ที่ spGlInd = 'A'</td><td>รัน batch แล้วตรวจว่ารายการนั้นถูกนำมาตัดหนี้หรือไม่</td><td>รายการถูกข้าม ไม่ปรากฏใน PM_BILL_DOC_BATCH</td><td>Negative</td><td>VR-11</td></tr>
+        <tr><td><span class="tag tag-tc">TC-20</span></td><td>บรรทัดที่จำนวนเงินเป็นศูนย์หรือติดลบจะไม่ถูกบันทึก</td><td>(*) ใบเสร็จที่มีบางบรรทัดจำนวนเงินเป็น 0 หรือติดลบ (แต่ไม่ใช่ทุกบรรทัด)</td><td>รัน batch แล้วนับแถวใน PM_BILL_ITEM_BATCH / PM_BILL_ACTION_BATCH</td><td>บรรทัดที่ signum() ไม่เท่ากับ 1 ไม่ถูกบันทึก โดยไม่มี log หรือ exception ใดๆ ใบเสร็จยังถือว่าสำเร็จ</td><td>Negative</td><td>VR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-21</span></td><td>เกิดข้อผิดพลาดระหว่างดึงข้อมูลจากระบบเก่า</td><td>กำหนด convert_jdbc_* ให้เชื่อมต่อได้ แต่ทำให้ตาราง onlinedba.doccontrol เข้าถึงไม่ได้ (เช่น เพิกถอนสิทธิ)</td><td>รัน batch</td><td>log แสดง 'เกิดข้อผิดพลาดในการ Convert ข้อมูลจากระบบเก่า' batch หยุดก่อนเข้าลูปใบเสร็จ โค้ดไม่ได้สั่ง commit และไม่ได้สั่ง rollback (closeResources เรียกเพียง con.close()) สถานะสุดท้ายของข้อมูลในตารางพักจึงขึ้นกับพฤติกรรมของ JDBC driver ให้ตรวจนับแถวจริงหลังรัน</td><td>Negative</td><td>VR-13</td></tr>
+        <tr><td><span class="tag tag-tc">TC-22</span></td><td>ใบเสร็จที่ผิดพลาดหนึ่งใบต้องไม่กระทบใบอื่น</td><td>(*) เตรียมใบเสร็จ 3 ใบ โดยใบที่ 2 เข้าเงื่อนไข VR-02</td><td>รัน batch แล้วตรวจตาราง PM_* และไฟล์ error</td><td>ใบที่ 1 และ 3 ถูก commit ครบถ้วน ใบที่ 2 ไม่มีแถวค้างในตารางใดเลย และมีบรรทัดข้อผิดพลาด 1 บรรทัดในไฟล์ error</td><td>Positive</td><td>BR-12</td></tr>
+        <tr><td><span class="tag tag-tc">TC-23</span></td><td>ตำแหน่งและรูปแบบของไฟล์บันทึกข้อผิดพลาด</td><td>(*) ทำให้มีใบเสร็จผิดพลาดอย่างน้อย 1 ใบ</td><td>รัน batch แล้วค้นหาไฟล์บนไดรฟ์ D</td><td>ไฟล์อยู่ที่ d:/&lt;ปี พ.ศ.&gt;/&lt;ชื่อเดือนภาษาไทย&gt;/convert_bill_errors.txt (ไม่ใช่ d:/convert_bill_errors.txt) เข้ารหัส TIS620 ขึ้นบรรทัดใหม่ด้วย CRLF และแต่ละบรรทัดอยู่ในรูปแบบ 'เลขที่ใบเสร็จ [...] รหัส [...] ชื่อ [...] ข้อผิดพลาด [...]' โดยไม่มีวันเวลานำหน้า</td><td>Positive</td><td>BR-16</td></tr>
+        <tr><td><span class="tag tag-tc">TC-24</span></td><td>ใบเสร็จที่ยอดรวมติดลบต้องลงบัญชี H0262</td><td>(*) ใบเสร็จที่ผลรวมจำนวนเงินทุกบรรทัดติดลบ</td><td>รัน batch แล้วดูบรรทัดสุดท้ายใน PM_BILL_ACTION_BATCH ของใบเสร็จนั้น</td><td>บรรทัดยอดรวมใช้ ACTION = 'H0262' และ DMBTR เป็นค่าสัมบูรณ์ (บวก) ไม่ใช่ 'H0261'</td><td>Positive</td><td>BR-14</td></tr>
+        <tr><td><span class="tag tag-tc">TC-25</span></td><td>การแยกรายการภาษีออกจากรายการหนี้</td><td>(*) SAP คืน open item ที่ mwart = 'A' และ mwskz = 'DS' ปนกับรายการปกติ</td><td>รัน batch แล้วดู console และผลการตัดหนี้</td><td>console แยกหัวข้อ 'รายการภาษี' และ 'รายการหนี้' รายการที่เข้าเงื่อนไขถูกเก็บใน vatList และถูกนำไปสร้างบรรทัดภาษีด้วยบัญชี H0122 พร้อม MWSKZ = 'O7'</td><td>Positive</td><td>BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-26</span></td><td>ลำดับการตัดหนี้เป็นไปตาม sort_flag, due_date, sort_id</td><td>(*) เตรียมรายการหนี้ที่มี sort_flag และ due_date ต่างกัน</td><td>รัน batch แล้วดูลำดับ SEQ ใน PM_BILL_DOC_BATCH</td><td>รายการถูกตัดหนี้เรียงตาม sort_flag ก่อน แล้วจึง due_date แล้วจึง sort_id</td><td>Positive</td><td>BR-17</td></tr>
+        <tr><td><span class="tag tag-tc">TC-27</span></td><td>รายการบัญชีที่ใช้บ่อยถูก query เพียงครั้งเดียว</td><td>(*) เปิด log ระดับ SQL แล้วรัน batch ที่มีใบเสร็จหลายใบ</td><td>นับจำนวนครั้งที่ query PM_MAPPING สำหรับบัญชีตั้งต้น (H0261, D0042, H0122, ...)</td><td>query เกิดขึ้นเฉพาะตอนใบเสร็จใบแรกเท่านั้น แต่ค่า bpCode / baCode / usedDate0 / custCode ในบรรทัดที่บันทึกของแต่ละใบต้องเป็นของใบเสร็จนั้นเอง (เพราะมีการ clone ก่อนใช้)</td><td>Positive</td><td>BR-07, BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-28</span></td><td>ประเภทเอกสารของใบเสร็จกลุ่มลูกหนี้</td><td>(*) ใบเสร็จกลุ่มลูกหนี้ที่มี open item ซึ่ง zumsk มีค่าเป็น 'A'</td><td>รัน batch แล้วดู PM_BILL_POST_BATCH.BLART</td><td>ค่าที่ได้เป็น 'RI' เสมอ ไม่ว่าข้อมูล zumsk จะเป็นอย่างไร เนื่องจากสาขา 'RD' ไม่มีทางถูกใช้งาน (ดูหัวข้อ 10 ข้อ 7 — ต้องยืนยันว่าผลลัพธ์นี้ตรงกับที่ธุรกิจต้องการหรือไม่)</td><td>Negative</td><td>BR-19</td></tr>
+        <tr><td><span class="tag tag-tc">TC-29</span></td><td>ตารางบันทึกใบเสร็จผิดปกติไม่เคยมีข้อมูล</td><td>(*) เตรียมข้อมูลที่เข้าเงื่อนไขทั้งสามแบบ (ยอดติดลบ, ยอดหักกลบเป็นศูนย์, บ้านหลังเดียวมีหลายรหัสลูกค้า)</td><td>รัน batch แล้วนับแถวใน PM_AMT_ABNORMAL_TRANSFER_LOG</td><td>ไม่มีแถวใดถูกเพิ่ม เพราะเมธอด saveLogBillsHave* ไม่ถูกเรียกใช้ และเงื่อนไขคัดกรอง VR-09 จึงไม่คัดใบเสร็จใดออก</td><td>Negative</td><td>BR-20, VR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-30</span></td><td>การแปลงรหัส mapping ของ SMC / SPV</td><td>(*) ใบเสร็จที่มีรายการบัญชี mapping_id เป็น H0142</td><td>รัน batch แล้วตรวจค่าที่ใช้เปรียบเทียบตอนตัดบัญชี</td><td>compareMappingId ของรายการนั้นถูกแปลงเป็น A0271 ก่อนนำไปจับคู่กับรายการหนี้จาก SAP</td><td>Positive</td><td>BR-18</td></tr>
+      </table></div>
+      <p class="note">(*) Pre-condition ที่มีเครื่องหมายนี้ต้องการให้โปรแกรมทำงานไปถึงลูปประมวลผลใบเสร็จ
+      ซึ่งในสภาพที่ส่งมอบทำไม่ได้ เพราะ <code>main()</code> บังคับ <code>convert = true</code> และคีย์ <code>convert_jdbc_*</code>
+      ถูก comment ไว้ (VR-01) ดังนั้นก่อนรันทดสอบเหล่านี้ต้องเลือกทำอย่างใดอย่างหนึ่งคือ
+      (ก) กำหนดค่า <code>convert_jdbc_*</code> ให้ชี้ไปยังฐานข้อมูลระบบเก่าที่ใช้งานได้ หรือ
+      (ข) แก้ซอร์สให้ส่ง <code>convert = false</code> แล้วเตรียมข้อมูลใน <code>DOCCONTROL_TEMP</code> และ
+      <code>RCBILL_D_TEMP</code> ไว้ล่วงหน้า ประเด็นนี้ต้องได้ข้อสรุปจากผู้ใช้ก่อน (หัวข้อ 10 ข้อ 2)<br>
+      นอกจากนี้ การทดสอบที่ต้องระบุช่วงวันที่อื่นนอกจาก <code>20060901</code> หรือระบุเลขที่ใบเสร็จ
+      ล้วนต้องแก้ซอร์สทั้งสิ้น เพราะโปรแกรมไม่รับ argument (หัวข้อ 4.1)</p>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <p>รายการต่อไปนี้เป็นประเด็นที่<b>ต้องได้รับการยืนยันจากผู้ใช้หรือทีม IT ของ กคช.</b> ก่อนตัดสินใจ migrate
+      ทั้งหมดเป็นข้อเท็จจริงที่ตรวจสอบจากซอร์สโค้ดระบบเดิมโดยตรง</p>
+      <div class="warn-box"><ol>
+        <li><b>โปรแกรมนี้ยังต้องใช้งานอยู่หรือไม่</b> — วันที่ประมวลผลถูกเขียนตายตัวเป็น <code>20060901</code>
+        โปรแกรมไม่รับ argument และไม่มี scheduler ใดอ้างถึง ประกอบกับตรรกะที่ผูกกับปี 2549 (เช่น
+        <code>calAmountTermBeforeMayInt()</code> และเงื่อนไขช่วงวันที่ <code>20060520</code>-<code>20060531</code>)
+        ชี้ว่าเป็นเครื่องมือย้ายข้อมูลครั้งเดียวที่เสร็จสิ้นไปแล้ว <b>ขอให้ยืนยันว่าต้องการ migrate โปรแกรมนี้หรือไม่</b>
+        หากต้องการ ต้องระบุด้วยว่าจะรับค่าวันที่และเลขที่ใบเสร็จเข้ามาอย่างไร</li>
+
+        <li><b>ฐานข้อมูลระบบเก่ายังมีอยู่หรือไม่</b> — คีย์ <code>convert_jdbc_url</code>,
+        <code>convert_jdbc_username</code>, <code>convert_jdbc_password</code> และ <code>convert_jdbc_driver_class</code>
+        ถูก comment ไว้ทั้งหมดใน <code>AutoProcess.properties</code> ขณะที่ <code>main()</code> ส่ง
+        <code>convert = true</code> เสมอ ทำให้โปรแกรมหยุดตั้งแต่ขั้นตอนแรกด้วย <code>MissingResourceException</code>
+        (VR-01) <b>ขอให้ยืนยันว่าฐานข้อมูล <code>onlinedba</code> / <code>rcc</code> ยังเข้าถึงได้หรือไม่</b>
+        และหากข้อมูลถูกโหลดเข้าตารางพักเรียบร้อยแล้ว ขั้นตอนดึงข้อมูลนี้ยังจำเป็นหรือไม่<br>
+        <b>ประเด็นย่อย</b> — หากขั้นตอนนี้ล้มเหลวกลางคัน (VR-13) โค้ดไม่ได้สั่ง <code>rollback()</code>
+        และ <code>closeResources()</code> เรียกเพียง <code>con.close()</code> เท่านั้น
+        สถานะสุดท้ายของแถวที่เขียนลง <code>DOCCONTROL_TEMP</code> / <code>RCBILL_D_TEMP</code> ไปแล้วบางส่วน
+        จึงขึ้นกับพฤติกรรมของ JDBC driver <b>ควรกำหนดให้ชัดเจนว่าต้องล้างตารางพักก่อนรันใหม่ทุกครั้งหรือไม่</b></li>
+
+        <li><b>การจัดการใบเสร็จผิดปกติไม่เคยถูกเปิดใช้งาน</b> — เมธอด
+        <code>saveLogBillsHaveProblemAmountAndHaveCustCode()</code>,
+        <code>saveLogBillsHaveProblemAmountAndNotHaveCustCode()</code> และ
+        <code>saveLogBillsHaveMoreThan1CustCode()</code> เขียนไว้ครบถ้วนแต่<b>ไม่มีจุดเรียกใช้ในระบบทั้งหมด</b>
+        สอดคล้องกับคอมเมนต์ค้างใน <code>process()</code> ว่า
+        <em>&quot;@todo save log ในส่วนของ ใบเสร็จเงินติดลบ หรือ มีมากกว่า 1 cust_code&quot;</em>
+        ผลตามมาคือตาราง <code>PM_AMT_ABNORMAL_TRANSFER_LOG</code> ไม่เคยมีข้อมูล และเงื่อนไขคัดกรองใน
+        <code>queryBills()</code> ที่อ้างตารางนี้ (VR-09) จึงไม่เคยคัดใบเสร็จใดออกเลย
+        <b>ขอให้ยืนยันว่าพฤติกรรมที่ถูกต้องควรเป็นอย่างไร</b> — ต้องตรวจจับและกันใบเสร็จผิดปกติออกจริงหรือไม่</li>
+
+        <li><b>การผูกพารามิเตอร์ของ 2 เมธอดข้างต้นไม่สมบูรณ์</b> — หากมีการนำกลับมาใช้ ต้องแก้ก่อน
+        เพราะ SQL เขียนด้วย named bind ของ Oracle (<code>:fromDate</code> / <code>:toDate</code>) ซึ่งนับเป็นตัวแปรเพียง 2 ตัว
+        แต่โค้ดเรียก <code>pst.setString()</code> ถึง 8 ครั้ง ต่างจากเมธอดพี่น้องที่เขียนถูกต้อง
+        <table><tr><th>เมธอด</th><th>เครื่องหมาย <code>?</code></th><th>จำนวน <code>setString()</code></th><th>named token</th></tr>
+        <tr><td><code>saveLogBillsHaveProblemAmountAndHaveCustCode()</code></td><td>0</td><td>8</td>
+            <td><code>:fromDate</code> 4 ครั้ง, <code>:toDate</code> 4 ครั้ง</td></tr>
+        <tr><td><code>saveLogBillsHaveProblemAmountAndNotHaveCustCode()</code></td><td>0</td><td>8</td>
+            <td><code>:fromDate</code> 4 ครั้ง, <code>:toDate</code> 4 ครั้ง</td></tr>
+        <tr><td><code>saveLogBillsHaveMoreThan1CustCode()</code></td><td>6</td><td>6</td><td>ไม่มี (เขียนถูกต้อง)</td></tr></table></li>
+
+        <li><b>ใบเสร็จกลุ่มลูกหนี้ที่ไม่มีรหัสลูกค้าถูกปฏิเสธ แทนที่จะเข้าบัญชีพัก</b> — คอมเมนต์เหนือโค้ดอธิบายเจตนาไว้ว่า
+        <em>&quot;ในกรณีที่ ใบเสร็จอยู่ใน กลุ่มบัญชีลูกหนี้ แต่ไม่มีข้อมูล cust_code มาให้ทำการแปลง รายการบัญชี ให้เป็นแบบของ
+        กลุ่มบัญชีอื่นๆ และเปลี่ยน accGroup ให้เป็น 3 เพื่อนำข้อมูลรายการบัญชี ของใบเสร็จนี้ เข้าบัญชีพัก&quot;</em>
+        แต่บรรทัดที่เรียก <code>convertToAccGroupOther()</code> ถูก comment ไว้ และแทนที่ด้วยการ <code>throw</code> ทันที
+        <b>ขอให้ยืนยันว่าต้องการให้ใบเสร็จกลุ่มนี้เข้าบัญชีพักตามเจตนาเดิม หรือให้ปฏิเสธตามพฤติกรรมปัจจุบัน</b></li>
+
+        <li><b>เงื่อนไขคัดรายการหนี้สวนทางกับคอมเมนต์ของตัวเอง</b> — ใน
+        <code>ConvertBillDebtorProcess.setItemListAndVatList()</code>
+        <pre>// กรณีที่มีการ Clear ไปแล้ว คือมีการชำระไปแล้ว ไม่ต้องนำมาตัดหนี้อีก
+if(GenericValidator.isBlankOrNull(line.getClrDocNo())){
+    continue;
+}</pre>
+        คอมเมนต์ระบุว่า &quot;ชำระไปแล้ว ไม่ต้องนำมาตัดหนี้อีก&quot; แต่โค้ดข้ามรายการเมื่อ <code>clrDocNo</code>
+        <b>ว่าง</b> ซึ่งคือรายการที่<b>ยังไม่ถูกเคลียร์</b> ผลคือโปรแกรมเก็บเฉพาะรายการที่เคลียร์ไปแล้วมาตัดหนี้
+        และทิ้งรายการที่ยังค้างชำระจริง <b>ขอให้ยืนยันว่าพฤติกรรมใดคือสิ่งที่ถูกต้องทางธุรกิจ</b></li>
+
+        <li><b>ประเภทเอกสาร &quot;RD&quot; ไม่มีทางถูกใช้งาน</b> — ตัวแปร <code>zumsk</code> ถูกประกาศเป็นค่าว่าง
+        และจุดกำหนดค่าเพียงจุดเดียวถูกครอบด้วย <code>if(&quot;A&quot;.equals(zumsk))</code> ซึ่งเปรียบเทียบตัวแปรกับตัวมันเอง
+        จึงเป็นจริงไม่ได้ ส่งผลให้ <code>PM_BILL_POST_BATCH.BLART</code> ของใบเสร็จกลุ่มลูกหนี้เป็น <code>"RI"</code> เสมอ
+        (น่าจะตั้งใจเขียนเป็น <code>item.getZumsk()</code> หรือ <code>line.getZumsk()</code>)
+        <b>ขอให้ยืนยันว่าควรมีใบเสร็จที่ได้ประเภทเอกสาร &quot;RD&quot; หรือไม่</b></li>
+
+        <li><b>รายการ @todo ที่ผู้พัฒนาเดิมค้างไว้</b> — หากตัดสินใจ migrate ต้องได้ข้อสรุปในแต่ละข้อ
+        <ul>
+          <li><code>process()</code> — บันทึกข้อผิดพลาดของใบเสร็จลงตาราง (<em>&quot;ช่วยทำต่อด้วยนะ&quot;</em>) ปัจจุบันมีเพียงไฟล์</li>
+          <li><code>insertActionAndItem()</code> — <em>&quot;ดูเรื่อง activityCode ด้วย ใส่ค่า null ไว้ก่อน&quot;</em>
+          ทำให้ <code>PM_BILL_ITEM_BATCH.ACTIVITY_CODE</code> เป็น null เสมอ</li>
+          <li><code>insertPMBillDocBatch()</code> — <em>&quot;@todo ทำต่อให้ถูกต้อง&quot;</em></li>
+          <li><code>ConvertBillDebtorProcess</code> — <em>&quot;@todo ตรวจสอบเรื่องจำนวนเงินในรายการมาติดลบด้วย&quot;</em>
+          สอดคล้องกับ VR-12 ที่ข้ามยอดติดลบแบบเงียบ</li>
+          <li><code>queryAccountList()</code> — <em>&quot;@todo ตรวจสอบด้วย&quot;</em> ที่การอ่านคอลัมน์ <code>cost_ctr</code></li>
+        </ul></li>
+
+        <li><b>โค้ดที่เขียนไว้แต่ไม่ถูกใช้งาน</b> — ควรตัดสินใจว่าจะยกไปด้วยหรือไม่
+        <ul>
+          <li><code>preparedStatementSelectAccountList()</code> ไม่มีผู้เรียก โดย <code>queryAccountList()</code>
+          สร้าง SQL ของตัวเองที่เกือบเหมือนกัน ต่างกันตรงที่เงื่อนไข <code>type_code</code> ถูกใส่แบบมีเงื่อนไข (ดู A.4 เทียบ A.5)</li>
+          <li><code>ConvertBillCreditorProcess.setPmBillActionBatch()</code> ไม่มีผู้เรียก ภายในมีสูตรฐานภาษี
+          <code>amount * 100 / 7</code> ซึ่งต่างจาก <code>calculatePrincipalExcludeVat()</code> ที่หารด้วย 107
+          และมีการบังคับ <code>zfbdt</code> เป็น <code>"20060601"</code> เมื่อวันที่อยู่ระหว่าง <code>20060520</code>-<code>20060531</code>
+          รวมถึงการค้นหา cost centre ที่ถูก comment ไว้</li>
+          <li><code>processConvertBills()</code> และ <code>processConvertData()</code> ใน orchestrator เป็น private และไม่มีผู้เรียก</li>
+          <li>ใน <code>ConvertBillCreditorProcess.process()</code> มีบล็อก <code>if</code> ว่างเปล่า และ <code>if/else</code>
+          ที่ทั้งสองฝั่งทำงานเหมือนกัน</li>
+        </ul></li>
+
+        <li><b>คอลัมน์ที่ถูก SELECT มาแต่ไม่ได้บันทึก</b> — ขั้นตอนดึงข้อมูลจากระบบเก่าทิ้งบางคอลัมน์โดยไม่มีคำอธิบาย
+        <ul>
+          <li><code>convertDocControl()</code> — SELECT 31 คอลัมน์ แต่ INSERT รับ 29 คอลัมน์
+          ทิ้ง <code>PREPRINT</code> และ <code>CLOSE_DATE</code></li>
+          <li><code>convertRCBillD()</code> — SELECT 37 คอลัมน์ แต่ INSERT รับ 32 คอลัมน์
+          ทิ้ง <code>CLOSE_DATE</code>, <code>TRANSFER_AMT</code> (ซึ่งถูก <code>SUM()</code> มาแล้ว),
+          <code>SEND_UNIT</code>, <code>SR_OWNER</code>, <code>SR_BILL_NO</code></li>
+        </ul>
+        คอลัมน์เหล่านี้มีอยู่จริงในตารางปลายทาง <b>ขอให้ยืนยันว่าตั้งใจไม่เก็บ หรือเป็นสิ่งที่ตกหล่น</b></li>
+
+        <li><b>ผลการตรวจสอบชนิดและขนาดคอลัมน์กับ <code>existing_schema.sql</code></b> —
+        ตรวจครบทั้ง 24 ตารางที่ batch อ้างถึงแล้ว <b>ไม่พบความไม่ตรงกันของชนิดหรือขนาดคอลัมน์แม้แต่รายการเดียว</b>
+        ตารางระบบใหม่ทั้งหมดมีอยู่จริงในสคีมา รวมถึงตารางพัก <code>DOCCONTROL_TEMP</code> และ <code>RCBILL_D_TEMP</code>
+        ส่วนตาราง <code>onlinedba.doccontrol</code>, <code>onlinedba.rcbill_d</code>, <code>rcc.rcbill_h</code> และ
+        <code>rcc.rcbill_d</code> ไม่ปรากฏในสคีมาเพราะอยู่บนฐานข้อมูลระบบเก่าคนละเครื่อง ซึ่งเป็นไปตามที่คาดหมาย<br>
+        มีข้อสังเกตเชิงข้อมูล (ไม่ใช่ความไม่ตรงกันของสคีมา) หนึ่งข้อ คือคีย์ที่ใช้เชื่อมสองตารางพักคือ
+        <code>decode(doctype,'B','AR'||docno,docno)</code> ซึ่งต่อ <code>'AR'</code> นำหน้าเลขเอกสาร
+        ขณะที่ <code>DOCCONTROL_TEMP.DOCNO</code> และ <code>RCBILL_D_TEMP.BILL_NO</code> ต่างเป็น <code>VARCHAR2(15)</code> เท่ากัน
+        หากเลขเอกสารยาวเกิน 13 ตัวอักษร คีย์ที่ต่อแล้วจะยาวกว่าความกว้างของคอลัมน์ปลายทางและจะจับคู่ไม่ได้
+        ควรตรวจความยาวจริงของ <code>DOCNO</code> ในข้อมูลก่อนรัน</li>
+
+        <li><b>รหัสผ่านฐานข้อมูลถูกเก็บเป็นข้อความธรรมดา</b> — ทั้ง <code>jdbc_password</code> และ
+        <code>convert_jdbc_password</code> อยู่ใน <code>AutoProcess.properties</code> แบบ plain text
+        และ <code>ProcessUtils.getJDBCConnection()</code> พิมพ์ URL กับ username ออก console ทุกครั้งที่เชื่อมต่อ
+        ควรกำหนดแนวทางจัดการความลับสำหรับระบบใหม่</li>
+      </ol></div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th style="width:210px">หัวข้อ</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>ProcessConvertBillUtils.java</code> (JavaDoc ของ <code>process()</code>),
+            <code>AutoProcessConvertBillUtils.java</code> (<code>main()</code>)</td><td>ข้อความวัตถุประสงค์คัดมาตรงตัวจาก JavaDoc</td></tr>
+        <tr><td>2. Execution Context</td><td><code>AutoProcessConvertBillUtils.java</code>, <code>ProcessUtils.java</code></td>
+            <td>ยืนยันจุดเรียกใช้ด้วยการค้นทั้งโปรเจกต์ (ต้องใช้ <code>grep -a</code> เพราะไฟล์เป็น windows-874)</td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>AutoProcess.properties</code>, <code>ProcessUtils.getJDBCConnection()</code>,
+            <code>ProcessConvertBillUtils.getJDBCConvertConnection()</code></td><td>-</td></tr>
+        <tr><td>4. Input Parameters</td><td><code>AutoProcessConvertBillUtils.main()</code>, <code>AutoProcess.properties</code>,
+            <code>NhaConstants.java</code>, <code>NHAConstant.java</code></td><td>ค่าคงที่ทุกตัวตรวจย้อนถึงบรรทัดที่ประกาศ</td></tr>
+        <tr><td>5. Business Rules</td><td><code>ProcessConvertBillUtils.java</code>, <code>ConvertBillFactory.java</code>,
+            <code>ConvertBillDebtorProcess.java</code>, <code>ConvertBillCreditorProcess.java</code>,
+            <code>ConvertBillOtherProcess.java</code>, <code>SortItemComparator.java</code>, <code>FileMessagesUtils.java</code></td>
+            <td>ทุกกฎอ้างเมธอดที่มาจริง</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td><td>ไฟล์เดียวกับหัวข้อ 5</td>
+            <td>ข้อความทุกบรรทัดคัดลอกตรงตัวจาก <code>throw new Exception(...)</code> และ <code>log.error(...)</code></td></tr>
+        <tr><td>7. Process Flow</td><td><code>ProcessConvertBillUtils.process()</code>, <code>convertData()</code></td><td>-</td></tr>
+        <tr><td>8. Diagrams</td><td>สังเคราะห์จากหัวข้อ 5, 6 และ 7</td>
+            <td>orchestration อยู่ใน <code>ProcessConvertBillUtils.process()</code> ไม่ใช่ <code>main()</code></td></tr>
+        <tr><td>9. Test Scenarios</td><td>สังเคราะห์จากหัวข้อ 5 และ 6</td><td>ทุก TC อ้าง BR/VR ที่ครอบคลุม</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>ทุกไฟล์ข้างต้น + <code>../nha-backend/db/existing_schema.sql</code></td>
+            <td>ทุกข้อเป็นข้อเท็จจริงที่ตรวจจากซอร์สโดยตรง</td></tr>
+        <tr><td>ภาคผนวก ก</td><td><code>ProcessConvertBillUtils.java</code></td>
+            <td>SQL คัดลอกแบบ verbatim โดยต่อสตริงใน Java ให้เป็นประโยคสมบูรณ์ จัดย่อหน้าเพื่อการอ่านเท่านั้น</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดด้านล่างคัดลอกแบบ verbatim จาก
+      <code>nhaWEB/src/nha/process/auto/ProcessConvertBillUtils.java</code> ในโปรเจกต์อ้างอิง
+      โดยนำสตริงที่ถูกต่อกันในโค้ด Java มาประกอบเป็นประโยคสมบูรณ์ ชื่อตาราง ชื่อคอลัมน์ การ JOIN เงื่อนไข WHERE
+      สาขา UNION และเครื่องหมาย <code>?</code> คงไว้ตามต้นฉบับทุกประการ มีเพียงการขึ้นบรรทัดและย่อหน้าเพื่อให้อ่านง่ายขึ้น
+      บรรทัดที่ขึ้นต้นด้วย <code>--</code> เป็นคำอธิบายที่เพิ่มเข้ามาเพื่อชี้ว่าส่วนนั้นถูกต่อเข้า SQL แบบมีเงื่อนไข
+      ระบบใหม่ยังไม่มี SQL ของตนเอง ภาคผนวกนี้จึงใช้เป็นฐานในการ map ไปยัง MyBatis mapper</p>
+      <h3>A.1 <code>queryBills()</code> — SELECT (ค้นหาใบเสร็จทั้งหมดที่ต้องแปลงในช่วงวันที่)</h3>
+      <pre>select x.BILL_NO, x.CUST_CODE, x.MATERIAL_NUMBER, x.PROJ_ID, x.NAME, x.ADDR,  x.locationid, x.bankidname, x.useddate0, x.usedtime
+from ( select RCB.BILL_NO, CT.CUST_CODE, CT.PROJ_ID, CT.MATERIAL_NUMBER, rcb.locationid, rcb.bankidname,
+       decode(CT.CUST_FIRST_NAME1,null,rcb.bankidname,CT.CUST_FIRST_NAME1||&#x27;  &#x27;||CT.CUST_LAST_NAME1) NAME,
+       trim(CT.C_NUMBER||&#x27; &#x27;||CT.C_MOO||&#x27; &#x27;||CT.C_SOI||&#x27; &#x27;||CT.C_STREET||&#x27; &#x27;||CT.C_DISTRICT||&#x27; &#x27;||CT.C_AMPHUR||&#x27; &#x27;||CT.C_PROVINCE||&#x27; &#x27;||CT.C_POSTCODE) ADDR, useddate0, usedtime
+       from ( select distinct rc.bill_no, to_char(doc.useddate0,&#x27;yyyymmdd&#x27;) bill_date, rc.projectid, rc.houseid, doc.locationid, doc.bankidname,
+              to_char(doc.useddate0,&#x27;YYYYMMDD&#x27;) useddate0, to_char(doc.useddate,&#x27;HH24MISS&#x27;) usedtime
+              from RCBILL_D_TEMP RC , DOCCONTROL_TEMP DOC
+              where decode(DOC.DOCTYPE,&#x27;B&#x27;,&#x27;AR&#x27;||DOC.DOCNO,DOC.DOCNO) = RC.BILL_NO
+              and TO_CHAR(DOC.USEDDATE0,&#x27;YYYYMMDD&#x27;) BETWEEN ? AND ? ) RCB,
+            ( select distinct cust_code,old_proj_code, old_house_no_std,
+              CUST_FIRST_NAME1, CUST_LAST_NAME1, C_NUMBER, C_MOO, C_SOI, C_STREET, C_DISTRICT,
+              C_AMPHUR, C_PROVINCE, C_POSTCODE, PROJ_ID, MATERIAL_NUMBER
+              from ct_contract where ct_status_code in (&#x27;A01&#x27;,&#x27;A03&#x27;,&#x27;A05&#x27;)  ) ct
+       where ct.old_proj_code (+) = rcb.projectid and ct.old_house_no_std (+) = rcb.houseid ) x
+where  not exists (select &#x27;&#x27; from pm_bill_batch z where x.bill_no = z.bill_no)
+AND x.bill_no NOT IN (SELECT DISTINCT bill_no FROM PM_AMT_ABNORMAL_TRANSFER_LOG
+                      WHERE SUBSTR(useddate0, 7, 4) || SUBSTR(useddate0, 4, 2) || SUBSTR(useddate0, 1, 2) BETWEEN ? AND ?)
+  and x.bill_no = ?        -- ต่อท้ายเฉพาะเมื่อ billNo ไม่ว่าง
+order by x.bill_no</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = fromDate, ? 2 = toDate, ? 3 = fromDate, ? 4 = toDate, ? 5 = billNo (เฉพาะเมื่อส่ง billNo เข้ามา)</p>
+      <h3>A.2 <code>preparedStatementSelectBillDetail()</code> — SELECT (ดึงรายละเอียดสัญญา/โครงการของใบเสร็จจาก cust_code)</h3>
+      <pre>select a.contract_type_code, b.bp_code, d.ba_code, b.proj_code,
+c.model_code, a.house_no_std, e.co_code, a.personal_id1, a.sr_status_code
+from ct_contract a, cl_project b, cl_model c, cl_business_place d, pm_cost_ctr e
+where a.proj_id = b.proj_id and a.model_id = c.model_id and b.proj_id = c.proj_id
+and b.bp_code = d.bp_code and b.bp_code = substr(co_code,length(co_code) - 4 , 5)
+and a.cust_code = ?
+and a.ct_status_code in (&#x27;A01&#x27;,&#x27;A03&#x27;,&#x27;A05&#x27;)
+order by a.contract_type_code</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = billBean.getCustCode() — setBillDetail() อ่านเฉพาะแถวแรก (if(rs.next())) จึงได้สัญญาที่ contract_type_code น้อยที่สุด</p>
+      <h3>A.3 <code>preparedStatementSelectProfixCenter()</code> — SELECT (หา bp_code / ba_code / profit centre จาก locationid ของใบเสร็จ)</h3>
+      <pre>select a.bp_code, ba_code, pr_code from cl_old_location a, cl_business_place b, pm_profit_ctr c
+where a.bp_code = b.bp_code and substr(nd_code,length(nd_code) - 4 , 5) = a.bp_code
+and a.locationid = ?</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = billBean.getLocationId()</p>
+      <h3>A.4 <code>queryAccountList()</code> — SELECT (ดึงรายการบัญชีภายในใบเสร็จ พร้อมกำหนด accGroup และยอดรวม)</h3>
+      <pre>select distinct a.mapping_id, a.bill_name, a.acc_code, b.accountid, c.new_acc_code, a.dr_cr,
+a.bp_code, a.bp_code_owner, a.mat_no, a.chk_pay_date, a.proj_code, a.cust_vend,
+a.cost_ctr, a.division_cust_grp, a.vat_flag, b.start_term, b.end_term,
+b.start_mm, b.end_mm, b.start_yy, b.end_yy, b.amount, c.acc_group,
+a.prof_ctr, a.tax_code, a.tax_cal
+from pm_mapping a, rcbill_d_temp b, cl_old_new_account c, doccontrol_temp d
+where b.bill_no = decode(d.doctype,&#x27;B&#x27;,&#x27;AR&#x27;,&#x27;&#x27;)||d.docno
+and a.acc_code = &#x27;000&#x27; || c.new_acc_code and substr(b.account_cd,2,3) = c.old_acc_code
+and a.dr_cr = decode(sign(b.amount),-1,&#x27;S&#x27;,1,decode(c.acc_group,&#x27;1&#x27;,&#x27;S&#x27;,&#x27;H&#x27;))
+and b.bill_no = ?
+and decode(c.type_code, null, 1, c.type_code) = decode(c.type_code, null, 1, ? )   -- ต่อท้ายเฉพาะเมื่อ contractTypeCode ไม่ว่าง</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = billBean.getBillNo() (เสมอ), ? 2 = billBean.getContractTypeCode() (เฉพาะเมื่อไม่ว่าง)</p>
+      <h3>A.5 <code>preparedStatementSelectAccountList()</code> — SELECT (ตัวสร้าง statement ที่ไม่ถูกเรียกใช้งาน (dead builder) — เก็บไว้เพื่อการเทียบเคียง)</h3>
+      <pre>select a.mapping_id, a.bill_name, a.acc_code, b.accountid, c.new_acc_code, a.dr_cr,
+a.bp_code, a.bp_code_owner, a.mat_no, a.chk_pay_date, a.proj_code, a.cust_vend,
+a.cost_ctr, a.division_cust_grp, a.vat_flag, b.start_term, b.end_term,
+b.start_mm, b.end_mm, b.start_yy, b.end_yy, b.amount, c.acc_group,
+a.prof_ctr, a.tax_code, a.tax_cal
+from pm_mapping a, rcbill_d_temp b, cl_old_new_account c, doccontrol_temp d
+where b.bill_no = decode(d.doctype,&#x27;B&#x27;,&#x27;AR&#x27;,&#x27;&#x27;)||d.docno
+and a.acc_code = &#x27;000&#x27; || c.new_acc_code and substr(b.account_cd,2,3) = c.old_acc_code
+and a.dr_cr = decode(sign(b.amount),-1,&#x27;S&#x27;,1,decode(c.acc_group,&#x27;1&#x27;,&#x27;S&#x27;,&#x27;H&#x27;))
+and b.bill_no = ?
+and decode(c.type_code, null, 1, c.type_code) = decode(c.type_code, null, 1, ? )</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = bill_no, ? 2 = contract_type_code. ต่างจาก A.4 ตรงที่ไม่มี distinct และเงื่อนไข type_code ถูกใส่เสมอ (ไม่มีเงื่อนไข) — ไม่มีจุดเรียกใช้ในระบบเดิม</p>
+      <h3>A.6 <code>preparedStatementSelectPMMapping()</code> — SELECT (ดึงรายการบัญชีตาม mapping_id (ใช้สร้าง default account))</h3>
+      <pre>select distinct a.bill_name, a.bp_code, a.bp_code_owner, a.chk_pay_date, a.cust_vend, a.acc_code,
+a.mat_no, a.division_cust_grp, a.proj_code, a.prof_ctr, a.tax_cal, a.tax_code, a.vat_flag, a.mapping_id, c.acc_group
+from pm_mapping a, cl_old_new_account c
+where a.acc_code = &#x27;000&#x27; || c.new_acc_code and a.mapping_id = ? and a.dr_cr = ?</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = mapping_id, ? 2 = dr_cr</p>
+      <h3>A.7 <code>preparedStatementSelectInvertMapping()</code> — SELECT (ดึงรายการบัญชีตามเลขที่บัญชี (acc_code) แทน mapping_id)</h3>
+      <pre>select distinct a.bill_name, a.bp_code, a.bp_code_owner, a.chk_pay_date, a.cust_vend, a.mat_no, a.acc_code,
+a.division_cust_grp, a.proj_code, a.prof_ctr, a.tax_cal, a.tax_code, a.vat_flag, a.mapping_id, c.acc_group
+from  pm_mapping a, cl_old_new_account c
+where a.acc_code = &#x27;000&#x27; || c.new_acc_code and a.acc_code = ? and a.dr_cr = ?</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = acc_code, ? 2 = dr_cr</p>
+      <h3>A.8 <code>preparedStatementSelectInPaymentTrans()</code> — SELECT (ดึงรายการรับชำระค้างของลูกค้า เพื่อรวมกับ open item จาก SAP)</h3>
+      <pre>select a.cust_code, a.trans_date, a.trans_term, a.amount, a.pay_amount,
+b.mapping_id, b.acc_code, bill_name, dr_cr, sort_id, sort_flag
+from in_payment_trans a, pm_mapping b where a.account_code = b.mapping_id
+and a.cust_code = ?</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = custCode. queryInPaymentTrans() คำนวณ amount = amount - pay_amount ก่อนใส่ List</p>
+      <h3>A.9 <code>pstSelectTermOfPayment (inline ใน process())</code> — SELECT (ดึงงวดการชำระของสัญญา เพื่อใช้ตัดหนี้รายงวด)</h3>
+      <pre>select distinct b.account_code, b.term_from, b.term_to, b.due_price
+from ct_contract a, ct_term_of_payment b
+where a.contract_id = b.contract_id and a.cust_code = ? and b.account_code = ?
+order by b.term_from</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = custCode, ? 2 = accountCode — ใช้โดย queryTermOfPaymentForConvert()</p>
+      <h3>A.10 <code>setItemDetail()</code> — SELECT (หารายละเอียด mapping / ลำดับ / VAT ของรายการหนี้ 1 บรรทัด)</h3>
+      <pre>select A.MAPPING_ID, DECODE(B.NAME, null, A.BILL_NAME, B.NAME) BILL_NAME, SORT_ID, SORT_FLAG, VAT_FLAG
+from PM_MAPPING A, PM_MAPPING_SPECIAL B where ACC_CODE = ?
+and dr_cr = &#x27;S&#x27;
+and (substr(A.MAPPING_ID,1,1) in (&#x27;A&#x27;,&#x27;D&#x27;,&#x27;E&#x27;) or A.MAPPING_ID = &#x27;H0131&#x27; )
+and A.MAPPING_ID = B.MAPPING_ID(+) and A.ACC_CODE = B.ACCOUNT_CODE(+)
+  and B.SPECIAL_GL  = ?        -- ต่อท้ายเฉพาะเมื่อ spGl ไม่ว่าง</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = bean.getAccountNo(), ? 2 = spGl (เฉพาะเมื่อไม่ว่าง). คืน true เมื่อพบแถว = เป็นรายการที่ต้องรับชำระ</p>
+      <h3>A.11 <code>convertDocControl()</code> — SELECT (ดึงหัวใบเสร็จจากฐานข้อมูลระบบเก่า (2 แหล่ง UNION กัน))</h3>
+      <pre>SELECT DISTINCT doc.DOCTYPE, trim(doc.DOCNO) DOCNO, doc.STATUS, doc.LOCATIONID, doc.OPENID, doc.OPENDATE, doc.OPENUSRID,
+doc.USEIPADDR, doc.USEDUSRID, doc.USEDDATE, doc.CANCUSRID, doc.CANCDATE, doc.CONTRACTID, doc.AMOUNT,
+doc.JVID, doc.BANKCODE, doc.BRANCHCODE, doc.BANKACC, doc.JVIDCANC, doc.USEDDATE0, doc.CANCDATE0, doc.PRE_AMT,
+doc.BANKIDNAME, doc.AMOUNT2, doc.CNT1, doc.CNT2, doc.FILENAME, doc.DOCDATE, doc.DOCNOREF, doc.PREPRINT, doc.CLOSE_DATE
+FROM onlinedba.doccontrol doc, onlinedba.rcbill_d rc
+WHERE doc.doctype = &#x27;B&#x27;  AND &#x27;AR&#x27;||doc.docno = rc.bill_no AND doc.status = &#x27;A&#x27;
+AND ((doc.locationId BETWEEN &#x27;180101&#x27; AND &#x27;200204&#x27;) OR (doc.locationId IN (&#x27;041301&#x27;, &#x27;041304&#x27;, &#x27;041303&#x27;))
+OR  (rc.projectId LIKE  &#x27;4%&#x27; AND doc.locationId NOT IN (&#x27;040300&#x27;,&#x27;040301&#x27;,&#x27;040302&#x27;,&#x27;040304&#x27;, &#x27;040305&#x27;, &#x27;040400&#x27;))
+OR (rc.projectId LIKE  &#x27;5%&#x27; AND doc.locationId NOT IN (&#x27;040300&#x27;,&#x27;040301&#x27;,&#x27;040302&#x27;,&#x27;040304&#x27;, &#x27;040305&#x27;, &#x27;040400&#x27;))
+OR (rc.projectId = &#x27;157411&#x27;) OR (rc.projectId = &#x27;127130&#x27;))
+AND doc.usedDate0 between TO_DATE( ? ,&#x27;YYYYMMDD&#x27;) and TO_DATE( ? ,&#x27;YYYYMMDD&#x27;)     -- ถ้า fromDate และ toDate ไม่ว่าง
+UNION
+SELECT DISTINCT &#x27;O&#x27; DOCTYPE, trim(t1.bill_no) DOCNO, t1.bill_status STATUS, DECODE(t1.bill_group,&#x27;T1&#x27;,t1.send_unit,t1.location_cd) LOCATIONID ,
+NULL OPENID, TO_DATE(NULL ,&#x27;DDMMYYYY&#x27;) OPENDATE, NULL OPENUSRID, NULL USEIPADDR, NULL USEDUSRID, TO_DATE(NULL,&#x27;DDMMYYYY&#x27;) USEDDATE,
+NULL CANCUSRID, TO_DATE(NULL,&#x27;DDMMYYYY&#x27;) CANCDATE , NULL CONTRACTID, t1.total_amt  AMOUNT, NULL JVID, NULL BANKCODE, NULL BRANCHCODE,
+NULL BANKACC, NULL JVIDCANC,  t1.receive_date USEDDATE0 , TO_DATE(NULL,&#x27;DDMMYYYY&#x27;) CANCDATE0, NULL PRE_AMT, t1.pay_name BANKIDNAME,
+NULL AMOUNT2, NULL CNT1, NULL CNT2, NULL FILENAME, t1.bill_date DOCDATE,
+NULL DOCNOREF, t1.preprint_flag PREPRINT, TO_DATE(NULL,&#x27;DDMMYYYY&#x27;) CLOSE_DATE
+FROM rcc.rcbill_h t1, rcc.rcbill_d t2
+WHERE t1.bill_no = t2.bill_no AND t1.bill_status = &#x27;A&#x27;
+AND t1.bill_group IN (&#x27;AA&#x27;,&#x27;AB&#x27;,&#x27;BA&#x27;,&#x27;BB&#x27;,&#x27;CA&#x27;,&#x27;CB&#x27;,&#x27;CC&#x27;,&#x27;CD&#x27;,&#x27;CE&#x27;,&#x27;CF&#x27;,&#x27;DA&#x27;,&#x27;T1&#x27;)
+AND t1.receive_date between TO_DATE( ? ,&#x27;YYYYMMDD&#x27;) and TO_DATE( ? ,&#x27;YYYYMMDD&#x27;)   -- ถ้า fromDate และ toDate ไม่ว่าง
+ORDER BY DOCNO</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = fromDate, ? 2 = toDate (สาขาแรก), ? 3 = fromDate, ? 4 = toDate (สาขา UNION) — bind เฉพาะเมื่อ fromDate และ toDate ไม่ว่างทั้งคู่. SELECT คืน 31 คอลัมน์ แต่ INSERT (A.12) รับเพียง 29 คอลัมน์ — PREPRINT และ CLOSE_DATE ถูกทิ้ง</p>
+      <h3>A.12 <code>preparedStatementInsertDocControlTemp()</code> — INSERT (บันทึกหัวใบเสร็จระบบเก่าลงตารางพักในระบบใหม่)</h3>
+      <pre>insert into DOCCONTROL_TEMP(DOCTYPE, DOCNO, STATUS, LOCATIONID, OPENID, OPENDATE, OPENUSRID, USEIPADDR,
+USEDUSRID, USEDDATE, CANCUSRID, CANCDATE, CONTRACTID, AMOUNT, JVID, BANKCODE, BRANCHCODE, BANKACC,
+JVIDCANC, USEDDATE0, CANCDATE0, PRE_AMT, BANKIDNAME, AMOUNT2, CNT1, CNT2, FILENAME, DOCDATE, DOCNOREF)
+values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> 29 พารามิเตอร์ เรียงตามคอลัมน์ อ่านค่าจาก ResultSet ของ A.11 ตรงชื่อคอลัมน์ — AMOUNT, PRE_AMT, AMOUNT2 ผ่าน MyFunction.notNull() เพื่อกัน null</p>
+      <h3>A.13 <code>convertRCBillD()</code> — SELECT (ดึงรายการบัญชีในใบเสร็จจากระบบเก่า พร้อมแปลงรหัสบัญชีและรวมยอด)</h3>
+      <pre>SELECT trim(rc.BILL_NO) BILL_NO , DECODE(trim(rc.account_cd), &#x27;0807&#x27;,&#x27;0853&#x27;,&#x27;0861&#x27;, &#x27;0853&#x27;, &#x27;0874&#x27;, &#x27;0853&#x27;, &#x27;0895&#x27;, &#x27;0853&#x27;, &#x27;0852&#x27;, &#x27;0853&#x27;, &#x27;0849&#x27;, &#x27;0853&#x27;, &#x27;0777&#x27;, &#x27;0534&#x27;, &#x27;0770&#x27;, &#x27;0530&#x27;, &#x27;0532&#x27;, &#x27;0530&#x27;, &#x27;0533&#x27;, &#x27;0531&#x27;, &#x27;0536&#x27;, &#x27;0534&#x27;,
+trim(rc.account_cd)) account_cd , rc.START_YY, rc.START_MM, rc.END_YY, rc.END_MM, rc.START_TERM, MAX(rc.END_TERM) END_TERM,
+SUM(rc.AMOUNT) AMOUNT , MAX(rc.CHECKFG) CHECKFG, MAX(rc.CONTRACTID) CONTRACTID, MAX(rc.ACCOUNTID) ACCOUNTID, MAX(rc.DUETYPE) DUETYPE, MAX(rc.STARTDATE) STARTDATE,
+MAX(rc.ENDDATE) ENDDATE, MAX(rc.MAPPED) MAPPED, MAX(rc.BILL_STATUS) BILL_STATUS, MAX(rc.CANCELDATE) CANCELDATE, MAX(rc.RECEIVE_DATE) RECEIVE_DATE, MAX(rc.PROJECTID) PROJECTID,
+MAX(rc.HOUSEID) HOUSEID , MAX(rc.JVID) JVID, MAX(rc.LOCATIONID) LOCATIONID, MAX(rc.DESCRIPT) DESCRIPT, MAX(rc.JVDOCNO) JVDOCNO, MAX(rc.FG1) FG1,
+MAX(rc.BILL_GROUP) BILL_GROUP, MAX(rc.RECEIVE_METHOD) RECEIVE_METHOD, MAX(rc.PREPRINT_NO) PREPRINT_NO , MAX(rc.BILLREF) BILLREF,
+MAX(rc.LINEREF) LINEREF, MAX(rc.LINENO) LINENO, MAX(rc.CLOSE_DATE) CLOSE_DATE , SUM(rc.TRANSFER_AMT) TRANSFER_AMT,
+MAX(rc.SEND_UNIT) SEND_UNIT, MAX(rc.SR_OWNER) SR_OWNER, MAX(rc.SR_BILL_NO) SR_BILL_NO
+FROM onlinedba.doccontrol doc, onlinedba.rcbill_d rc
+WHERE doc.doctype = &#x27;B&#x27; AND &#x27;AR&#x27;||doc.docno = rc.bill_no AND doc.status = &#x27;A&#x27;
+AND ((doc.locationId BETWEEN &#x27;180101&#x27; AND &#x27;200204&#x27;) OR (doc.locationId IN (&#x27;041301&#x27;, &#x27;041304&#x27;, &#x27;041303&#x27;))
+OR  (rc.projectId LIKE  &#x27;4%&#x27; AND doc.locationId NOT IN (&#x27;040300&#x27;,&#x27;040301&#x27;,&#x27;040302&#x27;,&#x27;040304&#x27;, &#x27;040305&#x27;, &#x27;040400&#x27;))
+OR (rc.projectId LIKE  &#x27;5%&#x27; AND doc.locationId NOT IN (&#x27;040300&#x27;,&#x27;040301&#x27;,&#x27;040302&#x27;,&#x27;040304&#x27;, &#x27;040305&#x27;, &#x27;040400&#x27;))
+OR (rc.projectId = &#x27;157411&#x27;) OR (rc.projectId = &#x27;127130&#x27;))
+AND doc.usedDate0 between TO_DATE( ? ,&#x27;YYYYMMDD&#x27;) and TO_DATE( ? ,&#x27;YYYYMMDD&#x27;)    -- ถ้า fromDate และ toDate ไม่ว่าง
+GROUP BY rc.BILL_NO ,
+DECODE(trim(rc.account_cd), &#x27;0807&#x27;,&#x27;0853&#x27;,&#x27;0861&#x27;, &#x27;0853&#x27;, &#x27;0874&#x27;, &#x27;0853&#x27;, &#x27;0895&#x27;, &#x27;0853&#x27;, &#x27;0852&#x27;, &#x27;0853&#x27;, &#x27;0849&#x27;, &#x27;0853&#x27;, &#x27;0777&#x27;, &#x27;0534&#x27;, &#x27;0770&#x27;, &#x27;0530&#x27;, &#x27;0532&#x27;, &#x27;0530&#x27;, &#x27;0533&#x27;, &#x27;0531&#x27;, &#x27;0536&#x27;, &#x27;0534&#x27;,
+trim(rc.account_cd)) , rc.START_YY, rc.START_MM, rc.END_YY, rc.END_MM, rc.START_TERM
+UNION
+SELECT trim(t2.bill_no) BILL_NO , DECODE(trim(t2.account_cd), &#x27;0807&#x27;,&#x27;0853&#x27;,&#x27;0861&#x27;, &#x27;0853&#x27;, &#x27;0874&#x27;, &#x27;0853&#x27;, &#x27;0895&#x27;, &#x27;0853&#x27;, &#x27;0852&#x27;, &#x27;0853&#x27;, &#x27;0849&#x27;, &#x27;0853&#x27;, &#x27;0777&#x27;, &#x27;0534&#x27;, &#x27;0770&#x27;, &#x27;0530&#x27;, &#x27;0532&#x27;, &#x27;0530&#x27;, &#x27;0533&#x27;, &#x27;0531&#x27;, &#x27;0536&#x27;, &#x27;0534&#x27;,
+trim(t2.account_cd)) ACCOUNT_CD , t2.start_yy START_YY, t2.start_mm START_MM, t2.end_yy END_YY, t2.end_mm END_MM , t2.start_term START_TERM, MAX(t2.end_term) END_TERM,
+SUM(t2.amount) AMOUNT , NULL CHECKFG, NULL CONTRACTID, MAX(SUBSTR(t2.account_cd,2)) ACCOUNTID ,
+NULL DUETYPE , TO_DATE(NULL,&#x27;YYYYMMDD&#x27;) STARTDATE, TO_DATE(NULL,&#x27;YYYYMMDD&#x27;)  ENDDATE, NULL MAPPED, MAX(t1.bill_status) BILL_STATUS ,
+TO_DATE(NULL,&#x27;YYYYMMDD&#x27;)  CANCELDATE , MAX(t1.receive_date) RECEIVE_DATE, MAX(t1.project_cd) PROJECTID, MAX(t1.house_no) HOUSEID, NULL JVID,
+MAX(t1.location_cd) LOCATIONID, NULL DESCRIPT, NULL JVDOCNO, NULL FG1, MAX(t1.bill_group) BILL_GROUP,
+MAX(t1.receive_method) RECEIVE_METHOD, MAX(t1.preprint_no) PREPRINT_NO,
+NULL BILLREF , NULL LINEREF, NULL LINENO, TO_DATE(NULL,&#x27;YYYYMMDD&#x27;)  CLOSE_DATE,
+MAX(t1.tranfer_amt) TRANSFER_AMT , MAX(t1.send_unit) SEND_UNIT, MAX(t1.sr_owner) SR_OWNER, MAX(t1.sr_bill_no) SR_BILL_NO
+FROM rcc.rcbill_h t1, rcc.rcbill_d t2
+WHERE t1.bill_no = t2.bill_no AND t1.bill_status = &#x27;A&#x27;
+AND t1.bill_group IN (&#x27;AA&#x27;,&#x27;AB&#x27;,&#x27;BA&#x27;,&#x27;BB&#x27;,&#x27;CA&#x27;,&#x27;CB&#x27;,&#x27;CC&#x27;,&#x27;CD&#x27;,&#x27;CE&#x27;,&#x27;CF&#x27;,&#x27;DA&#x27;,&#x27;T1&#x27;)
+AND t1.receive_date between TO_DATE( ? ,&#x27;YYYYMMDD&#x27;) and TO_DATE( ? ,&#x27;YYYYMMDD&#x27;)  -- ถ้า fromDate และ toDate ไม่ว่าง
+GROUP BY t2.bill_no , DECODE(trim(t2.account_cd), &#x27;0807&#x27;,&#x27;0853&#x27;,&#x27;0861&#x27;, &#x27;0853&#x27;, &#x27;0874&#x27;, &#x27;0853&#x27;, &#x27;0895&#x27;, &#x27;0853&#x27;, &#x27;0852&#x27;, &#x27;0853&#x27;, &#x27;0849&#x27;, &#x27;0853&#x27;, &#x27;0777&#x27;, &#x27;0534&#x27;, &#x27;0770&#x27;, &#x27;0530&#x27;, &#x27;0532&#x27;, &#x27;0530&#x27;, &#x27;0533&#x27;, &#x27;0531&#x27;, &#x27;0536&#x27;, &#x27;0534&#x27;,
+trim(t2.account_cd)) , t2.start_yy , t2.start_mm , t2.end_yy , t2.end_mm , t2.start_term
+ORDER BY BILL_NO, account_cd, START_YY, START_MM, END_YY, END_MM, START_TERM</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = fromDate, ? 2 = toDate (สาขาแรก), ? 3 = fromDate, ? 4 = toDate (สาขา UNION). SELECT คืน 37 คอลัมน์ แต่ INSERT (A.14) รับเพียง 32 — CLOSE_DATE, TRANSFER_AMT, SEND_UNIT, SR_OWNER, SR_BILL_NO ถูกทิ้ง</p>
+      <h3>A.14 <code>preparedStatementInsertRCBillDTemp()</code> — INSERT (บันทึกรายการบัญชีในใบเสร็จระบบเก่าลงตารางพัก)</h3>
+      <pre>insert into RCBILL_D_TEMP(BILL_NO, ACCOUNT_CD, START_YY, START_MM, END_YY, END_MM, START_TERM, END_TERM,
+AMOUNT, CHECKFG, CONTRACTID, ACCOUNTID, DUETYPE, STARTDATE, ENDDATE, MAPPED, BILL_STATUS, CANCELDATE,
+RECEIVE_DATE, PROJECTID, HOUSEID, JVID, LOCATIONID, DESCRIPT, JVDOCNO, FG1, BILL_GROUP, RECEIVE_METHOD, PREPRINT_NO, BILLREF, LINEREF, LINENO)
+values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> 32 พารามิเตอร์ เรียงตามคอลัมน์ อ่านจาก ResultSet ของ A.13 — AMOUNT ผ่าน MyFunction.notNull()</p>
+      <h3>A.15 <code>preparedStatementInsertPmBatchGRP()</code> — INSERT (สร้างกลุ่ม batch ของใบเสร็จ)</h3>
+      <pre>INSERT INTO PM_BATCH_GRP (BILL_NO, BATCH_NO, BATCH_TYPE, BP_CODE)
+VALUES (?, ?, ?, ?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = billNo, ? 2 = batchNo (30), ? 3 = batchType (ค่าคงที่ "2"), ? 4 = bpCode (billBean.getBpCodeProfix())</p>
+      <h3>A.16 <code>preparedStatementInsertPmBillBatch()</code> — INSERT (บันทึกหัวใบเสร็จเข้าสู่ระบบใหม่)</h3>
+      <pre>INSERT INTO PM_BILL_BATCH (BA_CODE, BILL_NO, BILL_DATE, BP_CODE, BP_CODE_CONTRACT, BILL_TYPE, LAST_DATE, BATCH_TYPE, HOUSE_NO_STD, DR_CASH, TOTAL_AMOUNT, USER_ID, CUSTOMER_CODE, VENDOR_CODE, NAME, BILL_TIME, PERSONAL_ID, STATUS, SR_STATUS_CODE, CASHIER_ID, BILL_COUNT, PROJ_ID, BATCH_NO, ADDR )
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ค่าคงที่ในโค้ด: BILL_TYPE = "4" (เกิดจากการ convert ใบเสร็จ), BATCH_TYPE = "2", DR_CASH = "Y", STATUS = "1" (ค่าเป็นค่าปกติ), BILL_COUNT = 1, CASHIER_ID = userId. LAST_DATE = NhaDateTimeUtil.getNowTimestampForLastDate(). BILL_DATE / BILL_TIME = useddate0 / usedtime</p>
+      <h3>A.17 <code>preparedStatementInsertPmBillItemBatch()</code> — INSERT (บันทึกรายการย่อยของใบเสร็จ)</h3>
+      <pre>INSERT INTO PM_BILL_ITEM_BATCH (REC_TYPE, SEQ, BP_CODE, AMOUNT, ACTIVITY_CODE, BATCH_TYPE, ACCOUNT_CODE, YYYYMM, TERM, PAY_DESC, PROJ_ID, MAPPING_ID, PROFIT_CODE, BILL_NO, BATCH_NO)
+VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> BATCH_TYPE = "2" คงที่. เขียนเฉพาะเมื่อ amount.signum() == 1 (ยอดเป็นบวกเท่านั้น). YYYYMM = useddate0.substring(0,6). ACTIVITY_CODE ถูกส่งเป็น null จาก insertActionAndItem() (มี @todo กำกับไว้)</p>
+      <h3>A.18 <code>preparedStatementInsertPmBillPayBatch()</code> — INSERT (บันทึกวิธีการชำระเงินของใบเสร็จ (เงินสด))</h3>
+      <pre>INSERT INTO PM_BILL_PAY_BATCH (BA_CODE, SEQ, PAY_TYPE, PAY_AMOUNT, BATCH_TYPE, BILL_NO, BP_CODE, MAPPING_ID, BATCH_NO)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ค่าคงที่: PAY_TYPE = "CH" (เงินสด), BATCH_TYPE = "2", MAPPING_ID = CODE_H0261 ("H0261" — mappingId เงินสด), SEQ = 0. PAY_AMOUNT = billBean.getTotalAmount()</p>
+      <h3>A.19 <code>preparedStatementInsertPmBillPostBatch()</code> — INSERT (บันทึกข้อมูลหัวเอกสารสำหรับ post เข้า SAP)</h3>
+      <pre>INSERT INTO PM_BILL_POST_BATCH (BILL_NO, BLART, BLDAT, BUDAT, XBLNR, LAST_DATE, BRNCH, USER_ID)
+VALUES(?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> BLART = "RI" สำหรับกลุ่มเจ้าหนี้/อื่นๆ, สำหรับลูกหนี้ใช้ตัวแปร blart ที่คำนวณจาก setItemListAndVatList(). BLDAT = BUDAT = useddate0 (ค่าเดียวกัน), XBLNR = billNo, BRNCH = baCodeProfix</p>
+      <h3>A.20 <code>preparedStatementInsertPmBillActionBatch()</code> — INSERT (บันทึกบรรทัดรายการบัญชี (action) ที่จะส่ง SAP)</h3>
+      <pre>INSERT INTO PM_BILL_ACTION_BATCH (SEQ, BILL_NO, ACTION, SHKZG, BUPLA, GSBER, ZUONR, DMBTR, ZFBDT, REF2, REF3, PROJECT, PRCTR, DTYPE, CUSTOMER_VENDOR, MWSKZ, FWBAS)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ACTION = accountBean.getMappingId(), SHKZG = drCr, BUPLA = bpCode, GSBER = baCode, ZUONR = materialNumber, DMBTR = amount, ZFBDT = usedDate0, REF2 = DTYPE = contractTypeCode, REF3 = PROJECT = projCode, PRCTR = profixCenter, CUSTOMER_VENDOR = accountBean.getCustCode(). เขียนเฉพาะเมื่อ amount.signum() == 1</p>
+      <h3>A.21 <code>preparedStatementInsertPmBillDocBatch()</code> — INSERT (บันทึกรายการหนี้ (open item) ที่ถูกตัดชำระ)</h3>
+      <pre>INSERT INTO PM_BILL_DOC_BATCH (SEQ, BILL_NO, KUNNR, HKONT, AGUMS, FISC_YEAR, DOCUMENT, PAYMENT, TOTAL, FLAG, ITEM, KOART)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> KUNNR = billBean.getCustCode(), HKONT = itemBean.getAccountNo(), AGUMS = spGlInd, FISC_YEAR = fiYear, DOCUMENT = fiDoc, ITEM = itemNum, FLAG = STRING_F ("F") คงที่. PAYMENT และ TOTAL ผูกค่าเดียวกันคือ itemBean.getAmount(). เขียนเฉพาะเมื่อ amount.signum() == 1. เมธอดนี้มีคอมเมนต์ /** @todo ทำต่อให้ถูกต้อง */</p>
+      <h3>A.22 <code>saveLogBillsHaveProblemAmountAndHaveCustCode()</code> — SELECT (ค้นหาใบเสร็จที่จำนวนเงินผิดปกติ และหารหัสลูกค้าได้ (error_flag = '2') — เมธอดนี้ไม่ถูกเรียกใช้)</h3>
+      <pre>SELECT DISTINCT TO_CHAR(t1.useddate0, &#x27;dd/mm/yyyy&#x27;) useddate0, t4.proj_code ,
+ t2.projectid old_proj_code, t2.houseid old_house_no_std, t2.bill_no ,
+ (SELECT SUM(tT2.amount) total_amount FROM DOCCONTROL_TEMP tt1, RCBILL_D_TEMP tT2
+  WHERE tt2.bill_no = DECODE(tt1.doctype, &#x27;B&#x27;, &#x27;AR&#x27;,&#x27;&#x27;)||tt1.docno
+  AND tt1.useddate0 BETWEEN TO_DATE(:fromDate, &#x27;yyyymmdd&#x27;) AND  TO_DATE(:toDate, &#x27;yyyymmdd&#x27;)
+  AND Tt2.BILL_NO = t2.bill_no) bill_amount, t2.account_cd acc,t5.LAN_ACC_NAME acc_name,
+ t2.start_mm||&#x27;_&#x27;||t2.start_yy||&#x27;-&#x27;|| t2.end_mm||&#x27;_&#x27;||t2.end_yy period,
+ t2.start_term||&#x27;-&#x27;||t2.end_term term, t2.amount acc_amount, ct.cust_code,
+ t1.bankidName||&#x27; &#x27;||t3.projectname||&#x27; &#x27;||t2.projectId||&#x27; &#x27;||t2.houseid bill_nameX,
+ t6.bp_code, t4.bp_code bp_code_contract  , &#x27;2&#x27; error_flag
+FROM DOCCONTROL_TEMP t1, RCBILL_D_TEMP t2, ONLINEDBA_PROJECT t3,
+ CL_PROJECT t4, CL_OLD_ACCOUNT t5, CL_OLD_LOCATION T6, CT_CONTRACT ct
+WHERE t2.bill_no = DECODE(t1.doctype, &#x27;B&#x27;, &#x27;AR&#x27;, &#x27;&#x27;)||t1.docno
+AND t3.projectId = t2.projectId
+AND t4.INTERFACE_STATUS = t2.projectId
+AND t5.OLD_ACC_CODE = SUBSTR(t2.account_cd,2,3)
+AND t6.locationId = t2.locationId
+AND t1.useddate0 BETWEEN TO_DATE(:fromDate, &#x27;yyyymmdd&#x27;) AND TO_DATE(:toDate, &#x27;yyyymmdd&#x27;)
+AND ct.old_proj_code = t2.projectId AND ct.old_house_no_std = t2.houseId AND ct.contract_type_code LIKE &#x27;1%&#x27;
+AND t2.projectId||t2.houseId||ct.CONTRACT_no IN (
+  SELECT ct.old_proj_code||ct.old_house_no_std||ct.contract_no FROM CT_CONTRACT ct
+  WHERE ct.old_proj_code = t2.projectId AND ct.old_house_no_std = t2.houseId
+  AND ct.ct_status_code IN (&#x27;A01&#x27;,&#x27;A03&#x27;,&#x27;A05&#x27;)
+  AND ct.contract_type_code NOT IN (&#x27;50&#x27;, &#x27;53&#x27;, &#x27;60&#x27;,&#x27;70&#x27;,&#x27;71&#x27;) AND ct.cust_code IS NOT NULL
+  UNION
+  SELECT ct.old_proj_code||ct.old_house_no_std||ct.contract_no FROM CT_CONTRACT ct
+  WHERE ct.old_proj_code = t2.projectId AND ct.old_house_no_std = t2.houseId
+  AND ct.ct_status_code IN (&#x27;A01&#x27;,&#x27;A03&#x27;,&#x27;A05&#x27;) AND ct.ct_status_code NOT IN (&#x27;A06&#x27;)
+  AND ct.contract_type_code IN (&#x27;50&#x27;, &#x27;53&#x27;, &#x27;60&#x27;,&#x27;70&#x27;,&#x27;71&#x27;)
+  AND ct.start_date &lt;= TO_CHAR(TO_NUMBER(t2.start_yy)+2500-543)||LPAD(t2.start_mm,2,&#x27;0&#x27;)||&#x27;01&#x27;
+  AND ct.end_date &gt;= TO_CHAR(TO_NUMBER(t2.end_yy)+2500-543)||LPAD(t2.end_mm,2,&#x27;0&#x27;)||&#x27;01&#x27;
+  AND ct.cust_code IS NOT NULL )
+AND t2.bill_no IN (
+  SELECT DISTINCT t2.bill_no FROM DOCCONTROL_TEMP t1, RCBILL_D_TEMP t2
+  WHERE t2.bill_no = DECODE(t1.doctype,&#x27;B&#x27;,&#x27;AR&#x27;,&#x27;&#x27;)||t1.docno
+  AND t1.useddate0 BETWEEN TO_DATE(:fromDate, &#x27;yyyymmdd&#x27;) AND TO_DATE(:toDate, &#x27;yyyymmdd&#x27;)
+  AND (t1.amount &lt; 0 OR t2.bill_no NOT IN
+    ( SELECT DISTINCT e2.bill_No FROM DOCCONTROL_TEMP e1, RCBILL_D_TEMP e2
+      WHERE e2.bill_no = DECODE(e1.doctype,&#x27;B&#x27;,&#x27;AR&#x27;,&#x27;&#x27;)||e1.docno
+      AND e1.useddate0 BETWEEN TO_DATE(:fromDate, &#x27;yyyymmdd&#x27;) AND TO_DATE(:toDate, &#x27;yyyymmdd&#x27;)
+      AND e2.bill_no = t2.bill_no AND e2.amount &lt;&gt; 0)))
+ORDER BY 1,2,3,4,5,6,7,8,9,10,11</pre>
+      <p class="note"><b>พารามิเตอร์:</b> โค้ดเรียก pst.setString() 8 ครั้ง (dateFrom/dateTo สลับกัน) แต่ SQL ไม่มีเครื่องหมาย ? เลย — ใช้ :fromDate / :toDate ซึ่งเป็น named bind ของ Oracle และนับเป็นตัวแปรเพียง 2 ตัว ดูหัวข้อ 10 ข้อ 4</p>
+      <h3>A.23 <code>saveLogBillsHaveProblemAmountAndNotHaveCustCode()</code> — SELECT (ค้นหาใบเสร็จที่จำนวนเงินผิดปกติ และหารหัสลูกค้าไม่ได้ (error_flag = '3') — เมธอดนี้ไม่ถูกเรียกใช้)</h3>
+      <pre>SELECT DISTINCT TO_CHAR(t1.useddate0, &#x27;dd/mm/yyyy&#x27;) useddate0, t4.proj_code ,
+ t2.projectid old_proj_code, t2.houseid old_house_no_std, t2.bill_no ,
+ (SELECT SUM(tT2.amount) total_amount FROM DOCCONTROL_TEMP tt1, RCBILL_D_TEMP tT2
+  WHERE tt2.bill_no = DECODE(tt1.doctype, &#x27;B&#x27;, &#x27;AR&#x27;,&#x27;&#x27;)||tt1.docno
+  AND tt1.useddate0 BETWEEN TO_DATE(:fromDate, &#x27;yyyymmdd&#x27;) AND  TO_DATE(:toDate, &#x27;yyyymmdd&#x27;)
+  AND Tt2.BILL_NO = t2.bill_no) bill_amount, t2.account_cd acc,t5.LAN_ACC_NAME acc_name,
+ t2.start_mm||&#x27;_&#x27;||t2.start_yy||&#x27;-&#x27;|| t2.end_mm||&#x27;_&#x27;||t2.end_yy period, t2.start_term||&#x27;-&#x27;||t2.end_term term,
+ t2.amount acc_amount, t1.bankidName||&#x27; &#x27;||t3.projectname||&#x27; &#x27;||t2.projectId||&#x27; &#x27;||t2.houseid bill_nameX,
+ NULL cust_code, t6.bp_code, t4.bp_code bp_code_contract , &#x27;3&#x27; error_flag
+FROM DOCCONTROL_TEMP t1, RCBILL_D_TEMP t2, ONLINEDBA_PROJECT t3,
+ CL_PROJECT t4, CL_OLD_ACCOUNT t5, CL_OLD_LOCATION T6
+WHERE t2.bill_no = DECODE(t1.doctype, &#x27;B&#x27;, &#x27;AR&#x27;, &#x27;&#x27;)||t1.docno
+AND t3.projectId = t2.projectId
+AND t4.INTERFACE_STATUS = t2.projectId
+AND t5.OLD_ACC_CODE = SUBSTR(t2.account_cd,2,3)
+AND t6.locationId = t2.locationId
+AND t1.useddate0 BETWEEN TO_DATE(:fromDate, &#x27;yyyymmdd&#x27;) AND TO_DATE(:toDate, &#x27;yyyymmdd&#x27;)
+AND t2.projectId||t2.houseId NOT IN (
+  SELECT ct.old_proj_code||ct.old_house_no_std FROM CT_CONTRACT ct
+  WHERE ct.old_proj_code = t2.projectId AND ct.old_house_no_std = t2.houseId
+  AND ct.ct_status_code IN (&#x27;A01&#x27;,&#x27;A03&#x27;,&#x27;A05&#x27;)
+  AND ct.contract_type_code NOT IN (&#x27;50&#x27;, &#x27;53&#x27;, &#x27;60&#x27;,&#x27;70&#x27;,&#x27;71&#x27;) AND ct.cust_code IS NOT NULL
+  UNION
+  SELECT ct.old_proj_code||ct.old_house_no_std FROM CT_CONTRACT ct
+  WHERE ct.old_proj_code = t2.projectId AND ct.old_house_no_std = t2.houseId
+  AND ct.ct_status_code IN (&#x27;A01&#x27;,&#x27;A03&#x27;,&#x27;A05&#x27;) AND ct.ct_status_code NOT IN (&#x27;A06&#x27;)
+  AND ct.contract_type_code IN (&#x27;50&#x27;, &#x27;53&#x27;, &#x27;60&#x27;,&#x27;70&#x27;,&#x27;71&#x27;)
+  AND ct.start_date &lt;= TO_CHAR(TO_NUMBER(t2.start_yy)+2500-543)||LPAD(t2.start_mm,2,&#x27;0&#x27;)||&#x27;01&#x27;
+  AND ct.end_date &gt;= TO_CHAR(TO_NUMBER(t2.end_yy)+2500-543)||LPAD(t2.end_mm,2,&#x27;0&#x27;)||&#x27;01&#x27;
+  AND ct.cust_code IS NOT NULL )
+AND t2.bill_no IN (
+  SELECT DISTINCT t2.bill_no FROM DOCCONTROL_TEMP t1, RCBILL_D_TEMP t2
+  WHERE t2.bill_no = DECODE(t1.doctype,&#x27;B&#x27;,&#x27;AR&#x27;,&#x27;&#x27;)||t1.docno
+  AND t1.useddate0 BETWEEN TO_DATE(:fromDate, &#x27;yyyymmdd&#x27;) AND TO_DATE(:toDate, &#x27;yyyymmdd&#x27;)
+  AND (t1.amount &lt; 0 OR t2.bill_no NOT IN
+    ( SELECT DISTINCT e2.bill_No FROM DOCCONTROL_TEMP e1, RCBILL_D_TEMP e2
+      WHERE e2.bill_no = DECODE(e1.doctype,&#x27;B&#x27;,&#x27;AR&#x27;,&#x27;&#x27;)||e1.docno
+      AND e1.useddate0 BETWEEN TO_DATE(:fromDate, &#x27;yyyymmdd&#x27;) AND TO_DATE(:toDate, &#x27;yyyymmdd&#x27;)
+      AND e2.bill_no = t2.bill_no AND e2.amount &lt;&gt; 0 )))
+ORDER BY 1,2,3,4,5,6,7,8,9,10,11</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ปัญหา bind เหมือน A.22 ทุกประการ (8 setString แต่ไม่มี ? ใน SQL)</p>
+      <h3>A.24 <code>saveLogBillsHaveMoreThan1CustCode()</code> — SELECT (ค้นหาใบเสร็จที่บ้านหลังเดียวกันมีมากกว่า 1 รหัสลูกค้า (error_flag = '1') — เมธอดนี้ไม่ถูกเรียกใช้)</h3>
+      <pre>SELECT DISTINCT TO_CHAR(t1.useddate0, &#x27;dd/mm/yyyy&#x27;) useddate0, t4.proj_code,
+ t2.projectid old_proj_code, t2.houseid old_house_no_std, t2.bill_no,
+ (SELECT SUM(tT2.amount) total_amount FROM DOCCONTROL_TEMP tt1, RCBILL_D_TEMP tT2
+  WHERE tt2.bill_no = DECODE(tt1.doctype, &#x27;B&#x27;, &#x27;AR&#x27;,&#x27;&#x27;)||tt1.docno
+  AND tt1.useddate0 BETWEEN TO_DATE(?, &#x27;yyyymmdd&#x27;) AND TO_DATE(?, &#x27;yyyymmdd&#x27;)
+  AND Tt2.BILL_NO = t2.bill_no) bill_amount, t2.account_cd acc, t5.LAN_ACC_NAME acc_name,
+ t2.start_mm||&#x27;_&#x27;||t2.start_yy||&#x27;-&#x27;|| t2.end_mm||&#x27;_&#x27;||t2.end_yy period,
+ t2.start_term||&#x27;-&#x27;||t2.end_term term, t2.amount acc_amount, ct.cust_code,
+ t1.bankidName||&#x27; &#x27;||t3.projectname||&#x27; &#x27;||t2.projectId||&#x27; &#x27;||t2.houseid bill_nameX,
+ t6.bp_code, t4.bp_code bp_code_contract, &#x27;1&#x27; error_flag
+FROM DOCCONTROL_TEMP t1, RCBILL_D_TEMP t2, ONLINEDBA_PROJECT t3, CL_PROJECT t4,
+ CL_OLD_ACCOUNT t5, CL_OLD_LOCATION T6, CT_CONTRACT ct
+WHERE t2.bill_no = DECODE(t1.doctype, &#x27;B&#x27;, &#x27;AR&#x27;, &#x27;&#x27;)||t1.docno
+AND t3.projectId = t2.projectId
+AND t4.INTERFACE_STATUS = t2.projectId
+AND t5.OLD_ACC_CODE = SUBSTR(t2.account_cd,2,3)
+AND t6.locationId = t2.locationId
+AND t1.useddate0 BETWEEN TO_DATE(?, &#x27;yyyymmdd&#x27;) AND TO_DATE(?, &#x27;yyyymmdd&#x27;)
+AND ct.old_proj_code = t2.projectId AND ct.old_house_no_std = t2.houseId
+AND t2.bill_no IN
+ (SELECT DISTINCT x.bill_no
+  FROM
+   (SELECT DISTINCT bill_no, projectid, houseid, TO_CHAR(useddate0,&#x27;yyyymmdd&#x27;) idate
+    FROM RCBILL_D_TEMP A, DOCCONTROL_TEMP B
+    WHERE DECODE(B.doctype,&#x27;B&#x27;,&#x27;AR&#x27;||B.docno,B.docno) = A.bill_no
+    AND TO_CHAR(B.useddate0,&#x27;yyyymmdd&#x27;) BETWEEN ? AND ?
+   ) x,
+   (SELECT old_proj_code, old_house_no_std, material_number, contract_type_code, cust_code, COUNT(*) cntCust
+    FROM CT_CONTRACT
+    WHERE ct_status_code IN (&#x27;A01&#x27;, &#x27;A03&#x27;, &#x27;A05&#x27;)
+    GROUP BY old_proj_code, old_house_no_std, material_number, contract_type_code, cust_code
+    HAVING COUNT(*) &gt; 1
+   ) y
+  WHERE y.old_proj_code = x.projectid
+  AND y.old_house_no_std = x.houseid )</pre>
+      <p class="note"><b>พารามิเตอร์:</b> ? 1 = dateFrom, ? 2 = dateTo (subquery SUM), ? 3 = dateFrom, ? 4 = dateTo (เงื่อนไขหลัก), ? 5 = dateFrom, ? 6 = dateTo (subquery ชั้นใน) — เมธอดนี้ผูกพารามิเตอร์ครบถ้วนถูกต้อง ต่างจาก A.22 / A.23</p>
+      <h3>A.25 <code>preparedStatementInsertPMAmtAbnormalTransferLog()</code> — INSERT (บันทึกใบเสร็จที่จำนวนเงินผิดปกติลงตาราง log — ถูกเรียกจากเมธอด A.22-A.24 เท่านั้น)</h3>
+      <pre>INSERT INTO PM_AMT_ABNORMAL_TRANSFER_LOG (ACC, ACC_AMOUNT, ACC_NAME, BILL_AMOUNT, BILL_NAMEX, BILL_NO, BP_CODE,
+ BP_CODE_CONTRACT, CUST_CODE, OLD_HOUSE_NO_STD, OLD_PROJ_CODE, PERIOD, PROJ_CODE, TERM, USEDDATE0, ERROR_FLAG)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)</pre>
+      <p class="note"><b>พารามิเตอร์:</b> 16 พารามิเตอร์ อ่านค่าจาก ResultSet ของ A.22 / A.23 / A.24 ตรงตามชื่อคอลัมน์. ERROR_FLAG มาจากค่าคงที่ใน SELECT ('1' / '2' / '3')</p>
+
+      <h3>A.SAP SAP Integration</h3>
+      <div class="scroll-x"><table>
+        <tr><th>BAPI / RFC</th><th>เรียกเมื่อใด</th><th>ค่าที่ส่งเข้า</th><th>ค่าที่นำไปใช้</th><th>เมธอด / class ที่เรียก</th></tr>
+        <tr><td><code>BAPI_ZAR_I_011</code></td>
+            <td>ทุกใบเสร็จที่ <code>accGroup = 1</code> (กลุ่มลูกหนี้)</td>
+            <td><code>companycode = "1000"</code>, <code>noteditems = "X"</code> (ตั้งครั้งเดียว) พร้อม
+                <code>customer = billBean.getCustCode()</code> และ <code>keydate = billBean.getUsedDate0()</code> ต่อใบเสร็จ</td>
+            <td>รายการหนี้ค้าง (open item) ทุกบรรทัด ได้แก่ <code>hkont</code>, <code>lcAmount</code>, <code>clrDocNo</code>,
+                <code>docNo</code>, <code>fiscYear</code>, <code>itemNum</code>, <code>duedate</code>, <code>spGlInd</code>,
+                <code>zumsk</code>, <code>mwart</code>, <code>mwskz</code>, <code>vertn</code>, <code>allocNmbr</code></td>
+            <td><code>CallBapiZar.getDataBapiZarI011()</code> เรียกจาก
+                <code>ConvertBillDebtorProcess.process()</code></td></tr>
+        <tr><td><code>BAPI_ZAP_I_002</code></td>
+            <td>ใบเสร็จที่ <code>accGroup = 2</code> (กลุ่มเจ้าหนี้) และ <code>custCode</code> ว่างเท่านั้น</td>
+            <td><code>compCode = "1000"</code>, <code>tabname = "LFA1"</code>, <code>maxCnt = 100</code>,
+                <code>plHold = "X"</code> (ตั้งครั้งเดียว) พร้อม <code>fieldname = "NAME1"</code> และ
+                <code>fieldvalue = "*" + billBean.getBankIdName() + "*"</code> ต่อใบเสร็จ</td>
+            <td>ใช้เฉพาะแถวแรก (<code>break</code>) ได้แก่ <code>vendor</code> (ลง <code>VENDOR_CODE</code>),
+                <code>name1</code>, <code>idNo</code> และที่อยู่ที่ประกอบจาก
+                <code>address + " " + district + " " + city + " " + postalCode</code></td>
+            <td><code>CallBapiZap.getDataBapiZapI002()</code> เรียกจาก
+                <code>ConvertBillCreditorProcess.process()</code></td></tr>
+      </table></div>
+      <p class="note">request bean ทั้งสองตัวถูกสร้างเพียงครั้งเดียวใน <code>process()</code> แล้วใช้ซ้ำกับทุกใบเสร็จ
+      ตามคอมเมนต์ในโค้ดว่า <em>&quot;ทำการสร้าง Object นี้ครั้งเดียว เนื่องจากข้อมูลส่วนใหญ่เป็น static&quot;</em>
+      batch นี้<b>อ่าน</b>ข้อมูลจาก SAP เท่านั้น ไม่มีการ post เอกสารกลับไปยัง SAP โดยตรง
+      ผลลัพธ์ถูกเขียนลงตาราง <code>PM_*_BATCH</code> เพื่อให้กระบวนการอื่นนำไป post ต่อ</p>
+
+      <div class="doc-footer">
+        AutoProcessConvertBillUtils — ระบบแปลงใบเสร็จจากระบบเก่า (Convert Bill) · SA Document · Version 1.0 · 11/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

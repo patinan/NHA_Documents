@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CL1I040 - บันทึกข้อมูลทำเล/ชั้น (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>บันทึกข้อมูลทำเล/ชั้น</h1>
+      <p class="refid">Ref ID: CL1I040 &nbsp;|&nbsp; Module: CL</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>CL1I040</td></tr>
+        <tr><td>ชื่อจอ</td><td>บันทึกข้อมูลทำเล/ชั้น</td></tr>
+        <tr><td>Module</td><td>CL</td></tr>
+        <tr><td>Program ID</td><td>CL1I040 (รายการ) / CL1I040_1 (popup เพิ่ม-แก้ไข)</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>20/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>20/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/cl/CL1I040frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/cl/CL1I040_1frm.jsp</li>
+        <li>nhaWEB/src/nha/cl/action/CL1I040Action.java</li>
+        <li>nhaWEB/src/nha/cl/action/CL1I040_1Action.java</li>
+        <li>nhaWEB/src/nha/cl/action/PrepareCL1I040Action.java</li>
+        <li>nhaWEB/src/nha/cl/action/PrepareCL1I040_1Action.java</li>
+        <li>nhaWEB/src/nha/cl/action/query/utils/CLQueryUtils.java (querySUBMODEL, queryClModel)</li>
+        <li>nhaWEB/src/nha/cl/bean/ClSubModelBean.java</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-cl.xml (CL1I040Form, บรรทัด 811-849, 1747-1753)</li>
+        <li>nhaWEB/src/resources/message.properties (รหัสข้อความ 00001-00007)</li>
+        <li>SqlLov.xml (modellov), nhaEJB/ejbModule/nha/ejb/utils/EJBUtils.java (setStringStatement)</li>
+        <li>../nha-backend/db/existing_schema.sql (CL_SUB_MODEL, CL_MODEL)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks & Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>จอ <code>CL1I040</code> เป็นจอทะเบียนข้อมูลหลัก (master) สำหรับ <strong>บันทึกข้อมูลทำเล/ชั้น</strong>
+      (ตาราง <code>CL_SUB_MODEL</code>) ภายใต้แบบบ้าน/อาคาร (<code>CL_MODEL</code>) ใช้สำหรับ ค้นหา / เพิ่ม / แก้ไข / ลบ
+      ข้อมูลทำเลชั้น เพื่อนำไปอ้างอิงในการบันทึกแบบบ้านและสัญญาในโมดูลอื่น</p>
+      <p>โครงสร้างจอเป็นแบบ master-list + popup:
+      จอหลัก <code>CL1I040.jsp</code> แสดงเงื่อนไขค้นหาและตารางผลลัพธ์ (<code>CL1I040_Table</code>);
+      การเพิ่ม/แก้ไขจะเปิดหน้าต่าง popup <code>CL1I040_1.jsp</code> (เรียกผ่าน <code>openDGDialog('nha/cl/prepareCL1I040_1.do?mode=add'...)</code>
+      และ <code>...mode=update&amp;row=...</code>) อ้างอิงจาก <code>CL1I040frm.jsp</code> และ <code>CL1I040Action.executeTable</code></p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Actors / Roles</h2>
+      <p>ระบบเดิมควบคุมสิทธิ์ผ่านเมนู/programID (<code>programID = "CL1I040"</code> กำหนดใน hidden field ของทั้งสอง JSP)
+      ไม่พบการตรวจ role เฉพาะเจาะจงภายในโค้ด Action; การแสดงปุ่มถูกคุมด้วย <code>FWStandard</code> (มาตรฐาน framework)
+      และ flag ของ table config ใน struts-config</p>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หลักฐานในระบบเดิม</th></tr>
+        <tr><td>ผู้ใช้งานที่เข้าเมนู CL1I040</td><td>ค้นหา (query), เพิ่ม (add), แก้ไข (update), ลบ (delete)</td>
+          <td>struts-config <code>CL1I040_Table</code>: <code>displayAddButton=true</code>, <code>displayRemoveButton=true</code>, <code>displayEditButton=false</code> (แก้ไขทำผ่านการคลิกแถว ไม่ใช่ปุ่ม edit)</td></tr>
+        <tr><td>userID (จาก session)</td><td>ถูกบันทึกเป็นผู้บันทึกข้อมูล (USER_ID)</td>
+          <td><code>CL1I040_1Action.getDataForm</code>: <code>bean.setUserId(user.getUserID())</code> โดยดึง <code>User</code> จาก <code>session.getAttribute("userID")</code></td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ผู้ใช้ต้อง login และมี <code>User</code> ใน session (key <code>userID</code>) เพื่อให้บันทึก USER_ID ได้ (<code>CL1I040_1Action.getDataForm</code>)</li>
+        <li>ต้องมีข้อมูลแบบบ้าน/อาคาร (<code>CL_MODEL</code>) อยู่ก่อน เพื่อให้เลือกผ่าน LOV (<code>modellov</code>) ในตอนเพิ่มข้อมูล</li>
+        <li>การเข้าจอจะเรียก <code>PrepareCL1I040Action</code> ซึ่งเตรียม LOV map (<code>CL1I040_lovMap</code>) ลง session และ clear ตาราง/ฟอร์ม ก่อนแสดงผล</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Field Specification</h2>
+      <p class="note">หมายเหตุการ cross-check DB: ตาราง <code>CL_SUB_MODEL</code> มี PK = (PROJ_ID, SUB_MODEL_ID) และ unique index บน (PROJ_ID, SUB_MODEL_CODE);
+      แต่ฟอร์ม/บีน <code>ClSubModelBean</code> ในระบบเดิมไม่ได้จัดการ PROJ_ID และ SUB_MODEL_ID (ดู Section 10).</p>
+
+      <h3>4.1 เงื่อนไขค้นหา (จอหลัก CL1I040)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td>แบบบ้าน/อาคาร :</td><td>modelCode (hidden) + modelName (แสดง)</td><td>CL_MODEL.MODEL_CODE / CL_MODEL.MODEL_NAME</td>
+          <td>lov (readonly)</td><td>-</td><td>20 / 100</td><td>OK</td><td>No</td><td>LOV (modellov)</td><td>-</td><td>-</td><td>-</td>
+          <td>เลือกผ่านปุ่ม LOV <code>lov1</code>; <code>modelName</code> styleClass <code>Input-readOnly</code></td>
+        </tr>
+        <tr>
+          <td>รหัสทำเล/ชั้น :</td><td>subModelCode</td><td>CL_SUB_MODEL.SUB_MODEL_CODE</td>
+          <td>text</td><td>5</td><td>20</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>-</td><td>-</td>
+          <td>เงื่อนไขค้นหา (like ถ้ามี %); form size=5 เล็กกว่า DB(20)</td>
+        </tr>
+        <tr>
+          <td>ชื่อทำเลชั้น :</td><td>subModelName</td><td>CL_SUB_MODEL.SUB_MODEL_NAME</td>
+          <td>text</td><td>100</td><td>100</td><td>OK</td><td>No</td><td>manual</td><td>-</td><td>-</td><td>-</td>
+          <td>เงื่อนไขค้นหา (like ถ้ามี %)</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 ฟอร์มเพิ่ม/แก้ไข (popup CL1I040_1)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th><th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th><th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td>แบบบ้าน/อาคาร :</td><td>modelCode + modelName</td><td>CL_MODEL.MODEL_CODE / CL_MODEL.MODEL_NAME</td>
+          <td>add: text(4)+lov ; update: readonly</td><td>4</td><td>20 / 100</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>LOV (modellov)</td><td>-</td>
+          <td>Add: แก้ไขได้ + LOV ; Update: readonly (<code>disabled=true</code>, <code>Input-readOnly</code>)</td><td>-</td>
+          <td>modelName เป็น readonly เสมอ (เติมจาก LOV); form maxlength=4 vs DB(20)</td>
+        </tr>
+        <tr>
+          <td>รหัสทำเล/ชั้น :</td><td>subModelCode</td><td>CL_SUB_MODEL.SUB_MODEL_CODE</td>
+          <td>add: text(5) ; update: readonly</td><td>5</td><td>20</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>manual</td><td>-</td>
+          <td>Add: แก้ไขได้ (มี autoTab 5 ตัว) ; Update: readonly (เป็นส่วนหนึ่งของ key)</td><td>-</td>
+          <td>form size/maxlength=5 vs DB(20)</td>
+        </tr>
+        <tr>
+          <td>ชื่อทำเล/ชั้น :</td><td>subModelName</td><td>CL_SUB_MODEL.SUB_MODEL_NAME</td>
+          <td>text</td><td>100</td><td>100</td><td>OK</td>
+          <td><span class="required">Yes</span></td><td>manual</td><td>-</td>
+          <td>Add และ Update แก้ไขได้</td><td>-</td><td>maxlength=100, size=35</td>
+        </tr>
+        <tr>
+          <td>(ไม่แสดงบนจอ)</td><td>userId</td><td>CL_SUB_MODEL.USER_ID</td>
+          <td>hidden/system</td><td>-</td><td>15</td><td>OK</td><td>auto</td><td>session</td><td>user.getUserID()</td>
+          <td>auto</td><td>-</td><td>เซ็ตใน <code>getDataForm</code></td>
+        </tr>
+        <tr>
+          <td>(ไม่แสดงบนจอ)</td><td>txtLastDate / lastDate</td><td>CL_SUB_MODEL.LAST_DATE</td>
+          <td>hidden (java.sql.Date/Timestamp)</td><td>-</td><td>TIMESTAMP(6)</td><td>OK</td><td>auto</td><td>system</td><td>-</td>
+          <td>auto</td><td>yyyyMMdd HH:mm:ss (DB) ; ใช้ตรวจ optimistic-lock</td>
+          <td>โค้ดเซ็ต/อ่าน lastDate ถูก comment ไว้ (ดู Section 10)</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.3 คอลัมน์ตารางผลลัพธ์ (CL1I040_Table)</h3>
+      <p class="note">ลำดับคอลัมน์ตาม struts-config (column[0..2]).</p>
+      <table>
+        <tr><th>ลำดับ</th><th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Sortable</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>รหัสทำเล/ชั้น</td><td>subModelCode</td><td>CL_SUB_MODEL.SUB_MODEL_CODE</td><td>true (sortedField=subModelCode)</td><td>width:100px</td></tr>
+        <tr><td>1</td><td>ชื่อทำเลชั้น</td><td>subModelName</td><td>CL_SUB_MODEL.SUB_MODEL_NAME</td><td>true (sortedField=subModelName)</td><td>width:280px</td></tr>
+        <tr><td>2</td><td>แบบบ้าน/อาคาร</td><td>modelName</td><td>CL_MODEL.MODEL_NAME</td><td>true (sortedField=modelName)</td><td>querySUBMODEL ไม่ได้ select คอลัมน์นี้ (ดู Section 10)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+      <ul>
+        <li><span class="tag tag-br">BR-01</span> การค้นหาใช้เมธอด <code>CLQueryUtils.querySUBMODEL(modelCode, subModelCode, subModelName)</code>
+          โดย SELECT จาก <code>CL_SUB_MODEL</code> เฉพาะคอลัมน์ <code>SUB_MODEL_CODE, SUB_MODEL_NAME</code> และต่อ WHERE แบบ dynamic ผ่าน
+          <code>EJBUtils.setStringStatement</code> สำหรับ <code>SUB_MODEL_CODE</code> และ <code>SUB_MODEL_NAME</code> เรียงผล <code>order by SUB_MODEL_CODE</code>.
+          ค่าที่มีอักขระ <code>%</code> จะถูกแปลงเป็น <code>like</code> มิฉะนั้นเป็น <code>=</code> (ดู BR-06)</li>
+        <li><span class="tag tag-br">BR-02</span> ถ้าผลค้นหา <code>collects.size() == 0</code> ระบบตั้งข้อความ <code>00007 = "ไม่พบข้อมูล"</code>
+          และไม่แสดงข้อมูลในตาราง (<code>CL1I040Action.fwQuery</code>)</li>
+        <li><span class="tag tag-br">BR-03</span> การเพิ่มข้อมูล: ปุ่ม "เพิ่ม" เรียก <code>checkNullValue('add')</code> -> <code>submitForm('add')</code> -> <code>fwAdd</code>
+          mode=add: สร้าง bean ด้วย flag <code>"I"</code> ผ่าน <code>getDataForm</code> แล้วเรียก <code>save(bean)</code>; ถ้าสำเร็จ (<code>completeFlag</code>) เพิ่มแถวลงตารางและ clear ฟอร์มกลับสู่ mode=add</li>
+        <li><span class="tag tag-br">BR-04</span> การแก้ไขข้อมูล: ปุ่ม "ตกลง" เรียก <code>checkNullValue('ok')</code> -> <code>submitForm('ok')</code> -> <code>fwOk</code>
+          mode=update: สร้าง bean ด้วย flag <code>"U"</code> แล้ว <code>save</code>; ถ้าสำเร็จ <code>table.update(beanInput, new FieldComparator("subModelCode"))</code>
+          และปิด popup ผ่าน <code>openerReloadAndClosePopup.jsp?programID=CL1I040</code></li>
+        <li><span class="tag tag-br">BR-05</span> การลบข้อมูล (2 ทาง): (ก) จากตารางหลัก: ติ๊ก checkbox แล้วกดปุ่มลบ -> <code>tableCL1I040_TableSubmit('removeRow')</code>
+          ยืนยัน <code>ThW004</code>, ตรวจว่ามี checkbox ติ๊กหรือไม่ (<code>checkTableCheckBox()</code>); ถ้าไม่มี alert <code>ThI002</code>;
+          ถ้ามี -> <code>submitForm('delete')</code> -> <code>CL1I040Action.fwDelete</code> loop แถวที่เลือก เซ็ต <code>saveFlag="D"</code> เรียก <code>save</code> แล้ว <code>table.removeRow</code>, ข้อความ <code>00002 = "ลบข้อมูลเรียบร้อย"</code>.
+          (ข) จาก popup: <code>CL1I040_1Action.fwDelete</code> สร้าง bean flag <code>"D"</code> เรียก <code>save</code></li>
+        <li><span class="tag tag-br">BR-06</span> เงื่อนไข WHERE แบบ dynamic: <code>EJBUtils.setStringStatement(field, data)</code> คืนค่าว่างถ้า <code>data</code> เป็น null/ว่าง (trim แล้ว);
+          ถ้ามี <code>%</code> ในค่า ใช้ <code>and field like 'data'</code> มิฉะนั้น <code>and field = 'data'</code></li>
+        <li><span class="tag tag-br">BR-07</span> Optimistic-lock (โครงในโค้ด): ก่อน update ระบบตั้งใจอ่าน <code>lastDate</code> จากบีนในตาราง เทียบกับ <code>findByPrimaryCLSubModel(modelCode, subModelCode)</code> ใน DB;
+          ถ้าไม่ตรงจะตั้ง <code>checkLastupdUpdate=false</code> / <code>checkLastupdEdit=false</code> และเด้งกลับหน้าฟอร์ม.
+          <strong>อย่างไรก็ตาม</strong> ในโค้ดจริง <code>lastupdDB</code> ถูกกำหนดเป็น <code>null</code> (บรรทัด <code>Date lastupdDB = null;//beanDB.getLastDate();</code>) ทำให้เงื่อนไขผ่านเสมอ (ดู Section 10)</li>
+        <li><span class="tag tag-br">BR-08</span> ตรวจข้อมูลซ้ำ: หลัง <code>save</code> ถ้า <code>returnBean</code> ไม่สำเร็จและ errorCode มี <code>"Duplicate"</code>
+          จะ forward ไป <code>/nha/cl/CL1I040_1.jsp?mode=aerror</code> ซึ่ง JSP จะ alert <code>"ข้อมูลซ้ำ กรุณาตรวจสอบ"</code> แล้วคืนสู่ mode=add (<code>fwAdd</code>/<code>fwOk</code>)</li>
+        <li><span class="tag tag-br">BR-09</span> ระบบไม่มีคอลัมน์ "สถานะ" ในตาราง <code>CL_SUB_MODEL</code>: state ของเรคคอร์ดถูกสื่อผ่าน <code>saveFlag</code> ใน bean ตอน save เท่านั้น
+          (<code>"I"</code>=insert, <code>"U"</code>=update, <code>"D"</code>=delete) ไม่มีการ persist สถานะลง DB. การลบเป็นการลบจริง (removeRow + save flag D) ไม่ใช่ soft-delete</li>
+        <li><span class="tag tag-br">BR-10</span> การควบคุม UI ตามโหมด (<code>CL1I040_1frm.jsp</code> อ่าน parameter <code>mode</code>):
+          หัวข้อ popup mode=update แสดง "แก้ไขข้อมูลทำเล/ชั้น" ส่วน mode=add แสดง "บันทึกข้อมูลทำเล/ชั้น";
+          mode=update: <code>modelCode</code>, <code>modelName</code>, <code>subModelCode</code> เป็น readonly (<code>disabled=true</code>) และไม่แสดงปุ่ม LOV/ปุ่ม "เพิ่ม";
+          mode=add: <code>modelCode</code> แก้ไขได้ + ปุ่ม LOV, <code>subModelCode</code> แก้ไขได้ (autoTab), แสดงปุ่ม "เพิ่ม". ปุ่ม "ตกลง" และ "ยกเลิก" แสดงทั้งสองโหมด</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ID</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th><th>แหล่ง</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td><td>modelCode</td><td>ค่าว่างหรือ null</td>
+          <td><code>กรุณาระบุข้อมูลแบบบ้าน/อาคาร</code></td><td>Client กดปุ่ม เพิ่ม/ตกลง (<code>checkNullValue</code>)</td><td>CL1I040_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td><td>subModelCode</td><td>ค่าว่างหรือ null (เมื่อ modelCode ผ่าน)</td>
+          <td><code>กรุณาระบุข้อมูลรหัสทำเล/ชั้น</code></td><td>Client กดปุ่ม เพิ่ม/ตกลง (<code>checkNullValue</code>)</td><td>CL1I040_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td><td>subModelName</td><td>ค่าว่างหรือ null (เมื่อ VR-01,VR-02 ผ่าน)</td>
+          <td><code>กรุณาระบุข้อมูลชื่อทำเล/ชั้น</code></td><td>Client กดปุ่ม เพิ่ม/ตกลง (<code>checkNullValue</code>)</td><td>CL1I040_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td><td>(record) modelCode+subModelCode</td><td>ข้อมูลซ้ำ (errorCode มี "Duplicate")</td>
+          <td><code>ข้อมูลซ้ำ กรุณาตรวจสอบ</code> (จอ) / <code>ไม่สามารถจัดเก็บข้อมูลได้ เนื่องจากข้อมูลซ้ำ</code> (message 00006)</td>
+          <td>Server หลัง <code>save</code> (<code>fwAdd</code>/<code>fwOk</code>) -> redirect mode=aerror</td><td>CL1I040_1Action.java / CL1I040_1frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td><td>(table) checkbox</td><td>ไม่มีแถวถูกติ๊กตอนกดลบ</td>
+          <td><code>ThI002</code> (ค่าคงที่ใน validate.js: ข้อความแจ้งให้เลือกรายการก่อนลบ)</td>
+          <td>Client <code>tableCL1I040_TableSubmit('removeRow')</code></td><td>CL1I040frm.jsp</td></tr>
+        <tr><td><span class="tag tag-vr">VR-06</span></td><td>(record) lastDate</td><td>lastDate ในฟอร์มไม่ตรงกับ DB (มีคนอื่นแก้ไขก่อน)</td>
+          <td>(ไม่มีข้อความ alert; ตั้ง <code>checkLastupdUpdate=false</code> และเด้งกลับฟอร์ม) — ปัจจุบันไม่ทำงานจริง ดู BR-07 / Section 10</td>
+          <td>Server ก่อน update (<code>fwAdd</code>/<code>fwOk</code> mode=update)</td><td>CL1I040_1Action.java</td></tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุการยืนยันก่อนบันทึก: ปุ่มต่าง ๆ มี <code>confirm</code> ผ่านค่าคงที่ <code>ThW002</code> (ยืนยันเพิ่ม), <code>ThW003</code> (ยืนยันแก้ไข), <code>ThW004</code> (ยืนยันลบ) จาก <code>includes/validate.js</code></p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <p><strong>ค้นหา:</strong> ผู้ใช้กรอกเงื่อนไข (เลือกแบบบ้านผ่าน LOV และ/หรือ รหัส/ชื่อทำเล) แล้วกด "ค้นหา" -> <code>submitForm('query')</code> ->
+      <code>CL1I040Action.fwQuery</code> -> <code>querySUBMODEL</code> -> ถ้าพบ แสดงในตาราง, ถ้าไม่พบแสดงข้อความ "ไม่พบข้อมูล" (BR-01, BR-02)</p>
+      <p><strong>เพิ่ม:</strong> กดปุ่มเพิ่มของตาราง -> <code>openDGDialog('nha/cl/prepareCL1I040_1.do?mode=add'...)</code> เปิด popup ->
+      กรอกข้อมูล -> ผ่าน VR-01..03 -> ยืนยัน (ThW002) -> <code>fwAdd</code>/<code>fwOk</code> save flag "I" -> ถ้าซ้ำแจ้ง VR-04 -> สำเร็จ reload ตาราง (BR-03, BR-08)</p>
+      <p><strong>แก้ไข:</strong> คลิกแถวในตาราง -> <code>prepareCL1I040_1.do?mode=update&amp;row=n</code> เปิด popup โหมดอ่านคีย์ (BR-10) -> แก้ไขชื่อ -> ตกลง -> <code>fwOk</code> save flag "U" -> reload (BR-04, BR-07)</p>
+      <p><strong>ลบ:</strong> ติ๊ก checkbox ในตาราง -> ปุ่มลบ -> ยืนยัน (ThW004) -> ตรวจ VR-05 -> <code>fwDelete</code> save flag "D" -> removeRow + ข้อความ "ลบข้อมูลเรียบร้อย" (BR-05)</p>
+      <p>ดูแผนภาพในหัวข้อถัดไป (Section 8): flow หลัก, การ validate, และ sequence ผู้ใช้-ระบบ-DB</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="760" viewBox="0 0 560 760"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; page=&quot;1&quot; pageWidth=&quot;560&quot; pageHeight=&quot;760&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n_start&quot; value=&quot;เริ่ม: เปิดจอ CL1I040&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;20&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_in&quot; value=&quot;กรอกเงื่อนไขค้นหา&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;115&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_query&quot; value=&quot;querySUBMODEL&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;210&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_found&quot; value=&quot;พบข้อมูล? (BR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;125&quot; y=&quot;305&quot; width=&quot;210&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_nodata&quot; value=&quot;alert: ไม่พบข้อมูล&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;380&quot; y=&quot;315&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_table&quot; value=&quot;แสดงผลในตาราง&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;415&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_act&quot; value=&quot;เลือก action&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;125&quot; y=&quot;510&quot; width=&quot;210&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_add&quot; value=&quot;เพิ่ม popup (add)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;20&quot; y=&quot;620&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_edit&quot; value=&quot;คลิกแถว popup (update)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;200&quot; y=&quot;620&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_del&quot; value=&quot;ลบ fwDelete (BR-05)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;380&quot; y=&quot;620&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n_end&quot; value=&quot;จบ: save/delete reload&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;710&quot; width=&quot;200&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_start&quot; target=&quot;n_in&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_in&quot; target=&quot;n_query&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_query&quot; target=&quot;n_found&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_found&quot; target=&quot;n_nodata&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_found&quot; target=&quot;n_table&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_table&quot; target=&quot;n_act&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;เพิ่ม&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_act&quot; target=&quot;n_add&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;แก้ไข&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_act&quot; target=&quot;n_edit&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ลบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_act&quot; target=&quot;n_del&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_add&quot; target=&quot;n_end&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_edit&quot; target=&quot;n_end&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n_del&quot; target=&quot;n_end&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M230,70 L230,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,165 L230,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,260 L230,305" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M335,340 L460,340 L460,365" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,375 L230,415" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,465 L230,510" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M150,560 L100,560 L100,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M230,580 L280,600 L280,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M310,560 L460,560 L460,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M100,670 L100,730 L130,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,670 L280,710" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M460,670 L460,730 L330,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <rect x="130" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม: เปิดจอ CL1I040</text>
+  <rect x="130" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">กรอกเงื่อนไขค้นหา (รหัส/ชื่อทำเล)</text>
+  <polygon points="130,210 330,210 330,260 130,260" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="230" y="235" text-anchor="middle" dominant-baseline="central" font-size="12">ค้นหา querySUBMODEL</text>
+  <polygon points="230,305 335,340 230,375 125,340" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="340" text-anchor="middle" dominant-baseline="central" font-size="12">พบข้อมูล? (BR-02)</text>
+  <rect x="380" y="315" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="460" y="340" text-anchor="middle" dominant-baseline="central" font-size="12">alert: ไม่พบข้อมูล</text>
+  <rect x="130" y="415" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="230" y="440" text-anchor="middle" dominant-baseline="central" font-size="12">แสดงผลในตาราง CL1I040_Table</text>
+  <polygon points="230,510 335,545 230,580 125,545" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="230" y="545" text-anchor="middle" dominant-baseline="central" font-size="12">เลือก action</text>
+  <rect x="20" y="620" width="160" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="100" y="638" text-anchor="middle" dominant-baseline="central" font-size="11">เพิ่ม: popup CL1I040_1</text>
+  <text x="100" y="654" text-anchor="middle" dominant-baseline="central" font-size="11">(mode=add)</text>
+  <rect x="200" y="620" width="160" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="280" y="638" text-anchor="middle" dominant-baseline="central" font-size="11">คลิกแถว: popup CL1I040_1</text>
+  <text x="280" y="654" text-anchor="middle" dominant-baseline="central" font-size="11">(mode=update)</text>
+  <rect x="380" y="620" width="160" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="460" y="638" text-anchor="middle" dominant-baseline="central" font-size="11">ติ๊กแถว + ลบ:</text>
+  <text x="460" y="654" text-anchor="middle" dominant-baseline="central" font-size="11">fwDelete (BR-05)</text>
+  <rect x="130" y="710" width="200" height="40" rx="20" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="230" y="730" text-anchor="middle" dominant-baseline="central" font-size="12">จบ: save/delete -&gt; reload</text>
+</svg>
+      </div>
+
+      <h3>8.2 Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="560" height="780" viewBox="0 0 560 780"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; page=&quot;1&quot; pageWidth=&quot;560&quot; pageHeight=&quot;780&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v_start&quot; value=&quot;กดปุ่ม เพิ่ม / ตกลง&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;modelCode ว่าง? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;125&quot; y=&quot;110&quot; width=&quot;230&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v1e&quot; value=&quot;กรุณาระบุข้อมูลแบบบ้าน/อาคาร&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;390&quot; y=&quot;120&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;subModelCode ว่าง? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;125&quot; y=&quot;220&quot; width=&quot;230&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2e&quot; value=&quot;กรุณาระบุข้อมูลรหัสทำเล/ชั้น&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;390&quot; y=&quot;230&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;subModelName ว่าง? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;125&quot; y=&quot;330&quot; width=&quot;230&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3e&quot; value=&quot;กรุณาระบุข้อมูลชื่อทำเล/ชั้น&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;390&quot; y=&quot;340&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_conf&quot; value=&quot;ยืนยันบันทึก?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;125&quot; y=&quot;440&quot; width=&quot;230&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_save&quot; value=&quot;save() insert/update&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;550&quot; width=&quot;220&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_dup&quot; value=&quot;ข้อมูลซ้ำ? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;125&quot; y=&quot;630&quot; width=&quot;230&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_dupe&quot; value=&quot;ข้อมูลซ้ำ กรุณาตรวจสอบ&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;390&quot; y=&quot;640&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v_ok&quot; value=&quot;บันทึก/ปรับปรุงเรียบร้อย reload&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;130&quot; y=&quot;730&quot; width=&quot;220&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v_start&quot; target=&quot;v1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve2&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v1e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve3&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve4&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v2e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve5&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve6&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v3e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve7&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v_conf&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve8&quot; value=&quot;ตกลง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v_conf&quot; target=&quot;v_save&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve9&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v_save&quot; target=&quot;v_dup&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve10&quot; value=&quot;ซ้ำ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v_dup&quot; target=&quot;v_dupe&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ve11&quot; value=&quot;ไม่ซ้ำ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v_dup&quot; target=&quot;v_ok&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <path d="M240,70 L240,110" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M355,145 L390,145" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M240,180 L240,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M355,255 L390,255" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M240,290 L240,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M355,365 L390,365" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M240,400 L240,440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M240,510 L240,550" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M240,600 L240,630" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M355,665 L390,665" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M240,700 L240,730" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="372" y="138" text-anchor="middle" font-size="11" fill="#b85450">ใช่</text>
+  <text x="255" y="202" font-size="11">ไม่</text>
+  <text x="372" y="248" text-anchor="middle" font-size="11" fill="#b85450">ใช่</text>
+  <text x="255" y="312" font-size="11">ไม่</text>
+  <text x="372" y="358" text-anchor="middle" font-size="11" fill="#b85450">ใช่</text>
+  <text x="255" y="422" font-size="11">ไม่</text>
+  <text x="255" y="532" font-size="11">ตกลง</text>
+  <text x="372" y="658" text-anchor="middle" font-size="11" fill="#b85450">ซ้ำ</text>
+  <text x="255" y="722" font-size="11">ไม่ซ้ำ</text>
+  <rect x="130" y="20" width="220" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">กดปุ่ม เพิ่ม / ตกลง (checkNullValue)</text>
+  <polygon points="240,110 355,145 240,180 125,145" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="145" text-anchor="middle" dominant-baseline="central" font-size="11">modelCode ว่าง? (VR-01)</text>
+  <rect x="390" y="120" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="138" text-anchor="middle" dominant-baseline="central" font-size="10.5">กรุณาระบุข้อมูล</text>
+  <text x="470" y="153" text-anchor="middle" dominant-baseline="central" font-size="10.5">แบบบ้าน/อาคาร</text>
+  <polygon points="240,220 355,255 240,290 125,255" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="255" text-anchor="middle" dominant-baseline="central" font-size="11">subModelCode ว่าง? (VR-02)</text>
+  <rect x="390" y="230" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="248" text-anchor="middle" dominant-baseline="central" font-size="10.5">กรุณาระบุข้อมูล</text>
+  <text x="470" y="263" text-anchor="middle" dominant-baseline="central" font-size="10.5">รหัสทำเล/ชั้น</text>
+  <polygon points="240,330 355,365 240,400 125,365" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="365" text-anchor="middle" dominant-baseline="central" font-size="11">subModelName ว่าง? (VR-03)</text>
+  <rect x="390" y="340" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="358" text-anchor="middle" dominant-baseline="central" font-size="10.5">กรุณาระบุข้อมูล</text>
+  <text x="470" y="373" text-anchor="middle" dominant-baseline="central" font-size="10.5">ชื่อทำเล/ชั้น</text>
+  <polygon points="240,440 355,475 240,510 125,475" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="475" text-anchor="middle" dominant-baseline="central" font-size="11">ยืนยันบันทึก? (ThW002/003)</text>
+  <rect x="130" y="550" width="220" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="240" y="575" text-anchor="middle" dominant-baseline="central" font-size="12">save() (insert/update)</text>
+  <polygon points="240,630 355,665 240,700 125,665" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="240" y="665" text-anchor="middle" dominant-baseline="central" font-size="11">ข้อมูลซ้ำ? (VR-04)</text>
+  <rect x="390" y="640" width="160" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="470" y="658" text-anchor="middle" dominant-baseline="central" font-size="10.5">ข้อมูลซ้ำ</text>
+  <text x="470" y="673" text-anchor="middle" dominant-baseline="central" font-size="10.5">กรุณาตรวจสอบ</text>
+  <rect x="130" y="730" width="220" height="40" rx="20" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="240" y="750" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึก/ปรับปรุงเรียบร้อย -&gt; reload</text>
+</svg>
+      </div>
+
+      <h3>8.3 Sequence (User &lt;-&gt; System &lt;-&gt; DB)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="820" height="560" viewBox="0 0 820 560"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; page=&quot;1&quot; pageWidth=&quot;820&quot; pageHeight=&quot;560&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l_user&quot; value=&quot;ผู้ใช้ (User)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;140&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l_jsp&quot; value=&quot;หน้าจอ CL1I040 / CL1I040_1 (JSP)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;230&quot; y=&quot;20&quot; width=&quot;160&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l_act&quot; value=&quot;Struts Action&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;440&quot; y=&quot;20&quot; width=&quot;180&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l_db&quot; value=&quot;DB CL_SUB_MODEL/CL_MODEL&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;670&quot; y=&quot;20&quot; width=&quot;130&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;1. ค้นหา&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l_user&quot; target=&quot;l_jsp&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;2. submitForm query&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l_jsp&quot; target=&quot;l_act&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;3. querySUBMODEL&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l_act&quot; target=&quot;l_db&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="40" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="110" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+  <rect x="230" y="20" width="160" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="310" y="34" text-anchor="middle" dominant-baseline="central" font-size="11">หน้าจอ CL1I040 /</text>
+  <text x="310" y="48" text-anchor="middle" dominant-baseline="central" font-size="11">CL1I040_1 (JSP)</text>
+  <rect x="440" y="20" width="180" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="530" y="34" text-anchor="middle" dominant-baseline="central" font-size="11">Struts Action</text>
+  <text x="530" y="48" text-anchor="middle" dominant-baseline="central" font-size="11">(CL1I040Action / _1Action)</text>
+  <rect x="670" y="20" width="130" height="40" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="735" y="34" text-anchor="middle" dominant-baseline="central" font-size="11">DB (CL_SUB_MODEL</text>
+  <text x="735" y="48" text-anchor="middle" dominant-baseline="central" font-size="11">/ CL_MODEL)</text>
+  <line x1="110" y1="60" x2="110" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="310" y1="60" x2="310" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="530" y1="60" x2="530" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="735" y1="60" x2="735" y2="540" stroke="#999" stroke-dasharray="4 4"/>
+  <text x="115" y="92" font-size="11">1. กรอกเงื่อนไข + กดค้นหา</text>
+  <path d="M110,100 L310,100" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="315" y="122" font-size="11">2. submitForm('query') -&gt; fwQuery</text>
+  <path d="M310,130 L530,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="152" font-size="11">3. querySUBMODEL (SELECT)</text>
+  <path d="M530,160 L735,160" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="182" font-size="11">4. rows (SUB_MODEL_CODE/NAME)</text>
+  <path d="M735,190 L530,190" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="315" y="212" font-size="11">5. setRows / message ไม่พบข้อมูล</text>
+  <path d="M530,220 L310,220" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="242" font-size="11">6. แสดงตาราง</text>
+  <path d="M310,250 L110,250" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="282" font-size="11">7. กดเพิ่ม / คลิกแถว -&gt; เปิด popup CL1I040_1</text>
+  <path d="M110,290 L310,290" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="315" y="312" font-size="11">8. กรอกข้อมูล + checkNullValue (VR-01..03)</text>
+  <path d="M310,320 L310,338" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="315" y="352" font-size="11">9. submitForm('add'/'ok') -&gt; fwAdd/fwOk</text>
+  <path d="M310,360 L530,360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="382" font-size="11">10. save() INSERT/UPDATE (EJB)</text>
+  <path d="M530,390 L735,390" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="535" y="412" font-size="11">11. completeFlag / Duplicate</text>
+  <path d="M735,420 L530,420" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="315" y="442" font-size="11">12. openerReloadAndClosePopup</text>
+  <path d="M530,450 L310,450" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="115" y="472" font-size="11">13. alert บันทึกเรียบร้อย + reload ตาราง</text>
+  <path d="M310,480 L110,480" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+</svg>
+      </div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr><td><span class="tag tag-tc">TC-01</span></td><td>ค้นหาทำเล/ชั้น พบข้อมูล</td><td>มีข้อมูลใน CL_SUB_MODEL</td>
+          <td>1) เปิดจอ CL1I040 2) กรอกรหัส/ชื่อทำเลที่มีอยู่ (หรือเว้นว่าง) 3) กด "ค้นหา"</td>
+          <td>ตารางแสดงรายการที่ตรงเงื่อนไข เรียงตาม SUB_MODEL_CODE</td><td>Positive</td><td>BR-01, BR-06</td></tr>
+        <tr><td><span class="tag tag-tc">TC-02</span></td><td>ค้นหาไม่พบข้อมูล</td><td>-</td>
+          <td>1) กรอกเงื่อนไขที่ไม่มีในระบบ 2) กด "ค้นหา"</td>
+          <td>แสดงข้อความ <code>ไม่พบข้อมูล</code> (00007) และตารางว่าง</td><td>Negative</td><td>BR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-03</span></td><td>เพิ่มข้อมูลทำเล/ชั้นสำเร็จ</td><td>มี CL_MODEL ให้เลือก, login มี userID</td>
+          <td>1) กดปุ่มเพิ่มของตาราง 2) เลือกแบบบ้านผ่าน LOV 3) กรอกรหัสทำเล + ชื่อทำเล 4) กด "เพิ่ม" 5) ยืนยัน</td>
+          <td>บันทึกสำเร็จ (00001), เพิ่มแถวในตาราง, USER_ID = ผู้ใช้ปัจจุบัน</td><td>Positive</td><td>BR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-04</span></td><td>แก้ไขชื่อทำเล/ชั้นสำเร็จ</td><td>มีแถวในตาราง</td>
+          <td>1) คลิกแถวในตาราง 2) popup เปิด mode=update (คีย์ readonly) 3) แก้ "ชื่อทำเล/ชั้น" 4) กด "ตกลง" 5) ยืนยัน</td>
+          <td>ปรับปรุงสำเร็จ, popup ปิดและ reload ตาราง; modelCode/subModelCode แก้ไม่ได้</td><td>Positive</td><td>BR-04, BR-10</td></tr>
+        <tr><td><span class="tag tag-tc">TC-05</span></td><td>ลบข้อมูลจากตาราง</td><td>มีแถวในตาราง</td>
+          <td>1) ติ๊ก checkbox 1+ แถว 2) กดปุ่มลบ 3) ยืนยัน (ThW004)</td>
+          <td>ลบสำเร็จ แสดง <code>ลบข้อมูลเรียบร้อย</code> (00002), แถวหายจากตาราง</td><td>Positive</td><td>BR-05, BR-09</td></tr>
+        <tr><td><span class="tag tag-tc">TC-06</span></td><td>เพิ่ม: ไม่เลือกแบบบ้าน/อาคาร</td><td>popup add เปิด</td>
+          <td>1) เว้น modelCode 2) กด "เพิ่ม"</td>
+          <td>alert <code>กรุณาระบุข้อมูลแบบบ้าน/อาคาร</code> ไม่ submit</td><td>Negative</td><td>VR-01</td></tr>
+        <tr><td><span class="tag tag-tc">TC-07</span></td><td>เพิ่ม: ไม่กรอกรหัสทำเล/ชั้น</td><td>popup add, เลือกแบบบ้านแล้ว</td>
+          <td>1) เว้น subModelCode 2) กด "เพิ่ม"</td>
+          <td>alert <code>กรุณาระบุข้อมูลรหัสทำเล/ชั้น</code> ไม่ submit</td><td>Negative</td><td>VR-02</td></tr>
+        <tr><td><span class="tag tag-tc">TC-08</span></td><td>เพิ่ม: ไม่กรอกชื่อทำเล/ชั้น</td><td>popup add, modelCode+subModelCode ครบ</td>
+          <td>1) เว้น subModelName 2) กด "เพิ่ม"</td>
+          <td>alert <code>กรุณาระบุข้อมูลชื่อทำเล/ชั้น</code> ไม่ submit</td><td>Negative</td><td>VR-03</td></tr>
+        <tr><td><span class="tag tag-tc">TC-09</span></td><td>เพิ่มข้อมูลซ้ำ</td><td>มีทำเล/ชั้นที่ key เดียวกันอยู่แล้ว</td>
+          <td>1) กรอกข้อมูลซ้ำกับเรคคอร์ดเดิม 2) กด "เพิ่ม" 3) ยืนยัน</td>
+          <td>แสดง alert <code>ข้อมูลซ้ำ กรุณาตรวจสอบ</code> (หรือ 00006) และกลับ mode=add</td><td>Negative</td><td>VR-04, BR-08</td></tr>
+        <tr><td><span class="tag tag-tc">TC-10</span></td><td>ลบโดยไม่ติ๊กแถว</td><td>มีแถวในตาราง</td>
+          <td>1) ไม่ติ๊ก checkbox 2) กดปุ่มลบ 3) ยืนยัน</td>
+          <td>แสดงข้อความ <code>ThI002</code> (ให้เลือกรายการก่อน) ไม่ลบ</td><td>Negative</td><td>VR-05</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks & Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>PROJ_ID และ SUB_MODEL_ID ไม่ถูกจัดการในระบบเดิม:</strong> ตาราง <code>CL_SUB_MODEL</code> มี PK = (PROJ_ID, SUB_MODEL_ID) และ unique index (PROJ_ID, SUB_MODEL_CODE)
+            แต่ฟอร์ม/บีน <code>ClSubModelBean</code> และ querySUBMODEL ไม่ได้อ้าง PROJ_ID/SUB_MODEL_ID เลย ต้องยืนยันกับ user ว่าระบบใหม่จะ derive PROJ_ID จากบริบทใด และจะ generate SUB_MODEL_ID อย่างไร (เดิมน่าจะทำใน EJB/sequence ที่หาไม่พบในซอร์ส)</li>
+          <li><strong>SQL ของ insert/update/delete (saveCLSubModel, findByPrimaryCLSubModel) ไม่อยู่ในซอร์สที่ให้มา:</strong> ในชั้น Action ถูก stub/คอมเมนต์ไว้
+            (<code>//cLLocal.saveCLSubModel(bean)</code>, <code>null;//beanDB.getLastDate()</code>) ตัว implementation อยู่ใน EJB local (<code>CLCtrlLocal</code>/CtrlUtils.getCL()) ซึ่งไม่พบไฟล์ในโปรเจกต์ reference
+            ดังนั้น Appendix แสดงได้เฉพาะ SELECT (querySUBMODEL) และ LOV (modellov) เท่านั้น ต้องยืนยัน SQL save/delete จริงกับทีมต้นทาง</li>
+          <li><strong>Optimistic-lock (lastDate) ไม่ทำงานจริงในโค้ดปัจจุบัน:</strong> <code>lastupdDB</code> ถูกตั้งเป็น <code>null</code> เสมอ (บรรทัด comment) ทำให้เงื่อนไขตรวจ lastDate ผ่านทุกครั้ง (BR-07/VR-06)
+            ต้องยืนยันว่าระบบใหม่ต้องมี optimistic-lock หรือไม่</li>
+          <li><strong>การค้นหาไม่ได้กรองด้วย modelCode:</strong> เมธอด <code>querySUBMODEL(modelCode, subModelCode, subModelName)</code> รับ <code>modelCode</code> เข้ามาแต่ไม่ได้นำไปใส่ใน WHERE
+            (กรองเฉพาะ SUB_MODEL_CODE/SUB_MODEL_NAME) ดังนั้นการเลือกแบบบ้านในจอค้นหาไม่มีผลต่อผลลัพธ์ ต้องยืนยันว่าระบบใหม่ควรกรองตามแบบบ้านหรือไม่</li>
+          <li><strong>คอลัมน์ตาราง "แบบบ้าน/อาคาร" (modelName) ไม่มีค่า:</strong> struts-config นิยาม column[2]=modelName แต่ querySUBMODEL select เฉพาะ SUB_MODEL_CODE/SUB_MODEL_NAME (ไม่ join CL_MODEL)
+            ทำให้คอลัมน์นี้ว่างในผลค้นหา ต้องยืนยันว่าระบบใหม่ต้องแสดงชื่อแบบบ้านในตารางหรือไม่ (ถ้าใช่ต้อง join CL_MODEL)</li>
+          <li><strong>ป้ายชื่อคอลัมน์/ฟอร์มไม่สอดคล้องกันเล็กน้อย:</strong> ตารางใช้ "ชื่อทำเลชั้น" (ไม่มี /) ส่วนฟอร์มและ popup ใช้ "ชื่อทำเล/ชั้น" ต้องยืนยันคำที่ถูกต้องสำหรับระบบใหม่</li>
+          <li><strong>maxlength ฟอร์มเล็กกว่า DB:</strong> form กำหนด <code>subModelCode</code> 5 และ <code>modelCode</code> 4 ขณะที่ DB เป็น VARCHAR2(20) — ไม่ใช่ error (พอดี/เล็กกว่า) แต่ต้องยืนยันความยาวที่ต้องการสำหรับระบบใหม่</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>CL1I040frm.jsp, CL1I040Action.java</td><td>title, openDGDialog</td></tr>
+        <tr><td>2 Actors / Roles</td><td>struts-config-cl.xml (CL1I040Form), CL1I040_1Action.getDataForm</td><td>programID, displayAdd/RemoveButton, userID</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PrepareCL1I040Action.java, CL1I040_1Action.getDataForm</td><td>lovMap, session userID</td></tr>
+        <tr><td>4 Field Specification</td><td>CL1I040frm.jsp, CL1I040_1frm.jsp, struts-config-cl.xml, existing_schema.sql</td><td>label, maxlength, column, DB cross-check</td></tr>
+        <tr><td>5 Business Rules</td><td>CL1I040Action.java, CL1I040_1Action.java, CLQueryUtils.querySUBMODEL, EJBUtils.setStringStatement</td><td>fwQuery/fwAdd/fwOk/fwDelete</td></tr>
+        <tr><td>6 Validation Rules</td><td>CL1I040_1frm.jsp (checkNullValue), CL1I040frm.jsp (checkTableCheckBox), CL1I040_1Action.java</td><td>client + server validate</td></tr>
+        <tr><td>7 Process Flow</td><td>CL1I040frm.jsp, CL1I040_1frm.jsp, Action classes</td><td>submitForm flows</td></tr>
+        <tr><td>8 Diagrams</td><td>สังเคราะห์จาก Section 5-7</td><td>flow/validation/sequence</td></tr>
+        <tr><td>9 Test Scenarios</td><td>อนุมานจาก Section 5-6</td><td>positive/negative</td></tr>
+        <tr><td>10 Remarks</td><td>gap analysis (schema vs query/code)</td><td>ต้องยืนยันกับ user</td></tr>
+        <tr><td>Appendix A</td><td>CLQueryUtils.java (querySUBMODEL line ~1886-1921), SqlLov.xml (modellov)</td><td>SQL verbatim</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดมาแบบ verbatim จาก <code>nhaWEB/src/nha/cl/action/query/utils/CLQueryUtils.java</code> และ <code>SqlLov.xml</code>
+      (ประกอบสตริง StringBuffer ตามลำดับใน Java แล้วจัดบรรทัดเพื่ออ่านง่ายเท่านั้น ไม่เปลี่ยนชื่อ table/column หรือเงื่อนไข WHERE).
+      เมธอด insert/update/delete (<code>saveCLSubModel</code>) อยู่ในชั้น EJB ที่ไม่พบในซอร์ส reference จึงไม่ปรากฏที่นี่ (ดู Section 10 ข้อ 2).</p>
+
+      <h3>A.1 querySUBMODEL — SELECT (ค้นหาทำเล/ชั้น)</h3>
+      <pre>
+ select SUB_MODEL_CODE, SUB_MODEL_NAME
+ from CL_SUB_MODEL
+ where 1=1
+ -- ถ้า subModelCode ไม่ว่าง:  and SUB_MODEL_CODE = '?'   (ใช้ like ถ้ามี %)
+ and SUB_MODEL_CODE = '?'
+ -- ถ้า subModelName ไม่ว่าง:  and SUB_MODEL_NAME = '?'   (ใช้ like ถ้ามี %)
+ and SUB_MODEL_NAME = '?'
+ order by SUB_MODEL_CODE</pre>
+      <p class="note">Bind/แทนค่า (ต่อสตริงตรง ผ่าน <code>EJBUtils.setStringStatement</code>, ไม่ใช่ PreparedStatement):
+      ? 1 -&gt; subModelCode (เพิ่ม clause เฉพาะเมื่อไม่ว่าง; = หรือ like ตามมี %), ? 2 -&gt; subModelName (เช่นเดียวกัน).
+      หมายเหตุ: <code>modelCode</code> ที่รับเข้ามาไม่ถูกใช้ใน WHERE (ดู Section 10 ข้อ 4).</p>
+
+      <h3>A.2 queryClModel — SELECT (รายการแบบบ้าน/อาคาร, ใช้ประกอบ)</h3>
+      <pre>
+ select *
+ from CL_MODEL
+ where 1=1
+ -- ถ้า modelCode ไม่ว่าง:  and MODEL_CODE = '?'   (ใช้ like ถ้ามี %)
+ and MODEL_CODE = '?'
+ -- ถ้า modelName ไม่ว่าง:  and MODEL_NAME = '?'   (ใช้ like ถ้ามี %)
+ and MODEL_NAME = '?'
+ order by MODEL_CODE</pre>
+      <p class="note">Bind: ? 1 -&gt; modelCode, ? 2 -&gt; modelName (ต่อสตริงผ่าน setStringStatement). อ่านคอลัมน์ MODEL_CODE, MODEL_NAME, USER_ID, LAST_DATE.</p>
+
+      <h3>A.3 modellov — SELECT (LOV เลือกแบบบ้าน/อาคาร)</h3>
+      <pre>
+ select MODEL_CODE, MODEL_NAME, MODEL_ID
+ from CL_MODEL
+ order by MODEL_NAME
+ -- search-column: MODEL_ID=string : MODEL_NAME=string</pre>
+      <p class="note">จาก <code>SqlLov.xml</code> code="modellov"; bean <code>nha.lov.bean.ModelLovBean</code>; auto-search=no, auto-select=yes.
+      ใช้โดยปุ่ม LOV <code>lov1</code> ในจอหลักและ popup (callLov) เพื่อนำ MODEL_CODE/MODEL_NAME มาเติมฟอร์ม.</p>
+
+      <div class="doc-footer">
+        CL1I040 — บันทึกข้อมูลทำเล/ชั้น · SA Document · Version 1.0 · 20/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

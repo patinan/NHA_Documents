@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessDamageDue - กระบวนการ due ค่าเสียหาย (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>กระบวนการ due ค่าเสียหาย (Auto Process Damage Due)</h1>
+      <p class="refid">Ref ID: AutoProcessDamageDue &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessDamageDue</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>กระบวนการ due ค่าเสียหาย (Auto Process Damage Due) (Batch Job — Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessDamageDue</code> / Engine: <code>ProcessDamageDue.damageDue()</code></td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>11/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>11/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessDamageDue.java</code> (orchestrator, 24 บรรทัด)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessDamageDue.java</code> (engine + SQL ทั้งหมด, 297 บรรทัด)</li>
+        <li><code>nhaWEB/src/nha/process/bean/DamageBean.java</code>, <code>nhaWEB/src/nha/process/bean/FineLogBean.java</code></li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> (<code>getJDBCConnection()</code>)</li>
+        <li><code>nhaWEB/src/resources/AutoProcess.properties</code> (ค่าเชื่อมต่อฐานข้อมูล)</li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code>, <code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code>, <code>nhaEJB/ejbModule/nha/common/utils/NhaConstants.java</code></li>
+        <li><code>nhaWEB/src/nha/util/query/AbstractNhaQueryUtils.java</code> (<code>closeResources()</code>)</li>
+        <li><code>nhaEJB/ejbModule/nha/exception/NoContractException.java</code></li>
+        <li><code>nhaWEB/src/nha/in/action/query/utils/INQueryUtils.java</code> (<code>insertInPaymentTrans()</code> — ผู้เขียนค่า <code>LAST_UPD_DAMAGE_DUE</code> ตั้งต้น)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessFineUtils1.java</code> (คลาสต้นแบบที่ใช้ไฟล์ error ร่วมกัน)</li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> (ตรวจสอบโครงสร้างตาราง)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p><code>AutoProcessDamageDue</code> คือโปรแกรม Batch (Java <code>main()</code>) สำหรับ <strong>ตั้งดิว (ตั้งหนี้) ค่าเสียหายรายวันให้ลูกหนี้ที่มีสถานะ <code>D08</code> โดยอัตโนมัติ</strong>
+         ตาม javadoc ของ engine ระบบเดิม <code>กระบวนการ due ค่าเสียหาย</code> (<code>ProcessDamageDue.java:120-131</code>)</p>
+      <p>โปรแกรมจะค้นหาสัญญาที่ลูกหนี้มีสถานะ <code>CUST_STATUS_CODE = 'D08'</code> และสัญญายังมีผล (<code>CT_STATUS_CODE in ('A01','A03')</code>)
+         ซึ่งมีการกำหนดอัตราค่าเสียหายไว้ใน <code>CT_DAMAGE</code> แล้ว แล้ว<strong>ทบยอดค่าเสียหายวันละ 1 ครั้งย้อนหลัง</strong>
+         ตั้งแต่วันถัดจาก <code>IN_PAYMENT_TRANS.LAST_UPD_DAMAGE_DUE</code> จนถึงวันที่ปัจจุบัน ลงในงวดพิเศษ <code>TRANS_TERM = 789</code> ของ <code>IN_PAYMENT_TRANS</code></p>
+      <p><strong>รันเมื่อไร:</strong> ถูกเรียกจากตัวจัดตารางเวลา (Scheduler) ของเครื่อง โดย<strong>ไม่รับ argument ใด ๆ</strong> และ<strong>รันได้ครั้งละ 1 Process เท่านั้น</strong>
+         (ไม่มีกลไกแบ่งงาน/โควตา/ไฟล์ควบคุมแบบ <code>AutoProcessDue</code>) โดยธรรมชาติของสูตรคำนวณ (BR-04) โปรแกรมจะ<strong>ตั้งดิวย้อนหลังชดเชยวันที่ค้างให้เองเสมอ</strong>
+         ยอดค่าเสียหายจึงถูกต้องแม้เว้นการรันไปหลายวัน ความถี่ในการรันมีผลต่อ<strong>ความทันสมัยของยอด</strong>เท่านั้น ไม่ใช่ความถูกต้อง</p>
+      <p><strong>ผลลัพธ์ปลายทาง:</strong> ยอดค่าเสียหายสะสมใน <code>IN_PAYMENT_TRANS.AMOUNT</code> / <code>DAMAGE_TOTAL_AMT</code> พร้อมวันที่ตั้งดิวล่าสุด <code>LAST_UPD_DAMAGE_DUE</code>,
+         รายการที่ตั้งดิวไม่สำเร็จใน <code>IN_PAYMENT_TRANS_LOG</code> และไฟล์ข้อผิดพลาด <code>d:/auto_messages/fine/cannot_fine_list.txt</code></p>
+      <div class="info-box"><p><strong>ไม่มีการเชื่อมต่อ SAP</strong> — แม้ <code>ProcessDamageDue.java</code> จะ import <code>CallBapiZar</code>, <code>BapiZarI011Bean</code>, <code>LineitemsTableBean</code> และ <code>ProxyProcessSapBean</code> ไว้
+        แต่ไม่มีบรรทัดใดใน <code>damageDue()</code> เรียกใช้เลย (import ตกค้างจากการ clone คลาส <code>ProcessFineUtils1</code> — ดู Section 10 ข้อ 11)
+        และ<strong>ไม่มีการบันทึกลง <code>CL_AUTO_PROCESS_LOG</code></strong> (โค้ดส่วนนี้ถูก comment ปิดไว้ที่ <code>ProcessDamageDue.java:281-283</code>)</p></div>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>โปรแกรมนี้ <strong>ไม่มีผู้ใช้งานหน้าจอ (no end-user)</strong> ทำงานเป็น process เดี่ยวที่ถูกสั่งรันจากภายนอก และติดต่อกับระบบอื่นเพียง 2 ทาง คือ ฐานข้อมูล Oracle และ File System</p>
+      <table>
+        <tr><th>Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>Scheduler / OS (ผู้สั่งรัน)</td><td>สั่งรัน <code>java nha.process.auto.AutoProcessDamageDue</code> ตามรอบเวลาที่กำหนด — <strong>ไม่ต้องส่ง argument</strong> (<code>main()</code> ไม่อ่าน <code>args</code> เลย) ; ไม่พบไฟล์ scheduler/cron ใด ๆ ที่อ้างถึงคลาสนี้ใน reference project (ดู Section 10 ข้อ 1)</td></tr>
+        <tr><td>ฐานข้อมูล Oracle</td><td>แหล่งข้อมูลสัญญา/อัตราค่าเสียหาย และปลายทางของยอดค่าเสียหาย — เชื่อมต่อแบบ JDBC โดยตรงด้วยค่าจาก <code>AutoProcess.properties</code> (<code>ProcessUtils.getJDBCConnection()</code> ใช้ <code>DriverManager</code> ไม่ใช่ JNDI Datasource)</td></tr>
+        <tr><td>File System</td><td>ปลายทางของไฟล์ข้อผิดพลาด <code>d:/auto_messages/fine/cannot_fine_list.txt</code> (path + ชื่อไฟล์ hard-code ในโค้ด ไม่ได้อ่านจาก config)</td></tr>
+        <tr><td>Log (log4j)</td><td>บันทึกข้อความระหว่างทำงานผ่าน <code>LogManager.getLogger(ProcessDamageDue.class)</code> และ <code>LogManager.getLogger(AutoProcessDamageDue.class)</code> ร่วมกับ <code>System.out.println</code> 1 บรรทัดใน <code>finally</code></td></tr>
+        <tr><td>SAP</td><td><strong>ไม่ใช้งาน</strong> — batch นี้ไม่เรียก BAPI/RFC ใด ๆ</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีไฟล์ <code>resources/AutoProcess.properties</code> ใน classpath และค่าการเชื่อมต่อฐานข้อมูล (<code>jdbc_driver_class</code>, <code>jdbc_url</code>, <code>jdbc_username</code>, <code>jdbc_password</code>) ใช้งานได้ — โปรแกรมสร้าง Connection เองทุกครั้ง เพราะ orchestrator ส่ง <code>conn = null</code> เข้ามาเสมอ (<code>AutoProcessDamageDue.java:18</code>)</li>
+        <li>มีสัญญาใน <code>CT_CONTRACT</code> ที่เข้าเงื่อนไข BR-01 อย่างน้อย 1 รายการ มิฉะนั้นจะเกิด <code>NoContractException</code> (VR-03)</li>
+        <li>สัญญาที่จะตั้งดิวต้องมีแถวใน <code>CT_DAMAGE</code> (อัตราค่าเสียหายบาท/วัน) ที่ <code>START_DAMAGE_DATE &lt;= วันที่ปัจจุบัน</code> — ถ้าไม่มี สัญญานั้นจะไม่ถูกดึงมาตั้งแต่ขั้นค้นหา (BR-02)</li>
+        <li>สัญญาที่จะตั้งดิวต้องมีแถวงวด <code>TRANS_TERM = 789</code> ใน <code>IN_PAYMENT_TRANS</code> อยู่แล้ว — batch นี้ <strong>UPDATE เท่านั้น ไม่ INSERT แถวใหม่</strong> (แถวตั้งต้นถูกสร้างจากหน้าจอผ่าน <code>INQueryUtils.insertInPaymentTrans()</code>)</li>
+        <li>คอลัมน์ <code>IN_PAYMENT_TRANS.LAST_UPD_DAMAGE_DUE</code> ต้องมีค่า (<code>yyyyMMdd</code> ค.ศ.) มิฉะนั้นสัญญานั้นจะถูกข้ามและบันทึกเป็นข้อผิดพลาด (VR-01)</li>
+        <li>เครื่องที่รัน batch ต้องเขียน path <code>d:/auto_messages/fine</code> ได้ (ถ้ายังไม่มี directory <code>FileMessagesUtils</code> จะ <code>mkdirs()</code> ให้เอง)</li>
+        <li>ต้อง<strong>ไม่มี batch instance อื่นของงานนี้ทำงานอยู่พร้อมกัน</strong> — ระบบเดิมไม่มีกลไกป้องกันการรันซ้อน (ดู Section 10 ข้อ 15) ;
+            การรันซ้ำ<strong>ตามลำดับ</strong> (รันจบแล้วรันใหม่) ในวันเดียวกันไม่มีผลข้างเคียง เพราะ <code>LAST_UPD_DAMAGE_DUE</code> เท่ากับวันที่ปัจจุบันแล้ว (BR-03)
+            และถ้าเว้นการรันไปหลายวัน รอบถัดไปจะตั้งดิวย้อนหลังชดเชยให้ครบเอง (BR-04)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+      <h3>4.1 Command-line Arguments</h3>
+      <p><strong>Batch นี้ไม่รับ argument</strong> — <code>public static void main(String[] args)</code> รับ <code>args</code> ไว้ตามรูปแบบภาษา Java แต่ไม่อ่านค่าใด ๆ ออกมาใช้เลย (<code>AutoProcessDamageDue.java:12-14</code>)
+         ทำให้คำสั่งรันมีเพียง <code>java nha.process.auto.AutoProcessDamageDue</code> และ<strong>ไม่มีโอกาสเกิด <code>ArrayIndexOutOfBoundsException</code></strong> จาก argument ที่ขาดหาย (ต่างจาก <code>AutoProcessDue</code>)</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:110px">Argument</th><th>ความหมาย</th><th>ค่า / ช่วงค่า</th><th>หมายเหตุ</th></tr>
+        <tr><td><code>args[0..n]</code></td><td>— ไม่มีการใช้งาน —</td><td>—</td><td>ถ้า Scheduler ส่ง argument มา ระบบจะละเลยทั้งหมด ไม่มีผลต่อการทำงาน</td></tr>
+      </table>
+      </div>
+
+      <h3>4.2 ค่าคงที่ที่ส่งเข้า Engine (Hard-coded Parameters)</h3>
+      <p>ค่าที่ควบคุมพฤติกรรมของ batch ถูกเขียนตายไว้ในโค้ด (ไม่ได้มาจาก argument หรือไฟล์ config)</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:150px">ค่า</th><th>ที่มา</th><th>ใช้ทำอะไร</th><th>Cross-check กับ schema</th></tr>
+        <tr><td><code>"AutoDamage"</code></td><td><code>AutoProcessDamageDue.java:18</code> — <code>p.damageDue("AutoDamage", null);</code></td><td>ส่งเป็น parameter <code>user</code> ของ engine แล้วถูกเขียนลง <code>IN_PAYMENT_TRANS.USER_ID</code> ทุกแถวที่ถูกปรับปรุง (ใช้ระบุว่ารายการนี้ batch เป็นผู้ทำ ไม่ใช่เจ้าหน้าที่)</td><td><code>USER_ID VARCHAR2(15)</code> — ค่ายาว 10 ตัวอักษร <strong>พอดี ไม่ truncate</strong></td></tr>
+        <tr><td><code>null</code> (Connection)</td><td><code>AutoProcessDamageDue.java:18</code> — parameter ที่ 2</td><td>บอก engine ว่าไม่มี Connection ส่งมาให้ ให้สร้างเองผ่าน <code>ProcessUtils.getJDBCConnection()</code> และ<strong>ปิด Connection เองเมื่อจบงาน</strong> (<code>ProcessDamageDue.java:159-161, 290</code>)</td><td>—</td></tr>
+        <tr><td><code>'789'</code></td><td><code>SQL_UPDATE_IN_PAYMENT_TRANS</code> (<code>ProcessDamageDue.java:98</code>)</td><td>งวดพิเศษ (<code>TRANS_TERM</code>) ที่ใช้เก็บค่าเสียหาย — เงื่อนไขของ UPDATE</td><td><code>TRANS_TERM NUMBER(4)</code> — เปรียบเทียบกับ string literal <code>'789'</code> Oracle จะแปลงชนิดให้อัตโนมัติ (implicit conversion) ใช้งานได้ แต่ระบบใหม่ควรส่งเป็นตัวเลข</td></tr>
+        <tr><td><code>'N'</code> (pay_flag)</td><td><code>SQL_UPDATE_IN_PAYMENT_TRANS</code> (<code>ProcessDamageDue.java:97</code>)</td><td>บังคับสถานะการชำระเงินกลับเป็น "ยังไม่ชำระครบ" ทุกครั้งที่ทบยอด</td><td><code>PAY_FLAG VARCHAR2(1)</code> — ตรงกัน</td></tr>
+        <tr><td><code>'19990101'</code></td><td>SQL ค้นหาสัญญา (<code>ProcessDamageDue.java:170</code>)</td><td>ค่าแทน <code>LAST_UPD_DAMAGE_DUE</code> ที่เป็น NULL เพื่อให้แถวนั้นเข้าเงื่อนไข <code>&lt; วันที่ปัจจุบัน</code> เสมอ (แล้วไปตกที่ VR-01)</td><td><code>LAST_UPD_DAMAGE_DUE VARCHAR2(8)</code> — รูปแบบ <code>yyyyMMdd</code> ตรงกัน</td></tr>
+        <tr><td><code>"d:/auto_messages/fine"</code> + <code>"cannot_fine_list.txt"</code></td><td><code>ProcessDamageDue.java:275</code></td><td>path และชื่อไฟล์ข้อผิดพลาด — <strong>hard-code ไม่ได้อ่านจาก <code>AutoProcess.properties</code></strong></td><td>ใช้ร่วมกับ <code>ProcessFineUtils1</code> (ดู Section 10 ข้อ 8)</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 ค่าที่คำนวณระหว่างรัน (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:170px">ค่า</th><th>ที่มา (method)</th><th>รูปแบบ</th><th>ตัวอย่าง / หมายเหตุ</th></tr>
+        <tr><td>วันที่ปัจจุบัน (<code>sysDate</code>)</td><td><code>NhaDateTimeUtil.getCurrentDateEnglishString()</code> (<code>ProcessDamageDue.java:180-181, 205</code>)</td><td><code>yyyyMMdd</code> <strong>ค.ศ. (CE)</strong></td><td><code>20260911</code> — ใช้เป็น bind ทั้ง 2 ตัวของ SQL ค้นหา และเป็นเพดานของลูปตั้งดิวย้อนหลัง ; <strong>ไม่มีการแปลง พ.ศ.</strong></td></tr>
+        <tr><td>วันที่ที่จะตั้งดิวแต่ละรอบ</td><td><code>NhaDateTimeUtil.getGeneralEnglishFormat(lastUpdDamageDue.getTime())</code> (<code>ProcessDamageDue.java:211</code>)</td><td><code>yyyyMMdd</code> ค.ศ.</td><td>เพิ่มทีละ 1 วันจาก <code>LAST_UPD_DAMAGE_DUE + 1</code> จนถึงวันที่ปัจจุบัน (BR-04) ; ค่าสุดท้ายถูกเขียนกลับลง <code>LAST_UPD_DAMAGE_DUE</code></td></tr>
+        <tr><td><code>last_date</code> (timestamp)</td><td><code>NhaDateTimeUtil.getNowTimestampForLastDate()</code> (<code>ProcessDamageDue.java:52, 107</code>)</td><td><code>Timestamp</code> ตัดค่า nanos เป็น 0</td><td>เขียนลง <code>IN_PAYMENT_TRANS.LAST_DATE</code> และ <code>IN_PAYMENT_TRANS_LOG.LAST_DATE</code> (ทั้งคู่เป็น <code>TIMESTAMP(6)</code>)</td></tr>
+        <tr><td><code>count</code></td><td>นับใน while loop (<code>ProcessDamageDue.java:195</code>)</td><td>จำนวนเต็ม</td><td>แสดงใน <code>finally</code> ว่า <code>จำนวน ลูกค้าทีผ่านทั้งหมด [n] คน</code> — <strong>นับทุกแถวของ ResultSet รวมแถวที่ตกที่ VR-01 ด้วย</strong> จึงไม่ใช่จำนวนที่ตั้งดิวสำเร็จจริง</td></tr>
+        <tr><td><code>size</code></td><td><code>errorMessages.size()</code> (<code>ProcessDamageDue.java:273</code>)</td><td>จำนวนเต็ม</td><td>ต่อท้ายไฟล์เป็นบรรทัด <code>---------- จำนวนข้อผิดพลาดทั้งหมดที่เกิดขึ้น [ n ] รายการ ----------</code></td></tr>
+        <tr><td><code>ip</code>, <code>startTime</code>, <code>countTotal</code>, <code>info</code></td><td><code>ProcessDamageDue.java:142-150</code></td><td>—</td><td><strong>คำนวณไว้แต่ไม่ถูกใช้งานเลย</strong> (ตกค้างจากคลาสต้นแบบที่บันทึก <code>CL_AUTO_PROCESS_LOG</code>) — ดู Section 10 ข้อ 11</td></tr>
+      </table>
+      </div>
+
+      <h3>4.4 Config File Keys</h3>
+      <p>Batch นี้<strong>ไม่มีไฟล์ควบคุมเฉพาะของตัวเอง</strong> (ไม่มี <code>quantity_*.txt</code> แบบ <code>AutoProcessDue</code>) ค่าที่อ่านจากไฟล์ <code>.properties</code> มีเพียงค่าเชื่อมต่อฐานข้อมูล ซึ่งอ่านโดย
+         <code>ProcessUtils.getJDBCConnection()</code> ผ่าน <code>ResourceBundle.getBundle("resources.AutoProcess", Locale.ENGLISH)</code></p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:210px">Key</th><th>ค่า (verbatim)</th><th>ใช้ทำอะไร</th></tr>
+        <tr><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td><td><code>Class.forName(...)</code> โหลด driver</td></tr>
+        <tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td><td>ที่อยู่ฐานข้อมูล (ค่าของสภาพแวดล้อมทดสอบในระบบเดิม)</td></tr>
+        <tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ชื่อผู้ใช้ฐานข้อมูล</td></tr>
+        <tr><td><code>jdbc_password</code></td><td><code>fetest</code></td><td>รหัสผ่านฐานข้อมูล — เก็บเป็น plain text (ดู Section 10 ข้อ 12)</td></tr>
+      </table>
+      </div>
+      <p class="note">ค่า <code>due_message_file_path</code> / <code>due_message_file_name</code> ที่มีอยู่ใน <code>AutoProcess.properties</code> เป็นของ <code>AutoProcessDue</code>
+         <strong>batch นี้ไม่ได้อ่านค่าเหล่านั้น</strong> แต่ hard-code path ไว้ในโค้ดแทน (ดู 4.2)</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>เงื่อนไขการคัดเลือกสัญญาที่ต้องตั้งดิวค่าเสียหาย</strong>
+        (<code>ProcessDamageDue.damageDue():164-182</code>) — SQL join 3 ตาราง <code>CT_CONTRACT</code> (t1), <code>CT_DAMAGE</code> (t2), <code>IN_PAYMENT_TRANS</code> (t3)
+        ด้วย <code>contract_id</code> และคัดกรองด้วย 3 เงื่อนไขพร้อมกัน:</p>
+      <ul>
+        <li><code>t1.cust_status_code = 'D08'</code> — <strong>สถานะลูกหนี้ต้องเป็น D08 เท่านั้น</strong> (สถานะที่เริ่มคิดค่าเสียหาย)</li>
+        <li><code>ct_status_code in ('A01','A03')</code> — สัญญายังมีผลอยู่ 2 สถานะนี้เท่านั้น</li>
+        <li><code>nvl(t3.LAST_UPD_DAMAGE_DUE,'19990101') &lt; ?</code> โดย <code>?</code> = วันที่ปัจจุบัน (<code>yyyyMMdd</code> ค.ศ.) — ตั้งดิวไปแล้วถึงวันนี้จะไม่ถูกดึงซ้ำ</li>
+      </ul>
+      <p class="note">สังเกต: การ join <code>in_payment_trans t3</code> ใช้เพียง <code>contract_id</code> <strong>ไม่ได้ระบุ <code>trans_term = 789</code></strong>
+        ขณะที่คำสั่ง UPDATE ระบุ (BR-06) ผลคือสัญญา 1 ใบอาจได้ ResultSet หลายแถว (แถวละงวด/รายการบัญชี) และแถวที่ไม่ใช่งวด 789 ซึ่งปกติมี <code>LAST_UPD_DAMAGE_DUE</code> เป็น NULL
+        จะผ่านเงื่อนไข <code>nvl(...,'19990101') &lt; วันนี้</code> เสมอ แล้วไปตกที่ VR-01 — ดู Section 10 ข้อ 4</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>การเลือกอัตราค่าเสียหายที่มีผล ณ วันที่หนึ่ง ๆ</strong>
+        (<code>ProcessDamageDue.java:171-175</code> สำหรับการค้นหา และ <code>ProcessDamageDue.java:83-96</code> สำหรับการคำนวณ) —
+        <code>CT_DAMAGE</code> เก็บอัตราแบบมีช่วงเวลา (PK = <code>CONTRACT_ID + START_DAMAGE_DATE</code>) ระบบเลือก<strong>แถวที่ <code>START_DAMAGE_DATE</code> มากที่สุดที่ยังไม่เกินวันที่อ้างอิง</strong></p>
+      <pre>START_DAMAGE_DATE = ( SELECT MAX(T4.START_DAMAGE_DATE)
+                        FROM   CT_DAMAGE T4
+                        WHERE  T4.CONTRACT_ID = &lt;สัญญาเดียวกัน&gt;
+                        AND    T4.START_DAMAGE_DATE &lt;= ?   -- วันที่อ้างอิง (yyyyMMdd)
+                        GROUP BY ... )</pre>
+      <p class="note">วันที่อ้างอิงต่างกันใน 2 จุด: ขั้น<strong>ค้นหา</strong>ใช้ "วันที่ปัจจุบัน" (คัดว่าสัญญานี้เริ่มคิดค่าเสียหายแล้วหรือยัง)
+        แต่ขั้น<strong>UPDATE</strong> ใช้ "วันที่ของรอบที่กำลังตั้งดิว" (<code>SQL_UPDATE_IN_PAYMENT_TRANS</code> bind ที่ 2 และ 4) —
+        ทำให้การตั้งดิวย้อนหลังใช้อัตราที่ถูกต้องตามประวัติของแต่ละวัน ไม่ใช่อัตราล่าสุดวันเดียวทั้งช่วง</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>สถานะการตั้งดิวไม่มีคอลัมน์ status — ระบบอ่านสถานะจากค่าวันที่/flag</strong>
+        (<code>ProcessDamageDue.java:166-175, 96-98, 200-208</code>) ระบบเดิมไม่มีคอลัมน์สถานะของการตั้งดิวค่าเสียหาย แต่ตีความจากค่าต่อไปนี้:</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:250px">คอลัมน์</th><th>ค่า</th><th>ความหมายที่โค้ดใช้</th></tr>
+        <tr><td><code>CT_CONTRACT.CUST_STATUS_CODE</code></td><td><code>'D08'</code></td><td>รหัสสถานะลูกหนี้ที่ระบบใช้เป็น<strong>ตัวเปิด/ปิดการตั้งดิวค่าเสียหาย</strong> (ค่าอื่นจะไม่ถูกดึงมาเลย) — source code ระบบเดิมไม่มีคำอธิบายความหมายของรหัสนี้ ขอให้ผู้ใช้ยืนยันชื่อสถานะจากตาราง <code>CL_CUST_STATUS</code></td></tr>
+        <tr><td><code>CT_CONTRACT.CT_STATUS_CODE</code></td><td><code>'A01'</code>, <code>'A03'</code></td><td>สัญญายังมีผล — ค่าอื่นถือว่าจบสัญญาแล้ว ไม่ตั้งดิวต่อ</td></tr>
+        <tr><td><code>IN_PAYMENT_TRANS.LAST_UPD_DAMAGE_DUE</code></td><td><code>NULL</code></td><td><strong>ยังไม่เคยตั้งดิว / ไม่ได้กำหนดจุดเริ่ม</strong> — ระบบ<strong>ไม่</strong>ตั้งดิวให้ และบันทึกเป็นข้อผิดพลาด (VR-01) ไม่ได้ถือว่าเป็น "เริ่มจากศูนย์"</td></tr>
+        <tr><td><code>IN_PAYMENT_TRANS.LAST_UPD_DAMAGE_DUE</code></td><td><code>&lt; วันที่ปัจจุบัน</code></td><td>ค้างตั้งดิว n วัน — รอบถัดไปจะตั้งย้อนหลังให้ครบ (BR-04)</td></tr>
+        <tr><td><code>IN_PAYMENT_TRANS.LAST_UPD_DAMAGE_DUE</code></td><td><code>= วันที่ปัจจุบัน</code></td><td><strong>ตั้งดิวของวันนี้เรียบร้อยแล้ว</strong> — ถูกคัดออกตั้งแต่ SQL ค้นหา รันซ้ำในวันเดียวกันจึงไม่ทบยอดซ้ำ</td></tr>
+        <tr><td><code>IN_PAYMENT_TRANS.PAY_FLAG</code></td><td>ถูกบังคับเป็น <code>'N'</code> ทุกครั้ง</td><td>เมื่อมีการทบยอดค่าเสียหาย ถือว่ายอดค้างชำระเพิ่ม จึงรีเซ็ตสถานะชำระครบเสมอ (แม้ก่อนหน้าจะเป็น <code>'Y'</code>)</td></tr>
+        <tr><td><code>IN_PAYMENT_TRANS.DAMAGE_TOTAL_AMT</code></td><td>ยอดสะสม</td><td>ยอดค่าเสียหายสะสมแยกจาก <code>AMOUNT</code> เพื่อให้รู้ว่าในยอดรวมเป็นค่าเสียหายเท่าไร</td></tr>
+      </table>
+      </div>
+      <p class="note">ค่าตั้งต้นของ <code>LAST_UPD_DAMAGE_DUE</code> ไม่ได้ถูกสร้างโดย batch นี้ แต่มาจากหน้าจอ ผ่าน <code>INQueryUtils.insertInPaymentTrans()</code>
+        (<code>nha/in/action/query/utils/INQueryUtils.java:3798-3852</code>) ซึ่งเป็นจุดเดียวในระบบเดิมที่ INSERT แถว <code>IN_PAYMENT_TRANS</code> พร้อมคอลัมน์นี้</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>Deep-dive ของ core action: การตั้งดิวค่าเสียหายย้อนหลังทีละวัน</strong>
+        (<code>ProcessDamageDue.damageDue():192-235</code> ร่วมกับ <code>updateInpaymentTransBean():49-70</code>) ลำดับการทำงานต่อ 1 แถวของ ResultSet:</p>
+      <ol>
+        <li>อ่าน <code>CONTRACT_ID</code>, <code>CUST_CODE</code>, <code>last_upd_damage_due</code> จาก ResultSet ลง <code>DamageBean</code> และเพิ่มตัวนับ <code>count</code></li>
+        <li>ถ้า <code>getLastUpdDamageDue() == null</code> &rarr; ข้ามสัญญานี้ทันที บันทึกข้อผิดพลาด (VR-01) ไม่มีการ UPDATE ใด ๆ</li>
+        <li>แปลง <code>last_upd_damage_due</code> และวันที่ปัจจุบันเป็น <code>Calendar</code> ด้วยรูปแบบ <code>yyyyMMdd</code> ค.ศ. (<code>Locale.ENGLISH</code>)</li>
+        <li><strong>ลูปหลัก</strong>: <code>while (lastUpdDamageDue.before(sysDate))</code> &rarr; <code>lastUpdDamageDue.add(Calendar.DATE, 1)</code> แล้วเรียก
+            <code>updateInpaymentTransBean(pstUpdate, contractId, &lt;วันที่ใหม่&gt;, user)</code> <strong>1 ครั้งต่อ 1 วัน</strong></li>
+        <li>ช่วงที่ถูกตั้งดิวจึงเป็น <code>LAST_UPD_DAMAGE_DUE + 1</code> ถึง <code>วันที่ปัจจุบัน</code> <strong>รวมวันที่ปัจจุบันด้วย</strong>
+            (ลูปเพิ่มวันก่อนแล้วค่อย UPDATE รอบสุดท้ายจึงได้วันที่ปัจจุบันพอดี) ค่าที่เขียนกลับลง <code>LAST_UPD_DAMAGE_DUE</code> คือวันสุดท้ายของลูป = วันที่ปัจจุบัน</li>
+        <li>ถ้า <code>row &lt; 0</code> (จำนวนแถวที่ UPDATE) &rarr; บันทึกข้อผิดพลาดและ <code>break</code> ออกจากลูปวัน (VR-02 — เงื่อนไขนี้ไม่มีทางเป็นจริง ดู Section 10 ข้อ 5)</li>
+        <li>เมื่อลูปวันจบ &rarr; <code>conn.commit()</code> 1 ครั้งต่อ 1 สัญญา (BR-08) แล้วไป record ถัดไป</li>
+      </ol>
+      <p class="note"><strong>ตัวอย่าง:</strong> <code>LAST_UPD_DAMAGE_DUE = 20260908</code>, วันที่ปัจจุบัน <code>20260911</code>, <code>DAMAGE_RATE = 50.00</code> บาท/วัน &rarr;
+        ลูปทำงาน 3 รอบ (09, 10, 11) &rarr; <code>AMOUNT</code> เพิ่มขึ้น 150.00, <code>DAMAGE_TOTAL_AMT</code> เพิ่มขึ้น 150.00, <code>LAST_UPD_DAMAGE_DUE</code> = <code>20260911</code></p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>สูตรการทบยอดค่าเสียหาย (1 คำสั่ง UPDATE ต่อ 1 วัน)</strong>
+        (<code>SQL_UPDATE_IN_PAYMENT_TRANS</code>, <code>ProcessDamageDue.java:81-98</code>)</p>
+      <pre>AMOUNT            = AMOUNT            + &lt;DAMAGE_RATE ของวันนั้น&gt;
+DAMAGE_TOTAL_AMT  = NVL(DAMAGE_TOTAL_AMT, 0) + &lt;DAMAGE_RATE ของวันนั้น&gt;
+LAST_UPD_DAMAGE_DUE = &lt;วันที่ของรอบนั้น&gt;      -- yyyyMMdd
+USER_ID           = 'AutoDamage'
+LAST_DATE         = &lt;timestamp ปัจจุบัน&gt;
+PAY_FLAG          = 'N'</pre>
+      <p class="note">ข้อสังเกตเชิงเทคนิค: <strong>subquery ที่ดึง <code>DAMAGE_RATE</code> ไม่ได้ห่อ <code>NVL</code></strong>
+        ถ้าวันที่ของรอบนั้นเก่ากว่า <code>START_DAMAGE_DATE</code> ที่เก่าที่สุดของสัญญา subquery จะคืน NULL และ<strong>ทั้งสองคอลัมน์กลายเป็น NULL</strong>
+        (ตัว <code>NVL(damage_total_amt, 0)</code> ป้องกันเฉพาะกรณีคอลัมน์เดิมเป็น NULL ไม่ได้ป้องกันกรณีอัตราเป็น NULL เพราะ <code>0 + NULL = NULL</code>)
+        และในวันถัด ๆ ไปที่หาอัตราเจอ <code>DAMAGE_TOTAL_AMT</code> จะ<strong>เริ่มนับใหม่จาก 0</strong> (ยอดสะสมเดิมหายไป) ขณะที่ <code>AMOUNT</code> ซึ่งไม่มี <code>NVL</code> ห่อ จะ<strong>คงเป็น NULL ตลอดไป</strong> — ดู Section 10 ข้อ 6
+        ; ชนิดข้อมูลรองรับ: <code>AMOUNT NUMBER(11,2)</code>, <code>DAMAGE_TOTAL_AMT NUMBER(11,2)</code>, <code>DAMAGE_RATE NUMBER(8,2)</code></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>ขอบเขตของแถวที่ถูกปรับปรุง</strong>
+        (<code>ProcessDamageDue.java:98</code>) — เงื่อนไขของ UPDATE คือ <code>WHERE contract_id = ? and trans_term = '789'</code> เท่านั้น
+        <strong>ไม่ระบุ <code>CUST_CODE</code>, <code>ACCOUNT_CODE</code> หรือ <code>SEQ_NO</code></strong> ซึ่งเป็นส่วนหนึ่งของ Primary Key ของ <code>IN_PAYMENT_TRANS</code>
+        (PK = <code>CONTRACT_ID + CUST_CODE + ACCOUNT_CODE + TRANS_TERM + SEQ_NO</code>) ผลคือ <strong>ถ้าสัญญาหนึ่งมีแถวงวด 789 มากกว่า 1 แถว จะถูกทบยอดพร้อมกันทุกแถว</strong>
+        (ยอดค่าเสียหายถูกบวกซ้ำหลายแถว) ขณะที่ <code>CUST_CODE</code> ที่อ่านมาจาก ResultSet ถูกใช้แค่เก็บใน bean เท่านั้น ไม่ได้ใช้ในเงื่อนไขใด — ดู Section 10 ข้อ 4</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>การระบุผู้ทำรายการและเวลา</strong>
+        (<code>updateInpaymentTransBean():52, 58-59</code>) — ทุกแถวที่ถูกปรับปรุงจะบันทึก <code>USER_ID = 'AutoDamage'</code> (ค่าที่ orchestrator ส่งเข้ามา)
+        และ <code>LAST_DATE = NhaDateTimeUtil.getNowTimestampForLastDate()</code> ซึ่งเป็นเวลาปัจจุบันของเครื่องที่รัน batch โดยตัดค่า nanosecond เป็น 0
+        <strong>timestamp ถูกอ่านใหม่ทุกครั้งที่เรียก method</strong> จึงต่างกันเล็กน้อยในแต่ละวันที่ตั้งดิวย้อนหลัง</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ขอบเขต Transaction: commit ต่อ 1 สัญญา</strong>
+        (<code>ProcessDamageDue.java:162, 224, 290</code>) — เปิด Connection ด้วย <code>conn.setAutoCommit(false)</code> แล้ว <code>conn.commit()</code>
+        <strong>1 ครั้งหลังจบลูปวันของแต่ละสัญญา</strong> ไม่ใช่ต่อ 1 วัน และไม่ใช่ครั้งเดียวตอนจบ batch ผลคือ:</p>
+      <ul>
+        <li><strong>ไม่มีคำสั่ง <code>rollback()</code> ที่ใดเลยในคลาสนี้</strong> — เมื่อ batch ล้มกลางทาง งานทั้งหมดที่ทำไปแล้วจะถูกเก็บไว้:
+            สัญญาที่ commit แล้วแน่นอนอยู่แล้ว ส่วน UPDATE รายวันของสัญญาที่กำลังทำค้างอยู่จะถูก commit โดยปริยายเมื่อ Oracle JDBC driver ปิด Connection ใน <code>finally</code></li>
+        <li>เนื่องจากทุกครั้งที่ UPDATE จะเขียน <code>LAST_UPD_DAMAGE_DUE</code> ของวันนั้นลงไปด้วย <strong>รอบถัดไปจึงทำงานต่อจากวันสุดท้ายที่สำเร็จเองโดยอัตโนมัติ</strong> ไม่ตั้งดิวซ้ำและไม่ข้ามวัน</li>
+        <li><strong>คำสั่ง INSERT ลง <code>IN_PAYMENT_TRANS_LOG</code> (BR-09) อยู่หลัง <code>commit()</code> ครั้งสุดท้าย และไม่มี <code>commit()</code> ตามหลัง</strong>
+            ข้อมูลจะคงอยู่ได้ก็ต่อเมื่อ Oracle JDBC driver commit ให้โดยปริยายตอน <code>close()</code> — ดู Section 10 ข้อ 3</li>
+      </ul>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>การบันทึกรายการที่ตั้งดิวไม่สำเร็จลงตาราง</strong>
+        (<code>ProcessDamageDue.saveINPaymentTransLog():106-118</code> เรียกจาก <code>damageDue():237-253</code>) — หลังจบลูปทุกสัญญาแล้ว
+        ระบบวน list <code>loger</code> (<code>FineLogBean</code>) แล้ว INSERT ลง <code>IN_PAYMENT_TRANS_LOG</code> ทีละรายการ โดยบันทึก
+        <code>CONTRACT_ID</code>, <code>CUST_CODE</code>, <code>LAST_DATE</code> (เวลาปัจจุบัน), <code>DUE_DATE</code> (วันที่ปัจจุบัน) และ <code>MESSAGE</code> (ข้อความสาเหตุ)</p>
+      <p class="note"><strong><code>CUST_CODE</code> ที่บันทึกจะเป็น NULL เสมอ</strong> เพราะโค้ดสร้าง <code>FineLogBean</code> แล้ว set เพียง <code>contractId</code>, <code>dueDate</code>, <code>message</code>
+        ไม่เคยเรียก <code>loge.setCustCode(...)</code> ทั้งที่อ่านค่า <code>CUST_CODE</code> มาเก็บไว้ใน <code>DamageBean</code> แล้ว (<code>ProcessDamageDue.java:197, 214-217, 228-231</code>) — ดู Section 10 ข้อ 7</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>การเขียนไฟล์ข้อผิดพลาดใน <code>finally</code></strong>
+        (<code>ProcessDamageDue.java:265-280</code> ร่วมกับ <code>FileMessagesUtils.writeLines()</code>) — ถ้า <code>errorMessages</code> ไม่ว่าง ระบบจะต่อท้าย list ด้วยบรรทัดสรุป
+        แล้วเรียก <code>FileMessagesUtils.writeLines("d:/auto_messages/fine", "cannot_fine_list.txt", errorMessages, true, false, true)</code> ซึ่งแปลว่า:</p>
+      <ul>
+        <li><code>newFileIfDateNotEqual = true</code> — ถ้าไฟล์เดิมเป็นของ<strong>วันอื่น</strong> จะย้ายไฟล์เก่าเข้าโฟลเดอร์ตามวันที่ก่อน แล้วเริ่มไฟล์ใหม่ ; ถ้าเป็นวันเดียวกันจะ<strong>เขียนต่อท้าย</strong></li>
+        <li><code>writeDateTime = false</code> — ไม่ใส่วันเวลาไว้หน้าข้อความแต่ละบรรทัด</li>
+        <li><code>writeDateBeginLine = true</code> — เขียนบรรทัดหัวข้อคั่นตามวันที่ก่อนกลุ่มข้อความ</li>
+        <li>encoding ของไฟล์คือ <code>TIS620</code> ขึ้นบรรทัดใหม่ด้วย <code>\r\n</code> และสร้าง directory ให้เองถ้ายังไม่มี (<code>FileMessagesUtils.java:27, 29, 197-199</code>)</li>
+        <li>การเขียนไฟล์ถูกครอบด้วย <code>try{...}catch(Throwable tb)</code> — ถ้าเขียนไม่ได้จะ log ว่า <code>เกิดข้อผิดพลาด ในการ เขียน File </code> แล้วทำงานต่อจนจบตามปกติ</li>
+      </ul>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>การเชื่อมต่อฐานข้อมูลและรูปแบบ Singleton</strong>
+        (<code>ProcessDamageDue.getInstance():42-47</code>, <code>damageDue():159-161</code>, <code>ProcessUtils.getJDBCConnection():80-108</code>) —
+        <code>ProcessDamageDue</code> เป็น singleton (constructor เป็น <code>private</code>) แต่ <code>damageDue()</code> เป็น <code>static</code> และไม่มี state ระดับ instance
+        การเรียกผ่าน <code>getInstance()</code> จึงไม่มีผลต่อการทำงาน ; Connection สร้างใหม่เมื่อ parameter <code>conn</code> เป็น null (ซึ่ง batch ส่ง null เสมอ)
+        ด้วย <code>DriverManager.getConnection()</code> โดยตรง <strong>ไม่ใช้ JNDI Datasource / connection pool</strong>
+        และปิดด้วย <code>closeResources(rsSelect, pstSelect, conn)</code> ซึ่งปิด Connection ให้ด้วย (<code>AbstractNhaQueryUtils.java:70</code>)
+        ทุก exception ระหว่างการ <code>close()</code> ถูกกลืนทิ้งอย่างเงียบ ๆ</p>
+      <p class="note"><strong>ไม่มีการเชื่อมต่อระบบภายนอกใด ๆ</strong> — ไม่มีการเรียก SAP/BAPI/RFC, ไม่มี email/SMS, ไม่มี report server ในเส้นทางการทำงานของ batch นี้</p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:78px">ID</th><th>เงื่อนไข</th><th>ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+        <tr><td><span class="tag tag-vr">VR-01</span></td>
+            <td><code>LAST_UPD_DAMAGE_DUE</code> ของแถวนั้นเป็น NULL<br><code>ProcessDamageDue.damageDue():200, 226-233</code></td>
+            <td><code>ไม่มี วันที่ดิวครั้งล่าสุด </code> (มีช่องว่างต่อท้าย 1 ตัว)</td>
+            <td><strong>ข้ามสัญญานี้</strong> — ไม่มีคำสั่ง UPDATE ใด ๆ ; เก็บเข้า list <code>loger</code> เพื่อ INSERT ลง <code>IN_PAYMENT_TRANS_LOG</code> และเขียนลงไฟล์ error แล้วทำ record ถัดไปต่อ</td></tr>
+        <tr><td><span class="tag tag-vr">VR-02</span></td>
+            <td>จำนวนแถวที่ UPDATE ได้ <code>row &lt; 0</code><br><code>ProcessDamageDue.damageDue():211-221</code></td>
+            <td><code>ไม่สามารถตั้งดิว ค่าเสียหายได้ ให้ตรวจสอบอัตราค่าเสียหาย วันที่เริ่มตั้งดิวและวันที่ดิวค่าล่าสุด</code></td>
+            <td><strong>หยุดลูปวันของสัญญานี้ (<code>break</code>)</strong> แล้ว <code>commit()</code> เท่าที่ทำไปแล้ว ; เก็บเข้า <code>loger</code> เช่นเดียวกับ VR-01<br><span class="mismatch">หมายเหตุ:</span> <code>PreparedStatement.executeUpdate()</code> คืนค่า &ge; 0 เสมอ เงื่อนไขนี้จึง<strong>ไม่มีทางเป็นจริง</strong> (dead guard) — ดู Section 10 ข้อ 5</td></tr>
+        <tr><td><span class="tag tag-vr">VR-03</span></td>
+            <td>ค้นหาแล้วไม่พบสัญญาใดเลย (ตัวแปร <code>bean</code> ยังเป็น null หลังจบลูป)<br><code>ProcessDamageDue.damageDue():254-256</code></td>
+            <td><code>ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ</code> (ข้อความของ <code>NoContractException</code>)</td>
+            <td><strong>จบ batch ด้วย exception</strong> — throw ขึ้นไปถูกจับที่ <code>AutoProcessDamageDue.process()</code> แล้ว log ด้วย <code>log.error("error", e)</code> + <code>printStackTrace()</code> ; ยังคงเข้า <code>finally</code> ปิด resource ตามปกติ</td></tr>
+        <tr><td><span class="tag tag-vr">VR-04</span></td>
+            <td>เกิด <code>Exception</code> ใด ๆ ระหว่างค้นหา/ตั้งดิว/บันทึก log (เช่น <code>SQLException</code> จาก <code>updateInpaymentTransBean()</code>, การแปลงวันที่ล้มเหลว, <code>NumberFormatException</code> จาก <code>Integer.parseInt(contractId)</code>)<br><code>ProcessDamageDue.damageDue():262-264</code> (และ <code>updateInpaymentTransBean():65-68</code>)</td>
+            <td><code>เกิดข้อผิดพลาดในการอัพเดตข้อมูลใน IN_PAYMENT_TRANS</code> (เฉพาะกรณี SQLException, log.error ใน <code>updateInpaymentTransBean</code>)<br>จากนั้น <code>มีข้อผิดพลาดเกิดขึ้น</code> (log.error ใน <code>damageDue</code>)</td>
+            <td><strong>หยุดทั้ง batch แบบเงียบ</strong> — ไม่ throw ต่อ (กลืน exception) ทำให้สัญญาที่เหลือใน ResultSet ไม่ถูกประมวลผล ; <strong>และเนื่องจากบล็อก INSERT log กับการสร้าง <code>errorMessages</code> อยู่ใน <code>try</code> เดียวกัน จึงถูกข้ามไปด้วย — ไม่มีแถวใน <code>IN_PAYMENT_TRANS_LOG</code> และ<u>ไม่มีการเขียนไฟล์ error</u></strong> ; ไม่มี <code>rollback()</code></td></tr>
+        <tr><td><span class="tag tag-vr">VR-05</span></td>
+            <td>เขียนไฟล์ <code>cannot_fine_list.txt</code> ไม่สำเร็จ (ดิสก์เต็ม / ไม่มีสิทธิ์เขียน)<br><code>ProcessDamageDue.damageDue():276-278</code></td>
+            <td><code>เกิดข้อผิดพลาด ในการ เขียน File </code> (log.error พร้อม stack trace)</td>
+            <td><strong>ไม่กระทบการทำงาน</strong> — จับด้วย <code>catch(Throwable tb)</code> แล้วทำงานต่อจนจบ ; ข้อมูลใน <code>IN_PAYMENT_TRANS_LOG</code> ยังครบ</td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>รูปแบบข้อความในไฟล์ <code>cannot_fine_list.txt</code> (verbatim)</strong> — encoding <code>TIS620</code>, ขึ้นบรรทัดด้วย <code>\r\n</code> (<code>FileMessagesUtils.java:27, 29, 219-226</code>)</p>
+      <pre>&lt;tab&gt;&lt;tab&gt;&lt;tab&gt;----------&lt;วันที่แบบไทยเต็ม&gt;----------      &lt;- บรรทัดหัวข้อ (writeDateBeginLine = true)
+ สาเหตุ [ ไม่มี วันที่ดิวครั้งล่าสุด  ]
+ สาเหตุ [ ไม่สามารถตั้งดิว ค่าเสียหายได้ ให้ตรวจสอบอัตราค่าเสียหาย วันที่เริ่มตั้งดิวและวันที่ดิวค่าล่าสุด ]
+---------- จำนวนข้อผิดพลาดทั้งหมดที่เกิดขึ้น [ 2 ] รายการ ----------</pre>
+      <p class="note">ข้อความที่ประกอบขึ้นมีเพียง <code>" สาเหตุ [ " + error + " ]"</code> (<code>ProcessDamageDue.java:246</code>) <strong>ไม่มี <code>CONTRACT_ID</code> หรือ <code>CUST_CODE</code> ประกอบอยู่เลย</strong>
+        ผู้ดูแลระบบจึงไม่สามารถบอกได้จากไฟล์ว่าสัญญาใดผิดพลาด ต้องไปดูที่ตาราง <code>IN_PAYMENT_TRANS_LOG</code> แทน — ดู Section 10 ข้อ 9 ;
+        ก่อนเขียนไฟล์ ระบบตัดอักขระขึ้นบรรทัดใหม่ออกจากข้อความด้วย <code>error.replaceAll("\n","")</code></p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับ Batch (Orchestration)</h3>
+      <ol>
+        <li>Scheduler สั่งรัน <code>java nha.process.auto.AutoProcessDamageDue</code> (ไม่มี argument) &rarr; <code>main()</code> &rarr; <code>process()</code></li>
+        <li><code>process()</code> เรียก <code>ProcessDamageDue.getInstance()</code> แล้วเรียก <code>damageDue("AutoDamage", null)</code> ภายใน <code>try/catch(Exception)</code></li>
+        <li>Engine สร้าง JDBC Connection เอง (เพราะรับ <code>conn = null</code>) และตั้ง <code>setAutoCommit(false)</code></li>
+        <li>ประกอบ SQL ค้นหาสัญญา (BR-01) โดย log ประโยค SQL ออกมาด้วยข้อความ <code>เงื่อนไขที่ใช้ในการค้นหาสัญญา เพื่อคำนวณค่าปรับ [...]</code> แล้ว execute</li>
+        <li>เตรียม <code>PreparedStatement</code> 2 ตัวล่วงหน้า: <code>SQL_SAVE_IN_PAYMENT_TRANS_LOG</code> (insert log) และ <code>SQL_UPDATE_IN_PAYMENT_TRANS</code> (ทบยอด) แล้วใช้ซ้ำทุก record</li>
+        <li>วน ResultSet ทีละแถว &rarr; ตั้งดิวค่าเสียหายย้อนหลัง (ดู 7.2) &rarr; <code>commit()</code> ต่อ 1 สัญญา</li>
+        <li>จบลูปแล้ว วน list <code>loger</code> INSERT ลง <code>IN_PAYMENT_TRANS_LOG</code> พร้อมสร้าง <code>errorMessages</code> สำหรับเขียนไฟล์</li>
+        <li>ถ้าไม่พบสัญญาเลย (<code>bean == null</code>) &rarr; throw <code>NoContractException</code> (VR-03)</li>
+        <li>บล็อก <code>finally</code>: พิมพ์ <code>จำนวน ลูกค้าทีผ่านทั้งหมด [n] คน</code> &rarr; ถ้ามี <code>errorMessages</code> เขียนไฟล์ <code>cannot_fine_list.txt</code> &rarr; ปิด Statement/ResultSet/Connection ทั้งหมด</li>
+        <li>คืนค่า <code>List loger</code> กลับไปยัง <code>process()</code> ซึ่ง<strong>ไม่ได้นำไปใช้ต่อ</strong> — จบการทำงาน</li>
+      </ol>
+      <h3>7.2 ระดับ Record (ต่อ 1 สัญญา)</h3>
+      <ol>
+        <li>อ่าน <code>CONTRACT_ID</code>, <code>CUST_CODE</code>, <code>last_upd_damage_due</code> ลง <code>DamageBean</code> และเพิ่ม <code>count</code></li>
+        <li>ตรวจ <code>LAST_UPD_DAMAGE_DUE</code> เป็น NULL หรือไม่ &rarr; ถ้าใช่ บันทึกข้อผิดพลาด (VR-01) แล้วไป record ถัดไป</li>
+        <li>แปลงเป็น <code>Calendar</code> (<code>yyyyMMdd</code> ค.ศ.) ทั้งวันที่ดิวล่าสุดและวันที่ปัจจุบัน</li>
+        <li>ตราบใดที่วันที่ดิวล่าสุด &lt; วันที่ปัจจุบัน: บวก 1 วัน แล้วสั่ง UPDATE <code>IN_PAYMENT_TRANS</code> 1 ครั้ง (BR-04, BR-05)</li>
+        <li>ตรวจผลการ UPDATE (VR-02) &rarr; ถ้าผิดพลาด บันทึกและ <code>break</code></li>
+        <li>เมื่อครบถึงวันที่ปัจจุบัน &rarr; <code>conn.commit()</code> (BR-08) &rarr; ไป record ถัดไป</li>
+      </ol>
+      <p class="note">ดูภาพประกอบใน Section 8: 8.1 ลำดับระดับ batch, 8.2 ผังการตัดสินใจระดับ record, 8.3 ลำดับการติดต่อระหว่างระบบ</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <p class="note">ทุก diagram เป็นไฟล์ draw.io SVG ที่แก้ไขได้ (ฝัง XML ไว้ใน attribute <code>content</code>) ไฟล์ต้นฉบับอยู่ในโฟลเดอร์เดียวกับเอกสารนี้
+        — เปิดได้ทั้งใน browser/Word และเปิดแก้ไขต่อได้ใน draw.io หรือ VS Code extension "Draw.io Integration"</p>
+
+      <h3>8.1 Batch Process Flow (ระดับ Orchestration)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="700" height="1310" viewBox="0 0 700 1310" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDamageDue Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;700&quot; pageHeight=&quot;1310&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;f1&quot; value=&quot;เริ่ม (AutoProcessDamageDue.main)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f2&quot; value=&quot;ProcessDamageDue.getInstance() damageDue(&amp;quot;AutoDamage&amp;quot;, null)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f3&quot; value=&quot;เชื่อมต่อฐานข้อมูล Oracle setAutoCommit(false)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f4&quot; value=&quot;ค้นหาสัญญาที่ต้องตั้งดิวค่าเสียหาย CT_CONTRACT + CT_DAMAGE + IN_PAYMENT_TRANS&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f5&quot; value=&quot;วนทีละสัญญา: ตั้งดิวค่าเสียหายย้อนหลัง update IN_PAYMENT_TRANS (VR-01, VR-02)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f5d&quot; value=&quot;เกิด Exception หรือไม่? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;520&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f6&quot; value=&quot;บันทึกรายการที่ไม่สำเร็จ insert IN_PAYMENT_TRANS_LOG&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f7&quot; value=&quot;พบสัญญาหรือไม่? (bean == null) (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;720&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f8&quot; value=&quot;พิมพ์สรุป &amp;quot;จำนวน ลูกค้าทีผ่าน ทั้งหมด [n] คน&amp;quot;&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f9&quot; value=&quot;มีข้อผิดพลาดหรือไม่? (errorMessages)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f10&quot; value=&quot;เขียนไฟล์ cannot_fine_list.txt (d:/auto_messages/fine, TIS620)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f11&quot; value=&quot;ปิด Statement / ResultSet / Connection closeResources()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f12&quot; value=&quot;จบการทำงาน (คืนค่า List loger)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f5e&quot; value=&quot;log.error(&amp;quot;มีข้อผิดพลาดเกิดขึ้น&amp;quot;) ข้าม insert log + ไม่เขียนไฟล์&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;520&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;f7e&quot; value=&quot;throw NoContractException &amp;quot;ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;720&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f1_f2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f1&quot; target=&quot;f2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f2_f3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f2&quot; target=&quot;f3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f3_f4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f3&quot; target=&quot;f4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f4_f5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f4&quot; target=&quot;f5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f5_f5d&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f5&quot; target=&quot;f5d&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f5d_f6&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f5d&quot; target=&quot;f6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f6_f7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f6&quot; target=&quot;f7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f7_f8&quot; value=&quot;พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f7&quot; target=&quot;f8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f8_f9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f8&quot; target=&quot;f9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f9_f10&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f9&quot; target=&quot;f10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f10_f11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f10&quot; target=&quot;f11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f11_f12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f11&quot; target=&quot;f12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f5d_f5e&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f5d&quot; target=&quot;f5e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f5e_f8&quot; value=&quot;finally&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f5e&quot; target=&quot;f8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f7_f7e&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f7&quot; target=&quot;f7e&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f7e_f8&quot; value=&quot;finally&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f7e&quot; target=&quot;f8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_f9_f11&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;f9&quot; target=&quot;f11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="700" height="1310" fill="#ffffff"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,470 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,590 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,670 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,790 L170,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,870 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,990 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1070 L170,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,555 L400,555" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M640,545 L670,545 L670,845 L300,845" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,755 L400,755" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M560,770 L560,845 L300,845" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,955 L350,955 L350,1145" fill="none" stroke="#444" stroke-width="1.4"/>
+<path d="M350,1145 L300,1145" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">เริ่ม (AutoProcessDamageDue.main)</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="137" text-anchor="middle" dominant-baseline="central" font-size="12">ProcessDamageDue.getInstance()</text>
+<text x="170" y="153" text-anchor="middle" dominant-baseline="central" font-size="12">damageDue("AutoDamage", null)</text>
+<polygon points="76.4,220 300,220 263.6,270 40,270" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="237" text-anchor="middle" dominant-baseline="central" font-size="12">เชื่อมต่อฐานข้อมูล Oracle</text>
+<text x="170" y="253" text-anchor="middle" dominant-baseline="central" font-size="12">setAutoCommit(false)</text>
+<polygon points="76.4,320 300,320 263.6,370 40,370" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="337" text-anchor="middle" dominant-baseline="central" font-size="10">ค้นหาสัญญาที่ต้องตั้งดิวค่าเสียหาย</text>
+<text x="170" y="353" text-anchor="middle" dominant-baseline="central" font-size="10">CT_CONTRACT + CT_DAMAGE + IN_PAYMENT_TRANS</text>
+<rect x="40" y="420" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="437" text-anchor="middle" dominant-baseline="central" font-size="10">วนทีละสัญญา: ตั้งดิวค่าเสียหายย้อนหลัง</text>
+<text x="170" y="453" text-anchor="middle" dominant-baseline="central" font-size="10">update IN_PAYMENT_TRANS (VR-01, VR-02)</text>
+<polygon points="170,520 280,555 170,590 60,555" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="547" text-anchor="middle" dominant-baseline="central" font-size="12">เกิด Exception หรือไม่?</text>
+<text x="170" y="563" text-anchor="middle" dominant-baseline="central" font-size="12">(VR-04)</text>
+<polygon points="76.4,620 300,620 263.6,670 40,670" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="637" text-anchor="middle" dominant-baseline="central" font-size="12">บันทึกรายการที่ไม่สำเร็จ</text>
+<text x="170" y="653" text-anchor="middle" dominant-baseline="central" font-size="12">insert IN_PAYMENT_TRANS_LOG</text>
+<polygon points="170,720 280,755 170,790 60,755" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="747" text-anchor="middle" dominant-baseline="central" font-size="12">พบสัญญาหรือไม่?</text>
+<text x="170" y="763" text-anchor="middle" dominant-baseline="central" font-size="12">(bean == null) (VR-03)</text>
+<rect x="40" y="820" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="837" text-anchor="middle" dominant-baseline="central" font-size="12">พิมพ์สรุป "จำนวน ลูกค้าทีผ่าน</text>
+<text x="170" y="853" text-anchor="middle" dominant-baseline="central" font-size="12">ทั้งหมด [n] คน"</text>
+<polygon points="170,920 280,955 170,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="947" text-anchor="middle" dominant-baseline="central" font-size="12">มีข้อผิดพลาดหรือไม่?</text>
+<text x="170" y="963" text-anchor="middle" dominant-baseline="central" font-size="12">(errorMessages)</text>
+<polygon points="76.4,1020 300,1020 263.6,1070 40,1070" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1037" text-anchor="middle" dominant-baseline="central" font-size="10">เขียนไฟล์ cannot_fine_list.txt</text>
+<text x="170" y="1053" text-anchor="middle" dominant-baseline="central" font-size="10">(d:/auto_messages/fine, TIS620)</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1137" text-anchor="middle" dominant-baseline="central" font-size="10">ปิด Statement / ResultSet / Connection</text>
+<text x="170" y="1153" text-anchor="middle" dominant-baseline="central" font-size="10">closeResources()</text>
+<rect x="40" y="1220" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1245" text-anchor="middle" dominant-baseline="central" font-size="12">จบการทำงาน (คืนค่า List loger)</text>
+<rect x="400" y="520" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="537" text-anchor="middle" dominant-baseline="central" font-size="10">log.error("มีข้อผิดพลาดเกิดขึ้น")</text>
+<text x="520" y="553" text-anchor="middle" dominant-baseline="central" font-size="10">ข้าม insert log + ไม่เขียนไฟล์</text>
+<rect x="400" y="720" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="737" text-anchor="middle" dominant-baseline="central" font-size="10">throw NoContractException</text>
+<text x="520" y="753" text-anchor="middle" dominant-baseline="central" font-size="10">"ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ"</text>
+<rect x="187" y="597" width="26" height="16" fill="#ffffff" stroke="none"/><text x="200" y="605" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่</text>
+<rect x="187" y="797" width="26" height="16" fill="#ffffff" stroke="none"/><text x="200" y="805" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">พบ</text>
+<rect x="187" y="997" width="26" height="16" fill="#ffffff" stroke="none"/><text x="200" y="1005" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">มี</text>
+<rect x="327" y="535" width="26" height="16" fill="#ffffff" stroke="none"/><text x="340" y="543" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="322" y="735" width="36" height="16" fill="#ffffff" stroke="none"/><text x="340" y="743" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่พบ</text>
+<rect x="530.4" y="823" width="151.2" height="16" fill="#ffffff" stroke="none"/><text x="606" y="831" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">finally (VR-03/VR-04)</text>
+<rect x="300" y="935" width="36" height="16" fill="#ffffff" stroke="none"/><text x="318" y="943" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่มี</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์: <code>AutoProcessDamageDue_SA_flow.svg</code> — ลำดับการทำงานระดับ batch ตาม Section 7.1
+        ; กล่องสีแดงคือเส้นทางที่ทำให้ batch จบก่อนกำหนด (VR-03, VR-04) ซึ่งยังคงเข้าบล็อก <code>finally</code> ตามปกติ</p>
+
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="700" height="1510" viewBox="0 0 700 1510" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDamageDue Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;700&quot; pageHeight=&quot;1510&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่ม: อ่าน record จาก ResultSet (contract_id, cust_code, last_upd_damage_due)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;last_upd_damage_due เป็น null? (VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;120&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;แปลงเป็นวันที่ (Calendar) lastUpdDamageDue / sysDate&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;lastUpdDamageDue &amp;lt; วันที่ปัจจุบัน? (BR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;320&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;บวก 1 วัน lastUpdDamageDue.add(DATE, 1)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;UPDATE IN_PAYMENT_TRANS (trans_term = 789)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;row &amp;lt; 0 ? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;620&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;conn.commit() — ต่อ 1 สัญญา (BR-08)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;วน record ถัดไป&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;หมด ResultSet แล้ว?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;bean == null ? (ไม่พบสัญญาเลย) (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1020&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;วน loger: INSERT IN_PAYMENT_TRANS_LOG (BR-09)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;มี errorMessages ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1220&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v14&quot; value=&quot;เขียนไฟล์ cannot_fine_list.txt (append, TIS-620) (BR-10)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v15&quot; value=&quot;จบการทำงาน (finally: close)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;บันทึก loger: &amp;quot;ไม่มี วันที่ดิวครั้งล่าสุด&amp;quot; (ไม่ update, ไปสัญญาถัดไป)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;120&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;บันทึก loger + break ออกจาก loop &amp;quot;ไม่สามารถตั้งดิว ค่าเสียหายได้ ...&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;620&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;throw NoContractException &amp;quot;ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1020&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v1_v2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v2_v3&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v3_v4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v4_v5&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v5_v6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v6_v7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v7_v8&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v8_v9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v9_v10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v10_v11&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v11_v12&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v12_v13&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v13_v14&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v13&quot; target=&quot;v14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed_v14_v15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v14&quot; target=&quot;v15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;er_v2_e1&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;er_v7_e2&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;e2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;er_v11_e3&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;e3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_e1_v9&quot; value=&quot;สัญญาถัดไป&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;e1&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_e2_v8&quot; value=&quot;break&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;e2&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_e3_v15&quot; value=&quot;finally&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;e3&quot; target=&quot;v15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_v4_v9&quot; value=&quot;ไม่ (ครบแล้ว)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_v10_v1&quot; value=&quot;ไม่ (record ถัดไป)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_v13_v15&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v13&quot; target=&quot;v15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="700" height="1510" fill="#ffffff"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,190 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,390 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,470 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,570 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,690 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,770 L170,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,870 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,990 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1090 L170,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1290 L170,1320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M170,1370 L170,1420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,155 L400,155" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,655 L400,655" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,1055 L400,1055" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M640,145 L660,145 L660,845 L300,845" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M520,670 L520,745 L300,745" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M520,1070 L520,1445 L300,1445" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M60,355 L20,355 L20,845" fill="none" stroke="#444" stroke-width="1.4"/>
+<path d="M20,845 L40,845" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,955 L356,955 L356,45" fill="none" stroke="#444" stroke-width="1.4"/>
+<path d="M356,45 L300,45" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M280,1255 L356,1255 L356,1445" fill="none" stroke="#444" stroke-width="1.4"/>
+<path d="M356,1445 L300,1445" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="37" text-anchor="middle" dominant-baseline="central" font-size="11">เริ่ม: อ่าน record จาก ResultSet</text>
+<text x="170" y="53" text-anchor="middle" dominant-baseline="central" font-size="11">(contract_id, cust_code, last_upd_damage_due)</text>
+<polygon points="170,120 280,155 170,190 60,155" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="147" text-anchor="middle" dominant-baseline="central" font-size="12">last_upd_damage_due</text>
+<text x="170" y="163" text-anchor="middle" dominant-baseline="central" font-size="12">เป็น null? (VR-01)</text>
+<rect x="40" y="220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="237" text-anchor="middle" dominant-baseline="central" font-size="12">แปลงเป็นวันที่ (Calendar)</text>
+<text x="170" y="253" text-anchor="middle" dominant-baseline="central" font-size="12">lastUpdDamageDue / sysDate</text>
+<polygon points="170,320 280,355 170,390 60,355" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="347" text-anchor="middle" dominant-baseline="central" font-size="12">lastUpdDamageDue</text>
+<text x="170" y="363" text-anchor="middle" dominant-baseline="central" font-size="12">&lt; วันที่ปัจจุบัน? (BR-04)</text>
+<rect x="40" y="420" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="437" text-anchor="middle" dominant-baseline="central" font-size="12">บวก 1 วัน</text>
+<text x="170" y="453" text-anchor="middle" dominant-baseline="central" font-size="12">lastUpdDamageDue.add(DATE, 1)</text>
+<polygon points="76.4,520 300,520 263.6,570 40,570" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="537" text-anchor="middle" dominant-baseline="central" font-size="12">UPDATE IN_PAYMENT_TRANS</text>
+<text x="170" y="553" text-anchor="middle" dominant-baseline="central" font-size="12">(trans_term = 789)</text>
+<polygon points="170,620 280,655 170,690 60,655" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="655" text-anchor="middle" dominant-baseline="central" font-size="12">row &lt; 0 ? (VR-02)</text>
+<rect x="40" y="720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="737" text-anchor="middle" dominant-baseline="central" font-size="12">conn.commit() — ต่อ 1 สัญญา</text>
+<text x="170" y="753" text-anchor="middle" dominant-baseline="central" font-size="12">(BR-08)</text>
+<rect x="40" y="820" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="845" text-anchor="middle" dominant-baseline="central" font-size="13">วน record ถัดไป</text>
+<polygon points="170,920 280,955 170,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="955" text-anchor="middle" dominant-baseline="central" font-size="12">หมด ResultSet แล้ว?</text>
+<polygon points="170,1020 280,1055 170,1090 60,1055" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="1047" text-anchor="middle" dominant-baseline="central" font-size="12">bean == null ?</text>
+<text x="170" y="1063" text-anchor="middle" dominant-baseline="central" font-size="12">(ไม่พบสัญญาเลย) (VR-03)</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1137" text-anchor="middle" dominant-baseline="central" font-size="12">วน loger: INSERT</text>
+<text x="170" y="1153" text-anchor="middle" dominant-baseline="central" font-size="12">IN_PAYMENT_TRANS_LOG (BR-09)</text>
+<polygon points="170,1220 280,1255 170,1290 60,1255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="1255" text-anchor="middle" dominant-baseline="central" font-size="12">มี errorMessages ?</text>
+<polygon points="76.4,1320 300,1320 263.6,1370 40,1370" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1337" text-anchor="middle" dominant-baseline="central" font-size="11">เขียนไฟล์ cannot_fine_list.txt</text>
+<text x="170" y="1353" text-anchor="middle" dominant-baseline="central" font-size="11">(append, TIS-620) (BR-10)</text>
+<rect x="40" y="1420" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1445" text-anchor="middle" dominant-baseline="central" font-size="12">จบการทำงาน (finally: close)</text>
+<rect x="400" y="120" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="137" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึก loger: "ไม่มี วันที่ดิวครั้งล่าสุด"</text>
+<text x="520" y="153" text-anchor="middle" dominant-baseline="central" font-size="11">(ไม่ update, ไปสัญญาถัดไป)</text>
+<rect x="400" y="620" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="637" text-anchor="middle" dominant-baseline="central" font-size="11">บันทึก loger + break ออกจาก loop</text>
+<text x="520" y="653" text-anchor="middle" dominant-baseline="central" font-size="11">"ไม่สามารถตั้งดิว ค่าเสียหายได้ ..."</text>
+<rect x="400" y="1020" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="1037" text-anchor="middle" dominant-baseline="central" font-size="11">throw NoContractException</text>
+<text x="520" y="1053" text-anchor="middle" dominant-baseline="central" font-size="11">"ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ"</text>
+<rect x="191" y="197" width="26" height="16" fill="#ffffff" stroke="none"/><text x="204" y="205" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่</text>
+<rect x="191" y="397" width="26" height="16" fill="#ffffff" stroke="none"/><text x="204" y="405" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="191" y="697" width="26" height="16" fill="#ffffff" stroke="none"/><text x="204" y="705" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่</text>
+<rect x="191" y="997" width="26" height="16" fill="#ffffff" stroke="none"/><text x="204" y="1005" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="191" y="1097" width="26" height="16" fill="#ffffff" stroke="none"/><text x="204" y="1105" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่</text>
+<rect x="191" y="1297" width="26" height="16" fill="#ffffff" stroke="none"/><text x="204" y="1305" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">มี</text>
+<rect x="327" y="135" width="26" height="16" fill="#ffffff" stroke="none"/><text x="340" y="143" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="327" y="635" width="26" height="16" fill="#ffffff" stroke="none"/><text x="340" y="643" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="327" y="1035" width="26" height="16" fill="#ffffff" stroke="none"/><text x="340" y="1043" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="326" y="823" width="72" height="16" fill="#ffffff" stroke="none"/><text x="362" y="831" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">สัญญาถัดไป</text>
+<rect x="504" y="723" width="36" height="16" fill="#ffffff" stroke="none"/><text x="522" y="731" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">break</text>
+<rect x="496.8" y="1423" width="50.4" height="16" fill="#ffffff" stroke="none"/><text x="522" y="1431" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">finally</text>
+<rect x="57" y="335" width="26" height="16" fill="#ffffff" stroke="none"/><text x="70" y="343" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่</text>
+<rect x="305" y="935" width="26" height="16" fill="#ffffff" stroke="none"/><text x="318" y="943" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่</text>
+<rect x="300" y="1235" width="36" height="16" fill="#ffffff" stroke="none"/><text x="318" y="1243" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่มี</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์: <code>AutoProcessDamageDue_SA_validation.svg</code> — ผังการตัดสินใจต่อ 1 แถวของ ResultSet ตาม Section 7.2
+        ; ลูปตรงกลาง (<code>lastUpdDamageDue &lt; วันที่ปัจจุบัน</code>) คือกลไกตั้งดิวย้อนหลังตาม BR-04 ซึ่งทำงาน 1 รอบต่อ 1 วันที่ค้าง</p>
+
+      <h3>8.3 Sequence (Batch &harr; Engine &harr; DB &harr; File)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1165" height="844" viewBox="0 0 1165 844" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDamageDue Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1165&quot; pageHeight=&quot;844&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;L1&quot; value=&quot;Scheduler / OS&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;25&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L2&quot; value=&quot;AutoProcessDamageDue (Batch main)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;245&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L3&quot; value=&quot;ProcessDamageDue (Engine)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;475&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L4&quot; value=&quot;Oracle DB&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;705&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;L5&quot; value=&quot;File System&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;935&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;52&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;1. สั่งรัน java nha.process.auto.AutoProcessDamageDue (ไม่มี argument)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L1&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;2. ProcessDamageDue.getInstance().damageDue(&amp;quot;AutoDamage&amp;quot;, null)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;3. ProcessUtils.getJDBCConnection() — DriverManager (AutoProcess.properties)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m4&quot; value=&quot;4. Connection → conn.setAutoCommit(false) (BR-08)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m5&quot; value=&quot;5. SELECT CT_CONTRACT + CT_DAMAGE + IN_PAYMENT_TRANS (BR-01, BR-02)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m6&quot; value=&quot;6. ResultSet: contract_id, cust_code, last_upd_damage_due&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m7&quot; value=&quot;7. ตรวจ last_upd_damage_due เป็น null หรือไม่ (VR-01)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m8&quot; value=&quot;8. วนบวกวันละ 1 จนถึงวันที่ปัจจุบัน — ดิวย้อนหลัง (BR-04)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m9&quot; value=&quot;9. UPDATE IN_PAYMENT_TRANS (amount, damage_total_amt, pay_flag='N') (BR-05)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m10&quot; value=&quot;10. จำนวนแถวที่ถูก update (row)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L4&quot; target=&quot;L3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m11&quot; value=&quot;11. conn.commit() — ต่อ 1 สัญญา (BR-08)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m12&quot; value=&quot;12. INSERT IN_PAYMENT_TRANS_LOG ทุกรายการใน loger (BR-09)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m13&quot; value=&quot;13. FileMessagesUtils.writeLines(&amp;quot;d:/auto_messages/fine&amp;quot;, &amp;quot;cannot_fine_list.txt&amp;quot;) (BR-10)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m14&quot; value=&quot;14. closeResources(rsSelect, pstSelect, conn) — ปิด Connection&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m15&quot; value=&quot;15. return List loger (รายการที่ตั้งดิวไม่สำเร็จ)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L3&quot; target=&quot;L2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m16&quot; value=&quot;16. จบการทำงาน / ถ้ามี Exception บันทึกด้วย log.error(&amp;quot;error&amp;quot;, e)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;L2&quot; target=&quot;L1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="1165" height="844" fill="#ffffff"/>
+<path d="M120,72 L120,814" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M340,72 L340,814" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M570,72 L570,814" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M800,72 L800,814" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M1030,72 L1030,814" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<path d="M120,110 L340,110" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M340,154 L570,154" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,198 L800,198" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M800,242 L570,242" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M570,286 L800,286" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M800,330 L570,330" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M570,366 L630,366 L630,382 L570,382" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,410 L630,410 L630,426 L570,426" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,462 L800,462" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M800,506 L570,506" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M570,550 L800,550" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,594 L800,594" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,638 L1030,638" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,682 L800,682" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<path d="M570,726 L340,726" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<path d="M340,770 L120,770" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+<rect x="25" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="120" y="46" text-anchor="middle" dominant-baseline="central" font-size="11">Scheduler / OS</text>
+<rect x="245" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="340" y="38" text-anchor="middle" dominant-baseline="central" font-size="11">AutoProcessDamageDue</text>
+<text x="340" y="54" text-anchor="middle" dominant-baseline="central" font-size="11">(Batch main)</text>
+<rect x="475" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="570" y="38" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessDamageDue</text>
+<text x="570" y="54" text-anchor="middle" dominant-baseline="central" font-size="11">(Engine)</text>
+<rect x="705" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="800" y="46" text-anchor="middle" dominant-baseline="central" font-size="11">Oracle DB</text>
+<rect x="935" y="20" width="190" height="52" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1030" y="46" text-anchor="middle" dominant-baseline="central" font-size="11">File System</text>
+<text x="230" y="100" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">1. สั่งรัน java nha.process.auto.AutoProcessDamageDue (ไม่มี argument)</text>
+<text x="455" y="144" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">2. ProcessDamageDue.getInstance().damageDue("AutoDamage", null)</text>
+<text x="685" y="188" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">3. ProcessUtils.getJDBCConnection() — DriverManager (AutoProcess.properties)</text>
+<text x="685" y="232" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">4. Connection → conn.setAutoCommit(false) (BR-08)</text>
+<text x="685" y="276" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">5. SELECT CT_CONTRACT + CT_DAMAGE + IN_PAYMENT_TRANS (BR-01, BR-02)</text>
+<text x="685" y="320" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">6. ResultSet: contract_id, cust_code, last_upd_damage_due</text>
+<text x="640" y="356" text-anchor="start" dominant-baseline="central" font-size="10" fill="#333">7. ตรวจ last_upd_damage_due เป็น null หรือไม่ (VR-01)</text>
+<text x="640" y="400" text-anchor="start" dominant-baseline="central" font-size="10" fill="#333">8. วนบวกวันละ 1 จนถึงวันที่ปัจจุบัน — ดิวย้อนหลัง (BR-04)</text>
+<text x="685" y="452" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">9. UPDATE IN_PAYMENT_TRANS (amount, damage_total_amt, pay_flag='N') (BR-05)</text>
+<text x="685" y="496" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">10. จำนวนแถวที่ถูก update (row)</text>
+<text x="685" y="540" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">11. conn.commit() — ต่อ 1 สัญญา (BR-08)</text>
+<text x="685" y="584" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">12. INSERT IN_PAYMENT_TRANS_LOG ทุกรายการใน loger (BR-09)</text>
+<text x="800" y="628" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">13. FileMessagesUtils.writeLines("d:/auto_messages/fine", "cannot_fine_list.txt") (BR-10)</text>
+<text x="685" y="672" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">14. closeResources(rsSelect, pstSelect, conn) — ปิด Connection</text>
+<text x="455" y="716" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">15. return List loger (รายการที่ตั้งดิวไม่สำเร็จ)</text>
+<text x="230" y="760" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#333">16. จบการทำงาน / ถ้ามี Exception บันทึกด้วย log.error("error", e)</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์: <code>AutoProcessDamageDue_SA_sequence.svg</code> — ลำดับการติดต่อระหว่างระบบ
+        ; <strong>ไม่มี lane ของ SAP</strong> เพราะ batch นี้ไม่เรียกระบบภายนอกใด ๆ (BR-11)</p>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case &nbsp;|&nbsp; ช่อง Covers อ้างกลับไปยัง BR-/VR- ที่ทดสอบ</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:74px">ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>ขั้นตอน</th><th>ผลลัพธ์ที่คาดหวัง</th><th style="width:70px">ชนิด</th><th style="width:100px">Covers</th></tr>
+
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+          <td>ตั้งดิวค่าเสียหายย้อนหลังสำเร็จ 1 สัญญา (happy path)</td>
+          <td>สัญญา <code>cust_status_code='D08'</code>, <code>ct_status_code='A01'</code> ; <code>CT_DAMAGE.DAMAGE_RATE=50.00</code>, <code>START_DAMAGE_DATE=20260101</code> ; <code>IN_PAYMENT_TRANS</code> งวด <code>789</code> มี <code>LAST_UPD_DAMAGE_DUE=20260908</code>, <code>AMOUNT=1000.00</code>, <code>DAMAGE_TOTAL_AMT=200.00</code> ; วันที่ระบบ = <code>20260911</code></td>
+          <td>รัน <code>java nha.process.auto.AutoProcessDamageDue</code></td>
+          <td>ลูปทำงาน 3 รอบ (09/10/11) &rarr; <code>AMOUNT=1150.00</code>, <code>DAMAGE_TOTAL_AMT=350.00</code>, <code>LAST_UPD_DAMAGE_DUE='20260911'</code>, <code>PAY_FLAG='N'</code>, <code>USER_ID='AutoDamage'</code> ; ไม่มีแถวใน <code>IN_PAYMENT_TRANS_LOG</code> ; ไม่มีไฟล์ error</td>
+          <td>Positive</td><td>BR-04, BR-05, BR-07, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+          <td>รันซ้ำในวันเดียวกัน ต้องไม่ทบยอดซ้ำ</td>
+          <td>ใช้ผลลัพธ์ต่อจาก TC-01 (<code>LAST_UPD_DAMAGE_DUE='20260911'</code> = วันที่ปัจจุบัน)</td>
+          <td>รัน batch ซ้ำอีกครั้งในวันเดียวกัน</td>
+          <td>สัญญาไม่ถูกดึงมาเลย (<code>nvl(...) &lt; วันนี้</code> เป็นเท็จ) &rarr; <code>AMOUNT</code> คงเดิม 1150.00 ; ถ้าไม่มีสัญญาอื่นเข้าเงื่อนไข จะเกิด VR-03</td>
+          <td>Positive</td><td>BR-01, BR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+          <td>อัตราค่าเสียหายเปลี่ยนกลางช่วงที่ตั้งดิวย้อนหลัง</td>
+          <td>สัญญาเข้าเงื่อนไข ; <code>CT_DAMAGE</code> มี 2 แถว: <code>START_DAMAGE_DATE=20260101 RATE=50.00</code> และ <code>START_DAMAGE_DATE=20260910 RATE=80.00</code> ; <code>LAST_UPD_DAMAGE_DUE=20260908</code> ; วันที่ระบบ = <code>20260911</code></td>
+          <td>รัน batch 1 ครั้ง</td>
+          <td>วันที่ 09 ใช้อัตรา 50.00 ; วันที่ 10 และ 11 ใช้อัตรา 80.00 &rarr; ยอดเพิ่มรวม <code>50 + 80 + 80 = 210.00</code> (ไม่ใช่ <code>80 x 3</code> และไม่ใช่ <code>50 x 3</code>)</td>
+          <td>Positive</td><td>BR-02, BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+          <td>สถานะลูกหนี้ไม่ใช่ <code>D08</code> ต้องไม่ถูกตั้งดิว</td>
+          <td>สัญญาเหมือน TC-01 แต่ <code>cust_status_code</code> เป็นค่าอื่น (เช่น <code>'D01'</code>)</td>
+          <td>รัน batch</td>
+          <td>สัญญานี้ไม่อยู่ใน ResultSet ; <code>AMOUNT</code>/<code>LAST_UPD_DAMAGE_DUE</code> ไม่เปลี่ยน ; ไม่มีแถวใน <code>IN_PAYMENT_TRANS_LOG</code></td>
+          <td>Negative</td><td>BR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+          <td>สถานะสัญญาไม่ใช่ <code>A01</code>/<code>A03</code> ต้องไม่ถูกตั้งดิว</td>
+          <td>สัญญาเหมือน TC-01 แต่ <code>ct_status_code</code> เป็นค่าอื่น (เช่น <code>'A09'</code>)</td>
+          <td>รัน batch</td>
+          <td>สัญญานี้ไม่อยู่ใน ResultSet ; ข้อมูลไม่เปลี่ยนแปลง</td>
+          <td>Negative</td><td>BR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+          <td>สัญญาที่มีอัตราค่าเสียหายเริ่มหลังวันที่ปัจจุบัน ต้องไม่ถูกดึงมา</td>
+          <td>สัญญาเข้าเงื่อนไขสถานะครบ แต่ <code>CT_DAMAGE.START_DAMAGE_DATE</code> ทุกแถว &gt; วันที่ปัจจุบัน</td>
+          <td>รัน batch</td>
+          <td>subquery <code>MAX(START_DAMAGE_DATE) &lt;= วันนี้</code> ไม่คืนแถว &rarr; สัญญาไม่อยู่ใน ResultSet ; ไม่มีการปรับปรุงใด ๆ</td>
+          <td>Negative</td><td>BR-01, BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+          <td>สัญญาที่มีแถวงวด <code>789</code> มากกว่า 1 แถว ถูกทบยอดทุกแถว</td>
+          <td>สัญญาเข้าเงื่อนไข ; <code>IN_PAYMENT_TRANS</code> มี 2 แถว <code>TRANS_TERM=789</code> ต่างกันที่ <code>ACCOUNT_CODE</code>/<code>SEQ_NO</code> โดยทั้งคู่มี <code>LAST_UPD_DAMAGE_DUE</code> ค้าง 1 วันเท่ากัน ; <code>DAMAGE_RATE=50.00</code></td>
+          <td>รัน batch แล้วตรวจทั้ง 2 แถว</td>
+          <td><strong>แต่ละแถวถูกบวก 100.00 (ไม่ใช่ 50.00) รวมยอดในระบบเพิ่ม 200.00 จากค่าเสียหายวันเดียว</strong> —
+              เพราะ SELECT คืน ResultSet 2 แถวสำหรับสัญญาเดียวกัน (join ด้วย <code>contract_id</code> อย่างเดียว) และ UPDATE แต่ละครั้งกระทบทั้ง 2 แถว
+              ทั้งยังอ่าน <code>LAST_UPD_DAMAGE_DUE</code> เดิมจาก cursor (read consistency) รอบที่ 2 จึงทบซ้ำอีกครั้ง — ทวีคูณตามจำนวนแถว 789 (n แถว &rarr; n เท่า) ; ดู Section 10 ข้อ 4</td>
+          <td>Negative</td><td>BR-01, BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+          <td>ขอบเขต commit ต่อ 1 สัญญา</td>
+          <td>มีสัญญาเข้าเงื่อนไข 3 ใบ ; ทำให้การ UPDATE ของใบที่ 2 <strong>เกิด exception ทันที</strong> — วิธีที่ได้ผลคือตั้ง <code>AMOUNT</code> ของแถวงวด 789 ใบที่ 2 ให้ใกล้ค่าสูงสุดของ <code>NUMBER(11,2)</code> (เช่น <code>999999999.00</code>) เพื่อให้บวกอัตราแล้วเกิด <code>ORA-01438</code> หรือสร้าง BEFORE UPDATE trigger ชั่วคราวที่ <code>RAISE_APPLICATION_ERROR</code><br><span class="mismatch">อย่าใช้การล็อกแถวจาก session อื่น</span> — Oracle จะทำให้ batch <strong>ค้างรอ</strong> ไม่ใช่เกิด exception</td>
+          <td>รัน batch จนหยุด แล้วตรวจข้อมูลทั้ง 3 ใบ</td>
+          <td>สัญญาใบที่ 1 <strong>ถูก commit เรียบร้อย</strong> (<code>LAST_UPD_DAMAGE_DUE</code> = วันที่ปัจจุบัน) ; ใบที่ 2 ไม่ถูกปรับปรุง (exception เกิดที่ UPDATE วันแรก จึงไม่มีอะไรค้าง) ; ใบที่ 3 ไม่ถูกประมวลผลเลย (ดู VR-04) ; ไม่มี rollback ใด ๆ</td>
+          <td>Positive</td><td>BR-08, VR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+          <td>ข้ามสัญญาที่ไม่มีวันที่ดิวครั้งล่าสุด</td>
+          <td>สัญญาเข้าเงื่อนไขสถานะครบ แต่แถวใน <code>IN_PAYMENT_TRANS</code> มี <code>LAST_UPD_DAMAGE_DUE</code> เป็น NULL</td>
+          <td>รัน batch แล้วตรวจตาราง log และไฟล์</td>
+          <td>ไม่มีการ UPDATE ยอดใด ๆ ; เกิดแถวใน <code>IN_PAYMENT_TRANS_LOG</code> โดย <code>MESSAGE = 'ไม่มี วันที่ดิวครั้งล่าสุด '</code>, <code>DUE_DATE</code> = วันที่ปัจจุบัน ; ไฟล์ <code>cannot_fine_list.txt</code> มีบรรทัด <code> สาเหตุ [ ไม่มี วันที่ดิวครั้งล่าสุด  ]</code></td>
+          <td>Negative</td><td>VR-01, BR-09, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+          <td>ยืนยันว่า guard <code>row &lt; 0</code> ไม่มีทางทำงาน (dead guard)</td>
+          <td>สัญญาเข้าเงื่อนไข BR-01 ; <code>IN_PAYMENT_TRANS</code> ของสัญญานี้<strong>ไม่มีแถวงวด <code>789</code></strong> เลย
+              แต่ต้องมีแถวงวดอื่นที่ <code>LAST_UPD_DAMAGE_DUE</code> <strong>ไม่เป็น NULL</strong> และน้อยกว่าวันที่ปัจจุบัน (มิฉะนั้นจะไปตกที่ VR-01 ก่อน และเส้นทาง UPDATE จะไม่ถูกเรียกเลย)</td>
+          <td>รัน batch แล้วตรวจว่ามีการบันทึกข้อความ VR-02 หรือไม่</td>
+          <td><code>executeUpdate()</code> คืนค่า <code>0</code> ซึ่งไม่น้อยกว่า 0 &rarr; <strong>ไม่มีข้อความ <code>ไม่สามารถตั้งดิว ค่าเสียหายได้ ...</code> ปรากฏที่ใดเลย</strong> และไม่มีแถวใน <code>IN_PAYMENT_TRANS_LOG</code> ; batch จบแบบ "สำเร็จ" ทั้งที่ไม่ได้ตั้งดิวให้สัญญานี้</td>
+          <td>Negative</td><td>VR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+          <td>ไม่พบสัญญาที่ต้องตั้งดิวเลย</td>
+          <td>ไม่มีสัญญาใดเข้าเงื่อนไข BR-01 (เช่น ตั้งดิวครบทุกใบแล้วในวันนี้)</td>
+          <td>รัน batch แล้วดู log</td>
+          <td>เกิด <code>NoContractException</code> ข้อความ <code>ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ</code> ถูก log ที่ <code>AutoProcessDamageDue.process()</code> ด้วย <code>log.error("error", e)</code> + stack trace ; <code>System.out</code> แสดง <code>จำนวน ลูกค้าทีผ่านทั้งหมด [0] คน</code> ; ไม่มีไฟล์ error</td>
+          <td>Negative</td><td>VR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+          <td>เกิด Exception กลางทาง — batch หยุดเงียบและไม่บันทึกข้อผิดพลาดใด ๆ</td>
+          <td>มีสัญญาเข้าเงื่อนไข 5 ใบ โดยใบที่ 1 ตกที่ VR-01 (NULL) และใบที่ 3 ทำให้เกิด <code>SQLException</code></td>
+          <td>รัน batch แล้วตรวจ <code>IN_PAYMENT_TRANS_LOG</code>, ไฟล์ error และ log</td>
+          <td>log แสดง <code>มีข้อผิดพลาดเกิดขึ้น</code> ; <strong>ไม่มีแถวใดใน <code>IN_PAYMENT_TRANS_LOG</code> แม้แต่ของใบที่ 1 และไม่มีไฟล์ <code>cannot_fine_list.txt</code> ถูกเขียน</strong> (เพราะบล็อกบันทึก log อยู่ใน <code>try</code> เดียวกัน) ; ใบที่ 4-5 ไม่ถูกประมวลผล ; ไม่มี rollback</td>
+          <td>Negative</td><td>VR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+          <td>เขียนไฟล์ข้อผิดพลาดไม่ได้ ต้องไม่ทำให้ batch ล้ม</td>
+          <td>มีสัญญาที่ตกที่ VR-01 อย่างน้อย 1 ใบ ; ตั้งสิทธิ์ path <code>d:/auto_messages/fine</code> ให้เขียนไม่ได้</td>
+          <td>รัน batch</td>
+          <td>log แสดง <code>เกิดข้อผิดพลาด ในการ เขียน File </code> พร้อม stack trace ; <strong>แถวใน <code>IN_PAYMENT_TRANS_LOG</code> ยังถูกบันทึกครบ</strong> ; batch จบตามปกติ ; สัญญาอื่นถูกตั้งดิวเรียบร้อย</td>
+          <td>Negative</td><td>VR-05, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-14</span></td>
+          <td>พฤติกรรมของไฟล์ error เมื่อรันซ้ำในวันเดียวกัน และเมื่อข้ามวัน</td>
+          <td>มีสัญญาที่ตกที่ VR-01 ; มีไฟล์ <code>cannot_fine_list.txt</code> เดิมอยู่แล้ว</td>
+          <td>(1) รัน batch 2 ครั้งในวันเดียวกัน (2) เปลี่ยนวันที่เครื่องเป็นวันถัดไปแล้วรันอีกครั้ง</td>
+          <td>(1) ข้อความรอบที่ 2 <strong>ต่อท้ายไฟล์เดิม</strong> พร้อมบรรทัดหัวข้อ <code>----------&lt;วันที่ไทย&gt;----------</code> ; (2) ไฟล์ของวันก่อนถูกย้ายเข้าโฟลเดอร์ตามวันที่ แล้วสร้างไฟล์ใหม่ ; ไฟล์ทั้งหมดเป็น encoding <code>TIS620</code></td>
+          <td>Positive</td><td>BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-15</span></td>
+          <td><code>CUST_CODE</code> ในตาราง log เป็น NULL เสมอ</td>
+          <td>มีสัญญาที่ตกที่ VR-01 และในฐานข้อมูลสัญญานั้นมี <code>CUST_CODE</code> อยู่จริง</td>
+          <td>รัน batch แล้ว <code>select CONTRACT_ID, CUST_CODE, MESSAGE from IN_PAYMENT_TRANS_LOG</code></td>
+          <td><code>CONTRACT_ID</code> และ <code>MESSAGE</code> มีค่า แต่ <strong><code>CUST_CODE</code> เป็น NULL</strong> (ยืนยันข้อบกพร่องตาม BR-09 / Section 10 ข้อ 7) </td>
+          <td>Negative</td><td>BR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-16</span></td>
+          <td>ยอด <code>AMOUNT</code> กลายเป็น NULL เมื่อวันที่ตั้งดิวเก่ากว่าวันที่เริ่มคิดค่าเสียหาย</td>
+          <td>สัญญาเข้าเงื่อนไข ; <code>CT_DAMAGE.START_DAMAGE_DATE = 20260910</code> เพียงแถวเดียว ; <code>LAST_UPD_DAMAGE_DUE = 20260901</code> ; วันที่ระบบ = <code>20260911</code></td>
+          <td>รัน batch แล้วตรวจ <code>AMOUNT</code>, <code>DAMAGE_TOTAL_AMT</code></td>
+          <td>รอบวันที่ 02-09 subquery คืน NULL &rarr; <strong>ทั้ง <code>AMOUNT</code> และ <code>DAMAGE_TOTAL_AMT</code> กลายเป็น NULL</strong>
+              (<code>NVL(damage_total_amt,0) + NULL = NULL</code>) ; รอบวันที่ 10 และ 11 ที่หาอัตราเจอ &rarr; <code>DAMAGE_TOTAL_AMT</code> <strong>เริ่มนับใหม่จาก 0</strong> ได้ค่า <code>RATE x 2</code> (ยอดสะสมเดิมหายถาวร)
+              ขณะที่ <code>AMOUNT</code> <strong>คงเป็น NULL ตลอดไป</strong> ; ไม่มีข้อความแจ้งเตือนใด ๆ และ batch รายงานว่าสำเร็จ — ดู Section 10 ข้อ 6</td>
+          <td>Negative</td><td>BR-05, VR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-17</span></td>
+          <td>Batch ไม่รับ argument</td>
+          <td>มีสัญญาเข้าเงื่อนไขอย่างน้อย 1 ใบ</td>
+          <td>รัน 3 แบบ: (1) ไม่ใส่ argument (2) <code>AutoProcessDamageDue 1</code> (3) <code>AutoProcessDamageDue 1 2 3</code></td>
+          <td>ผลลัพธ์<strong>เหมือนกันทั้ง 3 แบบ</strong> — ไม่มี exception และ argument ถูกละเลยทั้งหมด (ยืนยันว่าสคริปต์เรียกงานไม่ต้องส่งค่าใด ๆ)</td>
+          <td>Positive</td><td>BR-11</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-18</span></td>
+          <td>ยืนยันว่าไม่มีการเชื่อมต่อระบบภายนอกและไม่มี log รอบการทำงาน</td>
+          <td>มีสัญญาเข้าเงื่อนไข ; ปิด SAP Application Server</td>
+          <td>รัน batch ให้จบ แล้วตรวจ <code>CL_AUTO_PROCESS_LOG</code> และ log การเชื่อมต่อ</td>
+          <td>batch ทำงานสำเร็จตามปกติแม้ SAP ปิดอยู่ ; <strong>ไม่มีแถวใหม่ใน <code>CL_AUTO_PROCESS_LOG</code></strong> — ไม่มีหลักฐานในฐานข้อมูลว่ารันเมื่อไรและทำไปกี่รายการ (ดู Section 10 ข้อ 10)</td>
+          <td>Positive</td><td>BR-11</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+      <p><strong>ประเด็นที่ต้องยืนยันกับผู้ใช้งาน / ฝ่าย IT ก่อนพัฒนาระบบใหม่</strong></p>
+      <ol>
+        <li><strong>ไม่พบการลงทะเบียน batch นี้กับ Scheduler ในระบบเดิม</strong> — ค้นทั้ง repository แล้วไม่มีไฟล์ <code>.xml</code>, <code>.properties</code>, <code>.bat</code>, <code>.sh</code>, <code>.cmd</code> หรือ cron ใดอ้างถึง <code>AutoProcessDamageDue</code> เลย
+            ขอให้ฝ่ายปฏิบัติการยืนยันว่า<strong>ปัจจุบัน batch นี้ถูกรันจริงหรือไม่ รันวันละกี่ครั้ง และเวลาใด</strong> — เป็นข้อมูลที่จำเป็นมาก เพราะสูตรตั้งดิวย้อนหลัง (BR-04) อ้างอิง "วันที่ปัจจุบัน" ของเครื่องที่รัน</li>
+        <li><strong>ไม่พบชื่อ PROCESS_NAME ของงานนี้</strong> — ค่า <code>"AutoDamage"</code> ที่ส่งเข้า engine ถูกใช้เป็น <code>USER_ID</code> เท่านั้น ไม่ใช่ชื่องานที่ลงทะเบียนไว้ที่ใด
+            ขอให้ยืนยันชื่องานที่ใช้เรียกใน "สรุป Job" ของฝ่ายปฏิบัติการ เพื่อ map กับงานในระบบใหม่ให้ถูกใบ</li>
+        <li><strong>คำสั่ง INSERT ลง <code>IN_PAYMENT_TRANS_LOG</code> ไม่มี <code>commit()</code> ตามหลัง</strong> (<code>ProcessDamageDue.java:237-253</code>) —
+            <code>commit()</code> ครั้งสุดท้ายเกิดในลูปสัญญา (บรรทัด 224) การบันทึก log จึงคงอยู่ได้เพราะ Oracle JDBC driver commit ให้โดยปริยายตอน <code>close()</code> เท่านั้น
+            ขอให้ยืนยันว่าในฐานข้อมูลจริง<strong>มีแถวใน <code>IN_PAYMENT_TRANS_LOG</code> ปรากฏจริง</strong> หรือไม่ ; ในระบบใหม่ (Spring/MyBatis) พฤติกรรมเริ่มต้นคือ <strong>rollback</strong> จึงต้องเพิ่ม commit ให้ชัดเจน มิฉะนั้น log จะหายทั้งหมด</li>
+        <li><strong>การ join <code>IN_PAYMENT_TRANS</code> ในคำสั่งค้นหาไม่ได้ระบุ <code>TRANS_TERM = 789</code></strong> ขณะที่คำสั่ง UPDATE ระบุ (BR-01 เทียบ BR-06) ทำให้เกิด 2 ผลพร้อมกัน:
+            (ก) สัญญา 1 ใบให้ ResultSet หลายแถว และแถวที่ไม่ใช่งวด 789 ซึ่ง <code>LAST_UPD_DAMAGE_DUE</code> เป็น NULL จะถูกบันทึกเป็นข้อผิดพลาด VR-01 <strong>ทั้งที่ไม่ใช่ความผิดพลาดจริง</strong> ทำให้ log และไฟล์ error มีรายการขยะจำนวนมาก
+            (ข) <code>WHERE contract_id + trans_term</code> ของ UPDATE ครอบคลุมทุกแถวงวด 789 ของสัญญานั้น (PK มี 5 คอลัมน์) ถ้ามีมากกว่า 1 แถวจะถูกบวกซ้ำทุกแถว
+            (ค) <span class="mismatch">ผลรวมของทั้งสองข้อทำให้เกิดการทบยอดแบบทวีคูณ</span> — ถ้าสัญญาหนึ่งมีแถวงวด 789 จำนวน <code>n</code> แถว
+            ResultSet จะมี <code>n</code> แถวสำหรับสัญญานั้น และแต่ละแถวจะสั่ง UPDATE ที่กระทบทั้ง <code>n</code> แถว (ยิ่งกว่านั้น แถวที่ 2..n ยังอ่านค่า <code>LAST_UPD_DAMAGE_DUE</code> เดิมจาก cursor
+            ตามหลัก read consistency ของ Oracle จึงวนตั้งดิวย้อนหลังซ้ำอีกครั้งเต็มจำนวนวัน) <strong>ยอดค่าเสียหายจึงถูกบวกเกินไป <code>n</code> เท่า</strong> (TC-07)
+            ขอให้ยืนยันว่า<strong>งวด 789 ของแต่ละสัญญามีเพียง 1 แถวเสมอหรือไม่</strong> (ถ้าใช่ ข้อบกพร่องนี้ไม่เคยแสดงผลในข้อมูลจริง) และระบบใหม่ควรใส่ <code>trans_term = 789</code> ในเงื่อนไขค้นหาด้วยหรือไม่</li>
+        <li><strong>เงื่อนไขตรวจสอบผลการ UPDATE เป็นโค้ดที่ไม่มีทางทำงาน (dead guard)</strong> — โค้ดตรวจ <code>if(row &lt; 0)</code> (<code>ProcessDamageDue.java:212</code>)
+            แต่ <code>PreparedStatement.executeUpdate()</code> คืนค่า &ge; 0 เสมอ ค่าที่บ่งบอกความผิดพลาดจริงคือ <code>0</code> (ไม่มีแถวถูกปรับปรุง)
+            ผลคือ<strong>ถ้าสัญญาไม่มีแถวงวด 789 อยู่จริง batch จะจบแบบ "สำเร็จ" โดยไม่มีใครรู้ว่าไม่ได้ตั้งดิวให้</strong> (TC-10)
+            ขอให้ยืนยันว่าระบบใหม่ควรเปลี่ยนเป็น <code>row == 0</code> (แนะนำ) หรือคงพฤติกรรมเดิมไว้</li>
+        <li><strong>ไม่มีการป้องกันค่า NULL ของอัตราค่าเสียหายในสูตรทบยอด</strong> (BR-05) — subquery ที่ดึง <code>DAMAGE_RATE</code> ไม่ได้ห่อ <code>NVL</code>
+            ถ้าวันที่ของรอบที่กำลังตั้งดิว<strong>เก่ากว่า <code>START_DAMAGE_DATE</code> ที่เก่าที่สุดของสัญญา</strong> (เช่น <code>LAST_UPD_DAMAGE_DUE</code> ถูกกำหนดไว้ก่อนวันที่เริ่มคิดค่าเสียหาย)
+            subquery จะคืน NULL และ<strong>ทั้ง 2 คอลัมน์กลายเป็น NULL</strong> — <code>NVL(damage_total_amt, 0)</code> ที่มีอยู่<span class="mismatch">ไม่ได้ช่วยในกรณีนี้</span> เพราะป้องกันเฉพาะคอลัมน์เดิมที่เป็น NULL (<code>0 + NULL</code> ก็ยังเป็น NULL)
+            ผลต่อเนื่องคือในวันถัดไปที่หาอัตราเจอ <code>DAMAGE_TOTAL_AMT</code> จะ<strong>เริ่มนับใหม่จาก 0 ทำให้ยอดสะสมเดิมหายถาวร</strong> ส่วน <code>AMOUNT</code> ซึ่งไม่มี <code>NVL</code> ห่อจะ<strong>คงเป็น NULL ตลอดไป</strong> (TC-16)
+            ทั้งหมดนี้เกิดขึ้นโดยไม่มีข้อความแจ้งเตือนใด ๆ และ batch รายงานว่าทำงานสำเร็จ
+            ขอให้ยืนยันว่าเคยเกิดกรณีนี้ในข้อมูลจริงหรือไม่ และระบบใหม่ควรใส่ <code>NVL</code> ที่ subquery หรือข้ามวันที่ยังไม่มีอัตราไปเลย</li>
+        <li><strong><code>IN_PAYMENT_TRANS_LOG.CUST_CODE</code> ถูกบันทึกเป็น NULL เสมอ</strong> — โค้ดอ่าน <code>CUST_CODE</code> มาเก็บใน <code>DamageBean</code> แล้ว แต่ไม่เคยเรียก <code>FineLogBean.setCustCode()</code>
+            ก่อนส่งเข้า <code>saveINPaymentTransLog()</code> (<code>ProcessDamageDue.java:193-233</code>) ขอให้ยืนยันว่าระบบใหม่ควรเติมค่านี้ให้ถูกต้องหรือคงตามเดิม</li>
+        <li><strong>ไฟล์ข้อผิดพลาดใช้ path และชื่อไฟล์ร่วมกับ batch ค่าปรับ</strong> — ทั้ง <code>ProcessDamageDue</code> (บรรทัด 275) และ <code>ProcessFineUtils1</code> (บรรทัด 1336)
+            เขียนลง <code>d:/auto_messages/fine/cannot_fine_list.txt</code> ด้วย parameter ชุดเดียวกัน ถ้ารันคาบเกี่ยวกัน ข้อความของ 2 งานจะปนกันในไฟล์เดียว
+            และชื่อไฟล์สื่อถึง "ค่าปรับ" (fine) ไม่ใช่ "ค่าเสียหาย" (damage) ซึ่งชวนสับสน
+            ขอให้ยืนยันว่าระบบใหม่ควรแยกไฟล์ต่อ batch หรือย้ายไปเก็บเป็นตารางแทน ; นอกจากนี้ path เป็น <code>d:/</code> (Windows) ต้องยืนยันปลายทางบนเครื่องจริง</li>
+        <li><strong>บรรทัดในไฟล์ข้อผิดพลาดไม่มีเลขที่สัญญา</strong> — ข้อความที่เขียนคือ <code>" สาเหตุ [ " + error + " ]"</code> เท่านั้น (<code>ProcessDamageDue.java:246</code>)
+            ทำให้อ่านไฟล์แล้วไม่รู้ว่าสัญญาใดผิดพลาด (ข้อมูลนี้มีเฉพาะในตาราง <code>IN_PAYMENT_TRANS_LOG</code>)
+            ขอให้ยืนยันว่าระบบใหม่ควรใส่ <code>CONTRACT_ID</code>/<code>CUST_CODE</code> ลงในไฟล์ด้วยหรือไม่</li>
+        <li><strong>ไม่มีการบันทึกรอบการทำงานลง <code>CL_AUTO_PROCESS_LOG</code></strong> — โค้ดส่วนนี้ถูก comment ปิดไว้ (<code>ProcessDamageDue.java:281-283</code>) และตัวแปรที่เตรียมไว้ใช้
+            (<code>startTime</code>, <code>countTotal</code>, <code>info</code>, <code>ip</code>) จึงไม่ถูกใช้งาน ผลคือ<strong>ไม่มีหลักฐานในฐานข้อมูลว่า batch นี้รันเมื่อไร สำเร็จกี่รายการ ล้มเหลวกี่รายการ</strong>
+            ต่างจาก <code>AutoProcessDue</code> ที่บันทึกครบ ขอให้ยืนยันว่าระบบใหม่ต้องการ log รอบการทำงานหรือไม่</li>
+        <li><strong>คลาสนี้เป็นสำเนาของ <code>ProcessFineUtils1</code> และมีโค้ดที่ไม่ถูกใช้งานหลงเหลืออยู่มาก</strong> ขอให้ยืนยันว่า<strong>ไม่ต้อง migrate</strong> ส่วนเหล่านี้:
+            <ul>
+              <li>SQL constant ที่ประกาศไว้แต่ไม่มีการเรียกใช้ 6 รายการ: <code>SQL_ADD_DATE</code>, <code>SQL_QUERY_COUNT_MONTH</code>, <code>SQL_QUERY_ACC_CODE</code>, <code>SQL_QUERY_ACC_CODE1</code> (อ่าน <code>IN_FINE_MAPPING</code>), <code>SQL_QUERY_ADD_MONTH</code>, <code>SQL_QUERY_IN_PAYMENT_TRANS</code></li>
+              <li>import ที่ไม่ได้ใช้: <code>CallBapiZar</code>, <code>BapiZarI011Bean</code>, <code>LineitemsTableBean</code>, <code>ProxyProcessSapBean</code>, <code>ContractBean</code>, <code>InPaymentTransBean</code>, <code>NpNplDetDataBean</code>, <code>CallSapException</code>, <code>GenericValidator</code>, <code>BigDecimal</code></li>
+              <li>ตัวแปรที่ประกาศแต่ไม่ถูกใช้: <code>pstSeqNoLOG</code>, <code>pstSaveLog</code>, <code>pst2</code>, <code>rs2</code>, <code>startTime</code>, <code>countTotal</code>, <code>info</code>, <code>ip</code></li>
+              <li>javadoc ของ <code>damageDue()</code> ระบุ parameter <code>docDate</code>, <code>projId</code>, <code>programId</code>, <code>contractId</code>, <code>custCode</code>, <code>conn</code> ซึ่ง<strong>ไม่ตรงกับ signature จริง</strong> (<code>String user, Connection conn</code>) และคอมเมนต์ปิดท้าย method เขียนว่า <code>// end fineCustomer</code></li>
+              <li>ข้อความ log ที่ยังพูดถึง "ค่าปรับ" ทั้งที่ batch นี้ทำ "ค่าเสียหาย": <code>เงื่อนไขที่ใช้ในการค้นหาสัญญา เพื่อคำนวณค่าปรับ [...]</code> และ <code>ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ</code></li>
+            </ul></li>
+        <li><strong>รหัสผ่านฐานข้อมูลเก็บเป็น plain text ใน <code>AutoProcess.properties</code></strong> (<code>jdbc_username=nhafe</code>, <code>jdbc_password=fetest</code>) และเชื่อมต่อด้วย <code>DriverManager</code> โดยตรง
+            (ไม่ใช่ connection pool) ขอให้ยืนยันแนวทางจัดเก็บ credential และการใช้ Datasource ของระบบใหม่</li>
+        <li><strong>โปรแกรมกลืน Exception โดยไม่ rollback และไม่แจ้งความล้มเหลว</strong> (VR-04) — เมื่อเกิดข้อผิดพลาดกลางทาง batch จะจบลงเงียบ ๆ โดยที่ไฟล์ error และตาราง log ไม่ถูกเขียนเลย
+            ผู้ดูแลระบบจะทราบก็ต่อเมื่อเปิดดู log4j เท่านั้น ขอให้ยืนยันว่าระบบใหม่ควรแจ้งเตือน (เช่น สถานะงานล้มเหลว/อีเมล) หรือไม่</li>
+        <li><strong>ไม่มีกลไกป้องกันการรันทับซ้อน (concurrent run)</strong> — ไม่มี lock file, ไม่มีการตรวจ process ซ้ำ, ไม่มีการล็อกระดับตาราง
+            หากมี 2 instance ทำงานพร้อมกัน ทั้งคู่จะอ่านชุดสัญญาเดียวกัน (ต่างฝ่ายต่างเห็น <code>LAST_UPD_DAMAGE_DUE</code> เดิมจาก cursor ของตัวเอง) แล้ว<strong>ทบยอดซ้ำเป็น 2 เท่า</strong>
+            การ commit ต่อสัญญา (BR-08) ไม่ได้ป้องกันเรื่องนี้
+            ทั้งนี้การรัน<strong>ตามลำดับ</strong> (รันจบแล้วรันใหม่) ปลอดภัย เพราะรอบที่ 2 จะไม่พบสัญญาที่ตั้งดิวถึงวันนี้แล้ว
+            ขอให้ยืนยันว่าระบบใหม่ต้องมีการป้องกันการรันซ้อนหรือไม่ (เช่น Quartz <code>@DisallowConcurrentExecution</code>)</li>
+      </ol>
+      </div>
+      <div class="info-box">
+        <p><strong>ผลการตรวจสอบโครงสร้างฐานข้อมูล (Rule 3 cross-check)</strong> — ทุกตารางที่ batch นี้อ่าน/เขียน
+        (<code>CT_CONTRACT</code>, <code>CT_DAMAGE</code>, <code>IN_PAYMENT_TRANS</code>, <code>IN_PAYMENT_TRANS_LOG</code>)
+        มีอยู่ครบใน <code>../nha-backend/db/existing_schema.sql</code> และชนิด/ขนาดของคอลัมน์ที่โค้ดใช้ตรงกับที่ schema กำหนด — <strong>ไม่พบ mismatch และไม่มีตาราง/คอลัมน์ที่ขาดจาก schema</strong></p>
+        <ul>
+          <li>รูปแบบวันที่ <code>yyyyMMdd</code> ตรงกับ <code>VARCHAR2(8)</code> ทั้ง <code>IN_PAYMENT_TRANS.LAST_UPD_DAMAGE_DUE</code>, <code>CT_DAMAGE.START_DAMAGE_DATE</code> และ <code>IN_PAYMENT_TRANS_LOG.DUE_DATE</code> (ทั้งหมดเป็น ค.ศ. ไม่มีการแปลง พ.ศ.)</li>
+          <li><code>USER_ID VARCHAR2(15)</code> รองรับค่า <code>'AutoDamage'</code> (10 ตัวอักษร) ได้พอดี</li>
+          <li>จำนวนเงิน: <code>AMOUNT NUMBER(11,2)</code>, <code>DAMAGE_TOTAL_AMT NUMBER(11,2)</code>, <code>DAMAGE_RATE NUMBER(8,2)</code> — รองรับการทบยอดรายวันได้</li>
+          <li><code>MESSAGE VARCHAR2(255)</code> รองรับข้อความยาวที่สุดที่ batch เขียน (<code>ไม่สามารถตั้งดิว ค่าเสียหายได้ ...</code>) ได้</li>
+          <li><strong>ข้อสังเกตเชิงชนิดข้อมูล (ไม่ใช่ mismatch แต่ควรแก้ในระบบใหม่):</strong>
+            <code>IN_PAYMENT_TRANS.TRANS_TERM</code> เป็น <code>NUMBER(4)</code> แต่โค้ดเทียบกับ string literal <code>'789'</code> ;
+            <code>IN_PAYMENT_TRANS_LOG.CONTRACT_ID</code> เป็น <code>NUMBER</code> แต่โค้ด bind ด้วย <code>setString()</code> ;
+            <code>ProcessDamageDue</code> ยังแปลง <code>contractId</code> ที่อ่านมาเป็น String กลับไปเป็น <code>int</code> ด้วย <code>Integer.parseInt()</code> ก่อน bind (<code>บรรทัด 211</code>)
+            ทั้งหมดทำงานได้เพราะ Oracle แปลงชนิดให้โดยอัตโนมัติ ในระบบใหม่ควรใช้ชนิดข้อมูลให้ตรง</li>
+          <li><strong>Primary Key ที่เกี่ยวข้อง:</strong> <code>CT_DAMAGE</code> = <code>(CONTRACT_ID, START_DAMAGE_DATE)</code> ;
+            <code>IN_PAYMENT_TRANS</code> = <code>(CONTRACT_ID, CUST_CODE, ACCOUNT_CODE, TRANS_TERM, SEQ_NO)</code> ;
+            <code>CT_CONTRACT</code> บังคับความไม่ซ้ำผ่าน unique index <code>XPKCT_CONTRACT (CONTRACT_ID)</code> ;
+            <code>IN_PAYMENT_TRANS_LOG</code> <strong>ไม่มี PK หรือ index ใด ๆ</strong> (เป็นตาราง log ล้วน) — ข้อมูล PK/index เหล่านี้อ่านจาก
+            <code>existing_schema.sql.bak-2026-06-22</code> เนื่องจากไฟล์ schema ปัจจุบันถูกตัด constraint ออก</li>
+        </ul>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ (Reference Project)</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>nha/process/auto/AutoProcessDamageDue.java:12-23</code> ; <code>nha/process/utils/ProcessDamageDue.java</code> (javadoc บรรทัด 120-131, <code>damageDue():132-295</code>)</td><td>ชื่อโปรแกรม <code>กระบวนการ due ค่าเสียหาย</code> มาจาก javadoc ของ engine (คลาส orchestrator ไม่มี header comment)</td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td><td><code>AutoProcessDamageDue.java:12-23</code> ; <code>ProcessDamageDue.java:158-162, 275, 290</code> ; <code>ProcessUtils.getJDBCConnection():80-108</code></td><td>ยืนยันว่าไม่มี SAP/integration ภายนอก จากการไล่ทุกบรรทัดของ <code>damageDue()</code></td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>ProcessDamageDue.java:159-182, 200</code> ; <code>resources/AutoProcess.properties</code> ; <code>INQueryUtils.insertInPaymentTrans():3798-3852</code></td><td>ข้อมูลและไฟล์ที่ต้องมีก่อนรัน</td></tr>
+        <tr><td>4. Input Parameters &amp; Configuration</td><td><code>AutoProcessDamageDue.java:12-18</code> ; <code>ProcessDamageDue.java:81-98, 142-150, 170, 180-181, 211, 275</code> ; <code>ProcessUtils.java:80-108, 127</code> ; <code>resources/AutoProcess.properties</code></td><td>ไม่มี argument / ไม่มีไฟล์ควบคุมเฉพาะของ batch นี้</td></tr>
+        <tr><td>5. Business Rules</td><td><code>ProcessDamageDue.java</code> (BR-01, BR-02: 164-182 ; BR-03: 166-175, 96-98, 200-208 ; BR-04: 192-235, 49-70 ; BR-05: 81-98 ; BR-06: 98 ; BR-07: 52, 58-59 ; BR-08: 162, 224, 290 ; BR-09: 106-118, 237-253 ; BR-10: 265-280 ; BR-11: 42-47, 159-161) ; <code>FileMessagesUtils.java:27, 29, 92-199, 219-226</code> ; <code>AbstractNhaQueryUtils.java:70-127</code> ; <code>NhaDateTimeUtil.java:47, 75-79, 247-269, 398-400</code></td><td>ทุกข้อมีเลขบรรทัดกำกับในเนื้อหา</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td><td><code>ProcessDamageDue.java:200, 211-233, 246, 254-256, 262-264, 265-280</code> ; <code>updateInpaymentTransBean():65-68</code> ; <code>NoContractException.java</code> ; <code>FileMessagesUtils.java:219-226</code></td><td>ข้อความทั้งหมดคัดลอกแบบ verbatim</td></tr>
+        <tr><td>7. Process Flow</td><td><code>AutoProcessDamageDue.process():16-22</code> + <code>ProcessDamageDue.damageDue():132-295</code></td><td>สรุปลำดับการทำงาน 2 ระดับ</td></tr>
+        <tr><td>8. Diagrams</td><td>สังเคราะห์จากลำดับใน Section 7 ; ไฟล์ต้นฉบับ <code>.svg</code> อยู่ในโฟลเดอร์เดียวกับเอกสารนี้</td><td>เปิดแก้ไขได้ด้วย draw.io</td></tr>
+        <tr><td>9. Test Scenarios</td><td>จัดทำจาก Section 5 และ 6 (ทุก TC อ้าง BR-/VR- ที่ครอบคลุม)</td><td>ทดสอบตามข้อความ verbatim ที่ระบุ</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>เทียบโค้ดกับ <code>../nha-backend/db/existing_schema.sql</code> และ <code>existing_schema.sql.bak-2026-06-22</code> ; ผลการค้นหา scheduler/PROCESS_NAME ทั้ง repository ; <code>ProcessFineUtils1.java:1336</code></td><td>เฉพาะประเด็นที่ต้องยืนยันจริง</td></tr>
+        <tr><td>ภาคผนวก A</td><td><code>ProcessDamageDue.java:72-104, 164-182</code></td><td>SQL คัดลอกแบบ verbatim จาก source (ไม่มีไฟล์ <code>*Constants.java</code> สำหรับ batch นี้ — SQL ทั้งหมดอยู่ในคลาส engine)</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดในภาคผนวกนี้คัดลอกแบบ verbatim จาก <code>nhaWEB/src/nha/process/utils/ProcessDamageDue.java</code>
+        โดยจัดบรรทัด/ย่อหน้าใหม่เพื่อให้อ่านง่ายเท่านั้น — ชื่อตาราง ชื่อคอลัมน์ JOIN เงื่อนไข WHERE และตำแหน่ง <code>?</code> ไม่มีการเปลี่ยนแปลง
+        batch นี้<strong>ไม่มีไฟล์ <code>*Constants.java</code> แยกต่างหาก</strong> SQL ทุกคำสั่งอยู่ในคลาส engine เอง
+        ระบบใหม่ยังไม่มี SQL ของตัวเอง เอกสารส่วนนี้จึงใช้เป็นฐานในการ map ไปเป็น MyBatis mapper</p>
+
+      <h3>A.1 damageDue() — SELECT (ค้นหาสัญญาที่ต้องตั้งดิวค่าเสียหาย)</h3>
+      <pre> select  T1.contract_id,  T1.cust_code ,t3.LAST_UPD_DAMAGE_DUE
+ from ct_contract t1 ,ct_damage t2 ,in_payment_trans t3
+ where t1.contract_id = t2.contract_id and t1.contract_id = t3.contract_id
+ and t1.cust_status_code =  'D08'  and ct_status_code in ('A01','A03')
+ AND    nvl(t3.LAST_UPD_DAMAGE_DUE,'19990101')  &lt; ?
+ AND T2.start_damage_date = (SELECT MAX(T4.start_damage_date)
+                             FROM CT_DAMAGE T4
+                             WHERE T2.contract_id = T4.contract_id
+                             AND   T4.start_damage_date  &lt;=  ?
+                             GROUP BY T3.contract_id) </pre>
+      <p class="note"><strong>Bind parameters</strong> (<code>ProcessDamageDue.java:179-182</code>) — <code>? 1</code> &rarr; วันที่ปัจจุบัน <code>yyyyMMdd</code> ค.ศ. (<code>NhaDateTimeUtil.getCurrentDateEnglishString()</code>) ;
+        <code>? 2</code> &rarr; วันที่ปัจจุบัน (ค่าเดียวกัน)<br>
+        <strong>คอลัมน์ที่อ่าน</strong>: <code>CONTRACT_ID</code> (ค่าคงที่ <code>FIELD_NAME_CONTRACT_ID</code>), <code>CUST_CODE</code> (<code>FIELD_NAME_CUST_CODE</code>), <code>last_upd_damage_due</code><br>
+        <strong>ข้อสังเกต</strong>: (1) <code>GROUP BY T3.contract_id</code> ภายใน subquery อ้าง alias <code>T3</code> ซึ่งเป็นตารางของ query ชั้นนอก (correlated) ไม่ใช่ <code>T4</code> ที่ subquery เลือกมา —
+        ทำงานได้ใน Oracle แต่ควรเขียนเป็น <code>T4.contract_id</code> ในระบบใหม่ ; (2) ไม่มีเงื่อนไข <code>t3.trans_term = 789</code> (ดู Section 10 ข้อ 4) ;
+        (3) ไม่มี <code>ORDER BY</code> ลำดับการประมวลผลจึงขึ้นกับ Oracle ; (4) ก่อน execute ระบบ log SQL ด้วยข้อความ
+        <code>เงื่อนไขที่ใช้ในการค้นหาสัญญา เพื่อคำนวณค่าปรับ [...]</code></p>
+
+      <h3>A.2 SQL_UPDATE_IN_PAYMENT_TRANS — UPDATE (ทบยอดค่าเสียหาย 1 วัน)</h3>
+      <pre>UPDATE in_payment_trans
+   SET amount = amount   + (SELECT damage_rate
+                            FROM ct_damage t3
+                            WHERE   t3.contract_id = ?
+                            AND t3.start_damage_date =  (SELECT   MAX (t4.start_damage_date)
+                                                         FROM ct_damage t4
+                                                         WHERE t4.contract_id = t3.contract_id
+                                                         AND t4.start_damage_date &lt;= ?
+                                                         GROUP BY t3.contract_id)),
+       damage_total_amt = NVL (damage_total_amt, 0) + (SELECT damage_rate
+                            FROM ct_damage t3
+                            WHERE  t3.contract_id = ?
+                            AND  t3.start_damage_date =  (SELECT MAX (t4.start_damage_date)
+                                                          FROM ct_damage t4
+                                                          WHERE t4.contract_id = t3.contract_id
+                                                          AND t4.start_damage_date &lt;= ?
+                                                          GROUP BY t3.contract_id)),
+       last_upd_damage_due = ?
+     , user_id =? , last_date =? ,pay_flag ='N'
+ WHERE contract_id = ?  and trans_term ='789' </pre>
+      <p class="note"><strong>Bind parameters ตามลำดับ</strong> (<code>updateInpaymentTransBean():52-60</code>) —
+        <code>? 1</code> &rarr; <code>contractId</code> (int) ;
+        <code>? 2</code> &rarr; <code>lastUpdDamageDue</code> = วันที่ของรอบที่กำลังตั้งดิว (<code>yyyyMMdd</code>) ;
+        <code>? 3</code> &rarr; <code>contractId</code> (int, ซ้ำ) ;
+        <code>? 4</code> &rarr; วันที่ของรอบที่กำลังตั้งดิว (ซ้ำ) ;
+        <code>? 5</code> &rarr; วันที่ของรอบที่กำลังตั้งดิว (เขียนลงคอลัมน์ <code>last_upd_damage_due</code>) ;
+        <code>? 6</code> &rarr; <code>userId</code> = <code>'AutoDamage'</code> ;
+        <code>? 7</code> &rarr; <code>newDate</code> = <code>Timestamp</code> ปัจจุบัน (<code>getNowTimestampForLastDate()</code>) ;
+        <code>? 8</code> &rarr; <code>contractId</code> (int, เงื่อนไข WHERE)<br>
+        <strong>ข้อสังเกต</strong>: subquery ชุดเดียวกันถูกเขียนซ้ำ 2 ครั้ง (สำหรับ <code>amount</code> และ <code>damage_total_amt</code>) ทำให้ต้อง bind ค่าซ้ำ ;
+        alias <code>t3</code>/<code>t4</code> ในคำสั่งนี้เป็นคนละตารางกับ <code>t3</code> ของ A.1 ;
+        <code>amount</code> ไม่มี <code>NVL</code> ห่อ ต่างจาก <code>damage_total_amt</code> (ดู Section 10 ข้อ 6)</p>
+
+      <h3>A.3 SQL_SAVE_IN_PAYMENT_TRANS_LOG — INSERT (บันทึกรายการที่ตั้งดิวไม่สำเร็จ)</h3>
+      <pre>INSERT INTO IN_PAYMENT_TRANS_LOG(CONTRACT_ID, CUST_CODE, LAST_DATE, DUE_DATE, MESSAGE)
+VALUES (?,?,?,?,?)</pre>
+      <p class="note"><strong>Bind parameters ตามลำดับ</strong> (<code>saveINPaymentTransLog():106-118</code>) —
+        <code>? 1</code> &rarr; <code>contractId</code> (String) ;
+        <code>? 2</code> &rarr; <code>custCode</code> (String — <strong>เป็น null เสมอ</strong> ดู Section 10 ข้อ 7) ;
+        <code>? 3</code> &rarr; <code>newDate</code> = <code>Timestamp</code> ปัจจุบัน ;
+        <code>? 4</code> &rarr; <code>dueDate</code> = วันที่ปัจจุบัน (<code>yyyyMMdd</code>) ;
+        <code>? 5</code> &rarr; <code>message</code> = ข้อความสาเหตุตาม VR-01 / VR-02</p>
+
+      <h3>A.4 SQL constants ที่ประกาศไว้แต่ไม่ถูกเรียกใช้ (ไม่ต้อง migrate)</h3>
+      <p class="note">SQL 6 คำสั่งต่อไปนี้ถูกประกาศเป็น constant ใน <code>ProcessDamageDue.java:72-101</code> แต่<strong>ไม่มีบรรทัดใดใน <code>damageDue()</code> เรียกใช้เลย</strong>
+        (ตกค้างจากการคัดลอกคลาส <code>ProcessFineUtils1</code>) บันทึกไว้เพื่อความครบถ้วนของการตรวจสอบ — ดู Section 10 ข้อ 11</p>
+      <pre>-- SQL_ADD_DATE
+SELECT  TO_CHAR(TO_DATE(?, 'yyyymmdd')+1,'yyyymmdd') fineDate FROM dual
+
+-- SQL_QUERY_COUNT_MONTH
+select floor(months_between(to_date(?,'yyyymmdd'),to_date(?,'yyyymmdd'))) period from dual
+
+-- SQL_QUERY_ACC_CODE
+select mapping_id  STR ,fine_status ,DOC_TYPE   from IN_FINE_MAPPING  where ACC_CODE =?  AND DOC_TYPE =?
+
+-- SQL_QUERY_ACC_CODE1
+select mapping_id  STR ,fine_status ,DOC_TYPE   from IN_FINE_MAPPING  where ACC_CODE =?
+
+-- SQL_QUERY_ADD_MONTH
+SELECT to_char( TO_DATE(?,'yyyymmdd') + numtoyminterval(1,'month') ,'yyyymmdd') DocDate FROM dual
+
+-- SQL_QUERY_IN_PAYMENT_TRANS
+select NVL(pay_amount,'0')  pay_amount ,amount,PAYMENT_REF_ID  from IN_PAYMENT_TRANS
+where contract_id= ? and cust_code=?  and account_code=? and trans_term=? and account_code_old =? and doc_type_old =?</pre>
+      <p class="note">นอกจากนี้ยังมี SQL ที่ถูก comment ปิดไว้ 1 คำสั่ง (<code>ProcessDamageDue.java:75</code>):
+        <code>select mapping_id  STR from PM_MAPPING  where ACC_CODE =?  and dr_cr = 'S' and (substr(MAPPING_ID,1,1) in ('A','D','E'))</code></p>
+      <div class="info-box">
+        <p><strong>SAP Integration:</strong> <span class="required">ไม่มี</span> — batch นี้ไม่เรียก BAPI/RFC หรือระบบภายนอกใด ๆ
+        (import ที่เกี่ยวกับ SAP ใน <code>ProcessDamageDue.java:14-16, 26</code> เป็น import ตกค้างที่ไม่ถูกใช้งาน) จึงไม่มีภาคผนวก A.SAP</p>
+      </div>
+
+      <div class="doc-footer">
+        AutoProcessDamageDue — กระบวนการ due ค่าเสียหาย (Auto Process Damage Due) · SA Document · Version 1.0 · 11/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

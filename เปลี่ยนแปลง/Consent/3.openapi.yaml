@@ -1,0 +1,609 @@
+openapi: 3.0.3
+info:
+  title: PDPA Consent API
+  version: 1.0.0
+  description: |
+    API สำหรับเชื่อมระบบของลูกค้ากับระบบ PDPA เพื่อขอและบันทึกความยินยอม (Consent)
+
+    **ลำดับการเรียก**
+    1. **Client Search** ค้นหาว่าเคยให้ความยินยอมหรือไม่ → พบ (200) ไปข้อ 3, ไม่พบ (404) ไปข้อ 2
+    2. **Client Create** สร้างผู้ให้ความยินยอมครั้งแรก → ได้ `data.uuid`
+    3. **Client Re-Consent** ขอแก้ไขความยินยอมที่เคยให้ → ได้ `data.uuid`
+    4. **Get Form** ดึงรายการความยินยอมด้วย uuid → แสดงให้ผู้ใช้เลือก
+    5. **Submit** ส่งคำตอบทุกรายการ → จบ
+
+    ถ้าไม่ต้องการสร้างหน้าให้ความยินยอมเอง ให้ส่งผู้ใช้ไปที่ `data.link_uuid` หลังข้อ 2 หรือ 3 ได้เลย ไม่ต้องเรียกข้อ 4–5
+
+    **กฎสำคัญ**
+    - API 1–3 ใช้ Bearer token (API key ของฟอร์ม) เรียกจาก server เท่านั้น ห้ามส่ง token ไปที่ Browser หรือแอป
+    - uuid มีอายุ 30 นาที หรือจนกว่าจะ Submit สำเร็จ และมีอักขระ `=` `+` `/` ต้อง URL-encode เมื่อใส่ใน path
+    - ฟิลด์ตัวระบุตัวตน (email, phone_number, id_card_no, hn_no, passport_id, uuid) จะบังคับหรือไม่ขึ้นกับการตั้งค่าแบบฟอร์ม ดูได้จาก `form.cs_form_api_body`
+    - เลือกข้อความที่แสดงต่อผู้ใช้จาก HTTP status และ `errors.<field>.code` เอง อย่าแสดง `message` ของระบบ PDPA ตรง ๆ
+
+    **รูปแบบ response ที่ควรรู้**
+    - 404 ตอบเป็น `{ "message": "..." }`
+    - 422 `errors.<field>` เป็น Object `{ "code": [...], "system_message": [...] }`
+    - `detail[]` ของ Get Form อ้างรายการด้วย `id_content`
+    - 5xx หรือไม่มีคำตอบ เกิดได้เมื่อเซิร์ฟเวอร์ PDPA ปิดหรือขัดข้อง คำตอบอาจเป็น HTML
+servers:
+  - url: '{server}/laravel/api/consent/client'
+    description: เปลี่ยน server เป็นโดเมนระบบ PDPA ของท่าน (UAT หรือ Production)
+    variables:
+      server:
+        default: https://pdpa.example.com
+tags:
+  - name: 'ก. เริ่มต้น · server + Bearer token'
+    description: 'Search, Create, Re-Consent เรียกจาก server ของท่านเท่านั้น ใช้ API key ของแบบฟอร์ม'
+  - name: 'ข. หน้าให้ความยินยอม · uuid'
+    description: 'Get Form, Submit ใช้เมื่อสร้างหน้าให้ความยินยอมเอง ไม่ส่ง Authorization ใช้ uuid จาก Create หรือ Re-Consent'
+
+paths:
+  /search:
+    post:
+      tags: ['ก. เริ่มต้น · server + Bearer token']
+      operationId: clientSearch
+      summary: 1. Client Search — ค้นหาผู้ให้ความยินยอม
+      description: เรียกเป็นขั้นแรกเสมอ พบ (200) ไป Re-Consent ไม่พบ (404) ไป Create คำตอบมีข้อมูลส่วนบุคคล ใช้ที่ server เท่านั้น
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IdentifierRequest' }
+            examples:
+              ค้นหาด้วยเลขบัตรและเบอร์โทร:
+                value: { id_card_no: '1100XXXXXXXXX', phone_number: '0812345678' }
+      responses:
+        '200':
+          description: พบผู้ให้ความยินยอม → ไป Re-Consent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchFound' }
+              examples:
+                พบข้อมูล:
+                  value:
+                    success: true
+                    data:
+                      form:
+                        cs_form_id: 12
+                        cs_form_cid: frm-XXXXXXXXXX
+                        cs_form_version: 4
+                        cs_form_detail: แบบฟอร์มขอความยินยอมลูกค้า
+                        cs_form_api_body: { email: false, phone_number: true, id_card_no: true, hn_no: false, passport_id: false, uuid: false }
+                        created_at: '2026-01-15T09:41:07.000000Z'
+                      client:
+                        id_client: 1024
+                        cs_form_cid: frm-XXXXXXXXXX
+                        cs_form_email: somchai@example.com
+                        cs_form_prefix: นาย
+                        cs_form_first_name: สมชาย
+                        cs_form_last_name: ใจดี
+                        cs_form_birthdate: '1990-06-28'
+                        cs_form_phone_number: '0812345678'
+                        cs_form_id_card_no: '1100XXXXXXXXX'
+                        cs_form_hn_no: null
+                        cs_form_passport_id: null
+                        cs_form_account_no: null
+                        cs_form_uuid: null
+                        create_at: '2026-03-01T10:15:00.000000Z'
+                      results:
+                        - cs_form_cid: frm-XXXXXXXXXX
+                          cs_form_version: 4
+                          content_id: 459
+                          client_id: 1024
+                          cs_consent_type: Marketing
+                          cs_consent_type_langs: { th: ความยินยอมทางการตลาด, en: Marketing consent }
+                          cs_form_description_langs: { th: รับข่าวสารและสิทธิพิเศษ, en: Receive news and offers }
+                          created_at: '2026-03-01T10:16:00.000000Z'
+                          updated_at: '2026-03-01T10:16:00.000000Z'
+        '404':
+          $ref: '#/components/responses/SearchNotFound'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '5XX': { $ref: '#/components/responses/ServerDown' }
+
+  /{cs_form_cid}:
+    post:
+      tags: ['ก. เริ่มต้น · server + Bearer token']
+      operationId: clientCreate
+      summary: 2. Client Create — สร้างผู้ให้ความยินยอมครั้งแรก
+      description: ใช้เมื่อ Search ตอบ 404 ได้ `data.uuid` ไปใช้กับ Get Form และ Submit หรือส่งผู้ใช้ไป `data.link_uuid`
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: cs_form_cid
+          in: path
+          required: true
+          description: รหัสฟอร์ม จากหน้าตั้งค่าฟอร์มในระบบ PDPA
+          schema: { type: string, example: frm-XXXXXXXXXX }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateRequest' }
+            examples:
+              ผู้ให้ความยินยอมใหม่:
+                value:
+                  prefix: นาย
+                  first_name: สมชาย
+                  last_name: ใจดี
+                  birthdate: '1990-06-28'
+                  email: somchai@example.com
+                  phone_number: '0812345678'
+                  id_card_no: '1100XXXXXXXXX'
+      responses:
+        '200':
+          description: สร้างสำเร็จ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreateSuccess' }
+              examples:
+                สร้างสำเร็จ:
+                  value:
+                    success: true
+                    data:
+                      client:
+                        id_client: 1025
+                        cs_form_cid: frm-XXXXXXXXXX
+                        cs_form_email: somchai@example.com
+                        cs_form_prefix: นาย
+                        cs_form_first_name: สมชาย
+                        cs_form_last_name: ใจดี
+                        cs_form_birthdate: '1990-06-28'
+                        cs_form_phone_number: '0812345678'
+                        cs_form_id_card_no: '1100XXXXXXXXX'
+                        cs_form_hn_no: null
+                        cs_form_passport_id: null
+                        cs_form_account_no: null
+                        cs_form_uuid: null
+                        cs_form_is_offline: false
+                        create_at: '2026-11-10T08:30:00.000000Z'
+                      uuid: VVdqN0I2MHIvZGhuWFZML0xKTlhuZWtFbG1HOHVreHJGaDJDckhEVW1Ccz0=
+                      link_uuid: https://pdpa.example.com/public-link/consent/pdpa/VVdqN0I2MHIvZGhuWFZML0xKTlhuZWtFbG1HOHVreHJGaDJDckhEVW1Ccz0%3D
+                      qrcode: https://pdpa.example.com/laravel/api/consent/client/qrcode/VVdqN0I2MHIvZGhuWFZML0xKTlhuZWtFbG1HOHVreHJGaDJDckhEVW1Ccz0%3D
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '5XX': { $ref: '#/components/responses/ServerDown' }
+
+  /re-consent:
+    post:
+      tags: ['ก. เริ่มต้น · server + Bearer token']
+      operationId: clientReConsent
+      summary: 3. Client Re-Consent — ขอแก้ไขความยินยอมที่เคยให้
+      description: ใช้เมื่อ Search พบข้อมูลแล้ว ได้ `data.uuid` ใหม่เหมือน Create แต่ไม่คืน `client` ไม่รับคำนำหน้า ชื่อ นามสกุล และวันเกิด
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IdentifierRequest' }
+            examples:
+              ขอแก้ไขความยินยอม:
+                value: { id_card_no: '1100XXXXXXXXX', phone_number: '0812345678' }
+      responses:
+        '200':
+          description: ได้ uuid สำหรับแก้ไขความยินยอม
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReConsentSuccess' }
+              examples:
+                สำเร็จ:
+                  value:
+                    success: true
+                    data:
+                      message: ลิงค์นี้มีอายุอยู่ได้ 30 นาที หรือจนกว่าจะบันทึกการให้ความยินยอม
+                      uuid: bXlOZXdVdWlkRm9yUmVDb25zZW50MTIzNDU2Nzg5MA==
+                      link_uuid: https://pdpa.example.com/public-link/consent/pdpa/bXlOZXdVdWlkRm9yUmVDb25zZW50MTIzNDU2Nzg5MA%3D%3D
+                      qrcode: https://pdpa.example.com/laravel/api/consent/client/qrcode/bXlOZXdVdWlkRm9yUmVDb25zZW50MTIzNDU2Nzg5MA%3D%3D
+        '404':
+          description: ไม่พบผู้ให้ความยินยอม แจ้งผู้ใช้ให้ตรวจข้อมูล หรือเริ่มใหม่ที่ Search
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageOnly' }
+              examples:
+                ไม่พบข้อมูล: { value: { message: No query results for model } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '5XX': { $ref: '#/components/responses/ServerDown' }
+
+  /verify/{uuid}:
+    get:
+      tags: ['ข. หน้าให้ความยินยอม · uuid']
+      operationId: getForm
+      summary: 4. Get Form (Verify) — ดึงฟอร์มและรายการความยินยอม
+      description: |
+        ใช้เมื่อสร้างหน้าให้ความยินยอมเอง ไม่ส่ง Authorization
+
+        **วิธีแสดงผล** แสดงทุกรายการใน `content` ที่ไม่มี `deleted_at` ชื่อรายการใช้ `type.cs_consent_type_langs.th` คำอธิบายใช้ `cs_form_description_langs.th` เติมคำตอบเดิมจาก `detail` โดยจับคู่ `id_content` ปุ่มใช้คำจาก `form.cs_form_consent_button_langs`
+
+        **ห้ามส่งคำตอบนี้ทั้งก้อนให้ Browser** เพราะมี `form.cs_form_api_key` และข้อมูลส่วนบุคคลใน `client`
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          description: ค่า `data.uuid` จาก Create หรือ Re-Consent ต้อง URL-encode (`=` เป็น `%3D`)
+          schema: { type: string, example: VVdqN0I2MHIvZGhuWFZML0xKTlhuZWtFbG1HOHVreHJGaDJDckhEVW1Ccz0%3D }
+      responses:
+        '200':
+          description: ฟอร์มและรายการความยินยอม
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GetFormSuccess' }
+              examples:
+                ผู้ให้ความยินยอมเดิม มีคำตอบ 1 จาก 2 รายการ:
+                  value:
+                    success: true
+                    data:
+                      client: { id_client: 1024, cs_form_cid: frm-XXXXXXXXXX, cs_form_first_name: สมชาย, cs_form_last_name: ใจดี, cs_form_phone_number: '0812345678', cs_form_id_card_no: '1100XXXXXXXXX' }
+                      detail:
+                        - cs_form_cid: frm-XXXXXXXXXX
+                          cs_form_version: 4
+                          id_content: 459
+                          client_id: 1024
+                          cs_form_enabled: true
+                          created_at: '2026-03-01T10:16:00.000000Z'
+                          updated_at: '2026-03-01T10:16:00.000000Z'
+                      content:
+                        - id_content: 459
+                          cs_form_cid: frm-XXXXXXXXXX
+                          cs_form_version: 4
+                          cs_form_description_langs: { th: รับข่าวสาร โปรโมชัน และสิทธิพิเศษทางอีเมลและ SMS, en: 'Receive news, promotions and offers by email and SMS' }
+                          cs_consent_type: Marketing
+                          cs_form_value: ไม่มีวันหมดอายุ
+                          active: '1'
+                          type: { cs_consent_type: Marketing, cs_consent_type_langs: { th: ความยินยอมทางการตลาด, en: Marketing consent } }
+                          deleted_at: null
+                        - id_content: 460
+                          cs_form_cid: frm-XXXXXXXXXX
+                          cs_form_version: 4
+                          cs_form_description_langs: { th: วิเคราะห์การใช้งานเพื่อปรับปรุงบริการ, en: Analyse usage to improve our services }
+                          cs_consent_type: Analytics
+                          cs_form_value: 2 ปี
+                          active: '1'
+                          type: { cs_consent_type: Analytics, cs_consent_type_langs: { th: การวิเคราะห์ข้อมูล, en: Analytics } }
+                          deleted_at: null
+                      form:
+                        cs_form_id: 12
+                        cs_form_cid: frm-XXXXXXXXXX
+                        cs_form_version: 4
+                        cs_form_detail: แบบฟอร์มขอความยินยอมลูกค้า
+                        cs_form_api_key: '(token ของฟอร์ม — ห้ามส่งต่อให้ Browser)'
+                        cs_form_api_body: { email: false, phone_number: true, id_card_no: true, hn_no: false, passport_id: false, uuid: false }
+                        cs_form_consent_button_langs:
+                          accept: { th: ยินยอม, en: Accept }
+                          not_accept: { th: ไม่ยินยอม, en: Reject }
+                        cs_form_information_langs: { th: ท่านสามารถเปลี่ยนแปลงความยินยอมได้ตลอดเวลา, en: You may change your consent at any time. }
+                      personal: null
+                      admin_consent: false
+                      previous_results: []
+        '408': { $ref: '#/components/responses/UuidExpired' }
+        '5XX': { $ref: '#/components/responses/ServerDown' }
+
+  /consent:
+    post:
+      tags: ['ข. หน้าให้ความยินยอม · uuid']
+      operationId: submitConsent
+      summary: 5. Submit — บันทึกความยินยอม
+      description: ส่งคำตอบของทุกรายการใน `content` ของ Get Form ในครั้งเดียว หลังสำเร็จ uuid นั้นใช้ไม่ได้อีก ไม่ส่ง Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubmitRequest' }
+            examples:
+              ไม่ใช้ลายเซ็น:
+                value:
+                  uuid_link: VVdqN0I2MHIvZGhuWFZML0xKTlhuZWtFbG1HOHVreHJGaDJDckhEVW1Ccz0=
+                  content:
+                    - { id_content: 459, cs_form_enabled: true }
+                    - { id_content: 460, cs_form_enabled: false }
+                  personal: null
+              ใช้ลายเซ็น เจ้าของข้อมูลเซ็นเอง:
+                value:
+                  uuid_link: VVdqN0I2MHIvZGhuWFZML0xKTlhuZWtFbG1HOHVreHJGaDJDckhEVW1Ccz0=
+                  content:
+                    - { id_content: 459, cs_form_enabled: true }
+                    - { id_content: 460, cs_form_enabled: true }
+                  personal:
+                    fullname: สมชาย ใจดี
+                    not_required: false
+                    personal_type: 1
+                    signature_personal: iVBORw0KGgoAAAANSUhEUgAA...
+      responses:
+        '200':
+          description: บันทึกสำเร็จ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubmitSuccess' }
+              examples:
+                บันทึกสำเร็จ:
+                  value: { success: true, data: { detail: บันทึกข้อมูลสำเร็จ, status_code: 200 } }
+        '408': { $ref: '#/components/responses/UuidExpired' }
+        '5XX': { $ref: '#/components/responses/ServerDown' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: API key ของฟอร์ม จากหน้าตั้งค่าฟอร์มในระบบ PDPA เก็บไว้ที่ server เท่านั้น
+
+  responses:
+    SearchNotFound:
+      description: ไม่พบผู้ให้ความยินยอม ไม่ใช่ error → ไป Client Create
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MessageOnly' }
+          examples:
+            ไม่พบข้อมูล: { value: { message: No query results for model } }
+    Unauthorized:
+      description: Bearer token ไม่ถูกต้อง ตรวจ API key ของฟอร์ม ไม่ต้องลองซ้ำ
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MessageOnly' }
+          examples:
+            token ผิด: { value: { message: Unauthenticated. } }
+    ValidationError:
+      description: |
+        ข้อมูลขาด ผิดรูปแบบ หรือซ้ำกับที่มีในระบบ ใช้ชื่อฟิลด์ใน `errors` ชี้ว่าช่องใดผิด
+        - `UNIQUE` = ซ้ำกับที่มีในระบบ (ตอน Create ให้ไปทาง Re-Consent)
+        - `THAI_ID_CARD` = เลขบัตรประชาชนไม่ผ่านหลักตรวจสอบ
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ValidationError' }
+          examples:
+            ข้อมูลซ้ำ:
+              value:
+                success: false
+                message: The given data was invalid.
+                errors:
+                  id_card_no: { code: [UNIQUE], system_message: [The id card no has already been taken.] }
+            เลขบัตรประชาชนไม่ถูกต้อง:
+              value:
+                success: false
+                message: The given data was invalid.
+                errors:
+                  id_card_no: { code: [THAI_ID_CARD], system_message: [The id card no is invalid.] }
+    UuidExpired:
+      description: uuid หมดอายุ ถูกใช้ไปแล้ว หรือไม่ถูกต้อง → เริ่มใหม่ที่ Search
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { type: boolean, example: false }
+              data:
+                type: object
+                properties:
+                  message: { type: string, example: Token is not valid. }
+          examples:
+            หมดอายุ: { value: { success: false, data: { message: Token is not valid. } } }
+    ServerDown:
+      description: |
+        เซิร์ฟเวอร์ PDPA ขัดข้อง ปิดปรับปรุง หรือ gateway ตอบแทน คำตอบอาจเป็น HTML ไม่ใช่ JSON
+        แจ้งผู้ใช้ว่าระบบไม่พร้อมและข้อมูลยังไม่ถูกบันทึก ลองซ้ำได้ภายหลัง ถ้าหมดเวลาตอน Create หรือ Submit ให้เริ่มที่ Search ก่อนส่งซ้ำ
+      content:
+        text/html:
+          schema: { type: string }
+          examples:
+            502 Bad Gateway: { value: '<html><head><title>502 Bad Gateway</title></head>...</html>' }
+
+  schemas:
+    IdentifierRequest:
+      type: object
+      description: ส่งเฉพาะช่องที่แบบฟอร์มกำหนด ช่องที่ตั้งเป็น "จำเป็นต้องระบุ" ต้องส่ง
+      properties:
+        email: { type: string, format: email, description: อีเมล (ตามฟอร์ม), example: somchai@example.com }
+        phone_number: { type: string, description: เบอร์โทรศัพท์ (ตามฟอร์ม), example: '0812345678' }
+        id_card_no: { type: string, description: เลขบัตรประชาชน 13 หลัก (ตามฟอร์ม), example: '1100XXXXXXXXX' }
+        hn_no: { type: string, description: เลขประจำตัวผู้ป่วย (ตามฟอร์ม), example: HN-1234 }
+        passport_id: { type: string, description: เลขหนังสือเดินทาง (ตามฟอร์ม), example: ACXXXXXX }
+        account_no: { type: string, description: เลขบัญชี (ไม่บังคับ) }
+        uuid: { type: string, description: รหัสอ้างอิงจากระบบของลูกค้า รูปแบบ UUID (ตามฟอร์ม) ไม่เกี่ยวกับ uuid ที่ได้จาก Create, example: 85518790-d92c-4021-88ed-6e3f5a5d409b }
+    CreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/IdentifierRequest'
+        - type: object
+          description: คำนำหน้า ชื่อ นามสกุล และวันเกิด มีในฟอร์มเสมอแต่ไม่บังคับ
+          properties:
+            prefix: { type: string, example: นาย }
+            first_name: { type: string, example: สมชาย }
+            last_name: { type: string, example: ใจดี }
+            birthdate: { type: string, format: date, description: YYYY-MM-DD, example: '1990-06-28' }
+    ApiBody:
+      type: object
+      description: true = ผู้ให้ความยินยอมต้องกรอกช่องนั้น (prefix, birthdate, idcard_no, first_name, last_name เป็น Deprecated)
+      additionalProperties: { type: boolean }
+      example: { email: false, phone_number: true, id_card_no: true, hn_no: false, passport_id: false, uuid: false }
+    Client:
+      type: object
+      properties:
+        id_client: { type: integer, description: รหัสผู้ให้ความยินยอมในระบบ PDPA, example: 1024 }
+        cs_form_cid: { type: string, example: frm-XXXXXXXXXX }
+        cs_form_email: { type: string, nullable: true }
+        cs_form_prefix: { type: string, nullable: true }
+        cs_form_first_name: { type: string, nullable: true }
+        cs_form_last_name: { type: string, nullable: true }
+        cs_form_birthdate: { type: string, nullable: true }
+        cs_form_phone_number: { type: string, nullable: true }
+        cs_form_id_card_no: { type: string, nullable: true }
+        cs_form_hn_no: { type: string, nullable: true }
+        cs_form_passport_id: { type: string, nullable: true }
+        cs_form_account_no: { type: string, nullable: true }
+        cs_form_uuid: { type: string, nullable: true }
+        cs_form_is_offline: { type: boolean, description: บันทึกโดยผู้ดูแลหรือนำเข้าข้อมูล (เฉพาะ Create) }
+        create_at: { type: string, format: date-time }
+    Langs:
+      type: object
+      properties:
+        th: { type: string }
+        en: { type: string }
+    SearchFound:
+      type: object
+      properties:
+        success: { type: boolean }
+        data:
+          type: object
+          description: Object เดียว
+          properties:
+            form:
+              type: object
+              properties:
+                cs_form_id: { type: integer }
+                cs_form_cid: { type: string }
+                cs_form_version: { type: integer }
+                cs_form_detail: { type: string, description: ชื่อฟอร์ม }
+                cs_form_api_body: { $ref: '#/components/schemas/ApiBody' }
+                created_at: { type: string, format: date-time }
+            client: { $ref: '#/components/schemas/Client' }
+            results:
+              type: array
+              description: ความยินยอมที่เคยให้
+              items:
+                type: object
+                properties:
+                  cs_form_cid: { type: string }
+                  cs_form_version: { type: integer }
+                  content_id: { type: integer }
+                  client_id: { type: integer }
+                  cs_consent_type: { type: string }
+                  cs_consent_type_langs: { $ref: '#/components/schemas/Langs' }
+                  cs_form_description_langs: { $ref: '#/components/schemas/Langs' }
+                  created_at: { type: string, format: date-time }
+                  updated_at: { type: string, format: date-time }
+    ConsentLinks:
+      type: object
+      properties:
+        uuid: { type: string, description: token สำหรับ Get Form และ Submit อายุ 30 นาที }
+        link_uuid: { type: string, description: ลิงก์หน้าให้ความยินยอมของระบบ PDPA (uuid ถูก URL-encode แล้ว) }
+        qrcode: { type: string, description: ลิงก์รูป QR Code ของ link_uuid }
+    CreateSuccess:
+      type: object
+      properties:
+        success: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/ConsentLinks'
+            - type: object
+              properties:
+                client: { $ref: '#/components/schemas/Client' }
+    ReConsentSuccess:
+      type: object
+      properties:
+        success: { type: boolean }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/ConsentLinks'
+            - type: object
+              properties:
+                message: { type: string }
+    Answer:
+      type: object
+      properties:
+        cs_form_cid: { type: string }
+        cs_form_version: { type: integer }
+        id_content: { type: integer, description: 'ตรงกับ content[].id_content' }
+        client_id: { type: integer }
+        cs_form_enabled: { type: boolean, description: true = ยินยอม }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ConsentItem:
+      type: object
+      properties:
+        id_content: { type: integer, description: PK ของรายการ ใช้ตอน Submit }
+        company_id: { type: integer }
+        cs_form_id: { type: integer }
+        cs_form_cid: { type: string }
+        cs_form_version: { type: integer }
+        cs_form_description: { type: string }
+        cs_form_description_langs: { $ref: '#/components/schemas/Langs' }
+        cs_consent_type: { type: string }
+        cs_consent_type_langs: { $ref: '#/components/schemas/Langs' }
+        cs_form_value: { type: string, description: ระยะเวลาในการเก็บข้อมูล }
+        active: { type: string }
+        type:
+          type: object
+          properties:
+            cs_consent_type: { type: string }
+            cs_consent_type_langs: { $ref: '#/components/schemas/Langs' }
+        deleted_at: { type: string, nullable: true, description: มีค่า = รายการถูกลบ ไม่ต้องแสดง }
+    Personal:
+      type: object
+      nullable: true
+      description: เฉพาะระบบที่ใช้ลายเซ็น
+      properties:
+        fullname: { type: string }
+        not_required: { type: boolean, description: true = เจ้าของข้อมูลเซ็นเองไม่ได้ }
+        personal_type: { type: integer, enum: [1, 2], description: '1 = ยินยอมด้วยตนเอง, 2 = โดยผู้เกี่ยวข้อง' }
+        relation: { type: string, description: บังคับเมื่อ personal_type = 2 }
+        remark: { type: string }
+        signature_personal: { type: string, description: 'Get Form: URL / Submit: PNG base64 (บังคับเมื่อ not_required = false)' }
+        signature_relation: { type: string, description: 'Get Form: URL / Submit: PNG base64 (บังคับเมื่อ not_required = true)' }
+    GetFormSuccess:
+      type: object
+      properties:
+        success: { type: boolean }
+        data:
+          type: object
+          properties:
+            client: { $ref: '#/components/schemas/Client' }
+            detail: { type: array, description: คำตอบเดิมในเวอร์ชันฟอร์มปัจจุบัน, items: { $ref: '#/components/schemas/Answer' } }
+            content: { type: array, description: รายการที่ต้องแสดงและตอบ, items: { $ref: '#/components/schemas/ConsentItem' } }
+            form:
+              type: object
+              properties:
+                cs_form_id: { type: integer }
+                cs_form_cid: { type: string }
+                cs_form_version: { type: integer }
+                cs_form_detail: { type: string, description: หัวข้อแบบฟอร์ม }
+                cs_form_api_key: { type: string, description: Bearer token ของ API 1–3 ห้ามส่งต่อให้ Browser }
+                cs_form_api_body: { $ref: '#/components/schemas/ApiBody' }
+                cs_form_consent_button_langs:
+                  type: object
+                  properties:
+                    accept: { $ref: '#/components/schemas/Langs' }
+                    not_accept: { $ref: '#/components/schemas/Langs' }
+                cs_form_information_langs: { $ref: '#/components/schemas/Langs' }
+            personal: { $ref: '#/components/schemas/Personal' }
+            admin_consent: { type: boolean, description: เฉพาะระบบที่ใช้ลายเซ็น ไม่กระทบ flow หลัก }
+            previous_results: { type: array, description: คำตอบในเวอร์ชันก่อนหน้า, items: { $ref: '#/components/schemas/Answer' } }
+    SubmitRequest:
+      type: object
+      required: [uuid_link, content]
+      properties:
+        uuid_link: { type: string, description: ค่า data.uuid จาก Create หรือ Re-Consent (ไม่ต้อง encode) }
+        content:
+          type: array
+          description: ต้องตอบครบทุกรายการใน content ของ Get Form
+          items:
+            type: object
+            required: [id_content, cs_form_enabled]
+            properties:
+              id_content: { type: integer, description: 'จาก content[].id_content', example: 459 }
+              cs_form_enabled: { type: boolean, description: true = ยินยอม }
+        personal: { $ref: '#/components/schemas/Personal' }
+    SubmitSuccess:
+      type: object
+      properties:
+        success: { type: boolean }
+        data:
+          type: object
+          properties:
+            detail: { type: string, example: บันทึกข้อมูลสำเร็จ }
+            status_code: { type: integer, example: 200 }
+    MessageOnly:
+      type: object
+      properties:
+        message: { type: string }
+    ValidationError:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+        errors:
+          type: object
+          description: 'key = ชื่อฟิลด์ที่ผิด ใช้ code เลือกข้อความที่แสดงต่อผู้ใช้'
+          additionalProperties:
+            type: object
+            properties:
+              code: { type: array, items: { type: string, enum: [UNIQUE, THAI_ID_CARD] } }
+              system_message: { type: array, items: { type: string } }

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IN5P011 - คำนวณค่าปรับ FE-SAP (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>คำนวณค่าปรับ FE-SAP (รายสัญญา)</h1>
+      <p class="refid">Ref ID: IN5P011 &nbsp;|&nbsp; Module: IN</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>IN5P011 / IN5P011_1</td></tr>
+        <tr><td>ชื่อจอ</td><td>คำนวณค่าปรับ FE-SAP (รายสัญญา)</td></tr>
+        <tr><td>Module</td><td>IN</td></tr>
+        <tr><td>Program ID</td><td>IN5P011 / IN5P011_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>23/06/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/in/IN5P011frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/in/IN5P011_1frm.jsp</li>
+        <li>nhaWEB/src/nha/in/action/IN5P011Action.java</li>
+        <li>nhaWEB/src/nha/in/action/PrepareIN5P011Action.java</li>
+        <li>nhaWEB/src/nha/in/action/PrepareIN5P011_1Action.java</li>
+        <li>nhaWEB/src/nha/process/utils/ProcessFineUtils1.java</li>
+        <li>nhaWEB/src/nha/in/action/query/utils/INQueryUtils.java</li>
+        <li>nhaWEB/WebContent/WEB-INF/struts-config-in.xml</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ IN5P011 ใช้สำหรับ <strong>คำนวณค่าปรับรายสัญญา</strong> และส่งข้อมูลเข้า SAP ผ่าน BAPI โดยผู้ใช้ระบุเงื่อนไข (วันที่คำนวณ, โครงการ, บ้านเลขที่, รหัสลูกค้า, วิธีจ่ายเงิน) แล้วกด <em>ยืนยันการประมวลผล</em> ระบบจะเรียก <code>ProcessFineUtils1.fineCustomer()</code> เพื่อคำนวณค่าปรับและส่งเข้า SAP แบบ real-time</p>
+      <p>จอ IN5P011_1 เป็น popup แสดงรายการ <strong>สัญญาที่คิดค่าปรับไม่ผ่าน</strong> (error list จาก session) เปิดได้โดยกดปุ่ม <em>ตรวจสอบผล</em></p>
+      <p>อยู่ใน flow: การตั้ง Due / คำนวณค่าปรับ (IN Module — Fine Calculation)</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Role</th><th>สิทธิ์</th></tr>
+        <tr><td>เจ้าหน้าที่การเงิน (IN)</td><td>เปิดจอ คำนวณค่าปรับ ตรวจสอบผลลัพธ์</td></tr>
+      </table>
+      <p class="note">programID = IN5P011 (ระบุใน IN5P011.jsp และ PrepareIN5P011Action)</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีข้อมูลโครงการ (CL_PROJECT) ที่ active อยู่ในระบบ</li>
+        <li>มีสัญญา (CT_CONTRACT) ที่มีสถานะ A01/A03/A05 และมีอัตราค่าปรับ (fine_for_rate &gt; 0 หรือ fine_per_day &gt; 0)</li>
+        <li>ระบบ SAP พร้อมรับการเชื่อมต่อผ่าน ProxyProcessSapBean</li>
+        <li>ผู้ใช้ Login และมีสิทธิ์เข้าถึงเมนู IN5P011</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 Main Form (IN5P011frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Add/Edit editable</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>วันที่คำนวณค่าปรับ*</td><td>docDate</td><td>—</td><td>DatePicker</td>
+          <td>—</td><td>—</td><td>OK</td><td><span class="required">Yes</span></td>
+          <td>DatePicker widget</td><td>ว่าง</td><td>Yes</td>
+          <td>dd/MM/yyyy (พ.ศ.) → yyyyMMdd เก็บใน Java</td>
+          <td>ส่งต่อไปยัง ProcessFineUtils1 เป็น yyyyMMdd</td>
+        </tr>
+        <tr>
+          <td>โครงการ</td><td>projCode / projName / projId</td><td>CL_PROJECT.PROJ_CODE / PROJ_NAME / PROJ_ID</td>
+          <td>text + LOV</td><td>projCode=20</td><td>VARCHAR2(20)</td><td>OK</td>
+          <td><span class="required">Yes</span></td>
+          <td>LOV: callProLov() → lovProj</td><td>ว่าง</td><td>Yes</td><td>—</td>
+          <td>projId hidden; projName readonly</td>
+        </tr>
+        <tr>
+          <td>แบบบ้าน</td><td>modelCode / modelName / modelId</td><td>CL_MODEL.MODEL_CODE / MODEL_NAME / MODEL_ID</td>
+          <td>text + LOV</td><td>—</td><td>—</td><td>—</td><td>No</td>
+          <td>LOV: openLovModel() — ต้องมี projId ก่อน</td><td>ว่าง</td><td>Yes</td><td>—</td>
+          <td>CL_MODEL ไม่อยู่ใน existing_schema.sql — trust query</td>
+        </tr>
+        <tr>
+          <td>บ้านเลขที่</td><td>houseNo</td><td>CT_CONTRACT.HOUSE_NO_STD</td>
+          <td>text + LOV</td><td>—</td><td>VARCHAR2(12)</td><td>OK</td><td>No</td>
+          <td>LOV: openLovHouseNo() — ต้องมี projId + modelId</td><td>ว่าง</td><td>Yes</td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>รหัสลูกค้า</td><td>custCode</td><td>CT_CONTRACT.CUST_CODE</td>
+          <td>text</td><td>—</td><td>VARCHAR2(20)</td><td>OK</td><td>No</td>
+          <td>manual หรือ auto-fill จาก LOV บ้านเลขที่</td><td>ว่าง</td><td>Yes</td>
+          <td>ถ้ากรอก 9 หลัก → เติม "0" นำหน้าอัตโนมัติ</td>
+          <td>ต้องครบ 10 หลักถ้าระบุ</td>
+        </tr>
+        <tr>
+          <td>ชื่อลูกค้า</td><td>custName</td><td>CT_CONTRACT.CUST_FIRST_NAME1 + CUST_LAST_NAME1</td>
+          <td>text (readonly)</td><td>30</td><td>VARCHAR2(50)+VARCHAR2(50)</td><td>—</td><td>No</td>
+          <td>auto-fill จาก queryMainInfo (onblur custCode)</td><td>ว่าง</td><td>No</td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>วิธีจ่ายเงิน</td><td>payType</td><td>CT_CONTRACT.PAY_TYPE</td>
+          <td>radio</td><td>—</td><td>VARCHAR2(1)</td><td>OK</td><td>No</td>
+          <td>radio: F=ผ่านหน้าเคาน์เตอร์, K=ผ่านทางธนาคาร</td>
+          <td>F (FRONT_END_PAY_TYPE)</td><td>Yes</td>
+          <td>F → query pay_type='F'; K → pay_type IN ('K','L','F')</td><td>—</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 Popup IN5P011_1 — ตารางผลลัพธ์ (IN5P011_Table)</h3>
+      <table>
+        <tr><th>#</th><th>Label (verbatim)</th><th>Field (FineLogBean)</th><th>หมายเหตุ</th></tr>
+        <tr><td>0</td><td>รหัสลูกค้า</td><td>custCode</td><td>—</td></tr>
+        <tr><td>1</td><td>สัญญาเลขที่</td><td>contractId</td><td>—</td></tr>
+        <tr><td>2</td><td>รายละเอียด</td><td>message</td><td>ข้อความ error จาก FineLogBean</td></tr>
+      </table>
+
+      <h3>4.3 Buttons</h3>
+      <table>
+        <tr><th>Label (verbatim)</th><th>JS Handler</th><th>Action</th></tr>
+        <tr><td>ตรวจสอบผล</td><td>checkError()</td><td>เปิด popup IN5P011_1 (prepareIN5P011_1.do?mode=update)</td></tr>
+        <tr><td>ยืนยันการประมวลผล</td><td>dodue()</td><td>validate → submitForm('connect') → IN5P011Action.Connect()</td></tr>
+        <tr><td>ออก</td><td>window.close()</td><td>ปิดหน้าต่าง</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>Default payType</strong> — ระบบ set <code>payType = ProcessFineUtils1.FRONT_END_PAY_TYPE = "F"</code> ไว้ใน <code>PrepareIN5P011Action.execute()</code> ทุกครั้งที่เปิดจอ<br>
+      <em>(PrepareIN5P011Action.java)</em></p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>custCode auto-pad</strong> — ถ้าผู้ใช้กรอก custCode 9 หลัก ระบบจะเติม "0" นำหน้าอัตโนมัติใน <code>queryMainInfo()</code> จนครบ 10 หลักก่อนส่ง query<br>
+      <em>(IN5P011frm.jsp → queryMainInfo JS)</em></p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>Double-process guard</strong> — ตัวแปร <code>processWork</code> ใน JS เพิ่มค่าทุกครั้งที่กด ยืนยันการประมวลผล; ถ้า <code>processWork &gt; 1</code> จะแสดง <code>alert('กรุณารอสักครู่... ระบบกำลังประมวลผล')</code> และ return false ป้องกัน double-submit<br>
+      <em>(IN5P011frm.jsp)</em></p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>LOV dependency chain</strong> — openLovModel() ต้องมี projId ก่อน; openLovHouseNo() ต้องมีทั้ง projId และ modelId; ถ้าไม่ครบ alert ก่อนเปิด LOV<br>
+      <em>(IN5P011frm.jsp JS)</em></p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>payType vs. IN4P020.radio</strong> — ใน Connect() มีการอ่าน <code>Boolean fine = (Boolean)actionForm.get(IN4P020Action.KEY_STRING_RADIO)</code>; ถ้า fine=true จะ set payType=null (คิดค่าปรับทุก pay_type)<br>
+      <em>(IN5P011Action.java Connect())</em></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>Contract selection query</strong> — fineCustomer() ดึงสัญญาจาก CT_CONTRACT เฉพาะที่: ct_status_code IN ('A01','A03','A05'), contract_type_code NOT IN ('00','27','56','61','74','90','91'), fine_for_rate &gt; 0 หรือ fine_per_day &gt; 0, last_due_no &lt;&gt; '999', และยังไม่มี IN_PAYMENT_TRANS ที่ account_code='E0422' หลังจาก docDate<br>
+      <em>(ProcessFineUtils1.fineCustomer() line 460+)</em></p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>payType filter</strong> — payType='F': ดึง pay_type='F' เท่านั้น; payType='K': ดึง pay_type IN ('K','L','F')<br>
+      <em>(ProcessFineUtils1.fineCustomer() SQL builder)</em></p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>Deep-dive: fineCustomer() algorithm</strong><br>
+      ขั้นตอน ProcessFineUtils1.fineCustomer() (ถอดจาก code):
+      <ol>
+        <li>สร้าง SQL ดึง distinct cust_code จาก CT_CONTRACT ตามเงื่อนไข BR-06/BR-07 (UNION 2 ส่วน: contract_no ปกติ และ suffix '05','06')</li>
+        <li>Loop ทีละ cust_code: ดึง contractNo list จาก CT_CONTRACT (SQL_FIND_CONTRACT_NO)</li>
+        <li>Loop ทีละ contract: ค้นหา contractId (SQL_QUERY_CONTRACT_ID), คำนวณ fine_per_day หรือ fine_for_rate</li>
+        <li>ค้นหา mapping_id จาก IN_FINE_MAPPING (SQL_QUERY_ACC_CODE) โดยใช้ acc_code + doc_type</li>
+        <li>คำนวณค่าปรับ (SQL_QUERY_COMPUTE_FINE): fine_per_day * (docDate - fineDate) หรือ fine_for_rate</li>
+        <li>ตรวจ/update IN_PAYMENT_TRANS ที่มีอยู่ (SQL_UPDATE_IN_PAYMENT_TRANS); ถ้าไม่มี INSERT ใหม่ (SQL_SAVE_IN_PAYMENT_TRANS)</li>
+        <li>บันทึก log ใน CT_DUE_LOG (SQL_INSERT_INTO_CT_DUE_LOG)</li>
+        <li>หลัง loop ทุก contract: ส่งเข้า SAP ผ่าน BapiZarI011Bean (BAPI ZAR_I011) และ CallBapiZar.getDataBapiZarI023</li>
+        <li>collect error เข้า errorList (FineLogBean); ถ้า errorList ว่าง = success; ถ้าไม่ว่าง = แสดง error</li>
+      </ol>
+      <em>(ProcessFineUtils1.java fineCustomer() line 380–1392)</em></p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>Holiday check</strong> — ระบบตรวจว่า fineDate ตรงกับวันหยุดใน CL_HOLIDAY หรือไม่ (SQL_QUER_HOLIDAY); ถ้าใช่จะเลื่อน fineDate ไป +1 วัน<br>
+      <em>(ProcessFineUtils1.java)</em></p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>Error popup (IN5P011_1)</strong> — errorList ถูก set ไว้ใน session key <code>IN5P010 showError</code> (PrepareIN5P011_1Action.KEY_SESSION_ERROR_LIST); popup IN5P011_1 จะแสดงรายการสัญญาที่ error จาก session นี้<br>
+      <em>(PrepareIN5P011_1Action.java)</em></p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>Wait dialog</strong> — ก่อน submitForm('connect') ระบบเปิด <code>showModelessDialog("popupwait.html")</code> เพื่อแสดง spinner ระหว่าง processing<br>
+      <em>(IN5P011frm.jsp dodue() JS)</em></p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR-id</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td><td>projCode</td>
+          <td>projCode ว่าง (trim)</td>
+          <td><code>กรุณาระบุโครงการก่อน</code></td>
+          <td>Client — dodue() ก่อน submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td><td>docDate</td>
+          <td>docDate (webuidocDate) ว่าง</td>
+          <td><code>กรุณาระบุวันที่คิดค่าปรับ ก่อน</code></td>
+          <td>Client — dodue() ก่อน submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td><td>custCode</td>
+          <td>custCode ไม่ว่าง และ length != 10</td>
+          <td><code>กรุณาระบุ รหัสลูกค้าให้ครบ 10 เช่น 0200000001 </code></td>
+          <td>Client — dodue() ก่อน submit</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td><td>—</td>
+          <td>ไม่พบสัญญาที่ต้องคิดค่าปรับ (NoContractException)</td>
+          <td><code>ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ</code></td>
+          <td>Server — IN5P011Action.Connect() catch NoContractException</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td><td>custCode (queryMainInfo)</td>
+          <td>custCode ไม่ว่างและ length != 10 (onblur)</td>
+          <td><code>กรุณาตรวจสอบรหัสลูกค้า</code></td>
+          <td>Client — queryMainInfo() onblur event ของ custCode field</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-06</span></td><td>custCode (queryMainInfo)</td>
+          <td>ค้นหา custCode ใน CT_CONTRACT ไม่พบ (CannotFindCustomerException)</td>
+          <td><code>เกิดข้อผิดพลาด \n -ไม่พบข้อมูลลูกค้าใน CT_CONTRACT ที่ CUST_CODE[...]</code></td>
+          <td>Server — IN5P011Action.fwGetMainInfo()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-07</span></td><td>projId (openLovModel)</td>
+          <td>projId ว่างเมื่อพยายามเปิด LOV แบบบ้าน</td>
+          <td><code>กรุณาระบุข้อมูลโครงการก่อน </code></td>
+          <td>Client — openLovModel() JS</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-08</span></td><td>projId + modelId (openLovHouseNo)</td>
+          <td>projId หรือ modelId ว่างเมื่อเปิด LOV บ้านเลขที่</td>
+          <td><code>กรุณาระบุข้อมูลโครงการ และข้อมูลแบบบ้านก่อน </code></td>
+          <td>Client — openLovHouseNo() JS</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>1. ผู้ใช้เปิดหน้า IN5P011 — PrepareIN5P011Action reset ฟอร์มและ map LOV</p>
+      <p>2. ผู้ใช้กรอกเงื่อนไข: วันที่คำนวณค่าปรับ, โครงการ (LOV), แบบบ้าน (LOV optional), บ้านเลขที่ (LOV optional), รหัสลูกค้า (manual หรือ auto-fill), วิธีจ่ายเงิน (radio, default=F)</p>
+      <p>3. กด <em>ยืนยันการประมวลผล</em>: JS validate (VR-01..03) → submitForm('connect') พร้อม wait dialog</p>
+      <p>4. IN5P011Action.Connect(): เรียก ProcessFineUtils1.fineCustomer() พร้อม docDate, projId, programId, userId, custCode, payType</p>
+      <p>5. fineCustomer() ดึงสัญญาที่ match เงื่อนไข → คำนวณค่าปรับแต่ละสัญญา → INSERT/UPDATE IN_PAYMENT_TRANS → บันทึก CT_DUE_LOG → ส่งเข้า SAP (BAPI ZAR_I011/ZAR_I023)</p>
+      <p>6. ถ้า errorList ว่าง: แสดง <em>"การประมวลผลคำนวณค่าปรับเข้า SAP เสร็จเรียบร้อยแล้ว"</em></p>
+      <p>7. ถ้า errorList มีรายการ: แสดง error messages concatenated; errorList เก็บไว้ใน session</p>
+      <p>8. ผู้ใช้กด <em>ตรวจสอบผล</em>: เปิด popup IN5P011_1 แสดงตารางสัญญาที่ error (custCode, contractId, message)</p>
+      <p>ดูแผนภาพใน <a href="#s8">Section 8</a></p>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="520" height="820" viewBox="0 0 520 820"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M260,70 L260,115" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,165 L260,210" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,260 L260,295" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M380,330 L500,330" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="385" y="322" font-size="11" fill="#444">ไม่ผ่าน</text>
+          <path d="M260,365 L260,410" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="265" y="392" font-size="11" fill="#444">ผ่าน</text>
+          <path d="M260,460 L260,505" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,555 L260,600" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M260,650 L260,690" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M140,725 L65,725" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="78" y="717" font-size="10" fill="#444">ไม่มีข้อผิดพลาด</text>
+          <path d="M380,725 L410,725" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="383" y="717" font-size="10" fill="#444">มีข้อผิดพลาด</text>
+          <path d="M65,760 L65,800 L160,800" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <path d="M450,760 L450,800 L360,800" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+          <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม</text>
+          <rect x="160" y="115" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="140" text-anchor="middle" dominant-baseline="central" font-size="12">เปิดจอ IN5P011</text>
+          <rect x="160" y="210" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="228" text-anchor="middle" font-size="11">กรอกเงื่อนไข</text>
+          <text x="260" y="248" text-anchor="middle" font-size="11">(docDate, projCode, payType)</text>
+          <polygon points="260,295 380,330 260,365 140,330" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="325" text-anchor="middle" font-size="11">ตรวจสอบข้อมูล</text>
+          <text x="260" y="340" text-anchor="middle" font-size="11">(VR-01..03)</text>
+          <rect x="382" y="305" width="130" height="50" rx="5" fill="#f8cecc" stroke="#b85450"/>
+          <text x="447" y="330" text-anchor="middle" dominant-baseline="central" font-size="11">แสดง error</text>
+          <rect x="160" y="410" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="428" text-anchor="middle" font-size="11">เรียก ProcessFineUtils1</text>
+          <text x="260" y="448" text-anchor="middle" font-size="11">.fineCustomer()</text>
+          <rect x="160" y="505" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="523" text-anchor="middle" font-size="11">คำนวณค่าปรับรายสัญญา</text>
+          <text x="260" y="543" text-anchor="middle" font-size="11">(loop CT_CONTRACT)</text>
+          <rect x="160" y="600" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="618" text-anchor="middle" font-size="11">ส่งข้อมูลเข้า SAP</text>
+          <text x="260" y="638" text-anchor="middle" font-size="11">(BAPI ZAR_I011/ZAR_I023)</text>
+          <polygon points="260,690 380,725 260,760 140,725" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="718" text-anchor="middle" font-size="11">มีข้อผิดพลาด?</text>
+          <rect x="0" y="700" width="130" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="65" y="718" text-anchor="middle" font-size="10">แจ้งสำเร็จ</text>
+          <text x="65" y="735" text-anchor="middle" font-size="10">'เสร็จเรียบร้อยแล้ว'</text>
+          <rect x="392" y="700" width="120" height="50" rx="5" fill="#f8cecc" stroke="#b85450"/>
+          <text x="452" y="718" text-anchor="middle" font-size="11">แจ้ง error list</text>
+          <text x="452" y="735" text-anchor="middle" font-size="11">(FineLogBean)</text>
+          <rect x="160" y="780" width="200" height="40" rx="20" fill="#d5e8d4" stroke="#82b366"/>
+          <text x="260" y="800" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="560" height="640" viewBox="0 0 560 640"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <path d="M260,70 L260,105" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <path d="M390,140 L400,140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="393" y="132" font-size="11" fill="#444">ว่าง</text>
+          <path d="M260,175 L260,215" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="265" y="202" font-size="11" fill="#444">ไม่ว่าง</text>
+          <path d="M390,250 L400,250" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="393" y="242" font-size="11" fill="#444">ว่าง</text>
+          <path d="M260,285 L260,325" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="265" y="315" font-size="11" fill="#444">ไม่ว่าง</text>
+          <path d="M410,360 L420,360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="413" y="352" font-size="11" fill="#444">ใช่</text>
+          <path d="M260,395 L260,435" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="265" y="425" font-size="11" fill="#444">ไม่ใช่</text>
+          <path d="M410,470 L420,470" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="413" y="462" font-size="11" fill="#444">ใช่</text>
+          <path d="M260,505 L260,560" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="265" y="542" font-size="11" fill="#444">ไม่ใช่</text>
+          <rect x="160" y="20" width="200" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+          <text x="260" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">กด ยืนยันการประมวลผล</text>
+          <polygon points="260,105 390,140 260,175 130,140" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="133" text-anchor="middle" font-size="11">VR-01: projCode ว่าง?</text>
+          <rect x="400" y="115" width="150" height="50" rx="5" fill="#f8cecc" stroke="#b85450"/>
+          <text x="475" y="140" text-anchor="middle" dominant-baseline="central" font-size="10">'กรุณาระบุโครงการก่อน'</text>
+          <polygon points="260,215 390,250 260,285 130,250" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="250" text-anchor="middle" font-size="11">VR-02: docDate ว่าง?</text>
+          <rect x="400" y="225" width="150" height="50" rx="5" fill="#f8cecc" stroke="#b85450"/>
+          <text x="475" y="240" text-anchor="middle" font-size="10">'กรุณาระบุวันที่</text>
+          <text x="475" y="258" text-anchor="middle" font-size="10">คิดค่าปรับ ก่อน'</text>
+          <polygon points="260,325 410,360 260,395 110,360" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="360" text-anchor="middle" font-size="11">VR-03: custCode != 10 หลัก?</text>
+          <rect x="420" y="335" width="130" height="50" rx="5" fill="#f8cecc" stroke="#b85450"/>
+          <text x="485" y="353" text-anchor="middle" font-size="10">'กรุณาระบุ รหัสลูกค้า</text>
+          <text x="485" y="368" text-anchor="middle" font-size="10">ให้ครบ 10'</text>
+          <polygon points="260,435 410,470 260,505 110,470" fill="#ffe6cc" stroke="#d79b00"/>
+          <text x="260" y="470" text-anchor="middle" font-size="11">VR-04: NoContractException?</text>
+          <rect x="420" y="445" width="130" height="50" rx="5" fill="#f8cecc" stroke="#b85450"/>
+          <text x="485" y="463" text-anchor="middle" font-size="10">'ไม่มีสัญญาที่ต้องคิด</text>
+          <text x="485" y="478" text-anchor="middle" font-size="10">ทำการคิดค่าปรับ'</text>
+          <rect x="160" y="560" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="260" y="585" text-anchor="middle" dominant-baseline="central" font-size="12">ดำเนินการประมวลผล</text>
+        </svg>
+      </div>
+
+      <h3>8.3 Sequence Diagram</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="760" height="620" viewBox="0 0 760 620"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+            <marker id="arrowSR2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#888"/>
+            </marker>
+          </defs>
+          <rect x="60" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="120" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">ผู้ใช้ (User)</text>
+          <rect x="230" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="300" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">หน้าจอ</text>
+          <rect x="420" y="20" width="140" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="490" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">Backend/Action</text>
+          <rect x="610" y="20" width="120" height="40" fill="#dae8fc" stroke="#6c8ebf"/>
+          <text x="670" y="40" text-anchor="middle" dominant-baseline="central" font-size="12">SAP/BAPI</text>
+          <line x1="120" y1="60" x2="120" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+          <line x1="300" y1="60" x2="300" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+          <line x1="490" y1="60" x2="490" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+          <line x1="670" y1="60" x2="670" y2="600" stroke="#999" stroke-dasharray="4 4"/>
+          <line x1="120" y1="100" x2="295" y2="100" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="148" y="85" width="140" height="14" fill="white"/>
+          <text x="210" y="96" text-anchor="middle" font-size="11">1. เปิดหน้า IN5P011</text>
+          <line x1="295" y1="140" x2="125" y2="140" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR2)"/>
+          <rect x="148" y="125" width="140" height="14" fill="white"/>
+          <text x="210" y="137" text-anchor="middle" font-size="11">2. แสดงฟอร์ม (payType=F)</text>
+          <line x1="120" y1="180" x2="295" y2="180" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="135" y="165" width="155" height="14" fill="white"/>
+          <text x="210" y="177" text-anchor="middle" font-size="11">3. กรอก docDate, projCode, payType</text>
+          <line x1="120" y1="220" x2="295" y2="220" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="135" y="205" width="155" height="14" fill="white"/>
+          <text x="210" y="217" text-anchor="middle" font-size="11">4. กด ยืนยันการประมวลผล</text>
+          <rect x="220" y="245" width="160" height="14" fill="white"/>
+          <text x="300" y="257" text-anchor="middle" font-size="11">5. JS validate (VR-01..03)</text>
+          <line x1="300" y1="300" x2="485" y2="300" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="315" y="285" width="165" height="14" fill="white"/>
+          <text x="395" y="297" text-anchor="middle" font-size="11">6. POST connect → IN5P011Action</text>
+          <rect x="400" y="325" width="180" height="14" fill="white"/>
+          <text x="490" y="337" text-anchor="middle" font-size="11">7. ProcessFineUtils1.fineCustomer()</text>
+          <line x1="490" y1="380" x2="665" y2="380" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="518" y="365" width="142" height="14" fill="white"/>
+          <text x="580" y="377" text-anchor="middle" font-size="11">8. BAPI ZAR_I011/ZAR_I023</text>
+          <line x1="665" y1="420" x2="495" y2="420" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR2)"/>
+          <rect x="528" y="405" width="132" height="14" fill="white"/>
+          <text x="580" y="417" text-anchor="middle" font-size="11">9. SAP response (errorList)</text>
+          <line x1="485" y1="460" x2="305" y2="460" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR2)"/>
+          <rect x="338" y="445" width="142" height="14" fill="white"/>
+          <text x="395" y="457" text-anchor="middle" font-size="11">10. return result/errors</text>
+          <line x1="295" y1="500" x2="125" y2="500" stroke="#888" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowSR2)"/>
+          <rect x="148" y="485" width="142" height="14" fill="white"/>
+          <text x="210" y="497" text-anchor="middle" font-size="11">11. แสดงผล success/error</text>
+          <line x1="120" y1="540" x2="295" y2="540" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="130" y="525" width="162" height="14" fill="white"/>
+          <text x="210" y="537" text-anchor="middle" font-size="11">12. กด ตรวจสอบผล</text>
+          <line x1="300" y1="580" x2="485" y2="580" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <rect x="310" y="565" width="172" height="14" fill="white"/>
+          <text x="395" y="577" text-anchor="middle" font-size="11">13. GET prepareIN5P011_1 → popup</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>TC-id</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th>
+          <th>Expected result</th><th>ชนิด</th><th>Covers</th>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>คำนวณค่าปรับรายสัญญา — สำเร็จ</td>
+          <td>มีสัญญา A01 ที่มี fine_per_day &gt; 0, SAP พร้อม</td>
+          <td>1. เปิด IN5P011<br>2. เลือกโครงการ, กรอก docDate, เลือก payType=F<br>3. กด ยืนยันการประมวลผล</td>
+          <td>แสดง "การประมวลผลคำนวณค่าปรับเข้า SAP เสร็จเรียบร้อยแล้ว"</td>
+          <td>Positive</td>
+          <td>BR-06, BR-07, BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>VR-01: ไม่ระบุโครงการ</td>
+          <td>—</td>
+          <td>1. เปิด IN5P011<br>2. กรอก docDate<br>3. กด ยืนยันการประมวลผล</td>
+          <td>alert "กรุณาระบุโครงการก่อน"</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>VR-02: ไม่ระบุวันที่คำนวณ</td>
+          <td>ระบุโครงการแล้ว</td>
+          <td>1. เลือกโครงการ<br>2. ไม่กรอก docDate<br>3. กด ยืนยันการประมวลผล</td>
+          <td>alert "กรุณาระบุวันที่คิดค่าปรับ ก่อน"</td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>VR-03: รหัสลูกค้าไม่ครบ 10 หลัก</td>
+          <td>ระบุโครงการ, docDate แล้ว</td>
+          <td>1. กรอก custCode = "020000001" (9 หลัก แต่ไม่ผ่าน pad)<br>2. กด ยืนยันการประมวลผล</td>
+          <td>alert "กรุณาระบุ รหัสลูกค้าให้ครบ 10 เช่น 0200000001 "</td>
+          <td>Negative</td>
+          <td>VR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>VR-04: ไม่มีสัญญาที่ต้องคิดค่าปรับ</td>
+          <td>custCode ที่ไม่มีสัญญา active</td>
+          <td>1. ระบุโครงการ, docDate, custCode ที่ไม่มีสัญญา<br>2. กด ยืนยันการประมวลผล</td>
+          <td>alert "ไม่มีสัญญาที่ต้องคิดทำการคิดค่าปรับ"</td>
+          <td>Negative</td>
+          <td>VR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>BR-02: auto-pad custCode 9 หลัก</td>
+          <td>—</td>
+          <td>1. กรอก custCode = "200000001" (9 หลัก)<br>2. กด Tab หรือ blur</td>
+          <td>custCode ถูก pad เป็น "0200000001" อัตโนมัติ</td>
+          <td>Positive</td>
+          <td>BR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>BR-03: กันการ double-submit</td>
+          <td>SAP processing ช้า</td>
+          <td>1. กด ยืนยันการประมวลผล ครั้งที่ 1<br>2. กด ยืนยันการประมวลผล ครั้งที่ 2 ทันที</td>
+          <td>ครั้งที่ 2 แสดง alert "กรุณารอสักครู่... ระบบกำลังประมวลผล"</td>
+          <td>Positive</td>
+          <td>BR-03</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>ตรวจสอบผล — มี error</td>
+          <td>มีสัญญาที่คำนวณไม่ผ่าน</td>
+          <td>1. ประมวลผล (มี error)<br>2. กด ตรวจสอบผล</td>
+          <td>เปิด popup IN5P011_1 แสดงตาราง custCode, contractId, message</td>
+          <td>Positive</td>
+          <td>BR-10</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>BR-04: LOV แบบบ้านก่อนเลือกโครงการ</td>
+          <td>ยังไม่ได้เลือกโครงการ</td>
+          <td>1. คลิก LOV แบบบ้าน โดยไม่เลือกโครงการก่อน</td>
+          <td>alert "กรุณาระบุข้อมูลโครงการก่อน "</td>
+          <td>Negative</td>
+          <td>BR-04, VR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>คำนวณค่าปรับ payType=K</td>
+          <td>มีสัญญา pay_type='K' active</td>
+          <td>1. เลือกโครงการ, docDate<br>2. เลือก payType=K (ผ่านทางธนาคาร)<br>3. กด ยืนยัน</td>
+          <td>ระบบดึงสัญญา pay_type IN ('K','L','F') คำนวณและส่ง SAP สำเร็จ</td>
+          <td>Positive</td>
+          <td>BR-07</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>IN4P020Action.KEY_STRING_RADIO flag</strong> — IN5P011Action.Connect() อ่าน <code>Boolean fine = (Boolean)actionForm.get(IN4P020Action.KEY_STRING_RADIO)</code>; ถ้า fine=true จะ override payType=null (คิดทุก pay_type) ต้องยืนยันว่า flow นี้ยังคงใช้งานอยู่ในระบบใหม่หรือไม่</li>
+          <li><strong>Session key ไม่ตรงกัน</strong> — PrepareIN5P011_1Action ใช้ key <code>IN5P010 showError</code> (มีช่องว่างและชื่อเป็น IN5P010 ไม่ใช่ IN5P011) ซึ่งดูเหมือน typo ในระบบเดิม ต้องตรวจสอบว่า session key ที่ set (IN5P011Action.Connect) และที่อ่าน (PrepareIN5P011_1Action) ตรงกัน</li>
+          <li><strong>CL_MODEL ไม่อยู่ใน existing_schema.sql</strong> — ตารางนี้ใช้ใน LOV แบบบ้าน (openLovModel) trust จาก query</li>
+          <li><strong>ไม่มี rollback UI</strong> — ถ้าประมวลผลแล้วต้องการยกเลิก ต้องใช้จอ IN5P020 (ยกเลิก Due) แทน</li>
+          <li><strong>SAP integration ต้องพร้อม</strong> — ProcessFineUtils1.fineCustomer() เรียก ProxyProcessSapBean ทุกครั้ง; ถ้า SAP ไม่พร้อมจะ throw exception แต่ไม่มี rollback ใน IN_PAYMENT_TRANS</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>IN5P011frm.jsp, IN5P011.jsp</td><td>title, programID</td></tr>
+        <tr><td>2 Actors</td><td>IN5P011.jsp (programID=IN5P011)</td><td>—</td></tr>
+        <tr><td>3 Pre-conditions</td><td>ProcessFineUtils1.fineCustomer() SQL</td><td>ct_status_code, fine_for_rate conditions</td></tr>
+        <tr><td>4 Fields</td><td>IN5P011frm.jsp, struts-config-in.xml (IN5P011Form)</td><td>—</td></tr>
+        <tr><td>5 BR-01..02</td><td>PrepareIN5P011Action.java, IN5P011frm.jsp JS</td><td>—</td></tr>
+        <tr><td>5 BR-03..04</td><td>IN5P011frm.jsp JS (dodue, processWork)</td><td>—</td></tr>
+        <tr><td>5 BR-05</td><td>IN5P011Action.java Connect()</td><td>IN4P020Action.KEY_STRING_RADIO</td></tr>
+        <tr><td>5 BR-06..09</td><td>ProcessFineUtils1.java fineCustomer() line 380–1392</td><td>SQL constants in same file</td></tr>
+        <tr><td>5 BR-10..11</td><td>PrepareIN5P011_1Action.java, IN5P011frm.jsp</td><td>—</td></tr>
+        <tr><td>6 VR-01..03</td><td>IN5P011frm.jsp dodue() JS</td><td>—</td></tr>
+        <tr><td>6 VR-04</td><td>IN5P011Action.java Connect() catch NoContractException</td><td>—</td></tr>
+        <tr><td>6 VR-05..06</td><td>IN5P011frm.jsp queryMainInfo(), IN5P011Action.fwGetMainInfo()</td><td>—</td></tr>
+        <tr><td>6 VR-07..08</td><td>IN5P011frm.jsp openLovModel(), openLovHouseNo()</td><td>—</td></tr>
+        <tr><td>A SQL</td><td>ProcessFineUtils1.java (SQL constants), INQueryUtils.java</td><td>—</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดมาจาก <code>nhaWEB/src/nha/process/utils/ProcessFineUtils1.java</code> และ <code>INQueryUtils.java</code> verbatim</p>
+
+      <h3>A.1 SQL_FIND_CONTRACT_NO — SELECT (หาเลขสัญญาทั้งหมดของลูกค้า)</h3>
+      <pre>SELECT contract_no, contract_type_code, material_number, ct_status_code
+FROM ct_contract
+WHERE 1=1
+  AND ct_status_code IN ('A01','A03','A05')
+  AND contract_type_code NOT IN ('00','27','56','61','74','90','91')
+  AND cust_code = ?</pre>
+      <p class="note">? 1 → custCode (ProcessFineUtils1.SQL_FIND_CONTRACT_NO)</p>
+
+      <h3>A.2 SQL_QUERY_CONTRACT_ID — SELECT (หา contractId + fine rate)</h3>
+      <pre>SELECT contract_id, end_due_date, fine_per_day, fine_for_rate
+FROM ct_contract
+WHERE ct_status_code IN ('A01','A03','A05')
+  AND contract_type_code NOT IN ('00','27','56','61','74','90','91')
+  AND cust_code = ?
+  AND contract_type_code = ?
+  AND contract_no = ?</pre>
+      <p class="note">? 1 → custCode, ? 2 → contract_type_code, ? 3 → contract_no</p>
+
+      <h3>A.3 SQL_QUERY_ACC_CODE — SELECT (หา mapping_id จาก IN_FINE_MAPPING)</h3>
+      <pre>SELECT mapping_id STR, fine_status, DOC_TYPE
+FROM IN_FINE_MAPPING
+WHERE ACC_CODE = ?
+  AND DOC_TYPE = ?</pre>
+      <p class="note">? 1 → acc_code, ? 2 → doc_type</p>
+
+      <h3>A.4 SQL_QUERY_COMPUTE_FINE — SELECT (คำนวณค่าปรับ)</h3>
+      <pre>SELECT fine_per_day * (TO_DATE(?,'yyyymmdd') - TO_DATE(?,'yyyymmdd')) FINE_DAY,
+       ? * fine_for_rate / 100 * ? FINE_RATE
+FROM ct_contract
+WHERE contract_id = ?</pre>
+      <p class="note">? 1 → docDate, ? 2 → fineDate, ? 3 → duePrice, ? 4 → countMonth, ? 5 → contractId</p>
+
+      <h3>A.5 SQL_QUERY_IN_PAYMENT_TRANS — SELECT (ตรวจสอบ record ที่มีอยู่)</h3>
+      <pre>SELECT NVL(pay_amount,'0') pay_amount, amount, PAYMENT_REF_ID
+FROM IN_PAYMENT_TRANS
+WHERE contract_id = ?
+  AND cust_code = ?
+  AND account_code = ?
+  AND trans_term = ?
+  AND account_code_old = ?
+  AND doc_type_old = ?</pre>
+      <p class="note">? 1 → contractId, ? 2 → custCode, ? 3 → accountCode, ? 4 → transTerm, ? 5 → accountCodeOld, ? 6 → docTypeOld</p>
+
+      <h3>A.6 SQL_SAVE_IN_PAYMENT_TRANS — INSERT</h3>
+      <pre>INSERT INTO IN_PAYMENT_TRANS(
+  CONTRACT_ID, CUST_CODE, ACCOUNT_CODE, SEQ_NO, TRANS_DATE, TRANS_TERM,
+  AMOUNT, LINE_ITEM, USER_ID, LAST_DATE, PAY_FLAG, TRANS_TERM_DATE,
+  DUE_DATE, TOTAL, FIDOC, FIYEAR, ACCOUNT_CODE_OLD, DOC_TYPE_OLD
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">? 1–18 → contractId, custCode, accountCode, seqNo, transDate, transTerm, amount, lineItem, userId, SYSDATE, payFlag='N', transTermDate, dueDate, lcAmount, fiDoc, fiYear, accountCodeOld, docTypeOld</p>
+
+      <h3>A.7 SQL_UPDATE_IN_PAYMENT_TRANS — UPDATE</h3>
+      <pre>UPDATE IN_PAYMENT_TRANS
+SET pay_flag = 'N', amount = ?, trans_date = ?, due_date = ?
+WHERE contract_id = ?
+  AND cust_code = ?
+  AND account_code = ?
+  AND trans_term = ?
+  AND doc_type_old = ?
+  AND total = ?</pre>
+      <p class="note">? 1 → fine (computed), ? 2 → docDate, ? 3 → dueDate2, ? 4 → contractId, ? 5 → custCode, ? 6 → accountCode, ? 7 → lastDueNo, ? 8 → docType, ? 9 → duePrice</p>
+
+      <h3>A.8 SQL_QUERY_MAX_IN_PAYMENT_TRANS — SELECT (หา max SEQ_NO)</h3>
+      <pre>SELECT NVL(MAX(TO_NUMBER(SEQ_NO)),0)
+FROM IN_PAYMENT_TRANS
+WHERE contract_id = ?</pre>
+      <p class="note">? 1 → contractId</p>
+
+      <h3>A.9 SQL_INSERT_INTO_CT_DUE_LOG — INSERT</h3>
+      <pre>INSERT INTO CT_DUE_LOG(
+  CONTRACT_ID, DUE_DATE, SEQ_NO, DUE_MESSAGE, DUE_TYPE,
+  LAST_DATE, USER_ID, ACC_CODE, DOC_DATE, PROGRAM_ID, BAPI_NAME
+) VALUES (?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">? 1 → contractId, ? 2 → dueDate, ? 3 → seqNo, ? 4 → message, ? 5 → dueType, ? 6 → SYSDATE, ? 7 → userId, ? 8 → accCode, ? 9 → docDate, ? 10 → programId, ? 11 → bapiName</p>
+
+      <h3>A.10 SQL_CLEAR_IN_PAYMENT_TRANS — DELETE (ลบรายการที่ยังไม่ได้ชำระ)</h3>
+      <pre>DELETE IN_PAYMENT_TRANS a
+WHERE (pay_amount = 0 OR pay_amount IS NULL)
+  AND a.cust_code LIKE ?
+  AND a.contract_id IN (
+    SELECT b.contract_id FROM ct_contract b WHERE a.contract_id = b.contract_id
+  )
+  AND a.account_code IN (
+    SELECT m.mapping_id FROM pm_mapping m
+    WHERE m.mapping_id = a.account_code AND m.dr_cr = 'H'
+    AND (a.PAYMENT_REF_ID &lt;&gt; -1 OR a.PAYMENT_REF_ID IS NULL
+         OR (a.PAYMENT_REF_ID = '-1' AND amount IS NULL))
+    AND CASE WHEN account_code = 'E0972'
+          THEN CASE WHEN 'A04' = (SELECT ct_status_code FROM ct_contract
+                                  WHERE contract_id = a.contract_id
+                                  AND cust_status_code = 'D08') THEN 1 ELSE 0 END
+          ELSE 1 END = 1
+  )</pre>
+      <p class="note">? 1 → custCode (LIKE pattern)</p>
+
+      <h3>A.11 queryCustName — SELECT (หาชื่อลูกค้า)</h3>
+      <pre>SELECT DISTINCT cust_first_name1 || ' ' || cust_last_name1 custName
+FROM ct_contract
+WHERE cust_code = ?
+  AND proj_id = ?
+  AND ct_status_code IN ('A01','A03','A05')</pre>
+      <p class="note">? 1 → custCode, ? 2 → projId (INQueryUtils.java)</p>
+
+      <h3>A.12 SQL_QUERY_FINE_TO_SAP — SELECT (ดึงข้อมูลส่ง SAP ZAR_I023)</h3>
+      <pre>SELECT * FROM (
+  SELECT DISTINCT a.cust_code, b.account_code, b.line_item, b.account_code_old,
+         b.total, b.amount, b.pay_amount, TO_CHAR(b.trans_term) trans_term,
+         b.due_date, b.fidoc, b.fiyear, a.contract_type_code, NULL npl_flag, 'P' flag, c.acc_code
+  FROM ct_contract a, in_payment_trans b, pm_mapping c,
+       (SELECT MIN(contract_type_code) contract_type_code FROM ct_contract
+        WHERE cust_code = ? AND ct_status_code IN ('A01','A03')) d
+  WHERE a.contract_id = b.contract_id
+    AND (b.pay_flag IS NULL OR b.pay_flag = 'N')
+    AND c.mapping_id = b.account_code
+    AND b.account_code IN ('E0422')
+    AND (b.line_item IS NOT NULL AND b.line_item NOT IN ('aaa'))
+    AND b.fidoc IS NOT NULL
+    AND (b.amount &lt;&gt; 0 OR b.amount IS NULL)
+  UNION
+  SELECT DISTINCT a.cust_code,
+         CASE WHEN a.contract_type_code = '80' THEN 'E1382' ELSE b.account_code END ACCOUNT_CODE,
+         b.line_item, b.account_code_old, b.total, b.amount, b.pay_amount,
+         -- trans_term conversion for rent types (50,60,70,75)
+         CASE WHEN (a.contract_type_code IN ('50','60','70','75'))
+                   AND (b.account_code NOT IN ('E1361','E1351'))
+              THEN CASE WHEN LENGTH(TRIM(b.trans_term)) = 4
+                        THEN SUBSTR(b.trans_term,3,2)||SUBSTR(b.trans_term,1,2)
+                        WHEN LENGTH(TRIM(b.trans_term)) = 3
+                        THEN SUBSTR(b.trans_term,2,2)||SUBSTR(b.trans_term,1,1)
+                        WHEN LENGTH(TRIM(b.trans_term)) = 2
+                        THEN SUBSTR(b.trans_term,1,2)||'00' END
+              ELSE TO_CHAR(b.trans_term) END AS trans_term,
+         b.due_date, d.fi_doc AS fidoc, d.fi_year AS fiyear,
+         a.contract_type_code, a.npl_flag, 'D' flag, c.acc_code
+  FROM ct_contract a, in_payment_trans b, pm_mapping c, ct_due_trn d
+  WHERE a.contract_id = b.contract_id
+    AND (b.pay_flag IS NULL OR b.pay_flag = 'N') AND b.payment_ref_id IS NULL
+    AND c.mapping_id = b.account_code
+    AND b.cust_code = d.cust_code AND b.trans_term = d.due_no
+    AND b.due_date = d.due_date
+    AND b.account_code IN ('E0101','E0311','E1011','E1131','E1141','E1351','E1361','E1441','E1451','E0321')
+    AND d.acc_code IN ('A0011','A0121','A0491','A0311','A0561')
+    AND (d.delete_flag IS NULL OR d.delete_flag &lt;&gt; 'Y')
+    AND d.fi_doc IS NOT NULL AND d.fi_year IS NOT NULL
+    AND (a.npl_flag = 'N' OR a.npl_flag IS NULL)
+) WHERE cust_code = ?
+ORDER BY cust_code, trans_term</pre>
+      <p class="note">? 1 → custCode (subquery), ? 2 → custCode (outer WHERE)</p>
+
+      <h3>A.x SAP Integration</h3>
+      <table>
+        <tr><th>BAPI/RFC</th><th>Trigger</th><th>Input</th><th>Output/Return</th><th>Java Class</th></tr>
+        <tr>
+          <td>BAPI_ZAR_I011 (ZAR_I011)</td>
+          <td>กด ยืนยันการประมวลผล → หลัง loop คำนวณทุกสัญญา</td>
+          <td>BapiZarI011Bean: contractId, custCode, accountCode, amount, docDate, lineItem, fiDoc, fiYear ฯลฯ</td>
+          <td>response ว่าสำเร็จหรือไม่</td>
+          <td>ProcessFineUtils1.java → CallBapiZar</td>
+        </tr>
+        <tr>
+          <td>BAPI_ZAR_I023 (ZAR_I023)</td>
+          <td>ถัดจาก ZAR_I011 ส่งข้อมูล fee</td>
+          <td>BapiZarI023Bean list: custCode, period, total, amount, flag, docNo, account, postdate, duedate, bukrs="1000", gjahr</td>
+          <td>errorList (FineLogBean)</td>
+          <td>ProcessFineUtils1.sendToSapFeeBean() → CallBapiZar.getDataBapiZarI023()</td>
+        </tr>
+      </table>
+
+      <div class="doc-footer">
+        IN5P011 — คำนวณค่าปรับ FE-SAP (รายสัญญา) · SA Document · Version 1.0 · 23/06/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessDataConversion - โปรแกรมแปลงข้อมูล Due เข้าตาราง CT_DUE_TRN (Auto Process Data Conversion) (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>โปรแกรมแปลงข้อมูล Due เข้าตาราง CT_DUE_TRN (Auto Process Data Conversion)</h1>
+      <p class="refid">Ref ID: AutoProcessDataConversion &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessDataConversion</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>โปรแกรมแปลงข้อมูล Due เข้าตาราง CT_DUE_TRN (Auto Process Data Conversion) (Batch Job &mdash; Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / One-time Data Conversion (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessDataConversion</code> &mdash; ไม่มี engine แยกต่างหาก ตรรกะทั้งหมดอยู่ในเมธอด <code>insertData()</code> และ <code>insertCTDueTrn()</code> ของคลาสเดียวกัน</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>11/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft &mdash; รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>11/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessDataConversion.java</code> (216 บรรทัด &mdash; ตัวโปรแกรม batch ทั้งหมด)</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> (<code>SQL_INSERT_INTO_CT_DUE_TRN</code> บรรทัด 56-57, <code>isRent()</code> บรรทัด 570-577, <code>getJDBCConnection()</code> บรรทัด 80-108)</li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code> (<code>readLines()</code> บรรทัด 82-93, ค่าคงที่ <code>encoding = "TIS620"</code> บรรทัด 27)</li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code> (<code>reverseMMAndYY()</code> บรรทัด 979-992, <code>getNowTimestampForLastDate()</code> บรรทัด 75-79)</li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaConstants.java</code> (<code>CODE_50</code>/<code>CODE_60</code>/<code>CODE_70</code> บรรทัด 759, 763, 768)</li>
+        <li><code>nhaWEB/src/nha/util/query/AbstractNhaQueryUtils.java</code> (<code>closeResources()</code>)</li>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessInsertCTDueTrn.java</code> และ <code>nhaWEB/src/nha/process/utils/ProcessInsertCTDueTrnUtils.java</code> (โปรแกรมนำเข้า <code>CT_DUE_TRN</code> อีกตัวหนึ่งของระบบเดิม &mdash; ใช้เปรียบเทียบใน BR-14)</li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> (ตรวจสอบชนิด/ขนาดคอลัมน์)</li>
+        <li><code>../nha-backend/db/existing_schema.sql.bak-2026-06-22</code> (ตรวจสอบ index และ unique constraint &mdash; ไฟล์ <code>existing_schema.sql</code> ฉบับปัจจุบันถูกตัดส่วน constraint ออกทั้งหมด)</li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p><code>AutoProcessDataConversion</code> เป็นโปรแกรม batch (Java <code>main()</code>) ที่เขียนขึ้นเพื่อ
+      <strong>แปลงข้อมูลรายการ Due จากไฟล์ข้อความ เข้าสู่ตาราง <code>CT_DUE_TRN</code></strong>
+      โดยอ่านไฟล์ <code>D:/due_return_datas/YAR_D_006_900.TXT</code> ซึ่งเป็นไฟล์ข้อความคั่นด้วย Tab 12 คอลัมน์ต่อบรรทัด
+      แต่ละบรรทัดคือรายการ Due 1 รายการ โปรแกรมจะค้นหา <code>CONTRACT_ID</code> ของสัญญาจากตาราง <code>CT_CONTRACT</code>
+      แล้วบันทึกรายการนั้นลง <code>CT_DUE_TRN</code> ทีละแถวจนจบไฟล์
+      ค่าทั้งหมด (path, ชื่อไฟล์, <code>programId</code>, <code>userId</code>) ถูกกำหนดตายตัวไว้ในโค้ด ไม่รับ argument ใด ๆ</p>
+
+      <div class="warn-box">
+        <p><strong>ข้อเท็จจริงสำคัญที่สุดของเอกสารฉบับนี้ &mdash; โค้ดที่ commit ไว้ในระบบเดิม รันไม่ได้</strong></p>
+        <p>ภายในเมธอด <code>insertData()</code> บรรทัดที่เตรียม <code>PreparedStatement</code> ทั้งสองตัวถูก comment ไว้
+        (บรรทัด 79-82) ขณะที่โค้ดส่วนที่เรียกใช้งาน <code>PreparedStatement</code> เหล่านั้นยังเป็นโค้ดที่ทำงานอยู่:</p>
+<pre>//			con.setAutoCommit(false);
+//
+//			pstQueryContractId = con.prepareStatement("select contract_id from ct_contract where contract_type_code = ? and cust_code = ? and contract_no = ?");
+//			pstInsertCTDueTrn = con.prepareStatement(ProcessUtils.SQL_INSERT_INTO_CT_DUE_TRN);</pre>
+        <p>ผลตามลำดับเหตุการณ์จริงเมื่อรัน:</p>
+        <ol>
+          <li><code>main()</code> เรียก <code>insertData(null, filePath, fileName, programId, userId)</code> (บรรทัด 40)
+              คือส่งค่า <code>con = null</code> เข้าไป และเมธอด <code>getConnection()</code> ที่มีอยู่ในคลาสไม่เคยถูกเรียกจากที่ใดเลย</li>
+          <li>ตัวแปร <code>pstQueryContractId</code> และ <code>pstInsertCTDueTrn</code> ถูกประกาศเป็น <code>null</code> (บรรทัด 72-73)
+              และไม่มีจุดใดกำหนดค่าให้อีก เพราะบรรทัดที่กำหนดค่าถูก comment</li>
+          <li>แถวแรกของไฟล์เข้าเงื่อนไข &quot;คีย์สัญญาเปลี่ยน&quot; เสมอ (ตัวแปร <code>oldContractNo</code> เริ่มต้นเป็น <code>null</code>)
+              จึงไปถึงบรรทัด 137 <code>pstQueryContractId.setString(index++, contractTypeCode);</code> แล้วเกิด
+              <strong><code>NullPointerException</code></strong> ทันที</li>
+          <li>บล็อก <code>catch</code> (บรรทัด 167-172) เรียก <code>con.rollback();</code> ซึ่ง <code>con</code> เป็น <code>null</code>
+              จึงเกิด <code>NullPointerException</code> ซ้อนขึ้นมา <strong>ทับ exception ต้นทาง</strong> ก่อนจะถึงบรรทัด
+              <code>ex.printStackTrace()</code> ผู้รันจึงเห็นเพียง NPE ที่ <code>rollback()</code> ไม่เห็นสาเหตุจริง</li>
+        </ol>
+        <p><strong>สรุปสิ่งที่โปรแกรมทำจริงเมื่อรันตามโค้ดที่ commit ไว้:</strong> พิมพ์ path/ชื่อไฟล์และเวลาเริ่มต้น &rarr;
+        อ่านไฟล์เข้าหน่วยความจำ &rarr; ประมวลผลแถวแรก &rarr; เกิด <code>NullPointerException</code> &rarr; หยุด
+        <strong>โดยไม่มีการเขียนข้อมูลลงฐานข้อมูลแม้แต่แถวเดียว</strong>
+        ยกเว้นกรณีไฟล์ว่างเปล่า (0 บรรทัด) ซึ่งโปรแกรมจะจบแบบ &quot;สำเร็จ&quot; พร้อมพิมพ์เวลาสิ้นสุด ทั้งที่ไม่ได้บันทึกอะไรเลย</p>
+      </div>
+
+      <p><strong>ไม่มีผู้เรียกและไม่มีการตั้งเวลา:</strong> การค้นทั้งโปรเจกต์ระบบเดิม (ทั้งไฟล์ <code>.java</code>,
+      <code>.xml</code>, <code>.properties</code>, <code>.bat</code>, <code>.sh</code>) พบชื่อ <code>AutoProcessDataConversion</code>
+      เฉพาะในไฟล์ของตัวเองเท่านั้น ไม่มีคลาสอื่นเรียกใช้ ไม่มี scheduler entry และไม่มีสคริปต์สั่งรัน
+      รูปแบบการใช้งานจึงเป็นการ <strong>รันด้วยมือครั้งเดียว</strong> เพื่อแปลงข้อมูลไฟล์ชุดหนึ่งโดยเฉพาะ</p>
+
+      <p><strong>เส้นทางนำเข้า <code>CT_DUE_TRN</code> ที่ใช้งานได้จริงของระบบเดิมอยู่ที่ไหน:</strong> อยู่ที่
+      <code>AutoProcessInsertCTDueTrn</code> &rarr; <code>ProcessInsertCTDueTrnUtils.insertCTDueTrn()</code>
+      ซึ่งเตรียม <code>PreparedStatement</code> ครบ เปิด/ปิด transaction จริง และมีฟีเจอร์เพิ่มเติม
+      แต่ <strong>อ่านไฟล์คนละรูปแบบ</strong> (ลำดับคอลัมน์ต่างกัน และใช้คีย์ค้นสัญญา 4 ช่องแทน 3 ช่อง)
+      จึงไม่ใช่โปรแกรมเดียวกันคนละเวอร์ชัน แต่เป็นคนละงานนำเข้า &mdash; รายละเอียดเปรียบเทียบอยู่ที่ BR-14</p>
+
+      <p><strong>ตารางที่เกี่ยวข้อง:</strong> อ่าน <code>CT_CONTRACT</code> (เฉพาะคอลัมน์ <code>CONTRACT_ID</code>)
+      และเขียน <code>CT_DUE_TRN</code> (15 คอลัมน์) &mdash; ไม่มีการเชื่อมต่อ SAP และไม่มีการเขียนไฟล์ผลลัพธ์ใด ๆ</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>โปรแกรมนี้ <strong>ไม่มีผู้ใช้งานหน้าจอ (no end-user)</strong> ทำงานแบบ non-interactive ผ่าน Java <code>main()</code>
+      และรายงานผลผ่าน <code>System.out</code> เท่านั้น <strong>ไม่มีการบันทึกผลการรันลงตาราง log ใด ๆ</strong>
+      (ต่างจาก <code>AutoProcessDue</code> ที่บันทึก <code>CL_AUTO_PROCESS_LOG</code>) และ <strong>ไม่มีการเขียนไฟล์ error</strong></p>
+      <table>
+        <tr><th style="width:260px">Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>ผู้ปฏิบัติงาน / ผู้รันโปรแกรม</td>
+            <td>สั่งรัน <code>main()</code> ด้วยมือจาก command line &mdash; <strong>ไม่พบ scheduler entry, ไฟล์ <code>.bat</code>/<code>.sh</code>
+            หรือ config ใด ๆ ในระบบเดิมที่อ้างถึงคลาสนี้</strong> และ <code>main()</code> ไม่อ่าน argument ที่ส่งเข้ามา (BR-01)</td></tr>
+        <tr><td>File System<br><code>D:/due_return_datas</code></td>
+            <td>เก็บไฟล์นำเข้า <code>YAR_D_006_900.TXT</code> โปรแกรมอ่านอย่างเดียว (read-only) ด้วย encoding <code>TIS620</code>
+            และ <strong>ไม่เขียนไฟล์กลับลง file system เลย</strong></td></tr>
+        <tr><td>ฐานข้อมูล Oracle<br><code>CT_CONTRACT</code> / <code>CT_DUE_TRN</code></td>
+            <td>ปลายทางของการแปลงข้อมูล &mdash; อ่าน <code>CT_CONTRACT</code> เพื่อหา <code>CONTRACT_ID</code> และเขียน (INSERT) ลง
+            <code>CT_DUE_TRN</code>. ตามโค้ดที่ commit ไว้ connection ที่ส่งเข้ามาเป็น <code>null</code> จึงไม่มีคำสั่งใดถูกส่งถึงฐานข้อมูลจริง (BR-12)</td></tr>
+        <tr><td>Console (<code>System.out</code>)</td>
+            <td>ช่องทางรายงานผลเพียงช่องทางเดียว &mdash; พิมพ์ path/ชื่อไฟล์, เวลาเริ่มต้น, ความคืบหน้ารายแถว, เวลาสิ้นสุด
+            และ stack trace เมื่อเกิดข้อผิดพลาด (BR-13)</td></tr>
+        <tr><td>SAP</td>
+            <td><strong>ไม่เกี่ยวข้อง</strong> &mdash; คลาสนี้ไม่มีการ import หรือเรียก JCO/BAPI/RFC ใด ๆ (BR-11)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีไฟล์นำเข้า <code>D:/due_return_datas/YAR_D_006_900.TXT</code> อยู่บนเครื่องที่รันโปรแกรม
+            (path และชื่อไฟล์ถูกกำหนดตายตัวในโค้ด เปลี่ยนไม่ได้โดยไม่แก้โค้ด &mdash; BR-01)</li>
+        <li>ไฟล์นำเข้าต้องเป็นข้อความ encoding <code>TIS620</code> คั่นด้วย Tab <strong>ครบ 12 ช่องทุกบรรทัด</strong>
+            และต้องไม่มีบรรทัดว่างหรือบรรทัดหัวตาราง เพราะโปรแกรมอ่านทุกบรรทัดเป็นข้อมูล (BR-02, VR-02)</li>
+        <li>ช่องที่ต้องเป็นตัวเลขต้องแปลงค่าได้จริง ได้แก่ <code>values[2]</code> (<code>seqNo</code>),
+            <code>values[3]</code> (<code>dueNo</code>) และ <code>values[11]</code> (<code>amount</code>) &mdash; VR-03, VR-04, VR-05</li>
+        <li>สัญญาทุกรายการในไฟล์ต้องมีอยู่จริงใน <code>CT_CONTRACT</code> โดยระบุได้ด้วยคีย์
+            <code>contract_type_code</code> + <code>cust_code</code> + <code>contract_no</code>
+            เพราะโปรแกรม <strong>ไม่มี guard เมื่อค้นไม่พบ</strong> (VR-07)</li>
+        <li>ไฟล์นำเข้าควรเรียงลำดับให้แถวของสัญญาเดียวกันอยู่ติดกัน เพื่อให้กลไก cache <code>CONTRACT_ID</code> ทำงานได้เต็มประสิทธิภาพ (BR-06)</li>
+        <li><strong>ต้องแก้โค้ดที่ถูก comment ไว้ (บรรทัด 79, 81, 82, 162) และต้องส่ง <code>Connection</code> ที่เปิดแล้วเข้าเมธอด
+            <code>insertData()</code> ก่อน โปรแกรมจึงจะทำงานได้</strong> &mdash; ตามโค้ดที่ commit ไว้เงื่อนไขนี้ไม่เป็นจริง (BR-09, BR-12, VR-06)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+
+      <h3>4.1 Command-line Arguments</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:110px">Argument</th><th>ความหมาย</th><th style="width:150px">ค่าที่ใช้จริง</th><th>หมายเหตุ</th></tr>
+        <tr><td><code>args[0..n]</code></td>
+            <td>&mdash; ไม่มีความหมาย &mdash;</td>
+            <td>ไม่ถูกอ่าน</td>
+            <td><span class="mismatch">โปรแกรมไม่อ่าน <code>args</code> เลย</span> เมธอด <code>main(String[] args)</code> ประกาศพารามิเตอร์ไว้ตามรูปแบบมาตรฐาน
+            แต่ในเนื้อเมธอด (บรรทัด 31-44) ไม่มีการอ้างถึงตัวแปร <code>args</code> แม้แต่ครั้งเดียว
+            การส่ง argument เข้ามาจึงไม่มีผลใด ๆ และการเปลี่ยนไฟล์นำเข้าต้องแก้โค้ดแล้ว compile ใหม่เท่านั้น (BR-01)</td></tr>
+      </table>
+      </div>
+      <p class="note">เปรียบเทียบ: <code>AutoProcessInsertCTDueTrn.main()</code> ซึ่งทำงานเรื่องเดียวกัน ก็ไม่ได้รับ argument จากภายนอกเช่นกัน
+      แต่เขียนค่าลงในอาร์เรย์ <code>args</code> เองก่อนใช้งาน (<code>args = new String[4]; args[0] = "c:"; ...</code>)
+      ซึ่งแสดงเจตนาว่าเดิมตั้งใจให้รับค่าจาก command line แล้วเปลี่ยนเป็น hardcode ภายหลัง</p>
+
+      <h3>4.2 ค่าที่กำหนดตายตัวในโค้ด (Hardcoded Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:150px">ตัวแปร</th><th style="width:290px">ค่า (verbatim)</th><th style="width:90px">บรรทัด</th><th>การนำไปใช้ / ตรวจสอบกับ DB</th></tr>
+        <tr><td><code>filePath</code></td><td><code>D:/due_return_datas</code></td><td>34</td>
+            <td>โฟลเดอร์ของไฟล์นำเข้า &mdash; เป็น path แบบ Windows</td></tr>
+        <tr><td><code>fileName</code></td><td><code>YAR_D_006_900.TXT</code></td><td>33</td>
+            <td>ชื่อไฟล์นำเข้า &mdash; ชื่อนี้ไม่ปรากฏที่อื่นใดในระบบเดิมเลย ไม่มีโค้ดส่วนใดสร้างไฟล์นี้ (ดู Remark ข้อ 2)</td></tr>
+        <tr><td><code>programId</code></td><td><code>convert</code></td><td>36</td>
+            <td>บันทึกลง <code>CT_DUE_TRN.PROGRAM_ID</code> &mdash; schema: <code>VARCHAR2(20)</code> ความยาว 7 ตัวอักษร ผ่าน</td></tr>
+        <tr><td><code>userId</code></td><td><code>convert</code></td><td>37</td>
+            <td>บันทึกลง <code>CT_DUE_TRN.USER_ID</code> &mdash; schema: <code>VARCHAR2(15)</code> ความยาว 7 ตัวอักษร ผ่าน</td></tr>
+        <tr><td>JDBC URL<br>(ใน <code>getConnection()</code>)</td>
+            <td><code>jdbc:oracle:thin:@192.168.16.1:1521:fedb10</code><br>user <code>nhafe</code> / password <code>nhafe****</code></td><td>52</td>
+            <td><span class="mismatch">เมธอดนี้ไม่เคยถูกเรียก</span> (dead code) และ hardcode ทั้ง URL, username, password ไว้ในซอร์ส
+            ต่างจากมาตรฐานของ batch อื่นที่ใช้ <code>ProcessUtils.getJDBCConnection()</code> ซึ่งอ่านค่าจาก resource bundle
+            (<code>jdbc_driver_class</code>, <code>jdbc_url</code>, <code>jdbc_username</code>, <code>jdbc_password</code>) &mdash; ดู BR-12 และ Remark ข้อ 8<br>
+            <em>รหัสผ่านปรากฏเป็นข้อความธรรมดาในซอร์สโค้ดบรรทัด 52 &mdash; ปกปิดบางส่วนไว้ในเอกสารฉบับนี้โดยเจตนา</em></td></tr>
+        <tr><td>JDBC URL สำรอง<br>(ถูก comment)</td>
+            <td><code>jdbc:oracle:thin:@192.168.142.35:1521:fedev</code><br>user <code>dev</code> / password <code>dev</code></td><td>53</td>
+            <td>บรรทัดสำรองสำหรับสภาพแวดล้อม dev ถูก comment ไว้ ไม่มีผลต่อการทำงาน</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 โครงสร้างไฟล์นำเข้า (Input File Layout)</h3>
+      <p>1 บรรทัด = รายการ Due 1 รายการ คั่นด้วย Tab (<code>data.split("\t")</code> บรรทัด 112) รวม 12 ช่อง
+      ทุกช่องผ่าน <code>.trim()</code> ก่อนใช้งาน (บรรทัด 114-131)</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:88px">ตำแหน่ง</th><th style="width:150px">ตัวแปรในโค้ด</th><th style="width:180px">คอลัมน์ปลายทาง<br>ใน <code>CT_DUE_TRN</code></th><th style="width:150px">ชนิด/ขนาดตาม schema</th><th>การแปลงค่า / หมายเหตุ</th></tr>
+        <tr><td><code>values[0]</code></td><td><code>contractNo</code></td><td>&mdash; (ใช้ค้นหาเท่านั้น)</td><td><code>CT_CONTRACT.CONTRACT_NO</code><br><code>VARCHAR2(13) not null</code></td><td>ใช้เป็นคีย์ค้น <code>CONTRACT_ID</code> และเป็นส่วนหนึ่งของคีย์ cache (BR-06) ไม่ถูกบันทึกลง <code>CT_DUE_TRN</code></td></tr>
+        <tr><td><code>values[1]</code></td><td><code>contractTypeCode</code></td><td><code>CONTRACT_TYPE</code></td><td><code>VARCHAR2(2) not null</code></td><td>ใช้ทั้งเป็นคีย์ค้นหา, เป็นเงื่อนไข <code>isRent()</code> (BR-04) และบันทึกลงตาราง</td></tr>
+        <tr><td><code>values[2]</code></td><td><code>seqNo</code></td><td><code>SEQ_NO</code></td><td><code>NUMBER(3) not null</code></td><td><code>Integer.parseInt()</code> (บรรทัด 116) &mdash; <strong>อ่านตรงจากไฟล์ ไม่ได้คำนวณเอง</strong> (BR-07). <span class="mismatch">ขนาด <code>NUMBER(3)</code> รับได้สูงสุด 999</span> &mdash; ดู VR-09 และ Remark ข้อ 7</td></tr>
+        <tr><td><code>values[3]</code></td><td><code>dueNo</code></td><td><code>DUE_NO</code></td><td><code>NUMBER(4)</code></td><td>ถ้า <code>isRent(contractTypeCode)</code> เป็นจริง จะสลับเดือน/ปีด้วย <code>reverseMMAndYY()</code> ก่อน แล้วจึง <code>Integer.parseInt()</code> ตอนส่งเข้า <code>insertCTDueTrn()</code> (บรรทัด 157) &mdash; BR-04</td></tr>
+        <tr><td><code>values[4]</code></td><td><code>docDate</code></td><td><code>DOC_DATE</code></td><td><code>VARCHAR2(8)</code></td><td>เก็บเป็นข้อความ (รูปแบบ <code>yyyyMMdd</code> ตามมาตรฐานระบบเดิม) &mdash; bind ด้วย <code>setString</code> ตรงกับชนิดใน schema</td></tr>
+        <tr><td><code>values[5]</code></td><td><code>dueDate</code></td><td><code>DUE_DATE</code></td><td><code>VARCHAR2(8) not null</code></td><td>เก็บเป็นข้อความ &mdash; <strong>คอลัมน์นี้ <code>not null</code></strong> ถ้าช่องในไฟล์ว่าง Oracle จะถือเป็น <code>NULL</code> และ INSERT ไม่ผ่าน (VR-09)</td></tr>
+        <tr><td><code>values[6]</code></td><td><code>accountCode</code></td><td><code>ACC_CODE</code></td><td><code>VARCHAR2(10)</code></td><td>รหัสรายการ Due (อ้าง <code>CT_ACCOUNT</code>) &mdash; ชื่อตัวแปรในโค้ดคือ <code>accountCode</code> แต่คอลัมน์จริงชื่อ <code>ACC_CODE</code></td></tr>
+        <tr><td><code>values[7]</code></td><td><code>fiDoc</code></td><td><code>FI_DOC</code></td><td><code>VARCHAR2(20)</code></td><td>เลขที่เอกสาร FI ที่ได้คืนจากระบบ AR</td></tr>
+        <tr><td><code>values[8]</code></td><td><code>fiYear</code></td><td><code>FI_YEAR</code></td><td><code>VARCHAR2(4)</code></td><td>ปีของเอกสาร FI</td></tr>
+        <tr><td><code>values[9]</code></td><td><code>docType</code></td><td><code>DOC_TYPE</code></td><td><code>VARCHAR2(2)</code></td><td>ประเภทเอกสาร (จาก SAP)</td></tr>
+        <tr><td><code>values[10]</code></td><td><code>custCode</code></td><td><code>CUST_CODE</code></td><td><code>VARCHAR2(20)</code></td><td>ใช้ทั้งเป็นคีย์ค้นหา, คีย์ cache และบันทึกลงตาราง</td></tr>
+        <tr><td><code>values[11]</code></td><td><code>amount</code></td><td><code>AMOUNT</code></td><td><code>NUMBER(14,2)</code></td><td><code>new BigDecimal(...)</code> แล้ว <code>setScale(2, ROUND_HALF_UP)</code> (บรรทัด 131-132) &mdash; ทศนิยม 2 ตำแหน่งตรงกับ schema (BR-05)</td></tr>
+      </table>
+      </div>
+
+      <h3>4.4 กลุ่มรหัสประเภทลูกหนี้ที่ถือเป็น &quot;สัญญาเช่า&quot; (Code Group)</h3>
+      <p>กลุ่มรหัสนี้เป็นเงื่อนไขเดียวในโปรแกรมที่ทำให้ข้อมูลถูกแปลงค่าต่างกัน โดยอ่านจากช่อง <code>values[1]</code> ของไฟล์นำเข้า
+      และตัดสินด้วย <code>ProcessUtils.isRent()</code> (<code>ProcessUtils.java:570-577</code>) &mdash; ดู BR-04</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:130px">รหัส</th><th style="width:240px">ที่มาของค่าคงที่</th><th>ผลต่อการประมวลผล</th></tr>
+        <tr><td><code>50</code></td><td><code>NhaConstants.CODE_50</code> (บรรทัด 759)</td><td rowspan="5">ถือเป็นสัญญาเช่า &rarr; ค่า <code>dueNo</code> (<code>values[3]</code>) ถูกสลับเดือน/ปีด้วย <code>NhaDateTimeUtil.reverseMMAndYY()</code> ก่อนบันทึกลง <code>CT_DUE_TRN.DUE_NO</code></td></tr>
+        <tr><td><code>60</code></td><td><code>NhaConstants.CODE_60</code> (บรรทัด 763)</td></tr>
+        <tr><td><code>70</code></td><td><code>NhaConstants.CODE_70</code> (บรรทัด 768)</td></tr>
+        <tr><td><code>75</code></td><td>ค่าคงที่เขียนตรงในเมธอด <code>isRent()</code></td></tr>
+        <tr><td><code>54</code></td><td>ค่าคงที่เขียนตรงในเมธอด <code>isRent()</code></td></tr>
+        <tr><td>รหัสอื่นทั้งหมด</td><td>&mdash;</td><td>ไม่ถือเป็นสัญญาเช่า &rarr; ใช้ค่า <code>dueNo</code> จากไฟล์ตามเดิมโดยไม่สลับ</td></tr>
+      </table>
+      </div>
+      <p class="note">โปรแกรมไม่ตรวจสอบว่ารหัสประเภทลูกหนี้ที่อ่านจากไฟล์มีอยู่จริงใน <code>CT_CONTRACT_TYPE</code> หรือไม่
+      รหัสที่ไม่รู้จักจะผ่านเข้าไปบันทึกลง <code>CT_DUE_TRN.CONTRACT_TYPE</code> โดยตรง (ถ้าความยาวไม่เกิน 2 ตัวอักษร)</p>
+
+      <h3>4.5 ค่าที่คำนวณขณะทำงาน (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:170px">ค่า</th><th style="width:250px">ที่มา / สูตร</th><th style="width:150px">รูปแบบ</th><th>ตัวอย่าง</th></tr>
+        <tr><td><code>dueNo</code> (สัญญาเช่า)</td>
+            <td><code>NhaDateTimeUtil.reverseMMAndYY(dueNo)</code><br>(<code>NhaDateTimeUtil.java:979-992</code>)</td>
+            <td>ตัวเลข 4 หลัก <code>MMYY</code> &rarr; <code>YYMM</code></td>
+            <td><code>"0248"</code> &rarr; <code>"4802"</code> ; ยาว 3 <code>"248"</code> &rarr; <code>"4802"</code> ; ยาว 2 <code>"02"</code> &rarr; <code>"0200"</code> ; ความยาวอื่นคืนค่าเดิม</td></tr>
+        <tr><td><code>amount</code></td>
+            <td><code>amount.setScale(2, BigDecimal.ROUND_HALF_UP)</code> (บรรทัด 131-132)</td>
+            <td>ทศนิยม 2 ตำแหน่ง ปัดครึ่งขึ้น</td>
+            <td><code>100.005</code> &rarr; <code>100.01</code> ; <code>100.004</code> &rarr; <code>100.00</code></td></tr>
+        <tr><td><code>CT_DUE_TRN.LAST_DATE</code></td>
+            <td><code>NhaDateTimeUtil.getNowTimestampForLastDate()</code> (<code>NhaDateTimeUtil.java:75-79</code>)<br>
+            <code>new Timestamp(System.currentTimeMillis())</code> แล้ว <code>setNanos(0)</code></td>
+            <td><code>TIMESTAMP(6)</code> ความละเอียดระดับวินาที</td>
+            <td>เวลาปัจจุบันขณะรัน ตัดเศษ nanosecond ทิ้ง &mdash; ไม่ใช่เวลาจากไฟล์</td></tr>
+        <tr><td><code>contractId</code></td>
+            <td><code>rs.getInt("contract_id")</code> จากการค้น <code>CT_CONTRACT</code> (บรรทัด 141-145)</td>
+            <td><code>NUMBER not null</code></td>
+            <td>ค่าเริ่มต้นในโค้ดคือ <code>0</code> (บรรทัด 85) และคงค่าเดิมไว้เมื่อค้นไม่พบ &mdash; ดู VR-07</td></tr>
+      </table>
+      </div>
+
+      <h3>4.6 Config File</h3>
+      <p><strong>ไม่มี</strong> &mdash; คลาสนี้ไม่มีการเรียก <code>ResourceBundle</code>, <code>getBundle()</code>,
+      <code>.properties</code> หรือ <code>getString()</code> ใด ๆ เลย ค่าทุกตัวถูกกำหนดตายตัวในซอร์สโค้ดตามตาราง 4.2
+      (ต่างจาก <code>AutoProcessDue</code> ที่อ่าน <code>AutoProcess.properties</code> และไฟล์ควบคุมโควตา)</p>
+      <p class="note">คอลัมน์ของ <code>CT_DUE_TRN</code> ที่โปรแกรมนี้ <strong>ไม่เขียน</strong> จึงคงค่า <code>NULL</code> ได้แก่
+      <code>REMARK VARCHAR2(100)</code> และ <code>DELETE_FLAG VARCHAR2(1)</code> (สถานะถูกลบ &mdash; soft delete) ดู BR-08 และ BR-10</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method/บรรทัด)</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>โปรแกรมไม่รับพารามิเตอร์จากภายนอก</strong> &mdash;
+      <code>AutoProcessDataConversion.main(String[] args)</code> (บรรทัด 31-44) ไม่อ้างถึงตัวแปร <code>args</code> เลย
+      ค่าทั้ง 4 ตัวถูกประกาศเป็นตัวแปรภายในพร้อมค่าคงที่: <code>fileName = "YAR_D_006_900.TXT"</code>,
+      <code>filePath = "D:/due_return_datas"</code>, <code>programId = "convert"</code>, <code>userId = "convert"</code>
+      ผลคือโปรแกรมผูกกับไฟล์นำเข้าไฟล์เดียวโดยสิ้นเชิง การนำไปใช้กับไฟล์อื่นต้องแก้ซอร์สแล้ว compile ใหม่</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>การอ่านไฟล์นำเข้า</strong> &mdash;
+      <code>insertData()</code> เรียก <code>FileMessagesUtils.readLines(filePath, fileName)</code> (บรรทัด 77)
+      ซึ่งอ่านไฟล์ <strong>ทั้งไฟล์เข้าหน่วยความจำพร้อมกัน</strong> เป็น <code>List</code> ของบรรทัด
+      ด้วย encoding <code>TIS620</code> (ค่าคงที่ <code>encoding</code> ที่ <code>FileMessagesUtils.java:27</code>,
+      เมธอดที่ <code>FileMessagesUtils.java:82-93</code>)
+      ตัวช่วยนี้ <strong>ไม่กรองบรรทัดว่างและไม่ข้ามบรรทัดหัวตาราง</strong> ทุกบรรทัดในไฟล์จึงถูกถือเป็นข้อมูลทั้งหมด
+      ขนาดไฟล์จึงเป็นข้อจำกัดด้านหน่วยความจำโดยตรง (ไม่ได้อ่านแบบ streaming)</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>การแยกและแปลงข้อมูลต่อบรรทัด</strong> &mdash;
+      แต่ละบรรทัดถูกแยกด้วย <code>data.split("\t")</code> (บรรทัด 112) เป็น 12 ช่อง
+      ทุกช่องผ่าน <code>.trim()</code> ก่อนนำไปใช้ (บรรทัด 114-131) ลำดับคอลัมน์ดูตาราง 4.3
+      ช่องที่ถูกแปลงเป็นตัวเลข ได้แก่ <code>values[2]</code> (<code>Integer.parseInt</code>),
+      <code>values[3]</code> (<code>Integer.parseInt</code> ตอนส่งเข้า <code>insertCTDueTrn()</code> บรรทัด 157)
+      และ <code>values[11]</code> (<code>new BigDecimal</code>) &mdash; ทั้งสามจุดไม่มีการดักข้อผิดพลาด (VR-03 ถึง VR-05)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>สัญญาประเภทเช่า ต้องสลับเดือน/ปีของงวด</strong> &mdash;
+      โค้ดบรรทัด 118-122 พร้อม comment ในระบบเดิมว่า <code>// ถ้าเป็นกรณีเช่าให้ทำการกลับค่าเดือนปี ด้วย</code>:</p>
+<pre>if(ProcessUtils.isRent(contractTypeCode)){
+    dueNo = NhaDateTimeUtil.reverseMMAndYY(dueNo);
+}</pre>
+      <p><code>ProcessUtils.isRent()</code> (<code>ProcessUtils.java:570-577</code>) คืนค่า <code>true</code> สำหรับรหัสประเภทลูกหนี้
+      <strong><code>50</code>, <code>60</code>, <code>70</code>, <code>75</code>, <code>54</code></strong>
+      (<code>CODE_50</code>/<code>CODE_60</code>/<code>CODE_70</code> จาก <code>NhaConstants.java:759, 763, 768</code> ส่วน <code>75</code> และ <code>54</code> เขียนเป็นค่าคงที่ตรงในเมธอด):</p>
+<pre>public static boolean isRent(String contractTypeCode){
+
+    if(CODE_50.equals(contractTypeCode) || CODE_60.equals(contractTypeCode) || CODE_70.equals(contractTypeCode) || "75".equals(contractTypeCode) || "54".equals(contractTypeCode)){
+        return true;
+    }
+
+    return false;
+}</pre>
+      <p><code>NhaDateTimeUtil.reverseMMAndYY()</code> (<code>NhaDateTimeUtil.java:979-992</code>) ทำงานตามความยาวของข้อความ:</p>
+<pre>public static final String reverseMMAndYY(String value){
+    if(value != null){
+        if(value.trim().length() == 4){
+            value = value.substring(2, 4) + value.substring(0, 2);
+        } else if(value.trim().length() == 3){
+            value = value.substring(1, 3) + "0" + value.substring(0, 1);
+        } else if(value.trim().length() == 2){
+            value = value.substring(0, 2) + "00";
+        }
+    } else{
+        value = null;
+    }
+    return value;
+}</pre>
+      <p class="note">ความยาว 4 &rarr; สลับครึ่งหน้า/หลัง (<code>MMYY</code> &rarr; <code>YYMM</code>) ; ความยาว 3 &rarr; ตัด 2 ตัวท้าย + <code>"0"</code> + ตัวแรก ;
+      ความยาว 2 &rarr; ต่อท้ายด้วย <code>"00"</code> ; ความยาวอื่น (รวม 1, 5 ตัวขึ้นไป) <strong>คืนค่าเดิมโดยไม่แจ้งเตือน</strong> ;
+      <code>null</code> คืน <code>null</code> (ซึ่งจะทำให้ <code>Integer.parseInt(null)</code> ที่บรรทัด 157 เกิด exception &mdash; VR-04)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>การปัดเศษจำนวนเงิน</strong> &mdash; บรรทัด 130-132:</p>
+<pre>amount = new BigDecimal(values[11].trim());
+amount = amount.setScale(2, BigDecimal.ROUND_HALF_UP);</pre>
+      <p>ปัดเป็นทศนิยม 2 ตำแหน่งแบบครึ่งขึ้น ตรงกับชนิดคอลัมน์ <code>CT_DUE_TRN.AMOUNT NUMBER(14,2)</code></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>การค้นหาและ cache <code>CONTRACT_ID</code> ข้ามแถว (ตรรกะแกนกลางของโปรแกรม)</strong> &mdash;
+      ขั้นตอนตามโค้ดบรรทัด 134-151:</p>
+      <ol>
+        <li>เปรียบเทียบคีย์ของแถวปัจจุบันกับแถวก่อนหน้า:
+            <code>if(!contractNo.equals(oldContractNo) || !custCode.equals(oldCustCode) || !contractTypeCode.equals(oldContractTypeCode))</code></li>
+        <li><strong>ถ้าคีย์เปลี่ยน</strong> &rarr; รีเซ็ต <code>index = 1</code> แล้ว bind 3 พารามิเตอร์ตามลำดับ
+            <code>contractTypeCode</code>, <code>custCode</code>, <code>contractNo</code> เข้า <code>pstQueryContractId</code>
+            และ <code>executeQuery()</code> ค้นจาก <code>ct_contract</code></li>
+        <li>ถ้า <code>rs.next()</code> เป็นจริง &rarr; <code>contractId = rs.getInt("contract_id")</code></li>
+        <li>บันทึกคีย์ปัจจุบันลงตัวแปร <code>oldContractNo</code>, <code>oldCustCode</code>, <code>oldContractTypeCode</code> เพื่อเปรียบเทียบกับแถวถัดไป</li>
+        <li><strong>ถ้าคีย์ไม่เปลี่ยน</strong> &rarr; ข้ามการค้นทั้งหมด ใช้ค่า <code>contractId</code> ที่ค้างอยู่จากรอบก่อนต่อได้ทันที</li>
+      </ol>
+      <p>กลไกนี้ลดจำนวนครั้งที่ค้นฐานข้อมูลอย่างมากเมื่อไฟล์เรียงลำดับให้แถวของสัญญาเดียวกันอยู่ติดกัน
+      หากไฟล์ไม่ได้เรียง ผลลัพธ์ยังถูกต้อง (เพราะเปรียบเทียบครบทั้ง 3 ช่อง) แต่จะเกิดการค้นซ้ำโดยไม่จำเป็น
+      <strong>ข้อสังเกตสำคัญคือไม่มีบล็อก <code>else</code> รองรับกรณีค้นไม่พบ</strong> &mdash; ดู VR-07</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong><code>seqNo</code> อ่านตรงจากไฟล์ ไม่ได้คำนวณ</strong> &mdash;
+      <code>seqNo = Integer.parseInt(values[2].trim());</code> (บรรทัด 116) ค่าลำดับที่มาจากคอลัมน์ที่ 3 ของไฟล์นำเข้าโดยตรง
+      โปรแกรมนี้ <strong>ไม่มีตรรกะเพิ่มลำดับเอง</strong> (ไม่มี <code>seqNo = 1</code> ตอนคีย์เปลี่ยน และไม่มี <code>seqNo++</code> ตอนคีย์เดิม)
+      ความถูกต้องของลำดับจึงขึ้นกับไฟล์นำเข้าทั้งหมด &mdash; ต่างจาก <code>ProcessInsertCTDueTrnUtils.insertCTDueTrn()</code>
+      (<code>ProcessInsertCTDueTrnUtils.java:119-140</code>) ที่ตั้ง <code>seqNo = 1</code> เมื่อคีย์เปลี่ยนและ <code>seqNo++</code> เมื่อคีย์เดิม ดู BR-14</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>การบันทึกลง <code>CT_DUE_TRN</code></strong> &mdash;
+      เมธอด <code>insertCTDueTrn()</code> (บรรทัด 182-214) bind ค่า <strong>15 ตัวเรียงตามลำดับ</strong> เข้า <code>PreparedStatement</code>
+      ที่สร้างจาก <code>ProcessUtils.SQL_INSERT_INTO_CT_DUE_TRN</code> (<code>ProcessUtils.java:56-57</code>) แล้วเรียก <code>executeUpdate()</code>
+      จำนวน bind (15) ตรงกับจำนวนคอลัมน์ (15) และตรงกับจำนวน <code>?</code> (15) และเรียงตรงลำดับคอลัมน์ทุกตัว &mdash; ดูรายละเอียดที่ภาคผนวก A.2
+      ค่าเวลา <code>LAST_DATE</code> มาจาก <code>NhaDateTimeUtil.getNowTimestampForLastDate()</code> คือเวลาปัจจุบันขณะรัน (ตัด nanosecond)
+      คอลัมน์ <code>REMARK</code> และ <code>DELETE_FLAG</code> ไม่ถูกเขียน จึงคงค่า <code>NULL</code>
+      โปรแกรมนี้ <strong>INSERT อย่างเดียว ไม่มีขั้นตอนลบข้อมูลเดิมก่อน</strong> (ไม่มีการเรียก
+      <code>SQL_DELETE_HISTORY_CT_DUE_TRN_FOR_INSERT</code> แบบที่เส้นทาง <code>ProcessUtils.insertCTDueTrn()</code> ทำ) &mdash;
+      การรันซ้ำไฟล์เดิมจึงเพิ่มแถวซ้ำ ไม่ใช่เขียนทับ ข้อนี้ยืนยันจากโครงสร้างฐานข้อมูลจริง: ตาราง <code>CT_DUE_TRN</code> <strong>ไม่มี primary key และไม่มี unique index ใด ๆ</strong> มีเพียง index แบบธรรมดา 6 ตัว (<code>FI_DOC</code>; <code>CUST_CODE, DUE_DATE, DUE_NO</code>; <code>CONTRACT_ID, ACC_CODE</code>; <code>ACC_CODE</code>; <code>CONTRACT_ID</code>; <code>SUBSTR(DUE_DATE,1,6)</code>) ตาม <code>existing_schema.sql.bak-2026-06-22</code> ฐานข้อมูลจึงไม่ปฏิเสธแถวซ้ำให้</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>ขอบเขต transaction</strong> &mdash;
+      <code>con.setAutoCommit(false);</code> (บรรทัด 79) และ <code>con.commit();</code> (บรรทัด 162) <strong>ถูก comment ไว้ทั้งคู่</strong>
+      ขณะที่ <code>con.rollback();</code> ในบล็อก <code>catch</code> (บรรทัด 168) <strong>ยังเป็นโค้ดที่ทำงานอยู่</strong>
+      หากนำโค้ดไปใช้โดยส่ง <code>Connection</code> จริงเข้ามา JDBC จะอยู่ในโหมด autocommit ตามค่าเริ่มต้น
+      ผลคือ <strong>แต่ละ INSERT ถูก commit ทันทีทีละแถว</strong> และคำสั่ง <code>rollback()</code> ใน <code>catch</code>
+      จะย้อนข้อมูลที่บันทึกไปแล้วไม่ได้เลย &mdash; เมื่อเกิดข้อผิดพลาดกลางไฟล์ ข้อมูลจะค้างอยู่ครึ่ง ๆ กลาง ๆ
+      และไม่มีกลไกบอกว่าหยุดที่แถวใด (มีเพียงเลข <code>รอบที่ [count]</code> ที่พิมพ์ออก console)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>ระบบไม่มีคอลัมน์สถานะ &mdash; สถานะถูกอนุมานจากตัวแปรในหน่วยความจำ</strong> &mdash;
+      โปรแกรมนี้ไม่อ่านและไม่เขียนคอลัมน์สถานะใด ๆ ทั้งใน <code>CT_CONTRACT</code> และ <code>CT_DUE_TRN</code>
+      &quot;สถานะ&quot; เดียวที่ตรรกะใช้คือตัวแปรภายในลูป ได้แก่</p>
+      <ul>
+        <li><code>oldContractTypeCode</code> / <code>oldCustCode</code> / <code>oldContractNo</code> (บรรทัด 100-102) &mdash;
+            เก็บคีย์ของแถวก่อนหน้า ค่าเริ่มต้นเป็น <code>null</code> ทำให้แถวแรกเข้าเงื่อนไข &quot;คีย์เปลี่ยน&quot; เสมอ</li>
+        <li><code>contractId</code> (บรรทัด 85, ค่าเริ่มต้น <code>0</code>) &mdash; ค้างค่าจากการค้นครั้งล่าสุด และถูกใช้ต่อทุกแถวจนกว่าคีย์จะเปลี่ยน</li>
+        <li><code>count</code> (บรรทัด 104) &mdash; ตัวนับแถว ใช้เพื่อพิมพ์ความคืบหน้าเท่านั้น ไม่ได้บันทึกที่ใด</li>
+      </ul>
+      <p>ส่วนคอลัมน์ <code>CT_DUE_TRN.DELETE_FLAG</code> ซึ่งเป็นสถานะ soft delete ของตาราง ไม่ถูกกำหนดค่า จึงเป็น <code>NULL</code> เสมอ</p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>ไม่มีการเชื่อมต่อระบบภายนอก</strong> &mdash;
+      คลาสนี้ไม่มีการ import หรือเรียก JCO/BAPI/RFC ของ SAP ไม่มีการส่ง e-mail/SMS และไม่มีการเรียก report server
+      ปลายทางทั้งหมดมีเพียงไฟล์นำเข้าบน file system และฐานข้อมูล Oracle เท่านั้น
+      (เทียบกับ <code>AutoProcessInsertCTDueTrn</code> ที่ import <code>com.sap.mw.jco.JCO</code> เข้ามา)</p>
+
+      <p><span class="tag tag-br">BR-12</span> <strong>แหล่งที่มาของ Connection</strong> &mdash;
+      <code>main()</code> เรียก <code>insertData(null, filePath, fileName, programId, userId);</code> (บรรทัด 40) คือส่ง <code>con = null</code>
+      ส่วนเมธอด <code>getConnection()</code> (บรรทัด 46-64) ที่เปิด connection ด้วย
+      <code>DriverManager.getConnection("jdbc:oracle:thin:@192.168.16.1:1521:fedb10", "nhafe", ...)</code>
+      <strong>ไม่เคยถูกเรียกจากที่ใดเลยทั้งโปรเจกต์</strong> จึงเป็น dead code
+      แนวทางนี้ต่างจากมาตรฐานของ batch อื่นในระบบเดิมซึ่งใช้ <code>ProcessUtils.getJDBCConnection()</code>
+      (<code>ProcessUtils.java:80-108</code>) ที่อ่านค่า <code>jdbc_driver_class</code> / <code>jdbc_url</code> /
+      <code>jdbc_username</code> / <code>jdbc_password</code> จาก resource bundle แทนการเขียนค่าตายตัวในซอร์ส</p>
+
+      <p><span class="tag tag-br">BR-13</span> <strong>การรายงานผล</strong> &mdash;
+      รายงานผ่าน <code>System.out</code> เท่านั้น รวม 4 ข้อความ (ข้อความ verbatim):</p>
+<pre>บรรทัด 69 : "path [" + filePath + "] file [" + fileName + "]"
+บรรทัด 70 : "เวลาเริ่มต้น [" + new java.util.Date() + "] begin [" + begin + "]"
+บรรทัด 153: "รอบที่ [" + count + "] contractId [" + contractId + "] fiDoc [" + fiDoc + "] seqNo [" + seqNo + "]"
+บรรทัด 165: "เวลาสิ้นสุด [" + new java.util.Date() + "] end ]" + end + "] ใช้เวลาไป [" + (end - begin) + "]"</pre>
+      <p class="note">หมายเหตุ: ข้อความบรรทัด 165 มีวงเล็บผิดด้าน (<code>end ]</code> แทนที่จะเป็น <code>end [</code>) ซึ่งเป็นข้อความตามซอร์สจริง
+      คัดลอกไว้ตรงตามต้นฉบับ &mdash; ข้อความเดียวกันนี้ผิดเหมือนกันใน <code>ProcessInsertCTDueTrnUtils.java:185</code> ด้วย</p>
+      <p>เมื่อเกิดข้อผิดพลาด บล็อก <code>catch</code> ใช้ <code>ex.printStackTrace()</code> (บรรทัด 170) <strong>ไม่ใช่ log4j</strong>
+      แม้คลาสจะประกาศ <code>Logger</code> ไว้ที่บรรทัด 29 ก็ตาม (ใช้จริงเฉพาะใน <code>getConnection()</code> ที่เป็น dead code)
+      <strong>ไม่มีการเขียนไฟล์ error</strong> และ <strong>ไม่มีการบันทึกผลการรันลงตารางใด ๆ</strong></p>
+
+      <p><span class="tag tag-br">BR-14</span> <strong>ความสัมพันธ์กับเส้นทางนำเข้า <code>CT_DUE_TRN</code> ที่ใช้งานได้จริง</strong> &mdash;
+      ระบบเดิมมีโปรแกรมนำเข้า <code>CT_DUE_TRN</code> อีกตัวหนึ่งคือ <code>AutoProcessInsertCTDueTrn</code> ซึ่งเปิด connection ด้วย
+      <code>ProcessUtils.getJDBCConnection()</code> แล้วมอบงานให้ <code>ProcessInsertCTDueTrnUtils.insertCTDueTrn()</code>
+      เปรียบเทียบทั้งสองเส้นทางจากโค้ดจริงได้ดังนี้</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:200px">ประเด็น</th><th>AutoProcessDataConversion (เอกสารฉบับนี้)</th><th>ProcessInsertCTDueTrnUtils (เส้นทางที่ใช้งานได้)</th></tr>
+        <tr><td>ลำดับคอลัมน์ในไฟล์</td>
+            <td><code>contractNo, contractTypeCode, seqNo, dueNo, docDate, dueDate, accountCode, fiDoc, fiYear, docType, custCode, amount</code> (บรรทัด 114-131)</td>
+            <td><code>contractTypeCode, dueNo, dueDate, accountCode, docType, docDate, custCode, amount, fiDoc, fiYear, materialNumber, contractNo</code> (บรรทัด 99-116)</td></tr>
+        <tr><td>จำนวนช่อง</td><td>12 ช่อง</td><td>12 ช่อง (แต่คนละความหมายตามตำแหน่ง)</td></tr>
+        <tr><td><code>.trim()</code> ทุกช่อง</td><td>มี</td><td>ไม่มี</td></tr>
+        <tr><td>คีย์ค้นสัญญา</td><td>3 ช่อง: <code>contract_type_code</code> + <code>cust_code</code> + <code>contract_no</code></td>
+            <td>4 ช่อง: เพิ่ม <code>material_number</code> และดึง <code>cust_status_code</code> มาด้วย</td></tr>
+        <tr><td>ที่มาของ <code>seqNo</code></td><td>อ่านจากไฟล์ (<code>values[2]</code>) ไม่มีการเพิ่มเอง (BR-07)</td>
+            <td>คำนวณเอง: <code>seqNo = 1</code> เมื่อคีย์เปลี่ยน, <code>seqNo++</code> เมื่อคีย์เดิม</td></tr>
+        <tr><td>ลบข้อมูลเดิมก่อน INSERT</td><td>ไม่มี</td>
+            <td>มี &mdash; เรียก <code>SQL_DELETE_HISTORY_CT_DUE_TRN_FOR_INSERT</code> ก่อนทุกครั้งผ่าน <code>ProcessUtils.insertCTDueTrn()</code></td></tr>
+        <tr><td>เส้นทางหยุดรับรู้รายได้ (<code>CT_STOP_DUE_DI</code>)</td><td>ไม่มีเลย</td>
+            <td>มี &mdash; ตรวจ <code>checkHirePurchase()</code> + <code>custStatusCode</code> + <code>docType</code> แล้วบันทึก <code>CT_STOP_DUE_DI</code></td></tr>
+        <tr><td>Transaction</td><td><code>setAutoCommit(false)</code> / <code>commit()</code> ถูก comment (BR-09)</td>
+            <td>เป็นโค้ดที่ทำงานจริงทั้งคู่</td></tr>
+        <tr><td>เมธอด INSERT</td><td>เขียนเมธอด <code>insertCTDueTrn(PreparedStatement, ...)</code> ของตัวเองซ้ำในคลาส</td>
+            <td>เรียกใช้เมธอดกลาง <code>ProcessUtils.insertCTDueTrn(...)</code></td></tr>
+        <tr><td>สถานะการใช้งาน</td><td><span class="mismatch">รันไม่ได้ตามที่ commit ไว้</span> และไม่มีผู้เรียก</td>
+            <td>ใช้งานได้ ถูกเรียกจาก <code>AutoProcessInsertCTDueTrn.main()</code></td></tr>
+      </table>
+      </div>
+      <p class="note">ข้อสรุปจากหลักฐานในโค้ด: ทั้งสองไม่ใช่โปรแกรมเดียวกันคนละเวอร์ชัน แต่เป็นงานนำเข้าคนละงาน
+      ที่อ่านไฟล์คนละรูปแบบและครอบคลุมกฎธุรกิจไม่เท่ากัน <code>AutoProcessDataConversion</code> เป็นเครื่องมือแปลงข้อมูลเฉพาะกิจ
+      สำหรับไฟล์ <code>YAR_D_006_900.TXT</code> ไฟล์เดียว ที่เขียนค้างไว้ไม่เสร็จ</p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/หยุด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:70px">ID</th><th style="width:280px">เงื่อนไข</th><th style="width:260px">ข้อความ (verbatim)</th><th>ผล / จังหวะที่เกิด</th></tr>
+
+        <tr><td><span class="tag tag-vr">VR-01</span></td>
+          <td>อ่านไฟล์นำเข้าไม่สำเร็จ (ไฟล์ไม่มีอยู่จริง, path ผิด, สิทธิ์ไม่พอ) &mdash; <code>FileMessagesUtils.readLines()</code> บรรทัด 77</td>
+          <td><code>เกิดข้อผิดพลาด ในการใช้งาน IO </code><br>(log4j จาก <code>FileMessagesUtils.java:89</code> &mdash; สังเกตช่องว่างท้ายข้อความ)</td>
+          <td><strong>หยุดทั้ง batch</strong> ก่อนประมวลผลแถวใดเลย &mdash; <code>IOException</code> ถูกโยนต่อเข้า <code>catch</code> ของ <code>insertData()</code> แล้วเจอ VR-08 ทับ</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-02</span></td>
+          <td>บรรทัดมีจำนวนช่องน้อยกว่า 12 (รวมถึง <strong>บรรทัดว่าง</strong> และบรรทัดหัวตาราง ซึ่ง <code>readLines()</code> ไม่กรองออก) &mdash; เข้าถึง <code>values[11]</code> บรรทัด 130</td>
+          <td><em>ไม่มีข้อความเฉพาะ</em> &mdash; <code>java.lang.ArrayIndexOutOfBoundsException</code> จาก stack trace</td>
+          <td><strong>หยุดทั้ง batch</strong> ที่แถวนั้นทันที แถวก่อนหน้าที่บันทึกไปแล้วยังคงอยู่ (BR-09)</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-03</span></td>
+          <td><code>values[2]</code> (<code>seqNo</code>) ไม่ใช่ตัวเลข &mdash; <code>Integer.parseInt(values[2].trim())</code> บรรทัด 116</td>
+          <td><em>ไม่มีข้อความเฉพาะ</em> &mdash; <code>java.lang.NumberFormatException</code> จาก stack trace</td>
+          <td><strong>หยุดทั้ง batch</strong> &mdash; ไม่มีการข้ามแถวและไม่บันทึกแถวเสียไว้ที่ใด</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-04</span></td>
+          <td><code>values[3]</code> (<code>dueNo</code>) ไม่ใช่ตัวเลขหลังผ่าน <code>reverseMMAndYY()</code> &mdash; <code>Integer.parseInt(dueNo)</code> บรรทัด 157</td>
+          <td><em>ไม่มีข้อความเฉพาะ</em> &mdash; <code>java.lang.NumberFormatException</code> จาก stack trace</td>
+          <td><strong>หยุดทั้ง batch</strong> &mdash; เกิดตอนส่งค่าเข้า <code>insertCTDueTrn()</code> ไม่ใช่ตอนอ่านไฟล์</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-05</span></td>
+          <td><code>values[11]</code> (<code>amount</code>) ไม่ใช่ตัวเลข &mdash; <code>new BigDecimal(values[11].trim())</code> บรรทัด 130</td>
+          <td><em>ไม่มีข้อความเฉพาะ</em> &mdash; <code>java.lang.NumberFormatException</code> จาก stack trace</td>
+          <td><strong>หยุดทั้ง batch</strong></td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-06</span></td>
+          <td><code>pstQueryContractId</code> เป็น <code>null</code> <strong>เสมอ</strong> เพราะบรรทัดที่สร้างถูก comment (บรรทัด 81) &mdash;
+              ถูกใช้งานครั้งแรกที่บรรทัด 137 <code>pstQueryContractId.setString(index++, contractTypeCode);</code></td>
+          <td><em>ไม่มีข้อความเฉพาะ</em> &mdash; <code>java.lang.NullPointerException</code></td>
+          <td><strong>หยุดทั้ง batch ที่แถวแรกของไฟล์เสมอ</strong> เพราะ <code>oldContractNo</code> เริ่มต้นเป็น <code>null</code>
+              แถวแรกจึงเข้าเงื่อนไข &quot;คีย์เปลี่ยน&quot; ทุกครั้ง &mdash; นี่คือสาเหตุที่โปรแกรมรันไม่ได้ตามที่ commit ไว้</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-07</span></td>
+          <td>ค้นไม่พบสัญญาใน <code>CT_CONTRACT</code> (<code>rs.next()</code> คืน <code>false</code>) &mdash; บรรทัด 141-145</td>
+          <td><em>ไม่มีข้อความใด ๆ</em> &mdash; <strong>ไม่มีบล็อก <code>else</code></strong></td>
+          <td><strong>ไม่ข้ามแถว ไม่หยุด batch และไม่แจ้งเตือน</strong> &mdash; ตัวแปร <code>contractId</code> คงค่าจากการค้นครั้งก่อนหน้า
+              (หรือ <code>0</code> ถ้าเป็นกลุ่มแรกของไฟล์) แล้ว <strong>บันทึกลง <code>CT_DUE_TRN</code> ต่อทันที</strong>
+              ผลคือได้แถวที่ผูกกับสัญญาผิดตัว หรือแถวที่มี <code>CONTRACT_ID = 0</code>
+              (คอลัมน์นี้ <code>not null</code> แต่ค่า <code>0</code> ไม่ใช่ <code>NULL</code> จึงผ่านข้อจำกัดของตารางไปได้)</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-08</span></td>
+          <td><code>con</code> เป็น <code>null</code> เมื่อเข้าบล็อก <code>catch</code> &mdash; <code>con.rollback();</code> บรรทัด 168</td>
+          <td><em>ไม่มีข้อความเฉพาะ</em> &mdash; <code>java.lang.NullPointerException</code></td>
+          <td><strong>กลบ exception ต้นทาง</strong> &mdash; NPE ใหม่เกิดก่อนถึง <code>ex.printStackTrace()</code> (บรรทัด 170)
+              ผู้รันจึงเห็นเพียง NPE ที่ <code>rollback()</code> และไม่เห็นสาเหตุจริงของความล้มเหลว
+              ทำให้ VR-01 ถึง VR-05 วินิจฉัยได้ยากมากในทางปฏิบัติ</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-09</span></td>
+          <td>ค่าจากไฟล์ละเมิดข้อจำกัดของคอลัมน์ตอน INSERT &mdash; เช่น <code>DUE_DATE</code> ว่าง (คอลัมน์ <code>not null</code>),
+              <code>SEQ_NO</code> เกิน 999 (<code>NUMBER(3)</code>), <code>DUE_NO</code> เกิน 9999 (<code>NUMBER(4)</code>),
+              หรือข้อความยาวเกินขนาดคอลัมน์</td>
+          <td><em>ไม่มีข้อความเฉพาะ</em> &mdash; ข้อความ Oracle จาก stack trace เช่น <code>ORA-01400</code>, <code>ORA-01438</code>, <code>ORA-12899</code></td>
+          <td><strong>หยุดทั้ง batch</strong> &mdash; โค้ดไม่มีการตรวจความยาว/ขอบเขตค่าก่อนส่งเข้าฐานข้อมูลเลย</td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>ไม่มีการเขียนไฟล์ error</strong> &mdash; ต่างจาก batch ตระกูล <code>AutoProcessDue</code> ที่เขียนบรรทัดข้อผิดพลาด
+      ลงไฟล์ผ่าน <code>FileMessagesUtils.writeLines()</code> โปรแกรมนี้ไม่เรียกเมธอดเขียนไฟล์ใด ๆ เลย
+      ข้อผิดพลาดทุกกรณีปรากฏเฉพาะบนหน้าจอ console ผ่าน <code>ex.printStackTrace()</code> เท่านั้น
+      และเนื่องจากทุกกรณีเป็น <strong>batch-level abort</strong> (ไม่มี record-level skip แม้แต่กรณีเดียว)
+      การรันกับไฟล์ที่มีข้อมูลเสียเพียงบรรทัดเดียวจะทำให้งานหยุดกลางคัน</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับโปรแกรม (Batch-level)</h3>
+      <ol>
+        <li><code>main()</code> กำหนดค่าคงที่ทั้ง 4 ตัวในโค้ด (ไม่อ่าน <code>args</code>) &mdash; BR-01</li>
+        <li>เรียก <code>insertData(null, filePath, fileName, programId, userId)</code> &mdash; ส่ง connection เป็น <code>null</code> &mdash; BR-12</li>
+        <li>จับเวลาเริ่มต้น แล้วพิมพ์ path/ชื่อไฟล์ และเวลาเริ่มต้นออก console &mdash; BR-13</li>
+        <li>อ่านไฟล์ทั้งไฟล์เข้าหน่วยความจำด้วย encoding <code>TIS620</code> &mdash; BR-02 (ล้มเหลว &rarr; VR-01)</li>
+        <li><em>(ขั้นตอนที่ถูก comment)</em> ปิด autocommit และเตรียม <code>PreparedStatement</code> 2 ตัว &mdash; บรรทัด 79-82</li>
+        <li>วนลูปทุกบรรทัดในไฟล์ ทำงานตามขั้นตอน 7.2</li>
+        <li><em>(ขั้นตอนที่ถูก comment)</em> <code>con.commit()</code> &mdash; บรรทัด 162 &mdash; BR-09</li>
+        <li>จับเวลาสิ้นสุด พิมพ์เวลาสิ้นสุดและเวลาที่ใช้ไปออก console</li>
+        <li>บล็อก <code>finally</code> ปิดทรัพยากรทั้งหมดด้วย <code>AbstractNhaQueryUtils.closeResources()</code>
+            ตามลำดับ <code>rs</code> &rarr; <code>pstQueryContractId</code> &rarr; <code>pstInsertCTDueTrn</code> &rarr; <code>con</code>
+            (<code>AbstractNhaQueryUtils.java:70-88</code> &mdash; เมธอดนี้ตรวจ <code>!= null</code> ทุกตัวและกลืน exception ไว้ใน <code>catch(Exception ex){}</code> ว่าง ๆ ดังนั้นตามโค้ดที่ commit ไว้ซึ่งทุกตัวเป็น <code>null</code> การปิดจึงไม่ทำอะไรและ<strong>ไม่โยน exception เพิ่ม</strong>)</li>
+      </ol>
+      <h3>7.2 ระดับรายการ (Per-record)</h3>
+      <ol>
+        <li>เพิ่มตัวนับ <code>count</code> แล้วแยกบรรทัดด้วย Tab เป็น <code>values[0..11]</code> &mdash; BR-03 (ช่องไม่ครบ &rarr; VR-02)</li>
+        <li><code>.trim()</code> ทุกช่อง และแปลง <code>seqNo</code> เป็นตัวเลข &mdash; VR-03</li>
+        <li>ถ้า <code>isRent(contractTypeCode)</code> เป็นจริง สลับเดือน/ปีของ <code>dueNo</code> ด้วย <code>reverseMMAndYY()</code> &mdash; BR-04</li>
+        <li>แปลง <code>amount</code> เป็น <code>BigDecimal</code> แล้วปัดเป็นทศนิยม 2 ตำแหน่ง &mdash; BR-05 (แปลงไม่ได้ &rarr; VR-05)</li>
+        <li>เทียบคีย์ <code>contractNo</code> + <code>custCode</code> + <code>contractTypeCode</code> กับแถวก่อนหน้า &mdash; BR-06
+            <ul>
+              <li><strong>เปลี่ยน</strong> &rarr; ค้น <code>CONTRACT_ID</code> จาก <code>CT_CONTRACT</code> แล้วจำคีย์ใหม่ (จุดที่เกิด VR-06 เสมอ ; ค้นไม่พบ &rarr; VR-07)</li>
+              <li><strong>ไม่เปลี่ยน</strong> &rarr; ใช้ <code>contractId</code> เดิมต่อทันที</li>
+            </ul></li>
+        <li>พิมพ์ความคืบหน้า <code>รอบที่ [count] contractId [..] fiDoc [..] seqNo [..]</code> ออก console</li>
+        <li>เรียก <code>insertCTDueTrn()</code> bind 15 ค่าแล้ว <code>executeUpdate()</code> ลง <code>CT_DUE_TRN</code> &mdash; BR-08
+            (ค่าละเมิดข้อจำกัดคอลัมน์ &rarr; VR-09 ; <code>dueNo</code> แปลงเป็นตัวเลขไม่ได้ &rarr; VR-04)</li>
+        <li>วนกลับไปแถวถัดไป &mdash; <strong>ไม่มี commit ต่อแถว</strong> เพราะบรรทัด commit ถูก comment &mdash; BR-09</li>
+      </ol>
+      <p class="note">ทุกเส้นทางความล้มเหลวในขั้นตอน 7.2 ไม่ได้ &quot;ข้ามแถว&quot; แต่โยน exception ออกจากลูปทันที
+      แล้วไปจบที่บล็อก <code>catch</code> ของ <code>insertData()</code> ซึ่งเจอ VR-08 ซ้อนทับอีกชั้นหนึ่ง</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <p class="note">ไฟล์ <code>.svg</code> ทั้งสามในโฟลเดอร์เดียวกันเป็นต้นฉบับที่แก้ไขได้ &mdash; เปิดใน draw.io
+      (หรือส่วนขยาย &quot;Draw.io Integration&quot; ของ VS Code) ได้โดยตรง เพราะฝัง diagram XML ไว้ในไฟล์ SVG แล้ว</p>
+
+      <h3>8.1 Batch Process Flow (ระดับโปรแกรม)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="730" height="1430" viewBox="0 0 730 1430" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDataConversion Orchestration&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;730&quot; pageHeight=&quot;1430&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม main()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;กำหนดค่าในโค้ด (hardcode) (BR-01)&amp;#10;path / file / programId / userId&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;เรียก insertData(...) (BR-12)&amp;#10;ส่ง con = null&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;อ่านไฟล์ YAR_D_006_900.TXT&amp;#10;TIS620, คั่นด้วย Tab (BR-02, VR-01)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;เตรียม PreparedStatement (VR-06)&amp;#10;ถูก comment (บรรทัด 81-82)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;มีบรรทัดถัดไป?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;520&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;split(Tab) เป็น values[0..11]&amp;#10;แปลงชนิดข้อมูล (BR-03, VR-02..05)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;isRent(contractTypeCode)? (BR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;720&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;nrev&quot; value=&quot;reverseMMAndYY(dueNo) (BR-04)&amp;#10;สลับ MMYY เป็น YYMM&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;720&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;key สัญญาเปลี่ยน? (BR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;840&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;query CONTRACT_ID (VR-07)&amp;#10;จาก CT_CONTRACT&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;940&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;NullPointerException (VR-06)&amp;#10;pstQueryContractId = null (VR-08)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;940&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;insertCTDueTrn() (BR-08)&amp;#10;insert CT_DUE_TRN (VR-09)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1040&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;con.commit() (BR-09)&amp;#10;ถูก comment (บรรทัด 162)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1140&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n14&quot; value=&quot;closeResources(rs, pst, con)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1240&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n15&quot; value=&quot;จบ&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1340&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note&quot; value=&quot;โค้ดที่ถูก comment ไว้ (บรรทัด 79-82, 162)&amp;#10;79 : con.setAutoCommit(false);&amp;#10;81 : pstQueryContractId = con.prepareStatement(...);&amp;#10;82 : pstInsertCTDueTrn = con.prepareStatement(...);&amp;#10;162 : con.commit();&amp;#10;ผล: pstQueryContractId คงเป็น null&amp;#10;     เกิด NullPointerException ที่บรรทัด 137&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#FFF8DC;strokeColor=#D6B656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=10;size=14;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;385&quot; width=&quot;320&quot; height=&quot;130&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;nrev&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;nrev&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;เปลี่ยน&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ไม่เปลี่ยน&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;pst = null&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n13&quot; target=&quot;n14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_note&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;note&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <!-- edges -->
+  <path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,470 L170,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,590 L170,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,555 L690,555 L690,1165 L300,1165" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,670 L170,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,755 L340,755 L340,745 L400,745" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M520,770 L520,815 L170,815 L170,840" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,790 L170,840" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,910 L170,940" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M60,875 L20,875 L20,1065 L40,1065" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M300,965 L400,965" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,990 L170,1040" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,1090 L170,1140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,1190 L170,1240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,1290 L170,1340" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M300,445 L370,450" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <!-- edge labels -->
+  <text x="186" y="608" text-anchor="start" font-size="11" fill="#33475b">มี</text>
+  <text x="296" y="545" text-anchor="start" font-size="11" fill="#33475b">ไม่มี</text>
+  <text x="306" y="740" text-anchor="start" font-size="11" fill="#33475b">ใช่</text>
+  <text x="180" y="802" text-anchor="start" font-size="11" fill="#33475b">ไม่ใช่</text>
+  <text x="180" y="928" text-anchor="start" font-size="11" fill="#33475b">เปลี่ยน</text>
+  <text x="56" y="866" text-anchor="end" font-size="11" fill="#33475b">ไม่เปลี่ยน</text>
+  <text x="350" y="957" text-anchor="middle" font-size="11" fill="#33475b">pst = null</text>
+  <!-- nodes -->
+  <rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="170" y="45" text-anchor="middle" dominant-baseline="central" font-size="13">เริ่ม main()</text>
+  <rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="137" text-anchor="middle" dominant-baseline="central" font-size="12">กำหนดค่าในโค้ด (hardcode) (BR-01)</text>
+  <text x="170" y="154" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">path / file / programId / userId</text>
+  <rect x="40" y="220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="237" text-anchor="middle" dominant-baseline="central" font-size="12">เรียก insertData(...) (BR-12)</text>
+  <text x="170" y="254" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">ส่ง con = null</text>
+  <polygon points="62,320 300,320 278,370 40,370" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="170" y="337" text-anchor="middle" dominant-baseline="central" font-size="12">อ่านไฟล์ YAR_D_006_900.TXT</text>
+  <text x="170" y="354" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">TIS620, คั่นด้วย Tab (BR-02, VR-01)</text>
+  <rect x="40" y="420" width="260" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="170" y="437" text-anchor="middle" dominant-baseline="central" font-size="12">เตรียม PreparedStatement (VR-06)</text>
+  <text x="170" y="454" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">ถูก comment (บรรทัด 81-82)</text>
+  <polygon points="170,520 280,555 170,590 60,555" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="170" y="555" text-anchor="middle" dominant-baseline="central" font-size="13">มีบรรทัดถัดไป?</text>
+  <rect x="40" y="620" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="637" text-anchor="middle" dominant-baseline="central" font-size="12">split(Tab) เป็น values[0..11]</text>
+  <text x="170" y="654" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">แปลงชนิดข้อมูล (BR-03, VR-02..05)</text>
+  <polygon points="170,720 280,755 170,790 60,755" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="170" y="755" text-anchor="middle" dominant-baseline="central" font-size="13">isRent(contractTypeCode)? (BR-04)</text>
+  <rect x="400" y="720" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="520" y="737" text-anchor="middle" dominant-baseline="central" font-size="12">reverseMMAndYY(dueNo) (BR-04)</text>
+  <text x="520" y="754" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">สลับ MMYY เป็น YYMM</text>
+  <polygon points="170,840 280,875 170,910 60,875" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="170" y="875" text-anchor="middle" dominant-baseline="central" font-size="13">key สัญญาเปลี่ยน? (BR-06)</text>
+  <rect x="40" y="940" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="957" text-anchor="middle" dominant-baseline="central" font-size="12">query CONTRACT_ID (VR-07)</text>
+  <text x="170" y="974" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">จาก CT_CONTRACT</text>
+  <rect x="400" y="940" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="520" y="957" text-anchor="middle" dominant-baseline="central" font-size="12">NullPointerException (VR-06)</text>
+  <text x="520" y="974" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">pstQueryContractId = null (VR-08)</text>
+  <rect x="40" y="1040" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="1057" text-anchor="middle" dominant-baseline="central" font-size="12">insertCTDueTrn() (BR-08)</text>
+  <text x="170" y="1074" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">insert CT_DUE_TRN (VR-09)</text>
+  <rect x="40" y="1140" width="260" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="170" y="1157" text-anchor="middle" dominant-baseline="central" font-size="12">con.commit() (BR-09)</text>
+  <text x="170" y="1174" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5b6d">ถูก comment (บรรทัด 162)</text>
+  <rect x="40" y="1240" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="1265" text-anchor="middle" dominant-baseline="central" font-size="13">closeResources(rs, pst, con)</text>
+  <rect x="40" y="1340" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="170" y="1365" text-anchor="middle" dominant-baseline="central" font-size="13">จบ</text>
+  <polygon points="370,385 676,385 690,399 690,515 370,515" fill="#FFF8DC" stroke="#D6B656"/>
+  <polygon points="676,385 690,399 676,399" fill="#f0e2b0" stroke="#D6B656"/>
+  <text x="379" y="405" font-size="10.5" font-weight="bold" fill="#4a3f1d">โค้ดที่ถูก comment ไว้ (บรรทัด 79-82, 162)</text>
+  <text x="379" y="421" font-size="10.5" fill="#4a3f1d">79 : con.setAutoCommit(false);</text>
+  <text x="379" y="437" font-size="10.5" fill="#4a3f1d">81 : pstQueryContractId = con.prepareStatement(...);</text>
+  <text x="379" y="453" font-size="10.5" fill="#4a3f1d">82 : pstInsertCTDueTrn = con.prepareStatement(...);</text>
+  <text x="379" y="469" font-size="10.5" fill="#4a3f1d">162 : con.commit();</text>
+  <text x="379" y="485" font-size="10.5" fill="#4a3f1d">ผล: pstQueryContractId คงเป็น null</text>
+  <text x="379" y="501" font-size="10.5" fill="#4a3f1d">     เกิด NullPointerException ที่บรรทัด 137</text>
+</svg>
+      </div>
+      <p class="note">กล่องสีแดงคือขั้นตอนที่ถูก comment ไว้ในซอร์สโค้ดและผลที่ตามมา ส่วนกล่องโน้ตสีเหลืองสรุปบรรทัดที่ถูก comment ทั้งหมด
+      เส้นทาง &quot;ไม่มี&quot; จากกล่อง <code>มีบรรทัดถัดไป?</code> คือกรณีไฟล์ว่างเปล่า ซึ่งเป็นเส้นทางเดียวที่โปรแกรมทำงานจนจบโดยไม่เกิดข้อผิดพลาด (TC-20)</p>
+
+      <h3>8.2 Per-Record Validation / Decision Logic (ระดับรายการ)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="710" height="1550" viewBox="0 0 710 1550" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDataConversion Per-Record Logic&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;710&quot; pageHeight=&quot;1550&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;รับข้อมูล 1 บรรทัดจากไฟล์&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;มีครบ 12 คอลัมน์? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;120&quot; width=&quot;250&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x1&quot; value=&quot;ArrayIndexOutOfBounds&amp;#10;หยุดทั้ง batch&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;120&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;split(Tab) + trim ทุกช่อง&amp;#10;values[0..11] (BR-03)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;seqNo เป็นตัวเลข? (VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;320&quot; width=&quot;250&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x2&quot; value=&quot;NumberFormatException&amp;#10;หยุดทั้ง batch&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;320&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;isRent(contractTypeCode)?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;440&quot; width=&quot;250&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p1&quot; value=&quot;reverseMMAndYY(dueNo)&amp;#10;รหัส 50/60/70/75/54 (BR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;440&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;dueNo เป็นตัวเลข? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;560&quot; width=&quot;250&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x3&quot; value=&quot;NumberFormatException&amp;#10;หยุดทั้ง batch&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;560&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;amount เป็นตัวเลข? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;680&quot; width=&quot;250&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x4&quot; value=&quot;NumberFormatException&amp;#10;หยุดทั้ง batch&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;680&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;setScale(2, ROUND_HALF_UP)&amp;#10;(BR-05)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;800&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;key สัญญาเปลี่ยน? (BR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;900&quot; width=&quot;250&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;p2&quot; value=&quot;ใช้ contractId เดิม&amp;#10;(cache ข้ามแถว)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;900&quot; width=&quot;250&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;pstQueryContractId != null?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;1020&quot; width=&quot;250&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x5&quot; value=&quot;NullPointerException บรรทัด 137&amp;#10;หยุด batch (VR-06, VR-08)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;1020&quot; width=&quot;250&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;query CT_CONTRACT&amp;#10;type + cust_code + contract_no&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1140&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;พบสัญญา? (VR-07)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;1240&quot; width=&quot;250&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x6&quot; value=&quot;ไม่มี guard: ใช้ contractId เดิม/0&amp;#10;แล้ว insert ต่อ (VR-07)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;1240&quot; width=&quot;250&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;insert CT_DUE_TRN (15 คอลัมน์)&amp;#10;LAST_DATE = now (BR-08)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1360&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v14&quot; value=&quot;จบ 1 แถว - ไม่มี commit (BR-09)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1460&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;ไม่ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;x1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;x2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;ใช่ (เช่า)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;p1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p1&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;x3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;x4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;ไม่เปลี่ยน&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;p2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p2&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;เปลี่ยน&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;null (เกิดขึ้นเสมอ)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;x5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;ไม่ null&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;x6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e22&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x6&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e23&quot; value=&quot;พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e24&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v13&quot; target=&quot;v14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <!-- edges -->
+  <path d="M180,70 L180,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M305,155 L362,155 L362,145 L420,145" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,190 L180,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,270 L180,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M305,355 L362,355 L362,345 L420,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,390 L180,440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M305,475 L362,475 L362,465 L420,465" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M545,490 L545,530 L180,530 L180,560" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,510 L180,560" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M305,595 L362,595 L362,585 L420,585" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,630 L180,680" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M305,715 L362,715 L362,705 L420,705" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,750 L180,800" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,850 L180,900" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M305,935 L362,935 L362,925 L420,925" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M545,950 L545,990 L180,990 L180,1020" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,970 L180,1020" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M305,1055 L362,1055 L362,1050 L420,1050" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,1090 L180,1140" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,1190 L180,1240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M305,1275 L362,1275 L362,1270 L420,1270" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M545,1300 L545,1340 L180,1340 L180,1360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,1310 L180,1360" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M180,1410 L180,1460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <!-- edge labels -->
+  <text x="312" y="148" text-anchor="start" font-size="11" fill="#33475b">ไม่ครบ</text>
+  <text x="190" y="208" text-anchor="start" font-size="11" fill="#33475b">ครบ</text>
+  <text x="312" y="348" text-anchor="start" font-size="11" fill="#33475b">ไม่ใช่</text>
+  <text x="190" y="418" text-anchor="start" font-size="11" fill="#33475b">ใช่</text>
+  <text x="312" y="468" text-anchor="start" font-size="11" fill="#33475b">ใช่ (เช่า)</text>
+  <text x="190" y="538" text-anchor="start" font-size="11" fill="#33475b">ไม่ใช่</text>
+  <text x="312" y="588" text-anchor="start" font-size="11" fill="#33475b">ไม่ใช่</text>
+  <text x="190" y="658" text-anchor="start" font-size="11" fill="#33475b">ใช่</text>
+  <text x="312" y="708" text-anchor="start" font-size="11" fill="#33475b">ไม่ใช่</text>
+  <text x="190" y="778" text-anchor="start" font-size="11" fill="#33475b">ใช่</text>
+  <text x="312" y="928" text-anchor="start" font-size="11" fill="#33475b">ไม่เปลี่ยน</text>
+  <text x="190" y="998" text-anchor="start" font-size="11" fill="#33475b">เปลี่ยน</text>
+  <text x="312" y="1048" text-anchor="start" font-size="11" fill="#33475b">null (เกิดขึ้นเสมอ)</text>
+  <text x="190" y="1118" text-anchor="start" font-size="11" fill="#33475b">ไม่ null</text>
+  <text x="312" y="1268" text-anchor="start" font-size="11" fill="#33475b">ไม่พบ</text>
+  <text x="190" y="1338" text-anchor="start" font-size="11" fill="#33475b">พบ</text>
+  <!-- nodes -->
+  <rect x="40" y="20" width="280" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="180" y="45" text-anchor="middle" dominant-baseline="central" font-size="12.5">รับข้อมูล 1 บรรทัดจากไฟล์</text>
+  <polygon points="180,120 305,155 180,190 55,155" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="180" y="155" text-anchor="middle" dominant-baseline="central" font-size="12.5">มีครบ 12 คอลัมน์? (VR-02)</text>
+  <rect x="420" y="120" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="545" y="137" text-anchor="middle" dominant-baseline="central" font-size="12">ArrayIndexOutOfBounds</text>
+  <text x="545" y="154" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">หยุดทั้ง batch</text>
+  <rect x="40" y="220" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="180" y="237" text-anchor="middle" dominant-baseline="central" font-size="12">split(Tab) + trim ทุกช่อง</text>
+  <text x="180" y="254" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">values[0..11] (BR-03)</text>
+  <polygon points="180,320 305,355 180,390 55,355" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="180" y="355" text-anchor="middle" dominant-baseline="central" font-size="12.5">seqNo เป็นตัวเลข? (VR-03)</text>
+  <rect x="420" y="320" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="545" y="337" text-anchor="middle" dominant-baseline="central" font-size="12">NumberFormatException</text>
+  <text x="545" y="354" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">หยุดทั้ง batch</text>
+  <polygon points="180,440 305,475 180,510 55,475" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="180" y="475" text-anchor="middle" dominant-baseline="central" font-size="12.5">isRent(contractTypeCode)?</text>
+  <rect x="420" y="440" width="250" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="545" y="457" text-anchor="middle" dominant-baseline="central" font-size="12">reverseMMAndYY(dueNo)</text>
+  <text x="545" y="474" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">รหัส 50/60/70/75/54 (BR-04)</text>
+  <polygon points="180,560 305,595 180,630 55,595" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="180" y="595" text-anchor="middle" dominant-baseline="central" font-size="12.5">dueNo เป็นตัวเลข? (VR-04)</text>
+  <rect x="420" y="560" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="545" y="577" text-anchor="middle" dominant-baseline="central" font-size="12">NumberFormatException</text>
+  <text x="545" y="594" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">หยุดทั้ง batch</text>
+  <polygon points="180,680 305,715 180,750 55,715" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="180" y="715" text-anchor="middle" dominant-baseline="central" font-size="12.5">amount เป็นตัวเลข? (VR-05)</text>
+  <rect x="420" y="680" width="250" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="545" y="697" text-anchor="middle" dominant-baseline="central" font-size="12">NumberFormatException</text>
+  <text x="545" y="714" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">หยุดทั้ง batch</text>
+  <rect x="40" y="800" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="180" y="817" text-anchor="middle" dominant-baseline="central" font-size="12">setScale(2, ROUND_HALF_UP)</text>
+  <text x="180" y="834" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">(BR-05)</text>
+  <polygon points="180,900 305,935 180,970 55,935" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="180" y="935" text-anchor="middle" dominant-baseline="central" font-size="12.5">key สัญญาเปลี่ยน? (BR-06)</text>
+  <rect x="420" y="900" width="250" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="545" y="917" text-anchor="middle" dominant-baseline="central" font-size="12">ใช้ contractId เดิม</text>
+  <text x="545" y="934" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">(cache ข้ามแถว)</text>
+  <polygon points="180,1020 305,1055 180,1090 55,1055" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="180" y="1055" text-anchor="middle" dominant-baseline="central" font-size="12.5">pstQueryContractId != null?</text>
+  <rect x="420" y="1020" width="250" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="545" y="1042" text-anchor="middle" dominant-baseline="central" font-size="12">NullPointerException บรรทัด 137</text>
+  <text x="545" y="1059" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">หยุด batch (VR-06, VR-08)</text>
+  <polygon points="62,1140 320,1140 298,1190 40,1190" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="180" y="1157" text-anchor="middle" dominant-baseline="central" font-size="12">query CT_CONTRACT</text>
+  <text x="180" y="1174" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">type + cust_code + contract_no</text>
+  <polygon points="180,1240 305,1275 180,1310 55,1275" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="180" y="1275" text-anchor="middle" dominant-baseline="central" font-size="12.5">พบสัญญา? (VR-07)</text>
+  <rect x="420" y="1240" width="250" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="545" y="1262" text-anchor="middle" dominant-baseline="central" font-size="12">ไม่มี guard: ใช้ contractId เดิม/0</text>
+  <text x="545" y="1279" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">แล้ว insert ต่อ (VR-07)</text>
+  <polygon points="62,1360 320,1360 298,1410 40,1410" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="180" y="1377" text-anchor="middle" dominant-baseline="central" font-size="12">insert CT_DUE_TRN (15 คอลัมน์)</text>
+  <text x="180" y="1394" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#4a5b6d">LAST_DATE = now (BR-08)</text>
+  <rect x="40" y="1460" width="280" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="180" y="1485" text-anchor="middle" dominant-baseline="central" font-size="12.5">จบ 1 แถว - ไม่มี commit (BR-09)</text>
+</svg>
+      </div>
+      <p class="note">ทุกเส้นทางที่ออกทางขวาเป็นการ <strong>หยุดทั้ง batch</strong> ไม่ใช่การข้ามเฉพาะแถวนั้น
+      ยกเว้นกล่อง <code>ไม่มี guard: ใช้ contractId เดิม/0</code> (VR-07) ที่ไหลกลับเข้าเส้นทางหลักแล้วบันทึกข้อมูลต่อโดยไม่แจ้งเตือน
+      จุด <code>pstQueryContractId != null?</code> เป็น <code>null</code> เสมอตามโค้ดที่ commit ไว้ (VR-06)</p>
+
+      <h3>8.3 Sequence (Batch &harr; File System &harr; Oracle DB &harr; Console)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1425" height="952" viewBox="0 0 1425 952" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessDataConversion Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1425&quot; pageHeight=&quot;952&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l1&quot; value=&quot;ผู้รันโปรแกรม&amp;#10;(ไม่มี scheduler entry)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;15&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;58&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l2&quot; value=&quot;AutoProcessDataConversion&amp;#10;main() / insertData()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;295&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;58&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l3&quot; value=&quot;File System&amp;#10;D:/due_return_datas&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;575&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;58&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l4&quot; value=&quot;Oracle DB&amp;#10;CT_CONTRACT / CT_DUE_TRN&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;855&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;58&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l5&quot; value=&quot;Console (System.out)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1135&quot; y=&quot;20&quot; width=&quot;250&quot; height=&quot;58&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m1&quot; value=&quot;1. รัน main() (ไม่ส่ง argument)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m2&quot; value=&quot;2. กำหนดค่าในโค้ด: filePath / fileName&amp;#10;    programId = userId = &amp;quot;convert&amp;quot; (BR-01)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m3&quot; value=&quot;3. เรียก insertData(con = null, ...) (BR-12)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m4&quot; value=&quot;4. พิมพ์ &amp;quot;path [..] file [..]&amp;quot; , &amp;quot;เวลาเริ่มต้น [..]&amp;quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m5&quot; value=&quot;5. FileMessagesUtils.readLines(filePath, fileName) — TIS620&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m6&quot; value=&quot;6. คืน List ทุกบรรทัด (คั่นด้วย Tab, ไม่ข้ามบรรทัดว่าง) (BR-02)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m7&quot; value=&quot;7. (ข้าม) prepareStatement บรรทัด 81-82 ถูก comment&amp;#10;    pstQueryContractId / pstInsertCTDueTrn คงเป็น null&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#B85450;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m8&quot; value=&quot;8. loop ทีละบรรทัด: split(Tab) + trim + isRent/reverseMMAndYY&amp;#10;    + amount.setScale(2, HALF_UP) (BR-03..BR-05)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m9&quot; value=&quot;9. พิมพ์ &amp;quot;รอบที่ [..] contractId [..] fiDoc [..] seqNo [..]&amp;quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m10&quot; value=&quot;10. select contract_id from ct_contract (ไม่เคยถูกส่งจริง)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m11&quot; value=&quot;11. คืน contract_id (ไม่มี guard เมื่อไม่พบ - VR-07)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m12&quot; value=&quot;12. insert into CT_DUE_TRN 15 คอลัมน์ (ไม่เคยถูกส่งจริง) (BR-08)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m13&quot; value=&quot;13. NullPointerException บรรทัด 137 (VR-06)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#B85450;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m14&quot; value=&quot;14. catch -&amp;gt; con.rollback() -&amp;gt; NPE ซ้อน (con = null) (VR-08)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#B85450;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m15&quot; value=&quot;15. พิมพ์ stack trace (ไม่มี error file / ไม่มีตาราง log) (BR-13)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m16&quot; value=&quot;16. finally: closeResources(rs, pst, con) — null ทั้งหมด&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;m17&quot; value=&quot;17. พิมพ์ &amp;quot;เวลาสิ้นสุด [..] ใช้เวลาไป [..]&amp;quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+    </marker>
+  </defs>
+  <!-- lifelines -->
+  <line x1="140" y1="78" x2="140" y2="932" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="420" y1="78" x2="420" y2="932" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="700" y1="78" x2="700" y2="932" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="980" y1="78" x2="980" y2="932" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="1260" y1="78" x2="1260" y2="932" stroke="#999" stroke-width="1" stroke-dasharray="4 4"/>
+  <!-- messages -->
+  <path d="M146,130 L412,130" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="280" y="123" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">1. รัน main() (ไม่ส่ง argument)</text>
+  <path d="M420,176 L475,176 L475,192 L425,192" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="486" y="177" text-anchor="start" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">2. กำหนดค่าในโค้ด: filePath / fileName</text>
+  <text x="486" y="190" text-anchor="start" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">    programId = userId = &quot;convert&quot; (BR-01)</text>
+  <path d="M420,222 L475,222 L475,238 L425,238" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="486" y="223" text-anchor="start" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">3. เรียก insertData(con = null, ...) (BR-12)</text>
+  <path d="M426,268 L1252,268" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="840" y="261" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">4. พิมพ์ &quot;path [..] file [..]&quot; , &quot;เวลาเริ่มต้น [..]&quot;</text>
+  <path d="M426,314 L692,314" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="560" y="307" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">5. FileMessagesUtils.readLines(filePath, fileName) — TIS620</text>
+  <path d="M694,360 L428,360" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="560" y="353" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">6. คืน List ทุกบรรทัด (คั่นด้วย Tab, ไม่ข้ามบรรทัดว่าง) (BR-02)</text>
+  <path d="M420,406 L475,406 L475,422 L425,422" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="486" y="407" text-anchor="start" font-size="11" fill="#b85450" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">7. (ข้าม) prepareStatement บรรทัด 81-82 ถูก comment</text>
+  <text x="486" y="420" text-anchor="start" font-size="11" fill="#b85450" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">    pstQueryContractId / pstInsertCTDueTrn คงเป็น null</text>
+  <path d="M420,452 L475,452 L475,468 L425,468" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="486" y="453" text-anchor="start" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">8. loop ทีละบรรทัด: split(Tab) + trim + isRent/reverseMMAndYY</text>
+  <text x="486" y="466" text-anchor="start" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">    + amount.setScale(2, HALF_UP) (BR-03..BR-05)</text>
+  <path d="M426,498 L1252,498" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="840" y="491" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">9. พิมพ์ &quot;รอบที่ [..] contractId [..] fiDoc [..] seqNo [..]&quot;</text>
+  <path d="M426,544 L972,544" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="700" y="537" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">10. select contract_id from ct_contract (ไม่เคยถูกส่งจริง)</text>
+  <path d="M974,590 L428,590" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="700" y="583" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">11. คืน contract_id (ไม่มี guard เมื่อไม่พบ - VR-07)</text>
+  <path d="M426,636 L972,636" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="700" y="629" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">12. insert into CT_DUE_TRN 15 คอลัมน์ (ไม่เคยถูกส่งจริง) (BR-08)</text>
+  <path d="M420,682 L475,682 L475,698 L425,698" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="486" y="683" text-anchor="start" font-size="11" fill="#b85450" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">13. NullPointerException บรรทัด 137 (VR-06)</text>
+  <path d="M420,728 L475,728 L475,744 L425,744" fill="none" stroke="#b85450" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="486" y="729" text-anchor="start" font-size="11" fill="#b85450" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">14. catch -&gt; con.rollback() -&gt; NPE ซ้อน (con = null) (VR-08)</text>
+  <path d="M426,774 L1252,774" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="840" y="767" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">15. พิมพ์ stack trace (ไม่มี error file / ไม่มีตาราง log) (BR-13)</text>
+  <path d="M420,820 L475,820 L475,836 L425,836" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="486" y="821" text-anchor="start" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">16. finally: closeResources(rs, pst, con) — null ทั้งหมด</text>
+  <path d="M426,866 L1252,866" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+  <text x="840" y="859" text-anchor="middle" font-size="11" fill="#444" style="paint-order:stroke" stroke="#ffffff" stroke-width="3.5">17. พิมพ์ &quot;เวลาสิ้นสุด [..] ใช้เวลาไป [..]&quot;</text>
+  <!-- lane headers -->
+  <rect x="15" y="20" width="250" height="58" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="140" y="40" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="bold">ผู้รันโปรแกรม</text>
+  <text x="140" y="58" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#33475b">(ไม่มี scheduler entry)</text>
+  <rect x="295" y="20" width="250" height="58" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="420" y="40" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="bold">AutoProcessDataConversion</text>
+  <text x="420" y="58" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#33475b">main() / insertData()</text>
+  <rect x="575" y="20" width="250" height="58" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="700" y="40" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="bold">File System</text>
+  <text x="700" y="58" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#33475b">D:/due_return_datas</text>
+  <rect x="855" y="20" width="250" height="58" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="980" y="40" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="bold">Oracle DB</text>
+  <text x="980" y="58" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#33475b">CT_CONTRACT / CT_DUE_TRN</text>
+  <rect x="1135" y="20" width="250" height="58" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="1260" y="49" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="bold">Console (System.out)</text>
+</svg>
+      </div>
+      <p class="note">ข้อความสีแดงคือเหตุการณ์ความล้มเหลวตามโค้ดที่ commit ไว้ ส่วนข้อความที่ 10 ถึง 12 กำกับว่า
+      &quot;ไม่เคยถูกส่งจริง&quot; เพราะ <code>PreparedStatement</code> ไม่เคยถูกสร้าง (VR-06)
+      ไม่มีเลน SAP ในแผนภาพนี้เพราะโปรแกรมไม่เชื่อมต่อระบบภายนอกใด ๆ (BR-11)</p>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case &nbsp;|&nbsp; ช่อง Covers อ้างกลับไปยัง BR-/VR- ที่ทดสอบ</p>
+      <div class="info-box">
+        <p><strong>ข้อกำหนดก่อนทดสอบ (สำคัญ):</strong> เนื่องจากโค้ดที่ commit ไว้รันไม่ได้ (VR-06)
+        ชุดทดสอบนี้แบ่งเป็น 2 กลุ่ม</p>
+        <ul>
+          <li><strong>TC-01</strong> ทดสอบพฤติกรรมของโค้ด <strong>ตามที่ commit ไว้จริง</strong> เพื่อยืนยันข้อเท็จจริงใน Section 1</li>
+          <li><strong>TC-02 เป็นต้นไป</strong> ทดสอบตรรกะทางธุรกิจที่โปรแกรม <em>ตั้งใจ</em> จะทำ จึงต้องเปิด comment บรรทัด 79, 81, 82, 162
+              และส่ง <code>Connection</code> ที่เปิดแล้วเข้า <code>insertData()</code> ก่อน &mdash; ชุดนี้ใช้เป็นเกณฑ์ทดสอบของระบบใหม่ได้โดยตรง</li>
+        </ul>
+      </div>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:74px">ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>ขั้นตอน</th><th>ผลลัพธ์ที่คาดหวัง</th><th style="width:70px">ชนิด</th><th style="width:104px">Covers</th></tr>
+
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+          <td>ยืนยันว่าโค้ดตามที่ commit ไว้รันไม่สำเร็จ</td>
+          <td>ใช้ซอร์สโค้ดเดิมโดยไม่แก้ไข ; วางไฟล์ <code>D:/due_return_datas/YAR_D_006_900.TXT</code> ที่มีข้อมูลถูกต้องอย่างน้อย 1 บรรทัด</td>
+          <td>รัน <code>java nha.process.auto.AutoProcessDataConversion</code></td>
+          <td>console พิมพ์ <code>path [..] file [..]</code> และ <code>เวลาเริ่มต้น [..]</code> ได้ ; จากนั้นเกิด
+              <code>NullPointerException</code> ที่ <code>con.rollback()</code> บรรทัด 168 (ไม่ใช่ที่บรรทัด 137 เพราะ NPE ต้นทางถูกกลบ) ;
+              <strong>ไม่มีแถวใดเพิ่มใน <code>CT_DUE_TRN</code></strong> ; ไม่พิมพ์ <code>เวลาสิ้นสุด</code></td>
+          <td>Negative</td><td>VR-06, VR-08, BR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+          <td>นำเข้าข้อมูลสำเร็จ 1 บรรทัด (happy path)</td>
+          <td>เปิด comment บรรทัด 79, 81, 82, 162 และส่ง <code>Connection</code> จริง ; มีสัญญาใน <code>CT_CONTRACT</code>
+              ที่ตรงกับ <code>contract_type_code</code> + <code>cust_code</code> + <code>contract_no</code> ของบรรทัดทดสอบ</td>
+          <td>เตรียมไฟล์ 1 บรรทัด 12 ช่องคั่นด้วย Tab ค่าถูกต้องครบ แล้วรันโปรแกรม</td>
+          <td>เกิดแถวใหม่ใน <code>CT_DUE_TRN</code> 1 แถว โดย <code>CONTRACT_ID</code> ตรงกับสัญญาที่ค้นได้ และคอลัมน์ทั้ง 15 ตรงกับค่าในไฟล์ ;
+              console พิมพ์ <code>รอบที่ [1] contractId [..] fiDoc [..] seqNo [..]</code> และ <code>เวลาสิ้นสุด [..] ใช้เวลาไป [..]</code></td>
+          <td>Positive</td><td>BR-02, BR-03, BR-06, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+          <td>สัญญาประเภทเช่า ต้องสลับเดือน/ปีของงวด</td>
+          <td>เตรียมสัญญาที่ <code>contract_type_code</code> เป็นหนึ่งใน <code>50</code>, <code>60</code>, <code>70</code>, <code>75</code>, <code>54</code></td>
+          <td>ใส่ <code>values[1] = "50"</code> และ <code>values[3] = "0248"</code> แล้วรันโปรแกรม</td>
+          <td><code>CT_DUE_TRN.DUE_NO</code> มีค่า <code>4802</code> (ไม่ใช่ <code>248</code>)</td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+          <td>สัญญาที่ไม่ใช่ประเภทเช่า ต้องไม่สลับเดือน/ปี</td>
+          <td>เตรียมสัญญาที่ <code>contract_type_code</code> ไม่อยู่ในชุดข้างต้น เช่น <code>01</code></td>
+          <td>ใส่ <code>values[1] = "01"</code> และ <code>values[3] = "0248"</code> แล้วรันโปรแกรม</td>
+          <td><code>CT_DUE_TRN.DUE_NO</code> มีค่า <code>248</code> (ค่าเดิมหลังแปลงเป็นตัวเลข ไม่ถูกสลับ)</td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+          <td><code>reverseMMAndYY()</code> กรณีความยาวไม่ใช่ 4</td>
+          <td>สัญญาประเภทเช่า</td>
+          <td>รัน 3 ครั้งด้วย <code>values[3]</code> = <code>"248"</code> (ยาว 3), <code>"02"</code> (ยาว 2) และ <code>"02481"</code> (ยาว 5)</td>
+          <td>ได้ <code>DUE_NO</code> = <code>4802</code>, <code>200</code> (จากข้อความ <code>"0200"</code>) และ <code>2481</code> (จากข้อความ <code>"02481"</code> ที่คืนค่าเดิมโดยไม่สลับ) ตามลำดับ</td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+          <td>การ cache <code>CONTRACT_ID</code> เมื่อหลายบรรทัดเป็นสัญญาเดียวกัน</td>
+          <td>เปิด SQL trace หรือ log ของฐานข้อมูลไว้ ; มีสัญญา 1 รายการใน <code>CT_CONTRACT</code></td>
+          <td>เตรียมไฟล์ 5 บรรทัดที่มี <code>contractNo</code> + <code>custCode</code> + <code>contractTypeCode</code> เหมือนกันทุกบรรทัด แล้วรันโปรแกรม</td>
+          <td>คำสั่ง <code>select contract_id from ct_contract ...</code> ถูกเรียก <strong>เพียง 1 ครั้ง</strong> ไม่ใช่ 5 ครั้ง ;
+              ทั้ง 5 แถวใน <code>CT_DUE_TRN</code> มี <code>CONTRACT_ID</code> ค่าเดียวกัน</td>
+          <td>Positive</td><td>BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+          <td>ไฟล์ไม่ได้เรียงลำดับตามสัญญา ผลลัพธ์ยังถูกต้อง</td>
+          <td>มีสัญญา 2 รายการ (A และ B) ใน <code>CT_CONTRACT</code></td>
+          <td>เตรียมไฟล์เรียงสลับ A, B, A, B แล้วรันโปรแกรม</td>
+          <td>มีการค้นฐานข้อมูล 4 ครั้ง (ค้นซ้ำเพราะคีย์เปลี่ยนทุกบรรทัด) แต่ <code>CONTRACT_ID</code> ของทั้ง 4 แถวยัง<strong>ถูกต้องตรงตามสัญญาของแต่ละบรรทัด</strong></td>
+          <td>Positive</td><td>BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+          <td><code>seqNo</code> ถูกอ่านจากไฟล์ ไม่ถูกเพิ่มให้อัตโนมัติ</td>
+          <td>มีสัญญา 1 รายการใน <code>CT_CONTRACT</code></td>
+          <td>เตรียมไฟล์ 3 บรรทัดของสัญญาเดียวกัน โดยใส่ <code>values[2]</code> เป็น <code>7</code>, <code>7</code>, <code>7</code> ทั้ง 3 บรรทัด แล้วรันโปรแกรม</td>
+          <td>ทั้ง 3 แถวใน <code>CT_DUE_TRN</code> มี <code>SEQ_NO = 7</code> เหมือนกันหมด (ระบบ<strong>ไม่</strong>เปลี่ยนเป็น 1, 2, 3)
+              ยืนยันว่าความถูกต้องของลำดับขึ้นกับไฟล์นำเข้าทั้งหมด</td>
+          <td>Positive</td><td>BR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+          <td>การปัดเศษจำนวนเงินแบบครึ่งขึ้น</td>
+          <td>&mdash;</td>
+          <td>รัน 2 ครั้งด้วย <code>values[11]</code> = <code>100.005</code> และ <code>100.004</code></td>
+          <td><code>CT_DUE_TRN.AMOUNT</code> เป็น <code>100.01</code> และ <code>100.00</code> ตามลำดับ</td>
+          <td>Positive</td><td>BR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+          <td>คอลัมน์ที่โปรแกรมไม่เขียน และค่าเวลาที่บันทึก</td>
+          <td>&mdash;</td>
+          <td>รันนำเข้า 1 บรรทัดสำเร็จ แล้วตรวจแถวที่ได้ใน <code>CT_DUE_TRN</code></td>
+          <td><code>REMARK</code> และ <code>DELETE_FLAG</code> เป็น <code>NULL</code> ;
+              <code>LAST_DATE</code> เป็นเวลาปัจจุบันขณะรันโดยมีเศษ nanosecond เป็น <code>0</code> (ไม่ใช่เวลาจากไฟล์) ;
+              <code>USER_ID</code> และ <code>PROGRAM_ID</code> เป็น <code>convert</code> ทั้งคู่</td>
+          <td>Positive</td><td>BR-01, BR-08, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+          <td>ไม่มีการลบข้อมูลเดิมก่อนนำเข้า (รันซ้ำได้ข้อมูลซ้ำ)</td>
+          <td>รัน TC-02 สำเร็จมาแล้ว 1 ครั้ง</td>
+          <td>รันโปรแกรมซ้ำด้วยไฟล์เดิมอีกครั้ง</td>
+          <td><code>CT_DUE_TRN</code> มีแถวซ้ำ 2 แถวที่มีค่าเหมือนกันทุกคอลัมน์ (ต่างกันเฉพาะ <code>LAST_DATE</code>)
+              ยืนยันว่าโปรแกรมไม่มีขั้นตอนลบข้อมูลเดิมแบบที่ <code>ProcessUtils.insertCTDueTrn()</code> ทำ (ไม่เกิด <code>ORA-00001</code> เพราะ <code>CT_DUE_TRN</code> ไม่มี primary key และไม่มี unique index &mdash; ดู BR-08)</td>
+          <td>Negative</td><td>BR-08, BR-14</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+          <td>ไม่มี transaction &mdash; ข้อมูลค้างครึ่งเมื่อพังกลางไฟล์</td>
+          <td>เปิด comment เฉพาะบรรทัด 81, 82 (สร้าง <code>PreparedStatement</code>) แต่<strong>คง</strong>บรรทัด 79 และ 162 ไว้เป็น comment ตามซอร์สเดิม</td>
+          <td>เตรียมไฟล์ 5 บรรทัด โดยบรรทัดที่ 3 มี <code>values[11]</code> เป็นข้อความที่ไม่ใช่ตัวเลข แล้วรันโปรแกรม</td>
+          <td>บรรทัดที่ 1 และ 2 <strong>ถูกบันทึกค้างไว้ใน <code>CT_DUE_TRN</code></strong> แม้โปรแกรมจะหยุดที่บรรทัดที่ 3
+              และคำสั่ง <code>rollback()</code> ใน <code>catch</code> ไม่ย้อนข้อมูลสองแถวนั้นกลับ (เพราะอยู่ในโหมด autocommit) &mdash; <em>หมายเหตุสำหรับผู้ทดสอบ: การเรียก <code>rollback()</code> ขณะอยู่ในโหมด autocommit อาจทำให้ JDBC driver โยน <code>SQLException</code> ออกมาด้วย ขึ้นกับรุ่นของ driver ที่ใช้ ให้บันทึกพฤติกรรมที่เกิดขึ้นจริง ไม่ว่ากรณีใดสองแถวแรกก็ยังคงค้างอยู่ในตาราง</em></td>
+          <td>Negative</td><td>BR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+          <td>ไฟล์นำเข้าไม่มีอยู่จริง</td>
+          <td>ลบ/เปลี่ยนชื่อไฟล์ <code>D:/due_return_datas/YAR_D_006_900.TXT</code> ออกไป</td>
+          <td>รันโปรแกรม</td>
+          <td>log4j บันทึกข้อความ <code>เกิดข้อผิดพลาด ในการใช้งาน IO </code> ;
+              โปรแกรมหยุดโดยไม่บันทึกข้อมูลใด ๆ ; ไม่มีการสร้างไฟล์ error</td>
+          <td>Negative</td><td>VR-01</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-14</span></td>
+          <td>บรรทัดว่าง หรือมีช่องไม่ครบ 12 ช่อง</td>
+          <td>&mdash;</td>
+          <td>เตรียมไฟล์ 3 บรรทัด โดยแทรกบรรทัดว่างไว้เป็นบรรทัดที่ 2 (หรือใส่บรรทัดที่มีเพียง 11 ช่อง) แล้วรันโปรแกรม</td>
+          <td>เกิด <code>java.lang.ArrayIndexOutOfBoundsException</code> ที่บรรทัดที่ 2 และ<strong>หยุดทั้งงาน</strong> ;
+              บรรทัดที่ 1 ถูกบันทึกค้างไว้ ; บรรทัดที่ 3 ไม่ถูกประมวลผล ; ไม่มีการข้ามบรรทัดว่างให้อัตโนมัติ</td>
+          <td>Negative</td><td>VR-02, BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-15</span></td>
+          <td><code>seqNo</code> ในไฟล์ไม่ใช่ตัวเลข</td>
+          <td>&mdash;</td>
+          <td>ใส่ <code>values[2] = "A1"</code> ในบรรทัดใดบรรทัดหนึ่ง แล้วรันโปรแกรม</td>
+          <td>เกิด <code>java.lang.NumberFormatException</code> และหยุดทั้งงานที่บรรทัดนั้น ไม่มีการข้ามบรรทัดและไม่มีการบันทึกบรรทัดเสียไว้ที่ใด</td>
+          <td>Negative</td><td>VR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-16</span></td>
+          <td><code>dueNo</code> ในไฟล์ไม่ใช่ตัวเลข</td>
+          <td>&mdash;</td>
+          <td>ใส่ <code>values[3] = "MM01"</code> แล้วรันโปรแกรม</td>
+          <td>เกิด <code>java.lang.NumberFormatException</code> ที่บรรทัด 157 (จุดที่ส่งค่าเข้า <code>insertCTDueTrn()</code>)
+              ไม่ใช่ที่จุดอ่านไฟล์ ; หยุดทั้งงาน</td>
+          <td>Negative</td><td>VR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-17</span></td>
+          <td><code>amount</code> ในไฟล์ไม่ใช่ตัวเลข</td>
+          <td>&mdash;</td>
+          <td>ใส่ <code>values[11] = "1,000.00"</code> (มีเครื่องหมายคั่นหลักพัน) แล้วรันโปรแกรม</td>
+          <td>เกิด <code>java.lang.NumberFormatException</code> จาก <code>new BigDecimal(...)</code> และหยุดทั้งงาน
+              ยืนยันว่าไฟล์นำเข้าต้องไม่มีเครื่องหมายคั่นหลักพัน</td>
+          <td>Negative</td><td>VR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-18</span></td>
+          <td>ค้นไม่พบสัญญาใน <code>CT_CONTRACT</code> (ไม่มี guard)</td>
+          <td>เตรียมไฟล์ 2 บรรทัด: บรรทัดที่ 1 เป็นสัญญาที่มีอยู่จริง บรรทัดที่ 2 เป็นสัญญาที่ไม่มีในระบบ</td>
+          <td>รันโปรแกรม แล้วตรวจแถวที่ได้ใน <code>CT_DUE_TRN</code></td>
+          <td><strong>มี 2 แถวถูกบันทึก</strong> โดยแถวที่ 2 มี <code>CONTRACT_ID</code> เป็นค่าเดียวกับแถวที่ 1 (สัญญาผิดตัว) ;
+              ไม่มีข้อความแจ้งเตือนใด ๆ ; ถ้าให้บรรทัดที่ค้นไม่พบเป็นบรรทัดแรกของไฟล์ จะได้แถวที่มี <code>CONTRACT_ID = 0</code></td>
+          <td>Negative</td><td>VR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-19</span></td>
+          <td>ค่าละเมิดข้อจำกัดของคอลัมน์</td>
+          <td>&mdash;</td>
+          <td>รัน 3 ครั้ง โดยใส่ (ก) <code>values[5]</code> (<code>dueDate</code>) เป็นช่องว่าง
+              (ข) <code>values[2]</code> (<code>seqNo</code>) เป็น <code>1500</code>
+              (ค) <code>values[7]</code> (<code>fiDoc</code>) เป็นข้อความยาว 25 ตัวอักษร</td>
+          <td>(ก) <code>ORA-01400</code> (<code>DUE_DATE</code> เป็น <code>not null</code>) ;
+              (ข) <code>ORA-01438</code> (<code>SEQ_NO NUMBER(3)</code>) ;
+              (ค) <code>ORA-12899</code> (<code>FI_DOC VARCHAR2(20)</code>) &mdash; ทุกกรณีหยุดทั้งงาน ไม่มีการตรวจค่าก่อนส่งเข้าฐานข้อมูล</td>
+          <td>Negative</td><td>VR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-20</span></td>
+          <td>ไฟล์ว่างเปล่า (0 บรรทัด) &mdash; จบแบบ &quot;สำเร็จ&quot; โดยไม่ได้ทำอะไร</td>
+          <td>สร้างไฟล์ <code>YAR_D_006_900.TXT</code> ที่ไม่มีเนื้อหาเลย ; ใช้ซอร์สโค้ดเดิมโดยไม่แก้ไข</td>
+          <td>รันโปรแกรม</td>
+          <td>console พิมพ์ครบทั้ง <code>เวลาเริ่มต้น [..]</code> และ <code>เวลาสิ้นสุด [..] ใช้เวลาไป [..]</code> โดย<strong>ไม่เกิด exception ใด ๆ</strong>
+              (เพราะลูปไม่ทำงาน จึงไม่ไปแตะ <code>pstQueryContractId</code> ที่เป็น <code>null</code>) ;
+              ไม่มีแถวใดเพิ่มใน <code>CT_DUE_TRN</code> &mdash; กรณีนี้คือกรณีเดียวที่โปรแกรมจบแบบ &quot;สำเร็จ&quot;</td>
+          <td>Negative</td><td>VR-06, BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-21</span></td>
+          <td>ข้อมูลภาษาไทยในไฟล์ต้องอ่านด้วย TIS-620</td>
+          <td>&mdash;</td>
+          <td>บันทึกไฟล์นำเข้าเป็น UTF-8 (แทน TIS-620) โดยมีข้อความภาษาไทยในช่องใดช่องหนึ่ง แล้วรันโปรแกรม</td>
+          <td>ข้อความภาษาไทยที่บันทึกลงฐานข้อมูล (หรือที่พิมพ์ออก console) กลายเป็นอักขระเพี้ยน
+              ยืนยันว่าไฟล์นำเข้า<strong>ต้องเป็น TIS-620 เท่านั้น</strong> และโปรแกรมไม่ตรวจสอบ encoding ให้</td>
+          <td>Negative</td><td>BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-22</span></td>
+          <td>ไม่มีไฟล์ error และไม่มีตาราง log</td>
+          <td>รัน TC-14 ถึง TC-19 กรณีใดกรณีหนึ่งให้ล้มเหลว</td>
+          <td>ตรวจโฟลเดอร์ <code>D:/due_return_datas</code> และตาราง log ของระบบ เช่น <code>CL_AUTO_PROCESS_LOG</code></td>
+          <td>ไม่มีไฟล์ error ถูกสร้างขึ้น และไม่มีแถวใดเพิ่มในตาราง log ใด ๆ ;
+              ร่องรอยความล้มเหลวมีเพียง stack trace บนหน้าจอ console เท่านั้น</td>
+          <td>Negative</td><td>BR-13</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+      <p><strong>ประเด็นที่ต้องยืนยันกับผู้ใช้งาน / ฝ่าย IT ก่อนพัฒนาระบบใหม่</strong></p>
+      <ol>
+        <li><strong>โปรแกรมนี้ยังจำเป็นอยู่หรือไม่</strong> &mdash; การค้นทั้งโปรเจกต์ระบบเดิมพบชื่อ <code>AutoProcessDataConversion</code>
+            เฉพาะในไฟล์ของตัวเองเท่านั้น ไม่มีคลาสใดเรียกใช้ ไม่มี scheduler entry และไม่มีสคริปต์สั่งรัน
+            ประกอบกับโค้ดที่ commit ไว้รันไม่ได้ (VR-06) ขอให้ยืนยันว่าโปรแกรมนี้เป็นงานแปลงข้อมูลครั้งเดียวที่ทำเสร็จไปแล้วและเลิกใช้
+            หรือยังต้องมีความสามารถนี้ในระบบใหม่</li>
+        <li><strong>ที่มาและรูปแบบของไฟล์ <code>YAR_D_006_900.TXT</code></strong> &mdash; ชื่อไฟล์และ path
+            <code>D:/due_return_datas/YAR_D_006_900.TXT</code> ไม่ปรากฏที่อื่นใดในระบบเดิมเลย และไม่มีโค้ดส่วนใดสร้างไฟล์นี้
+            ขอให้ยืนยันว่าระบบใด/หน่วยงานใดเป็นผู้ผลิตไฟล์ ผลิตด้วยความถี่เท่าใด และรูปแบบ 12 คอลัมน์ตามตาราง 4.3 ยังเป็นแบบเดิมหรือไม่</li>
+        <li><strong>เจตนาของโค้ดที่ถูก comment ไว้</strong> &mdash; บรรทัด 79 (<code>setAutoCommit(false)</code>),
+            81-82 (สร้าง <code>PreparedStatement</code>) และ 162 (<code>commit()</code>)
+            ขอให้ยืนยันว่าเวอร์ชันที่ใช้แปลงข้อมูลจริงในอดีตคือเวอร์ชันที่เปิด comment เหล่านี้แล้วหรือไม่
+            และในระบบใหม่ต้องการ transaction แบบใด &mdash; commit ทีละแถว หรือ commit ทั้งไฟล์เป็นก้อนเดียว (ทั้งสำเร็จหรือทั้งยกเลิก)</li>
+        <li><strong>ไม่มี guard เมื่อค้นสัญญาไม่พบ (VR-07)</strong> &mdash; ปัจจุบันโปรแกรมบันทึกแถวนั้นต่อไปด้วย
+            <code>CONTRACT_ID</code> ของสัญญาก่อนหน้า หรือค่า <code>0</code> ถ้าเป็นบรรทัดแรก ซึ่งทำให้ได้ข้อมูลผิดโดยไม่มีสัญญาณเตือน
+            ขอให้ยืนยันพฤติกรรมที่ต้องการในระบบใหม่: ข้ามแถวแล้วบันทึกลงรายงานข้อผิดพลาด หรือหยุดทั้งไฟล์</li>
+        <li><strong>ที่มาของค่าลำดับ <code>SEQ_NO</code> (BR-07)</strong> &mdash; โปรแกรมนี้เชื่อค่าจากคอลัมน์ที่ 3 ของไฟล์โดยตรง
+            ขณะที่เส้นทางนำเข้าอีกตัวหนึ่งของระบบเดิม (<code>ProcessInsertCTDueTrnUtils</code>) คำนวณลำดับเองจากการเรียงแถว
+            ขอให้ยืนยันว่าไฟล์นำเข้ามีคอลัมน์ลำดับมาให้จริง และระบบใหม่ควรเชื่อค่าจากไฟล์หรือคำนวณเอง</li>
+        <li><strong>คีย์ที่ใช้ระบุสัญญา</strong> &mdash; โปรแกรมนี้ค้นด้วย 3 ช่อง (<code>contract_type_code</code> +
+            <code>cust_code</code> + <code>contract_no</code>) ขณะที่เส้นทางที่ใช้งานได้จริงค้นด้วย 4 ช่อง (เพิ่ม <code>material_number</code>)
+            ขอให้ยืนยันว่าคีย์ 3 ช่องเพียงพอต่อการระบุสัญญาแบบไม่ซ้ำหรือไม่ &mdash; หากซ้ำได้ โค้ดปัจจุบันจะหยิบแถวแรกที่เจอโดยไม่แจ้งเตือน
+            <strong>ผลการตรวจสอบโครงสร้างฐานข้อมูลจริง (<code>existing_schema.sql.bak-2026-06-22</code>) พบว่าคีย์ 3 ช่องนี้ ไม่มี unique index รองรับ</strong> &mdash; <code>CT_CONTRACT</code> มี unique index เพียงตัวเดียวคือ <code>XPKCT_CONTRACT</code> บนคอลัมน์ <code>CONTRACT_ID</code> ส่วน index ที่เกี่ยวข้องอีก 2 ตัวคือ <code>IN1CT_CONTRACT (CONTRACT_TYPE_CODE, CUST_CODE)</code> และ <code>KDJFKDJ1 (CONTRACT_NO)</code> เป็น index แบบธรรมดา ฐานข้อมูลจึงไม่ได้รับประกันว่าคีย์ 3 ช่องจะชี้ไปยังสัญญาเพียงรายการเดียว จำเป็นต้องให้ฝ่ายธุรกิจยืนยัน</li>
+        <li><strong>ขอบเขตค่าที่เป็นไปได้จริงของ <code>SEQ_NO</code> และ <code>DUE_NO</code></strong> &mdash;
+            schema กำหนด <code>CT_DUE_TRN.SEQ_NO NUMBER(3)</code> (สูงสุด 999) และ <code>DUE_NO NUMBER(4)</code> (สูงสุด 9999)
+            ขณะที่โปรแกรมรับค่าจากไฟล์โดยไม่ตรวจขอบเขต ขอให้ยืนยันช่วงค่าที่เกิดขึ้นจริงในข้อมูลนำเข้า เพื่อประเมินว่าจำเป็นต้องขยายขนาดคอลัมน์หรือไม่</li>
+        <li><strong>ความปลอดภัยของ credential ในซอร์สโค้ด</strong> &mdash; เมธอด <code>getConnection()</code> (บรรทัด 46-64)
+            เขียน JDBC URL, username และรหัสผ่านของฐานข้อมูล production ไว้เป็นข้อความธรรมดาในซอร์สโค้ด
+            (เอกสารฉบับนี้ปกปิดรหัสผ่านไว้บางส่วนโดยเจตนา) แม้เมธอดนี้จะเป็น dead code
+            ขอให้ยืนยันว่าระบบใหม่จะย้ายค่าเหล่านี้ไปเก็บในไฟล์ config หรือระบบจัดการ secret และรหัสผ่านชุดนี้ถูกเปลี่ยนแล้วหรือยัง</li>
+        <li><strong>การรันซ้ำ (BR-08)</strong> &mdash; โปรแกรมไม่มีขั้นตอนลบข้อมูลเดิมก่อนนำเข้า และตาราง <code>CT_DUE_TRN</code> ไม่มี primary key หรือ unique index ที่จะกันแถวซ้ำ (ตรวจจาก <code>existing_schema.sql.bak-2026-06-22</code>) การรันไฟล์เดิมซ้ำจึงได้แถวซ้ำใน
+            <code>CT_DUE_TRN</code> ขอให้ยืนยันว่าระบบใหม่ต้องรองรับการรันซ้ำแบบเขียนทับ (idempotent) หรือไม่</li>
+        <li><strong>คอลัมน์ที่ไม่ถูกเขียน</strong> &mdash; <code>CT_DUE_TRN.DELETE_FLAG</code> (สถานะ soft delete) และ
+            <code>REMARK</code> ถูกปล่อยเป็น <code>NULL</code> ขอให้ยืนยันว่าค่า <code>NULL</code> ของ <code>DELETE_FLAG</code>
+            ถูกตีความว่า &quot;ยังไม่ถูกลบ&quot; ในทุกจุดของระบบ หรือมีจุดใดที่คาดหวังค่า <code>'N'</code> อย่างชัดเจน</li>
+      </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th style="width:230px">Section</th><th>ไฟล์ต้นฉบับ (Reference Project)</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td>
+            <td><code>nha/process/auto/AutoProcessDataConversion.java</code> (<code>main()</code> บรรทัด 31-44, <code>insertData()</code> บรรทัด 66-180, บรรทัดที่ถูก comment 79-82 และ 162)</td>
+            <td>วัตถุประสงค์และข้อเท็จจริงเรื่องโค้ดที่รันไม่ได้ ถอดจาก main() และลำดับการเกิด exception</td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td>
+            <td><code>AutoProcessDataConversion.java</code> บรรทัด 31-44, 46-64 ; ผลการค้นทั้งโปรเจกต์ด้วย <code>grep -a -r</code> สำหรับชื่อคลาส</td>
+            <td>ยืนยันว่าไม่มีผู้เรียก ไม่มี scheduler entry และไม่มี SAP</td></tr>
+        <tr><td>3. Pre-conditions</td>
+            <td><code>AutoProcessDataConversion.java</code> บรรทัด 33-37, 77, 79-82 ; <code>FileMessagesUtils.java</code> บรรทัด 27, 82-93</td>
+            <td>ไฟล์ที่ต้องมี รูปแบบไฟล์ และเงื่อนไขที่ต้องแก้โค้ดก่อนรัน</td></tr>
+        <tr><td>4. Input Parameters &amp; Configuration</td>
+            <td><code>AutoProcessDataConversion.java</code> บรรทัด 31-44, 52-53, 112-132 ; <code>NhaDateTimeUtil.java</code> บรรทัด 75-79, 979-992 ; <code>../nha-backend/db/existing_schema.sql</code> (<code>CT_DUE_TRN</code> บรรทัด 25101-25177, <code>CT_CONTRACT</code> บรรทัด 13086 เป็นต้นไป)</td>
+            <td>ค่า hardcode, โครงสร้างไฟล์ 12 คอลัมน์ และการตรวจสอบชนิด/ขนาดคอลัมน์กับ schema</td></tr>
+        <tr><td>5. Business Rules</td>
+            <td><code>AutoProcessDataConversion.java</code> (BR-01, BR-03, BR-05 ถึง BR-13) ; <code>ProcessUtils.java</code> บรรทัด 56-57, 80-108, 570-577 (BR-04, BR-08, BR-12) ; <code>FileMessagesUtils.java</code> บรรทัด 27, 82-93 (BR-02) ; <code>NhaDateTimeUtil.java</code> บรรทัด 75-79, 979-992 (BR-04, BR-08) ; <code>NhaConstants.java</code> บรรทัด 759, 763, 768 (BR-04) ; <code>ProcessInsertCTDueTrnUtils.java</code> + <code>AutoProcessInsertCTDueTrn.java</code> (BR-07, BR-14)</td>
+            <td>ทุกข้อมีเลขบรรทัดกำกับในเนื้อหา</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td>
+            <td><code>AutoProcessDataConversion.java</code> บรรทัด 77, 112-132, 137, 141-145, 157, 167-172 ; <code>FileMessagesUtils.java</code> บรรทัด 88-90 (ข้อความ VR-01) ; <code>existing_schema.sql</code> (ข้อจำกัดคอลัมน์ของ VR-09)</td>
+            <td>ทุกกรณีเป็น batch-level abort ไม่มี record-level skip แม้แต่กรณีเดียว</td></tr>
+        <tr><td>7. Process Flow</td>
+            <td><code>AutoProcessDataConversion.insertData()</code> บรรทัด 66-180 และ <code>insertCTDueTrn()</code> บรรทัด 182-214 ; <code>AbstractNhaQueryUtils.java</code> บรรทัด 70-88 (<code>closeResources()</code>)</td>
+            <td>ลำดับขั้นตอนระดับโปรแกรมและระดับรายการ</td></tr>
+        <tr><td>8. Diagrams</td>
+            <td>สังเคราะห์จาก Section 5, 6 และ 7</td>
+            <td>ไฟล์ <code>.svg</code> ทั้ง 3 ไฟล์ในโฟลเดอร์เดียวกันเป็นต้นฉบับที่แก้ไขได้ด้วย draw.io</td></tr>
+        <tr><td>9. Test Scenarios</td>
+            <td>สังเคราะห์จาก Section 5 (BR) และ Section 6 (VR)</td>
+            <td>ช่อง Covers อ้างกลับไปยังกฎที่ทดสอบทุกแถว</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td>
+            <td>การวิเคราะห์ช่องว่างระหว่างโค้ดระบบเดิม, <code>existing_schema.sql</code>, <code>existing_schema.sql.bak-2026-06-22</code> (index / unique constraint) และผลการค้นหาผู้เรียก/scheduler</td>
+            <td>เฉพาะประเด็นที่ต้องให้ผู้ใช้งานยืนยันจริง ๆ</td></tr>
+        <tr><td>ภาคผนวก A</td>
+            <td><code>AutoProcessDataConversion.java</code> บรรทัด 81 ; <code>ProcessUtils.java</code> บรรทัด 56-57 ; <code>ProcessInsertCTDueTrnUtils.java</code> บรรทัด 34</td>
+            <td>SQL ทั้งหมดคัดลอกตรงตามต้นฉบับ</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทุกรายการด้านล่างคัดลอกตรงตามต้นฉบับจาก
+      <code>nhaWEB/src/nha/process/auto/AutoProcessDataConversion.java</code> และ
+      <code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> ของระบบเดิม
+      จัดรูปแบบ (ขึ้นบรรทัด/ย่อหน้า) เพื่อให้อ่านง่ายเท่านั้น &mdash; ชื่อตาราง ชื่อคอลัมน์ เงื่อนไข <code>WHERE</code>
+      และเครื่องหมาย <code>?</code> ไม่ถูกเปลี่ยนแปลง โปรแกรมนี้ใช้ SQL เพียง 2 คำสั่ง</p>
+
+      <h3>A.1 <code>pstQueryContractId</code> &mdash; SELECT (ค้นหา <code>CONTRACT_ID</code> ของสัญญา)</h3>
+      <p class="note">แหล่งที่มา: <code>AutoProcessDataConversion.java</code> บรรทัด 81 &mdash;
+      <strong>บรรทัดนี้ถูก comment ไว้ในซอร์สโค้ด</strong> ทำให้ <code>PreparedStatement</code> ไม่เคยถูกสร้าง (VR-06)
+      SQL ด้านล่างคือข้อความเต็มที่อยู่ในบรรทัดที่ถูก comment นั้น</p>
+<pre>select contract_id
+from   ct_contract
+where  contract_type_code = ?
+and    cust_code          = ?
+and    contract_no        = ?</pre>
+      <p class="note">ลำดับ bind parameter (bind ที่บรรทัด 137-139):
+      <code>? 1</code> &rarr; <code>contractTypeCode</code> (<code>values[1]</code>) ;
+      <code>? 2</code> &rarr; <code>custCode</code> (<code>values[10]</code>) ;
+      <code>? 3</code> &rarr; <code>contractNo</code> (<code>values[0]</code>).
+      ผลลัพธ์อ่านด้วย <code>rs.getInt("contract_id")</code> และดึงเฉพาะแถวแรก (<code>if(rs.next())</code> ไม่ใช่ <code>while</code>)
+      ไม่มี <code>ORDER BY</code> จึงไม่กำหนดว่าจะได้แถวใดหากคีย์ซ้ำ &mdash; ดู Remark ข้อ 6</p>
+
+      <h3>A.2 <code>ProcessUtils.SQL_INSERT_INTO_CT_DUE_TRN</code> &mdash; INSERT (บันทึกรายการ Due)</h3>
+      <p class="note">แหล่งที่มา: <code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> บรรทัด 56-57 &mdash;
+      เป็นค่าคงที่ที่ใช้ร่วมกันทั้งระบบเดิม ถูกอ้างถึงที่ <code>AutoProcessDataConversion.java</code> บรรทัด 82
+      (ซึ่งถูก comment ไว้เช่นกัน) และ bind ค่าที่เมธอด <code>insertCTDueTrn()</code> บรรทัด 193-207</p>
+<pre>INSERT INTO CT_DUE_TRN(
+    CONTRACT_TYPE, SEQ_NO, DUE_NO, DUE_DATE, FI_DOC,
+    USER_ID, LAST_DATE, CONTRACT_ID, DOC_TYPE, AMOUNT,
+    FI_YEAR, DOC_DATE, CUST_CODE,ACC_CODE, PROGRAM_ID
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)</pre>
+      <p class="note">ลำดับ bind parameter (15 ตัว ตรงกับ 15 คอลัมน์และ 15 เครื่องหมาย <code>?</code> พอดี):
+      <code>? 1</code> &rarr; <code>CONTRACT_TYPE</code> = <code>contractTypeCode</code> (<code>values[1]</code>) ;
+      <code>? 2</code> &rarr; <code>SEQ_NO</code> = <code>seqNo</code> (<code>values[2]</code>) ;
+      <code>? 3</code> &rarr; <code>DUE_NO</code> = <code>lastDueNo</code> คือ <code>Integer.parseInt(dueNo)</code> (<code>values[3]</code> หลังผ่าน BR-04) ;
+      <code>? 4</code> &rarr; <code>DUE_DATE</code> = <code>dueDate</code> (<code>values[5]</code>) ;
+      <code>? 5</code> &rarr; <code>FI_DOC</code> = <code>fiDoc</code> (<code>values[7]</code>) ;
+      <code>? 6</code> &rarr; <code>USER_ID</code> = <code>userId</code> (ค่าคงที่ <code>convert</code>) ;
+      <code>? 7</code> &rarr; <code>LAST_DATE</code> = <code>NhaDateTimeUtil.getNowTimestampForLastDate()</code> ;
+      <code>? 8</code> &rarr; <code>CONTRACT_ID</code> = <code>contractId</code> (จาก A.1) ;
+      <code>? 9</code> &rarr; <code>DOC_TYPE</code> = <code>docType</code> (<code>values[9]</code>) ;
+      <code>? 10</code> &rarr; <code>AMOUNT</code> = <code>duePrice</code> คือ <code>amount</code> (<code>values[11]</code> หลังผ่าน BR-05) ;
+      <code>? 11</code> &rarr; <code>FI_YEAR</code> = <code>fiYear</code> (<code>values[8]</code>) ;
+      <code>? 12</code> &rarr; <code>DOC_DATE</code> = <code>docDate</code> (<code>values[4]</code>) ;
+      <code>? 13</code> &rarr; <code>CUST_CODE</code> = <code>custCode</code> (<code>values[10]</code>) ;
+      <code>? 14</code> &rarr; <code>ACC_CODE</code> = <code>accountCode</code> (<code>values[6]</code>) ;
+      <code>? 15</code> &rarr; <code>PROGRAM_ID</code> = <code>programId</code> (ค่าคงที่ <code>convert</code>).
+      คอลัมน์ <code>REMARK</code> และ <code>DELETE_FLAG</code> ของตารางไม่อยู่ในคำสั่งนี้ จึงคงค่า <code>NULL</code></p>
+
+      <h3>A.3 SQL ของเส้นทางนำเข้าที่ใช้งานได้จริง (ใช้เปรียบเทียบ ไม่ได้อยู่ในโปรแกรมนี้)</h3>
+      <p class="note">แหล่งที่มา: <code>nhaWEB/src/nha/process/utils/ProcessInsertCTDueTrnUtils.java</code> บรรทัด 34
+      (ค่าคงที่ <code>SQL_QUERY_CONTRACT_ID_FOR_INSERT_CT_DUE_TRN</code>) &mdash; นำมาแสดงเพื่อเทียบกับ A.1 ตาม BR-14
+      <strong>ไม่ใช่ SQL ที่ <code>AutoProcessDataConversion</code> ใช้</strong></p>
+<pre>select contract_id, cust_status_code
+from   ct_contract
+where  contract_type_code = ?
+and    cust_code          = ?
+and    material_number    = ?
+and    contract_no        = ?</pre>
+      <p class="note">ต่างจาก A.1 สองจุด: (1) เพิ่มเงื่อนไข <code>material_number = ?</code> ทำให้คีย์ระบุสัญญาแม่นยำขึ้น
+      และ (2) ดึงคอลัมน์ <code>cust_status_code</code> มาด้วย เพื่อใช้ตัดสินเส้นทางหยุดรับรู้รายได้ (<code>CT_STOP_DUE_DI</code>)
+      ซึ่ง <code>AutoProcessDataConversion</code> ไม่มีตรรกะส่วนนี้เลย</p>
+      <p class="note"><strong>ไม่มีการเชื่อมต่อระบบภายนอก</strong> &mdash; โปรแกรมนี้ไม่เรียก SAP/BAPI/RFC, ไม่ส่ง e-mail/SMS
+      และไม่เรียก report server จึงไม่มีหัวข้อ SAP Integration ในภาคผนวกนี้ (BR-11)</p>
+
+      <div class="doc-footer">
+        AutoProcessDataConversion &mdash; โปรแกรมแปลงข้อมูล Due เข้าตาราง CT_DUE_TRN (Auto Process Data Conversion) · SA Document · Version 1.0 · 11/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

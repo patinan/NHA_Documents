@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProcessViewReportAbountMonth - ส่งออกข้อมูล VIEW รายเดือนเป็นไฟล์ Excel (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ส่งออกข้อมูล VIEW รายเดือนเป็นไฟล์ Excel (Process View Report About Month)</h1>
+      <p class="refid">Ref ID: ProcessViewReportAbountMonth &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>ProcessViewReportAbountMonth</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>ส่งออกข้อมูล VIEW รายเดือนเป็นไฟล์ Excel (Batch Job — Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>ProcessViewReportAbountMonth</code> (extends <code>ProcessViewReport</code>) / Engine: <code>ProcessViewReport.execute()</code> + <code>toFile()</code></td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>11/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>11/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/ProcessViewReportAbountMonth.java</code> — orchestrator (<code>main():18-60</code>)</li>
+        <li><code>nhaWEB/src/nha/process/auto/ProcessViewReport.java</code> — engine (<code>DEFAULT_PATH:17</code>, <code>queryPM2R090Report():20-123</code>, <code>execute():126-233</code>, <code>toFile():243-276</code>, <code>queryPM2R090FieldList():282-338</code>)</li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code> — <code>getGeneralEnglishFormat():247</code>, <code>getGeneralPathFormat():1869</code></li>
+        <li><code>nhaEJB/ejbModule/nha/pm/bean/PM2R090Bean.java</code> — bean เก็บ metadata ของคอลัมน์ + ค่าในแถว</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessUtils.java</code> — <code>getJDBCConnection():80</code></li>
+        <li><code>nhaWEB/src/nha/util/query/AbstractNhaQueryUtils.java</code> — <code>closeResources():70</code></li>
+        <li><code>nhaWEB/src/resources/AutoProcess.properties</code> — ค่าเชื่อมต่อฐานข้อมูล</li>
+        <li><code>../nha-backend/db/existing_schema.sql</code> — ใช้ตรวจสอบชนิด/ขนาดคอลัมน์ <code>USEDDATE0</code></li>
+      </ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p><code>ProcessViewReportAbountMonth</code> เป็น batch สำหรับ <strong>ส่งออกข้อมูลของ Oracle VIEW (หรือตาราง) ใด ๆ ที่ระบุชื่อมาทาง argument
+        เฉพาะรายการของ "เดือนก่อนหน้า" ออกเป็นไฟล์ Excel (<code>.xls</code>)</strong> แล้ววางไว้บน file share ปลายทาง โดยแยกโฟลเดอร์ตามเดือน</p>
+      <p>โปรแกรมไม่ได้ผูกกับตารางธุรกิจตารางใดตารางหนึ่งเป็นการเฉพาะ — ชื่อ VIEW, ชื่อไฟล์, ขนาดกระดาษ, โฟลเดอร์ปลายทาง, คอลัมน์ที่ใช้แยกไฟล์
+        และเงื่อนไข <code>WHERE</code> เพิ่มเติม ถูกส่งเข้ามาทาง command-line ทั้งหมด (<code>args[0]</code> – <code>args[5]</code>)
+        สิ่งเดียวที่โปรแกรมกำหนดตายตัวคือ <strong>ช่วงวันที่</strong> — บังคับเป็น <code>useddate0 between</code> วันแรกถึงวันสุดท้ายของเดือนก่อนหน้าเสมอ
+        (<code>main():20-27, 46-53</code>) ซึ่งเป็นจุดที่ทำให้ class นี้ต่างจาก class แม่ <code>ProcessViewReport</code></p>
+      <p>โครงสร้างคอลัมน์ของ VIEW ไม่ได้เขียนไว้ในโค้ด แต่อ่านจาก <strong>Oracle data dictionary</strong> (<code>ALL_TAB_COLS</code> + <code>ALL_COL_COMMENTS</code>)
+        ตอนรันจริง (<code>queryPM2R090FieldList():282-338</code>) ทำให้ batch รองรับ VIEW ที่มีคอลัมน์กี่คอลัมน์ก็ได้โดยไม่ต้องแก้โค้ด</p>
+      <p><strong>ผลลัพธ์ปลายทาง:</strong> ไฟล์ <code>.xls</code> (POI HSSF) หนึ่งไฟล์ต่อกลุ่ม เขียนลงโฟลเดอร์
+        <code>{args[3]}/{yyyy-MM ของเดือนก่อนหน้า}/</code> หรือ <code>//192.168.142.12/data/ใบเสร็จ/{yyyy-MM}/</code> เมื่อไม่ระบุ <code>args[3]</code></p>
+      <p><strong>รอบการรัน:</strong> โค้ดคำนวณช่วงข้อมูลเป็น "เดือนก่อนหน้าของวันที่รัน" เสมอ จึงออกแบบมาให้ scheduler เรียกเดือนละครั้งในช่วงต้นเดือน
+        (ตัวรอบเวลาจริงไม่ได้อยู่ใน source — ดู Section 10 ข้อ 1)</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>เป็นโปรแกรมแบบ batch ล้วน — ไม่มีผู้ใช้งานหน้าจอ ไม่มี session ไม่มีการยืนยันตัวตน ทุกอย่างขับเคลื่อนจาก command-line arguments
+        ที่ scheduler ส่งเข้ามา และผลลัพธ์ทั้งหมดออกเป็นไฟล์กับ log4j เท่านั้น</p>
+      <table>
+        <tr><th style="width:280px">Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>Scheduler (ภายนอกระบบ)</td>
+            <td>สั่งรัน <code>java ProcessViewReportAbountMonth &lt;viewName&gt; &lt;fileName&gt; &lt;paperSize&gt; &lt;path&gt; &lt;separateField&gt; &lt;addWhere&gt;</code>
+                เป็นผู้กำหนดว่าจะ export VIEW ไหน ไปที่ไหน (ไม่มี cron/Quartz ใด ๆ ใน source)</td></tr>
+        <tr><td>ฐานข้อมูล Oracle (schema <code>NHAFE</code>)</td>
+            <td>แหล่งข้อมูล 2 ทาง (1) <strong>data dictionary</strong> <code>ALL_TAB_COLS</code> + <code>ALL_COL_COMMENTS</code> สำหรับอ่านรายชื่อคอลัมน์/ชนิดข้อมูล
+                (2) <strong>VIEW/ตารางที่ระบุใน <code>args[0]</code></strong> สำหรับดึงข้อมูลจริง เชื่อมต่อด้วย
+                <code>ProcessUtils.getJDBCConnection()</code> (<code>DriverManager</code>, ไม่ใช่ JNDI DataSource)</td></tr>
+        <tr><td>File system / File share ปลายทาง</td>
+            <td>ที่เก็บไฟล์ <code>.xls</code> ค่าเริ่มต้นคือ UNC share <code>//192.168.142.12/data/ใบเสร็จ/</code>
+                (<code>ProcessViewReport.DEFAULT_PATH:17</code>) โปรแกรมสร้างโฟลเดอร์ย่อยรายเดือนเองด้วย <code>mkdirs()</code></td></tr>
+        <tr><td>log4j</td>
+            <td>ช่องทางรายงานผลเพียงช่องทางเดียว — ไม่มีตาราง log, ไม่มีไฟล์ error, ไม่มี exit code ที่สื่อความล้มเหลว (ดู <span class="tag tag-br">BR-10</span>)</td></tr>
+      </table>
+      <p class="note"><strong>ไม่มีการเชื่อมต่อระบบภายนอกอื่น</strong> — ไม่มีการเรียก SAP/BAPI/RFC, ไม่มี e-mail, ไม่มี SMS, ไม่มี report server
+        (ตรวจสอบจาก <code>import</code> และ body ของทั้งสองคลาสแล้ว)</p>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องมีไฟล์ <code>resources/AutoProcess.properties</code> ใน classpath พร้อมค่า <code>jdbc_driver_class</code>, <code>jdbc_url</code>,
+            <code>jdbc_username</code>, <code>jdbc_password</code> (อ่านผ่าน <code>ProcessUtils.getAutoProcessResource()</code>)</li>
+        <li>ต้องมี Oracle JDBC driver (<code>oracle.jdbc.driver.OracleDriver</code>) และ Apache POI (HSSF) อยู่ใน classpath</li>
+        <li>ฐานข้อมูล Oracle ต้องเข้าถึงได้จากเครื่องที่รัน batch และ user <code>nhafe</code> ต้องมีสิทธิ์ <code>SELECT</code>
+            ทั้งบน VIEW ที่ระบุ และบน data dictionary <code>ALL_TAB_COLS</code> / <code>ALL_COL_COMMENTS</code></li>
+        <li>VIEW/ตารางชื่อ <code>args[0]</code> ต้องมีอยู่จริง และ<strong>ต้องมีคอลัมน์ <code>USEDDATE0</code></strong> ที่เป็นชนิดวันที่
+            (เงื่อนไขนี้ถูกใส่ตายตัวใน <code>main():48-52</code> ไม่มีทางปิด)</li>
+        <li>ต้องส่ง argument ครบ <strong>6 ตัว</strong> (<code>args[0]</code> – <code>args[5]</code>) เพราะโค้ดอ่านโดยตรงไม่มีการตรวจความยาว array
+            (<code>main():29-45</code>)</li>
+        <li>บัญชีที่รัน batch ต้องเขียนไฟล์ลง path ปลายทางได้ (กรณีค่าเริ่มต้นคือ UNC share ต้องมีสิทธิ์บน share และ resolve ชื่อ Thai path ได้)</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+      <h3>4.1 Command-line Arguments</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:80px">Argument</th><th style="width:130px">ตัวแปรในโค้ด</th><th>ความหมาย</th><th>ค่า / ช่วงค่า</th><th>หมายเหตุ</th></tr>
+        <tr><td><code>args[0]</code></td><td><code>viewName</code></td>
+            <td>ชื่อ Oracle VIEW หรือตารางที่จะดึงข้อมูลออกเป็น Excel</td>
+            <td>ชื่อ object ใน Oracle (ตัวพิมพ์ใหญ่ตามที่เก็บใน data dictionary)</td>
+            <td>ถูกใช้ 3 ที่: bind <code>A.TABLE_NAME = ?</code>, ต่อเข้า <code>FROM</code> ตรง ๆ และเป็น<strong>ชื่อ sheet</strong> ของ workbook
+                (<code>execute():164-165</code>)</td></tr>
+        <tr><td><code>args[1]</code></td><td><code>fileName</code> → <code>prefix</code></td>
+            <td>ส่วนขึ้นต้นของชื่อไฟล์ <code>.xls</code></td><td>ข้อความอิสระ</td>
+            <td>ถ้าว่าง <code>toFile():252-254</code> ใช้ค่าแทนเป็น <code>PM2R090</code></td></tr>
+        <tr><td><code>args[2]</code></td><td><code>paperSize</code></td>
+            <td>รหัสขนาดกระดาษของ POI ที่ใส่ให้ <code>HSSFPrintSetup.setPaperSize()</code></td>
+            <td>ตัวเลขที่แปลงเป็น <code>short</code> ได้</td>
+            <td><code>Short.valueOf(paperSize).shortValue()</code> — ค่าที่ไม่ใช่ตัวเลขทำให้เกิด <code>NumberFormatException</code> (ดู <span class="tag tag-vr">VR-05</span>)</td></tr>
+        <tr><td><code>args[3]</code></td><td><code>path</code></td>
+            <td>โฟลเดอร์ปลายทางที่จะวางไฟล์</td><td>path ของ file system / UNC share</td>
+            <td><code>null</code> หรือว่าง → ใช้ <code>DEFAULT_PATH</code> = <code>//192.168.142.12/data/ใบเสร็จ/</code> จากนั้นต่อ <code>yyyy-MM/</code> ต่อท้ายเสมอ (<span class="tag tag-br">BR-02</span>)</td></tr>
+        <tr><td><code>args[4]</code></td><td><code>separateField</code></td>
+            <td>ชื่อคอลัมน์ที่ใช้ "แยกไฟล์" — ข้อมูลจะถูก group ตามค่าของคอลัมน์นี้ แล้วเขียนออกเป็นคนละไฟล์</td>
+            <td>ชื่อคอลัมน์ที่ต้องมีอยู่ใน VIEW หรือ <strong>ค่าว่าง</strong></td>
+            <td>ว่าง = ไม่แยก ได้ไฟล์เดียว (<span class="tag tag-br">BR-06</span>)</td></tr>
+        <tr><td><code>args[5]</code></td><td><code>addWhere</code></td>
+            <td>เงื่อนไข <code>WHERE</code> เพิ่มเติม ต่อท้ายเงื่อนไขช่วงวันที่</td>
+            <td>ชิ้นส่วน SQL เช่น <code>and proj_id = '1234'</code> หรือค่าว่าง</td>
+            <td>ต่อสตริงเข้า SQL ตรง ๆ ไม่ผ่าน bind parameter — ต้องเขียนคำเชื่อม (<code>and</code>/<code>or</code>) มาเอง (<span class="tag tag-br">BR-03</span>)</td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>ไม่มีการตรวจสอบ argument ใด ๆ</strong> — โค้ดอ่าน <code>args[0]</code> ถึง <code>args[5]</code> โดยตรงที่ <code>main():29-45</code>
+        ไม่มีการเช็ค <code>args.length</code> และไม่มีการเช็ค <code>null</code> (ยกเว้น <code>path</code> เพียงตัวเดียวที่เช็คค่าว่าง)
+        ถ้า scheduler ส่ง argument ไม่ครบ 6 ตัว จะเกิด <code>ArrayIndexOutOfBoundsException</code> ทันที และถูกกลืนที่
+        <code>catch(Throwable t){ log.error(t, t); }</code> (<code>main():57-59</code>) — ดู <span class="tag tag-vr">VR-01</span></p>
+
+      <h3>4.2 Group / Code Maps</h3>
+      <p class="note"><strong>ไม่มี</strong> — batch นี้ไม่มีตารางแปลงรหัส ไม่มีกลุ่มประเภท และไม่มีค่าคงที่เชิงธุรกิจใด ๆ ทั้งสิ้น
+        ทุกอย่างที่เป็น "ข้อมูล" มาจาก argument หรือจาก data dictionary ตอนรัน</p>
+
+      <h3>4.3 ค่าที่คำนวณตอน Runtime (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:120px">ค่า</th><th>วิธีคำนวณ (method + บรรทัด)</th><th style="width:110px">รูปแบบ</th><th style="width:180px">ตัวอย่าง (รันวันที่ 11/09/2026)</th></tr>
+        <tr><td><code>toDate</code></td>
+            <td><code>Calendar.getInstance(Locale.ENGLISH)</code> → <code>c.set(Calendar.DAY_OF_MONTH, 1)</code> → <code>c.add(Calendar.DAY_OF_MONTH, -1)</code>
+                = <strong>วันสุดท้ายของเดือนก่อนหน้า</strong> (<code>main():20-23</code>)</td>
+            <td><code>java.util.Date</code></td><td>31/08/2026</td></tr>
+        <tr><td><code>suffixPath</code></td>
+            <td><code>NhaDateTimeUtil.getGeneralPathFormat(toDate)</code> (<code>main():24</code>) →
+                <code>new SimpleDateFormat("yyyy-MM", Locale.ENGLISH)</code></td>
+            <td><code>yyyy-MM</code> (ค.ศ.)</td><td><code>2026-08</code></td></tr>
+        <tr><td><code>fromDate</code></td>
+            <td>เรียก <code>c.set(Calendar.DAY_OF_MONTH, 1)</code> ซ้ำบนปฏิทินที่เลื่อนไปเดือนก่อนหน้าแล้ว
+                = <strong>วันที่ 1 ของเดือนก่อนหน้า</strong> (<code>main():26-27</code>)</td>
+            <td><code>java.util.Date</code></td><td>01/08/2026</td></tr>
+        <tr><td><code>addWhereString</code></td>
+            <td>ต่อสตริงที่ <code>main():46-53</code> โดยแปลงวันที่ด้วย <code>NhaDateTimeUtil.getGeneralEnglishFormat()</code>
+                = <code>new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH)</code></td>
+            <td><code>yyyyMMdd</code> (<strong>ค.ศ.</strong> ไม่ใช่ พ.ศ.)</td>
+            <td><code>useddate0 between to_date('20260801','yyyymmdd') and to_date('20260831','yyyymmdd') </code></td></tr>
+        <tr><td><code>path</code> (สุดท้าย)</td>
+            <td><code>path + suffixPath + "/"</code> (<code>main():42</code>) โดย <code>path</code> ว่าง → <code>DEFAULT_PATH</code> ก่อน (<code>main():39-41</code>)</td>
+            <td>path + <code>yyyy-MM/</code></td>
+            <td><code>//192.168.142.12/data/ใบเสร็จ/2026-08/</code></td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>Cross-check กับ <code>existing_schema.sql</code>:</strong> คอลัมน์ <code>USEDDATE0</code> ที่เงื่อนไขนี้อ้างถึง พบในตาราง 17 ตาราง
+        และเป็นชนิด <code>DATE</code> เกือบทั้งหมด (เช่น <code>PM_TRANSFERPAYMENT.USEDDATE0 DATE not null</code> — comment
+        <code>วันที่เอกสาร (วันที่รับชำระ)</code>, <code>DOCCONTROL_TEMP.USEDDATE0 DATE</code> — comment <code>วันที่ทำการบันทึก (ไม่มีเวลาที่บันทึก)</code>)
+        ยกเว้น <span class="mismatch">mismatch</span> หนึ่งจุด: <code>PM_AMT_ABNORMAL_TRANSFER_LOG.USEDDATE0</code> เป็น <code>VARCHAR2(10)</code>
+        — ดู Section 10 ข้อ 4 &nbsp;| ค่า <code>yyyyMMdd</code> ที่ส่งเป็นปี ค.ศ. จึงเทียบกับคอลัมน์ <code>DATE</code> ที่เก็บเป็น ค.ศ. ได้ตรงกัน</p>
+
+      <h3>4.4 Configuration Files</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:220px">Key</th><th style="width:340px">ค่า (verbatim)</th><th>การใช้งาน</th></tr>
+        <tr><td><code>jdbc_driver_class</code></td><td><code>oracle.jdbc.driver.OracleDriver</code></td>
+            <td><code>Class.forName()</code> ใน <code>ProcessUtils.getJDBCConnection()</code></td></tr>
+        <tr><td><code>jdbc_url</code></td><td><code>jdbc:oracle:thin:@192.168.142.137:1521:fedb10</code></td>
+            <td>ปลายทางฐานข้อมูลที่ batch เชื่อมต่อ</td></tr>
+        <tr><td><code>jdbc_username</code></td><td><code>nhafe</code></td><td>ผู้ใช้ที่ต้องมีสิทธิ์ SELECT บน VIEW + data dictionary</td></tr>
+        <tr><td><code>jdbc_password</code></td><td><code>fetest</code></td><td>เก็บเป็น plain text ในไฟล์ properties</td></tr>
+        <tr><td><code>datasource</code></td><td><code>jdbc/nhafe</code></td>
+            <td>ใช้เฉพาะ <code>getDatasourceConnection()</code> ซึ่ง<strong>ไม่ถูกเรียกในเส้นทางของ batch นี้</strong></td></tr>
+        <tr><td><code>due_message_file_path</code> / <code>due_message_file_name</code> / <code>cancel_due_message_file_name</code></td>
+            <td><code>D:/due_messages/</code> / <code>can_not_due_list.txt</code> / <code>can_not_cancel_due_list.txt</code></td>
+            <td>อยู่ในไฟล์เดียวกันแต่เป็นของ batch ตั้ง Due — <strong>batch นี้ไม่ใช้</strong> (ไม่มีการเขียนไฟล์ error ใด ๆ)</td></tr>
+      </table>
+      </div>
+      <p class="note">ค่าคงที่ที่ฝังในโค้ด (ไม่ได้อยู่ในไฟล์ config): <code>DEFAULT_PATH = "//192.168.142.12/data/ใบเสร็จ/"</code>
+        (<code>ProcessViewReport:17</code>) และชื่อไฟล์สำรอง <code>PM2R090</code> (<code>toFile():253</code>)</p>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+      <h3>5.1 การกำหนดช่วงข้อมูลและโฟลเดอร์ปลายทาง</h3>
+      <p><span class="tag tag-br">BR-01</span> <strong>ช่วงข้อมูลคือ "เดือนก่อนหน้า" เสมอ และคำนวณจากวันที่ของเครื่องที่รัน ไม่ใช่จาก argument</strong>
+        (<code>ProcessViewReportAbountMonth.main():20-27</code>) ลำดับการคำนวณบน <code>Calendar</code> ตัวเดียวกันคือ</p>
+      <pre>Calendar c = Calendar.getInstance(Locale.ENGLISH);
+c.set(Calendar.DAY_OF_MONTH, 1);      // เลื่อนไปวันที่ 1 ของเดือนปัจจุบัน
+c.add(Calendar.DAY_OF_MONTH, -1);     // ถอยหลัง 1 วัน -> วันสุดท้ายของเดือนก่อนหน้า
+final java.util.Date toDate = c.getTime();
+final String suffixPath = NhaDateTimeUtil.getGeneralPathFormat(c.getTime());   // "yyyy-MM"
+
+c.set(Calendar.DAY_OF_MONTH, 1);      // ปฏิทินอยู่ที่เดือนก่อนหน้าแล้ว -> วันที่ 1 ของเดือนก่อนหน้า
+final java.util.Date fromDate = c.getTime();</pre>
+      <p>ผลคือ batch ไม่สามารถสั่งย้อนหลังเป็นเดือนอื่นได้เลย — การจะ export เดือนที่ผ่านมานานแล้วต้องปรับนาฬิกาเครื่อง
+        หรือเรียก <code>ProcessViewReport.execute()</code> โดยตรงแทน</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>ไฟล์ถูกแยกโฟลเดอร์ตามเดือนของข้อมูลเสมอ</strong>
+        (<code>main():38-42</code>) — ถ้า <code>args[3]</code> เป็น <code>null</code> หรือช่องว่างล้วน จะใช้ค่าคงที่
+        <code>DEFAULT_PATH = "//192.168.142.12/data/ใบเสร็จ/"</code> จากนั้น <strong>ไม่ว่ากรณีใด</strong> จะต่อ
+        <code>suffixPath + "/"</code> (เช่น <code>2026-08/</code>) ต่อท้าย path เสมอ</p>
+      <p class="note">ผลข้างเคียงที่สังเกตได้: เพราะ <code>path</code> ถูกต่อ suffix จนไม่มีทางว่าง เส้นทาง fallback ใน
+        <code>toFile():247-251</code> ที่จะเปลี่ยน path เป็น <code>"Z:" + File.separator + "PM2R090Reports" + File.separator</code>
+        <strong>จึงไม่มีทางถูกเรียกจาก batch ตัวนี้</strong> (เป็น dead code ในเส้นทางนี้)</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>เงื่อนไข <code>WHERE</code> ถูกประกอบเป็น 2 ส่วน</strong> (<code>main():46-53</code>)
+        ส่วนแรกเป็นช่วงวันที่ที่โปรแกรมบังคับ ส่วนที่สองคือ <code>args[5]</code> ที่ถูกต่อท้ายแบบดิบ ๆ</p>
+      <pre>useddate0 between to_date('&lt;fromDate yyyymmdd&gt;','yyyymmdd') and to_date('&lt;toDate yyyymmdd&gt;','yyyymmdd') &lt;addWhere&gt;</pre>
+      <p>รูปแบบวันที่มาจาก <code>NhaDateTimeUtil.getGeneralEnglishFormat()</code> ซึ่งเป็น <code>SimpleDateFormat("yyyyMMdd", Locale.ENGLISH)</code>
+        — เป็น <strong>ปี ค.ศ.</strong> (javadoc ต้นฉบับระบุ <code>สร้าง String Object ตาม format "yyyyMMdd" (ค.ศ.)</code>) ไม่มีการ +543
+        เนื่องจาก <code>args[5]</code> ถูกต่อเป็นสตริง ผู้เรียกต้องเขียนคำเชื่อม (<code>and</code> / <code>or</code>) นำหน้ามาเอง
+        และ<strong>ไม่มี bind parameter</strong> ในคำสั่งนี้เลย</p>
+
+      <h3>5.2 การอ่านโครงสร้างคอลัมน์และการประกอบ SELECT</h3>
+      <p><span class="tag tag-br">BR-04</span> <strong>รายชื่อคอลัมน์ไม่ได้เขียนไว้ในโค้ด แต่อ่านจาก Oracle data dictionary ตอนรัน</strong>
+        (<code>ProcessViewReport.queryPM2R090FieldList():282-338</code>) โดย join <code>ALL_TAB_COLS A</code> กับ <code>ALL_COL_COMMENTS B</code>
+        ด้วย <code>TABLE_NAME</code> + <code>COLUMN_NAME</code> กรองด้วย <code>A.TABLE_NAME = ?</code> (= <code>args[0]</code>)
+        และเรียงด้วย <code>ORDER BY column_id</code> ซึ่ง<strong>กำหนดลำดับคอลัมน์ในไฟล์ Excel</strong>
+        แต่ละแถวถูกเก็บเป็น <code>PM2R090Bean</code> ที่มี <code>field</code> (ชื่อคอลัมน์), <code>description</code> (COMMENTS) และ <code>dataType</code></p>
+      <p class="note">ค่า <code>COMMENTS</code> ถูกดึงมาเก็บใน <code>bean.setDescription()</code> แต่<strong>ไม่ถูกนำไปใช้ที่ใดเลย</strong>
+        — หัวตารางใน Excel ใช้ <code>bean.getField()</code> (ชื่อคอลัมน์ในฐานข้อมูล) ไม่ใช่คำอธิบายภาษาไทย (<code>execute():187-190</code>)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>คำสั่ง SELECT ถูกประกอบจากรายชื่อคอลัมน์ทั้งหมด และคอลัมน์วันที่ถูกแปลงเป็นข้อความก่อน</strong>
+        (<code>queryPM2R090Report():33-78</code>) กติกาคือ</p>
+      <ul>
+        <li>SELECT ทุกคอลัมน์ที่ได้จาก <span class="tag tag-br">BR-04</span> ตามลำดับ <code>column_id</code></li>
+        <li>ถ้า <code>DATA_TYPE</code> เป็น <code>DATE</code> หรือ <code>TIMESTAMP(6)</code> จะห่อด้วย
+            <code>TO_CHAR(&lt;col&gt;, 'dd/mm/yyyy')</code> แล้ว<strong>ตามด้วยชื่อคอลัมน์เดิมเป็น alias</strong>
+            (เช่น <code>TO_CHAR(USEDDATE0, 'dd/mm/yyyy') USEDDATE0</code>) — alias นี้จำเป็น เพราะตอนอ่านผลลัพธ์โค้ดใช้
+            <code>rs.getString(field.trim())</code> ตามชื่อคอลัมน์เดิม (<code>:96</code>)</li>
+        <li>วันที่จึงออกมาเป็นข้อความ <code>dd/mm/yyyy</code> ปี <strong>ค.ศ.</strong> ในไฟล์ Excel</li>
+        <li><code>FROM &lt;viewName&gt;</code> ตามด้วย <code>WHERE 1=1</code> แล้วต่อ <code>AND &lt;addWhereString&gt;</code> เมื่อไม่ว่าง</li>
+        <li><code>ORDER BY</code> <strong>ทุกคอลัมน์</strong> ตามลำดับเดียวกับ SELECT (<code>:65-78</code>)</li>
+      </ul>
+
+      <h3>5.3 การจัดกลุ่มผลลัพธ์และการตั้งชื่อไฟล์ (Core Action — Deep Dive)</h3>
+      <p><span class="tag tag-br">BR-06</span> <strong>ผลลัพธ์ถูกจัดกลุ่มด้วย <code>separateField</code> เป็น 1 ไฟล์ต่อ 1 ค่า</strong>
+        (<code>queryPM2R090Report():86-114</code> + <code>execute():136-225</code>) ลำดับการทำงานจริงคือ</p>
+      <ol>
+        <li>สร้าง <code>HashMap hm</code> เปล่า ถ้า <code>separateField</code> ว่าง ให้สร้าง <code>List list</code> เปล่าไว้ด้วย (<code>:86-88</code>)</li>
+        <li>วนอ่าน <code>ResultSet</code> ทีละแถว สร้าง <code>String value[]</code> ขนาดเท่าจำนวนคอลัมน์
+            แล้วอ่านค่าด้วย <code>rs.getString(field.trim())</code> ทีละคอลัมน์ (<code>:90-100</code>)</li>
+        <li>ระหว่างวนคอลัมน์ ถ้าชื่อคอลัมน์ตรงกับ <code>separateField</code> ให้เก็บค่านั้นเป็น <code>hmKey</code> (<code>:97-99</code>)</li>
+        <li>ถ้า <code>separateField</code> <strong>ไม่ว่าง</strong> — ใส่ bean ลงใน <code>hm.get(hmKey)</code> (สร้าง <code>ArrayList</code> ใหม่ถ้ายังไม่มี key นั้น)
+            ถ้า<strong>ว่าง</strong> — ใส่ลง <code>list</code> รวมกันทั้งหมด (<code>:102-110</code>)</li>
+        <li>เมื่อวนครบ ถ้า <code>separateField</code> ว่าง ให้ <code>hm.put("ALL", list)</code> (<code>:112-114</code>)</li>
+        <li><code>execute()</code> วน key ทุกตัวใน <code>hm</code> — <strong>1 key = 1 <code>HSSFWorkbook</code> = 1 ไฟล์</strong> (<code>:142-225</code>)</li>
+      </ol>
+      <p class="note">ผลที่สังเกตได้จากลำดับข้างต้น: เมื่อ <code>separateField</code> ว่าง <code>hm</code> จะมีขนาด 1 เสมอ (key <code>"ALL"</code>)
+        <strong>แม้ query จะไม่คืนแถวใดเลย</strong> ดังนั้นเส้นทาง <code>log.debug("ไม่พบข้อมูล")</code> จะเกิดได้เฉพาะเมื่อ
+        <code>separateField</code> <em>ไม่ว่าง</em> และไม่มีแถวเท่านั้น — กรณี <code>separateField</code> ว่างและไม่มีข้อมูล
+        ระบบจะเขียนไฟล์ <code>.xls</code> ที่มีแต่แถวหัวตารางออกมา</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>รูปแบบชื่อไฟล์ปลายทาง</strong> (<code>toFile():243-268</code>)</p>
+      <pre>separateField ว่าง   ->  {path}{prefix}.xls
+separateField ไม่ว่าง ->  {path}{prefix}-{separateField}-{key}.xls        // key ว่าง/null -> ใช้คำว่า  ว่าง
+prefix ว่าง          ->  ใช้ค่าแทนเป็น  PM2R090</pre>
+      <p>ก่อนเขียนไฟล์ โปรแกรมเรียก <code>new File(path).mkdirs()</code> เมื่อโฟลเดอร์ยังไม่มี (<code>:256-259</code>)
+        จึงสร้างโฟลเดอร์รายเดือนให้เองโดยไม่ต้องเตรียมล่วงหน้า</p>
+
+      <h3>5.4 การเขียนไฟล์ Excel</h3>
+      <p><span class="tag tag-br">BR-08</span> <strong>กติกาการเขียนเซลล์ขึ้นกับ <code>DATA_TYPE</code> ของคอลัมน์</strong> (<code>execute():184-214</code>)</p>
+      <ul>
+        <li>แถวที่ 0 = ชื่อคอลัมน์ทุกคอลัมน์ (<code>bean.getField()</code>) — ไม่ใช่คำอธิบายภาษาไทย</li>
+        <li>แถวข้อมูลเริ่มที่แถว 1 (<code>sheet.createRow((short)i + 1)</code>)</li>
+        <li><code>DATA_TYPE = "NUMBER"</code> และค่าไม่เป็น <code>null</code> → <code>cell.setCellValue(Double.parseDouble(value[j]))</code>
+            พร้อมใส่ <code>HSSFCellStyle</code> ที่มี data format <code>"#,##0.00"</code></li>
+        <li><code>DATA_TYPE = "NUMBER"</code> แต่ค่าเป็น <code>null</code> → <code>cell.setCellValue(value[j])</code> (เขียนค่าว่าง ไม่ใส่ format)</li>
+        <li>ชนิดอื่นทั้งหมด → <code>cell.setEncoding(HSSFCell.ENCODING_UTF_16)</code> แล้วจึง <code>setCellValue(String)</code>
+            (จำเป็นสำหรับข้อความภาษาไทย)</li>
+      </ul>
+      <p><span class="tag tag-br">BR-09</span> <strong>การตั้งค่าหน้ากระดาษของ sheet</strong> (<code>execute():163-183</code>)
+        — ชื่อ sheet = <code>viewName</code> (เขียนด้วย <code>ENCODING_UTF_16</code>),
+        <code>setRepeatingRowsAndColumns(sheetNumber, -1, -1, 0, 0)</code> (ตรึงแถวหัวตารางเวลาพิมพ์),
+        margin บน/ล่าง <code>.50</code> ซ้าย/ขวา <code>.0</code>, ขนาดกระดาษจาก <code>args[2]</code>,
+        <strong>แนวนอน (<code>setLandscape(true)</code>) เสมอ</strong>, header ซ้าย = วันที่+เวลา, header กลาง = <code>viewName</code>,
+        header ขวา = เลขหน้า/จำนวนหน้า, footer ซ้าย = ชื่อไฟล์</p>
+      <p class="note">ตัวแปร <code>sheetNumber</code> ถูก <code>++</code> อยู่กลางบล็อกตั้งค่า header (<code>:167</code>) แต่แต่ละ workbook มี sheet เดียว
+        ค่าที่เพิ่มขึ้นจึงไม่ถูกใช้ต่อ — ไม่มีผลต่อผลลัพธ์</p>
+
+      <h3>5.5 สถานะ การทำ Transaction และการเชื่อมต่อภายนอก</h3>
+      <p><span class="tag tag-br">BR-10</span> <strong>ระบบไม่มีคอลัมน์สถานะและไม่มีตาราง log</strong> — "สถานะ" ของการทำงานอ่านได้จาก 2 ทางเท่านั้น</p>
+      <ul>
+        <li><strong>log4j</strong> — <code>log.info("command queryPM2R090FieldList = " + command)</code>,
+            <code>log.info("command queryPM2R090Report = " + command)</code>, <code>log.debug(addWhereString)</code>
+            และตอนจบคือ <code>log.debug("พบข้อมูล")</code> หรือ <code>log.debug("ไม่พบข้อมูล")</code></li>
+        <li><strong>การมี/ไม่มีไฟล์ในโฟลเดอร์ปลายทาง</strong> — ไม่มีการบันทึกจำนวนแถว จำนวนไฟล์ หรือเวลาที่ใช้ลงที่ใด</li>
+      </ul>
+      <p>เนื่องจาก <code>main()</code> จับ <code>Throwable</code> ทั้งหมดและ <code>execute()</code> จับ <code>Exception</code> ทั้งหมด
+        <strong>process จึงจบด้วย exit code 0 เสมอ ไม่ว่างานจะสำเร็จหรือไม่</strong> — scheduler ไม่สามารถตรวจความล้มเหลวจาก exit code ได้</p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>ไม่มี transaction — เป็นงานอ่านอย่างเดียว</strong>
+        ทั้ง <code>queryPM2R090FieldList()</code> และ <code>queryPM2R090Report()</code> เปิด connection ใหม่ด้วย
+        <code>ProcessUtils.getJDBCConnection()</code> (ใช้ <code>DriverManager.getConnection(url, username, password)</code> ไม่ใช่ JNDI DataSource)
+        ทำ <code>SELECT</code> แล้วปิดใน <code>finally</code> ด้วย <code>AbstractNhaQueryUtils.closeResources(rs, pst, conn)</code>
+        ซึ่ง<strong>ปิดทรัพยากรเท่านั้น ไม่มี <code>commit()</code>, <code>rollback()</code> หรือ <code>setAutoCommit()</code></strong>
+        ทั้งการรันไม่มีคำสั่ง <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> ใด ๆ เลย</p>
+
+      <p><span class="tag tag-br">BR-12</span> <strong>ไม่มีการเชื่อมต่อระบบภายนอก</strong> — batch นี้ไม่เรียก SAP/BAPI/RFC, ไม่ส่ง e-mail/SMS
+        และไม่เรียก report server ปลายทางเดียวที่อยู่นอกฐานข้อมูลคือ<strong>ไฟล์ระบบ/ไฟล์แชร์</strong> ตาม <span class="tag tag-br">BR-02</span>
+        ดังนั้นในระบบใหม่ไม่ต้องเตรียม connector ภายนอกใด ๆ นอกจากสิทธิ์เขียนไฟล์</p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:78px">ID</th><th>เงื่อนไข</th><th>ข้อความ (verbatim)</th><th style="width:260px">ผล / จังหวะ</th></tr>
+
+        <tr><td><span class="tag tag-vr">VR-01</span></td>
+            <td>scheduler ส่ง argument ไม่ครบ 6 ตัว → <code>ArrayIndexOutOfBoundsException</code> ตั้งแต่บรรทัดแรกที่อ่าน args<br><code>main():29-45</code></td>
+            <td>ไม่มีข้อความเฉพาะ — <code>log.error(t, t)</code> พิมพ์ stack trace ของ exception ออกมาตรง ๆ (<code>main():57-59</code>)</td>
+            <td><strong>หยุดทั้ง batch</strong> ไม่มีไฟล์ใดถูกสร้าง และ process ยังจบด้วย exit code 0</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-02</span></td>
+            <td>การ query data dictionary โยน exception — เชื่อมฐานข้อมูลไม่ได้, driver ไม่อยู่ใน classpath,
+                หรือ user ไม่มีสิทธิ์อ่าน <code>ALL_TAB_COLS</code> / <code>ALL_COL_COMMENTS</code><br><code>main():32-36</code> + <code>queryPM2R090FieldList():330-333</code>
+                <br><strong>หมายเหตุ:</strong> กรณี "VIEW ไม่มีอยู่จริง" <em>ไม่</em>เข้าเงื่อนไขนี้ — query คืน 0 แถวโดยไม่มี exception (ดู <span class="tag tag-vr">VR-03</span>)</td>
+            <td><code>Error in method queryPM2R090FieldList</code> (log.error ภายใน) จากนั้น
+                <code>เกิดความผิดพลาดค้นหารายการ VIEW</code> (log.error ที่ <code>main()</code>)</td>
+            <td><strong>ไม่หยุด batch</strong> — <code>try/catch</code> ครอบเฉพาะบรรทัดนี้ โปรแกรมทำงานต่อด้วย
+                <code>fieldList</code> ที่ยังเป็น <code>ArrayList</code> ว่าง ซึ่งนำไปสู่ <span class="tag tag-vr">VR-03</span> ทันที</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-03</span></td>
+            <td><code>fieldList</code> ว่าง → SQL ที่ประกอบได้กลายเป็น
+                <code>SELECT&nbsp;&nbsp;FROM &lt;view&gt; WHERE 1=1 ... ORDER BY</code> ซึ่งผิดไวยากรณ์<br><code>queryPM2R090Report():33-78</code>
+                <br>เกิดได้ 2 ทาง: (ก) <strong>ชื่อ VIEW ใน <code>args[0]</code> ไม่มีอยู่จริง หรือ user มองไม่เห็น</strong> — คำสั่ง
+                <code>AND A.TABLE_NAME = ?</code> คืน 0 แถวโดย<strong>ไม่มี exception และไม่มีข้อความเตือนใด ๆ</strong>
+                (ข) สืบเนื่องจาก <span class="tag tag-vr">VR-02</span></td>
+            <td><code>Error in method queryPM2R090Report</code> (log.error) จากนั้น <code>Error in execute : </code> (log.error ที่ <code>execute():231</code>)</td>
+            <td><strong>จบการทำงาน ไม่มีไฟล์ถูกสร้าง</strong> — exception ถูกกลืนที่ <code>execute()</code> ไม่ส่งต่อขึ้น <code>main()</code></td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-04</span></td>
+            <td>VIEW ที่ระบุ<strong>ไม่มีคอลัมน์ <code>USEDDATE0</code></strong> หรือ <code>args[5]</code> เป็น SQL ที่ผิดไวยากรณ์
+                → Oracle คืน <code>ORA-00904</code> / <code>ORA-00933</code><br><code>main():48-53</code> + <code>queryPM2R090Report():82-84</code></td>
+            <td><code>Error in method queryPM2R090Report</code> จากนั้น <code>Error in execute : </code></td>
+            <td><strong>จบการทำงาน ไม่มีไฟล์ถูกสร้าง</strong></td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-05</span></td>
+            <td><code>args[2]</code> (paperSize) ไม่ใช่ตัวเลข หรือเกินช่วงของ <code>short</code>
+                → <code>Short.valueOf(paperSize)</code> โยน <code>NumberFormatException</code><br><code>execute():172</code></td>
+            <td><code>log.error(ex.getMessage(), ex)</code> (<code>:222</code>) จากนั้น <code>Error in execute : </code> (<code>:231</code>)</td>
+            <td><strong>หยุดทั้ง batch</strong> — catch ชั้นในทำ <code>throw ex</code> ต่อ ทำให้ลูปกลุ่มที่เหลือถูกตัดทิ้ง
+                ไฟล์ของกลุ่มที่ยังไม่ถึงคิวจะไม่ถูกเขียนเลย</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-06</span></td>
+            <td>คอลัมน์ที่ <code>DATA_TYPE = "NUMBER"</code> มีค่าที่ <code>Double.parseDouble()</code> แปลงไม่ได้<br><code>execute():202-205</code></td>
+            <td><code>log.error(ex.getMessage(), ex)</code> จากนั้น <code>Error in execute : </code></td>
+            <td><strong>หยุดทั้ง batch</strong> เช่นเดียวกับ <span class="tag tag-vr">VR-05</span> — ไม่ใช่การข้ามเฉพาะเซลล์/แถว</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-07</span></td>
+            <td>query ไม่คืนแถวใดเลย <strong>และ</strong> <code>separateField</code> ไม่ว่าง → <code>hm.size() == 0</code><br><code>execute():138, 227-229</code></td>
+            <td><code>ไม่พบข้อมูล</code> (log.debug)</td>
+            <td><strong>จบการทำงานตามปกติ ไม่มีไฟล์ถูกสร้าง</strong><br>
+                หมายเหตุ: ถ้า <code>separateField</code> <em>ว่าง</em> เส้นทางนี้จะไม่เกิด และจะได้ไฟล์ที่มีแต่หัวตารางแทน (ดู <span class="tag tag-br">BR-06</span>)</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-08</span></td>
+            <td>เขียนไฟล์ไม่สำเร็จ — เข้าถึง share ไม่ได้, ไม่มีสิทธิ์เขียน, ดิสก์เต็ม, ชื่อไฟล์มีอักขระต้องห้าม
+                (ค่าของ <code>key</code> ถูกนำมาเป็นชื่อไฟล์ตรง ๆ)<br><code>toFile():260-271</code>
+                <br>กรณีที่พบได้จริง: ถ้า <code>separateField</code> เป็นคอลัมน์ชนิด <code>DATE</code> ค่า <code>key</code> จะเป็นข้อความ
+                <code>dd/mm/yyyy</code> ตาม <span class="tag tag-br">BR-05</span> เครื่องหมาย <code>/</code> ถูกตีความเป็นตัวคั่นโฟลเดอร์
+                ทำให้เกิด <code>FileNotFoundException</code> ทุกไฟล์</td>
+            <td><code>log.error(ex.getMessage(), ex)</code> — <strong>ไม่มีข้อความบอกว่าเป็นเรื่องการเขียนไฟล์</strong></td>
+            <td><strong>กลืน exception</strong> — <code>toFile()</code> ไม่ <code>throw</code> ต่อ ลูปเดินหน้าทำกลุ่มถัดไป
+                และตอนจบยังพิมพ์ <code>พบข้อมูล</code> ตามปกติ จึง<strong>ไม่มีสัญญาณความล้มเหลวใด ๆ ส่งถึง scheduler</strong></td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-09</span></td>
+            <td><code>args[4]</code> (separateField) ระบุชื่อคอลัมน์ที่<strong>ไม่มีอยู่ใน VIEW</strong> (เช่นพิมพ์ผิด)
+                → เงื่อนไข <code>field.trim().equals(separateField.trim())</code> ไม่ตรงกับคอลัมน์ใดเลย ทำให้ <code>hmKey</code>
+                เป็น <code>null</code> ทุกแถว<br><code>queryPM2R090Report():92-107</code></td>
+            <td><strong>ไม่มีข้อความใด ๆ</strong> — ไม่มี exception ไม่มี log.error และตอนจบยังพิมพ์ <code>พบข้อมูล</code> ตามปกติ</td>
+            <td><strong>ทำงานต่อจนจบแต่ผลลัพธ์ผิด</strong> — ข้อมูลทุกแถวถูกยัดลง key <code>null</code> เดียวกัน
+                ได้ไฟล์เดียวชื่อ <code>{prefix}-{separateField}-ว่าง.xls</code> แทนที่จะแยกไฟล์ตามที่ตั้งใจ
+                เป็นความผิดพลาดแบบเงียบที่ตรวจจับได้ยากที่สุดใน batch นี้</td></tr>
+
+        <tr><td><span class="tag tag-vr">VR-10</span></td>
+            <td>จำนวนแถวของกลุ่มเกิน 32,767 แถว — ดัชนีแถวถูกคำนวณเป็น <code>sheet.createRow((short)i + 1)</code>
+                ซึ่ง cast <code>i</code> เป็น <code>short</code> ก่อนบวก ทำให้ค่าพลิกเป็นลบเมื่อ <code>i ≥ 32,768</code>
+                (ข้อจำกัดของรูปแบบ <code>.xls</code> เองอยู่ที่ 65,536 แถว)<br><code>execute():195</code></td>
+            <td><code>log.error(ex.getMessage(), ex)</code> จากนั้น <code>Error in execute : </code></td>
+            <td><strong>หยุดทั้ง batch</strong> — ดู Section 10 ข้อ 5</td></tr>
+      </table>
+      </div>
+      <p class="note"><strong>ไม่มีไฟล์ error</strong> — ต่างจาก batch ตระกูล <code>AutoProcess*</code> ที่เขียนรายการที่ทำไม่สำเร็จลงไฟล์ข้อความ
+        batch นี้รายงานทุกอย่างผ่าน log4j อย่างเดียว และ<strong>ไม่มีข้อความใดระบุชื่อ VIEW, ชื่อไฟล์ หรือค่า key ที่มีปัญหา</strong>
+        ทำให้การตามรอยความผิดพลาดต้องพึ่งบรรทัด <code>log.info("command queryPM2R090Report = " + command)</code> ที่พิมพ์ SQL เต็มไว้ก่อนหน้า</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับ Batch (Orchestration)</h3>
+      <ol>
+        <li>Scheduler สั่งรัน <code>ProcessViewReportAbountMonth</code> พร้อม argument 6 ตัว</li>
+        <li>คำนวณช่วงวันที่ของ<strong>เดือนก่อนหน้า</strong> (<code>fromDate</code>, <code>toDate</code>) และ <code>suffixPath</code> รูปแบบ <code>yyyy-MM</code> (<span class="tag tag-br">BR-01</span>)</li>
+        <li>อ่าน argument ทั้ง 6 ตัวลงตัวแปร (ไม่มีการตรวจสอบใด ๆ — <span class="tag tag-vr">VR-01</span>)</li>
+        <li>อ่านโครงสร้างคอลัมน์ของ VIEW จาก <code>ALL_TAB_COLS</code> + <code>ALL_COL_COMMENTS</code> (<span class="tag tag-br">BR-04</span>)
+            — ถ้าล้มเหลวจะ log แล้ว<strong>ทำงานต่อ</strong>ด้วยรายการคอลัมน์ว่าง (<span class="tag tag-vr">VR-02</span>)</li>
+        <li>กำหนด path ปลายทาง: ว่าง → <code>DEFAULT_PATH</code> แล้วต่อ <code>yyyy-MM/</code> (<span class="tag tag-br">BR-02</span>)</li>
+        <li>ประกอบเงื่อนไข <code>useddate0 between ... </code> ต่อด้วย <code>args[5]</code> (<span class="tag tag-br">BR-03</span>) และ <code>log.debug()</code> ออกมา</li>
+        <li>เรียก <code>ProcessViewReport.execute(...)</code> ซึ่ง <code>trim()</code> พารามิเตอร์ทุกตัวที่ไม่ว่าง แล้ว <code>SELECT</code> ข้อมูลจาก VIEW (<span class="tag tag-br">BR-05</span>)</li>
+        <li>จัดกลุ่มผลลัพธ์ตาม <code>separateField</code> (<span class="tag tag-br">BR-06</span>)
+            — ถ้าชื่อคอลัมน์ที่ระบุไม่มีใน VIEW จะรวมทุกแถวเป็นกลุ่มเดียวโดยไม่มีการเตือน (<span class="tag tag-vr">VR-09</span>)</li>
+        <li>ถ้าไม่มีกลุ่มเลย → <code>log.debug("ไม่พบข้อมูล")</code> แล้วจบ (<span class="tag tag-vr">VR-07</span>)</li>
+        <li>วนทีละกลุ่ม: สร้าง workbook → เขียนหัวตาราง/แถวข้อมูล → เขียนไฟล์ <code>.xls</code></li>
+        <li>เมื่อครบทุกกลุ่ม → <code>log.debug("พบข้อมูล")</code> แล้วจบ process (exit code 0 เสมอ — <span class="tag tag-br">BR-10</span>)</li>
+      </ol>
+
+      <h3>7.2 ระดับรายกลุ่ม / รายแถว (Per-Record)</h3>
+      <ol>
+        <li>สร้าง <code>HSSFWorkbook</code> ใหม่ + <code>HSSFCellStyle</code> ที่มี format <code>"#,##0.00"</code></li>
+        <li>สร้าง sheet ชื่อ <code>viewName</code> แล้วตั้งค่าหน้ากระดาษ/หัว-ท้ายกระดาษ
+            โดยแปลง <code>paperSize</code> เป็นตัวเลข (<span class="tag tag-vr">VR-05</span>) — <span class="tag tag-br">BR-09</span></li>
+        <li>เขียนแถวที่ 0 = ชื่อคอลัมน์ทุกคอลัมน์</li>
+        <li>วนแถวข้อมูล <code>i = 0..n-1</code> เขียนลงแถว <code>i+1</code> (<span class="tag tag-vr">VR-10</span>)</li>
+        <li>วนคอลัมน์ <code>j</code> ในแต่ละแถว: <code>NUMBER</code> → <code>Double</code> + format (<span class="tag tag-vr">VR-06</span>) ;
+            ชนิดอื่น → <code>UTF-16</code> + ข้อความ — <span class="tag tag-br">BR-08</span></li>
+        <li>ตั้งชื่อไฟล์ตาม <code>separateField</code> (<span class="tag tag-br">BR-07</span>) → <code>mkdirs()</code> → เขียนไฟล์</li>
+        <li>เขียนไฟล์ไม่สำเร็จ → log แล้ว<strong>ทำกลุ่มถัดไปต่อ</strong> (<span class="tag tag-vr">VR-08</span>)</li>
+      </ol>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Batch Process Flow</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="730" height="1610" viewBox="0 0 730 1610" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;ProcessViewReportAbountMonth Batch Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;730&quot; pageHeight=&quot;1610&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม ProcessViewReportAbountMonth&amp;lt;br&amp;gt;main()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;คำนวณช่วงวันที่ของเดือนก่อนหน้า (BR-01)&amp;lt;br&amp;gt;fromDate / toDate / suffixPath&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;อ่าน args[0] – args[5]&amp;lt;br&amp;gt;viewName, fileName, paperSize, path, ...&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;อ่านโครงสร้างคอลัมน์ของ VIEW (BR-04)&amp;lt;br&amp;gt;ALL_TAB_COLS + ALL_COL_COMMENTS&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;อ่านรายการคอลัมน์สำเร็จ? (VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;กำหนด path ปลายทาง (BR-02)&amp;lt;br&amp;gt;path ว่าง → DEFAULT_PATH + &amp;quot;yyyy-MM/&amp;quot;&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;ประกอบเงื่อนไข WHERE (BR-03)&amp;lt;br&amp;gt;useddate0 between fromDate and toDate&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;SELECT ข้อมูลจาก VIEW ที่ระบุใน args[0] (BR-05)&amp;lt;br&amp;gt;queryPM2R090Report()&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;SELECT สำเร็จ? (VR-03, VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;820&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;พบข้อมูล (hm.size() &amp;gt; 0)? (VR-07)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;วนลูปตามกลุ่มของ separateField (BR-06)&amp;lt;br&amp;gt;สร้าง HSSFWorkbook 1 เล่ม / 1 กลุ่ม&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;เขียนหัวตาราง + แถวข้อมูล (BR-08, BR-09)&amp;lt;br&amp;gt;NUMBER → #,##0.00 / อื่น ๆ → UTF-16 (VR-05, VR-06)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;เขียนไฟล์ .xls ลง path (BR-07)&amp;lt;br&amp;gt;toFile() — เขียนไม่สำเร็จถูกกลืน (VR-08)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n14&quot; value=&quot;ครบทุกกลุ่มแล้ว?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1320&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n15&quot; value=&quot;log.debug(&amp;quot;พบข้อมูล&amp;quot;)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1420&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n16&quot; value=&quot;จบการทำงาน&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;log.error(&amp;quot;เกิดความผิดพลาดค้นหารายการ VIEW&amp;quot;)&amp;lt;br&amp;gt;fieldList ว่าง → ทำงานต่อ (VR-02)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;420&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;log.error(&amp;quot;Error in method queryPM2R090Report&amp;quot;)&amp;lt;br&amp;gt;+ &amp;quot;Error in execute : &amp;quot; → จบ ไม่มีไฟล์&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;820&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;log.debug(&amp;quot;ไม่พบข้อมูล&amp;quot;)&amp;lt;br&amp;gt;จบ ไม่มีไฟล์ถูกสร้าง&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;920&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note1&quot; value=&quot;&amp;lt;b&amp;gt;ไฟล์ config: resources/AutoProcess.properties&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;jdbc_driver_class = oracle.jdbc.driver.OracleDriver&amp;lt;br&amp;gt;jdbc_url = jdbc:oracle:thin:@192.168.142.137:1521:fedb10&amp;lt;br&amp;gt;jdbc_username = nhafe  /  jdbc_password = fetest&amp;lt;br&amp;gt;ProcessUtils.getJDBCConnection() เปิด connection ใหม่&amp;lt;br&amp;gt;ทุกครั้งที่ query (ไม่มี pool, ไม่มี commit — SELECT อย่างเดียว)&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=16;fillColor=#FFF8DC;strokeColor=#D6B656;align=left;verticalAlign=top;spacingLeft=6;fontSize=10;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;280&quot; width=&quot;320&quot; height=&quot;110&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed4&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed5&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;e1&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed10&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed11&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;e2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed12&quot; value=&quot;พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed13&quot; value=&quot;ไม่พบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;e3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n13&quot; target=&quot;n14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed17&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed18&quot; value=&quot;ยังไม่ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed19&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n15&quot; target=&quot;n16&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;edn&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;dashed=1;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;note1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="730" height="1610" fill="#ffffff"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,490 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,455 L340,455 L340,450 L400,450" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M520,480 L520,500 L170,500 L170,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,570 L170,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,670 L170,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,770 L170,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,890 L170,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,855 L340,855 L340,850 L400,850" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,990 L170,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M280,955 L340,955 L340,950 L400,950" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1070 L170,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1270 L170,1320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1390 L170,1420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M60,1355 L16,1355 L16,1045 L40,1045" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M170,1470 L170,1520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowF)"/>
+<path d="M300,335 L370,335" fill="none" stroke="#999999" stroke-width="1.4" stroke-dasharray="4 4"/>
+<text x="186" y="505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="326" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="186" y="905" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="326" y="846" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="186" y="1005" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">พบ</text>
+<text x="330" y="946" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่พบ</text>
+<text x="186" y="1405" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="22" y="1200" text-anchor="start" dominant-baseline="central" font-size="11" fill="#b85450">ยังไม่ครบ</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="37" text-anchor="middle" dominant-baseline="central" font-size="11">เริ่ม ProcessViewReportAbountMonth</text>
+<text x="170" y="53" text-anchor="middle" dominant-baseline="central" font-size="11">main()</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="137" text-anchor="middle" dominant-baseline="central" font-size="11">คำนวณช่วงวันที่ของเดือนก่อนหน้า (BR-01)</text>
+<text x="170" y="153" text-anchor="middle" dominant-baseline="central" font-size="11">fromDate / toDate / suffixPath</text>
+<rect x="40" y="220" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="237" text-anchor="middle" dominant-baseline="central" font-size="11">อ่าน args[0] – args[5]</text>
+<text x="170" y="253" text-anchor="middle" dominant-baseline="central" font-size="11">viewName, fileName, paperSize, path, ...</text>
+<polygon points="58,320 300,320 282,370 40,370" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="337" text-anchor="middle" dominant-baseline="central" font-size="11">อ่านโครงสร้างคอลัมน์ของ VIEW (BR-04)</text>
+<text x="170" y="353" text-anchor="middle" dominant-baseline="central" font-size="11">ALL_TAB_COLS + ALL_COL_COMMENTS</text>
+<polygon points="170,420 280,455 170,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="455" text-anchor="middle" dominant-baseline="central" font-size="11">อ่านรายการคอลัมน์สำเร็จ? (VR-02)</text>
+<rect x="40" y="520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="537" text-anchor="middle" dominant-baseline="central" font-size="11">กำหนด path ปลายทาง (BR-02)</text>
+<text x="170" y="553" text-anchor="middle" dominant-baseline="central" font-size="11">path ว่าง → DEFAULT_PATH + "yyyy-MM/"</text>
+<rect x="40" y="620" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="637" text-anchor="middle" dominant-baseline="central" font-size="11">ประกอบเงื่อนไข WHERE (BR-03)</text>
+<text x="170" y="653" text-anchor="middle" dominant-baseline="central" font-size="11">useddate0 between fromDate and toDate</text>
+<polygon points="58,720 300,720 282,770 40,770" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="737" text-anchor="middle" dominant-baseline="central" font-size="11">SELECT ข้อมูลจาก VIEW ที่ระบุใน args[0] (BR-05)</text>
+<text x="170" y="753" text-anchor="middle" dominant-baseline="central" font-size="11">queryPM2R090Report()</text>
+<polygon points="170,820 280,855 170,890 60,855" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="855" text-anchor="middle" dominant-baseline="central" font-size="11">SELECT สำเร็จ? (VR-03, VR-04)</text>
+<polygon points="170,920 280,955 170,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="955" text-anchor="middle" dominant-baseline="central" font-size="11">พบข้อมูล (hm.size() &gt; 0)? (VR-07)</text>
+<rect x="40" y="1020" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1037" text-anchor="middle" dominant-baseline="central" font-size="11">วนลูปตามกลุ่มของ separateField (BR-06)</text>
+<text x="170" y="1053" text-anchor="middle" dominant-baseline="central" font-size="11">สร้าง HSSFWorkbook 1 เล่ม / 1 กลุ่ม</text>
+<rect x="40" y="1120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1137" text-anchor="middle" dominant-baseline="central" font-size="11">เขียนหัวตาราง + แถวข้อมูล (BR-08, BR-09)</text>
+<text x="170" y="1153" text-anchor="middle" dominant-baseline="central" font-size="11">NUMBER → #,##0.00 / อื่น ๆ → UTF-16 (VR-05, VR-06)</text>
+<polygon points="58,1220 300,1220 282,1270 40,1270" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1237" text-anchor="middle" dominant-baseline="central" font-size="11">เขียนไฟล์ .xls ลง path (BR-07)</text>
+<text x="170" y="1253" text-anchor="middle" dominant-baseline="central" font-size="11">toFile() — เขียนไม่สำเร็จถูกกลืน (VR-08)</text>
+<polygon points="170,1320 280,1355 170,1390 60,1355" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="1355" text-anchor="middle" dominant-baseline="central" font-size="11">ครบทุกกลุ่มแล้ว?</text>
+<rect x="40" y="1420" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1445" text-anchor="middle" dominant-baseline="central" font-size="11">log.debug("พบข้อมูล")</text>
+<rect x="40" y="1520" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1545" text-anchor="middle" dominant-baseline="central" font-size="11">จบการทำงาน</text>
+<rect x="400" y="420" width="240" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="442" text-anchor="middle" dominant-baseline="central" font-size="11">log.error("เกิดความผิดพลาดค้นหารายการ VIEW")</text>
+<text x="520" y="458" text-anchor="middle" dominant-baseline="central" font-size="11">fieldList ว่าง → ทำงานต่อ (VR-02)</text>
+<rect x="400" y="820" width="240" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="842" text-anchor="middle" dominant-baseline="central" font-size="11">log.error("Error in method queryPM2R090Report")</text>
+<text x="520" y="858" text-anchor="middle" dominant-baseline="central" font-size="11">+ "Error in execute : " → จบ ไม่มีไฟล์</text>
+<rect x="400" y="920" width="240" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="942" text-anchor="middle" dominant-baseline="central" font-size="11">log.debug("ไม่พบข้อมูล")</text>
+<text x="520" y="958" text-anchor="middle" dominant-baseline="central" font-size="11">จบ ไม่มีไฟล์ถูกสร้าง</text>
+<polygon points="370,280 674,280 690,296 690,390 370,390" fill="#FFF8DC" stroke="#D6B656"/>
+<polyline points="674,280 674,296 690,296" fill="none" stroke="#D6B656"/>
+<text x="380" y="296" text-anchor="start" dominant-baseline="central" font-size="10" font-weight="bold">ไฟล์ config: resources/AutoProcess.properties</text>
+<text x="380" y="311" text-anchor="start" dominant-baseline="central" font-size="10">jdbc_driver_class = oracle.jdbc.driver.OracleDriver</text>
+<text x="380" y="326" text-anchor="start" dominant-baseline="central" font-size="10">jdbc_url = jdbc:oracle:thin:@192.168.142.137:1521:fedb10</text>
+<text x="380" y="341" text-anchor="start" dominant-baseline="central" font-size="10">jdbc_username = nhafe  /  jdbc_password = fetest</text>
+<text x="380" y="356" text-anchor="start" dominant-baseline="central" font-size="10">ProcessUtils.getJDBCConnection() เปิด connection ใหม่</text>
+<text x="380" y="371" text-anchor="start" dominant-baseline="central" font-size="10">ทุกครั้งที่ query (ไม่มี pool, ไม่มี commit — SELECT อย่างเดียว)</text>
+</svg>
+      </div>
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="740" height="1410" viewBox="0 0 740 1410" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;ProcessViewReportAbountMonth Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;740&quot; pageHeight=&quot;1410&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;รับ 1 กลุ่มข้อมูล (1 key ของ separateField)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;paperSize แปลงเป็นตัวเลขได้? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;120&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;separateField มีอยู่จริงใน VIEW? (VR-09)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;220&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;เขียนแถวที่ 0 = ชื่อคอลัมน์ทุกคอลัมน์ (BR-08)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;แถวลำดับที่ i ≤ 32,767? (VR-10)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;DATA_TYPE ของคอลัมน์ = NUMBER?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;520&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;ค่าในคอลัมน์แปลงเป็น Double ได้? (VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;620&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;setCellValue(Double) + format &amp;quot;#,##0.00&amp;quot;&amp;lt;br&amp;gt;(BR-08)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;เขียนครบทุกแถวแล้ว?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;820&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;separateField ว่าง? (BR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;ชื่อไฟล์ = prefix + &amp;quot;.xls&amp;quot; (BR-07)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;mkdirs(path) + FileOutputStream&amp;lt;br&amp;gt;เขียน HSSFWorkbook ลงไฟล์&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;เขียนไฟล์สำเร็จ? (VR-08)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1220&quot; width=&quot;240&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v14&quot; value=&quot;จบกลุ่มนี้ → ทำกลุ่มถัดไป&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1320&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s6&quot; value=&quot;setEncoding(UTF-16)&amp;lt;br&amp;gt;+ setCellValue(String) (BR-08)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;520&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s10&quot; value=&quot;ชื่อไฟล์ = prefix-separateField-key.xls&amp;lt;br&amp;gt;key ว่าง → &amp;quot;ว่าง&amp;quot; (BR-07)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;920&quot; width=&quot;280&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x2&quot; value=&quot;NumberFormatException → throw&amp;lt;br&amp;gt;log.error(&amp;quot;Error in execute : &amp;quot;) หยุดทั้ง batch&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;120&quot; width=&quot;280&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x3&quot; value=&quot;hmKey = null ทุกแถว → รวมเป็นกลุ่มเดียว&amp;lt;br&amp;gt;ไม่มีข้อความเตือน → ไฟล์ &amp;quot;…-ว่าง.xls&amp;quot; (VR-09)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;220&quot; width=&quot;280&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x5&quot; value=&quot;(short)i ล้น → row index ติดลบ&amp;lt;br&amp;gt;throw → &amp;quot;Error in execute : &amp;quot; หยุดทั้ง batch&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;420&quot; width=&quot;280&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x7&quot; value=&quot;NumberFormatException → throw&amp;lt;br&amp;gt;log.error(&amp;quot;Error in execute : &amp;quot;) หยุดทั้ง batch&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;620&quot; width=&quot;280&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x13&quot; value=&quot;log.error(ex.getMessage()) ใน toFile()&amp;lt;br&amp;gt;กลืน exception → ทำกลุ่มถัดไปต่อ&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;1220&quot; width=&quot;280&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev0&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev1&quot; value=&quot;ไม่ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;x2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev2&quot; value=&quot;ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev3&quot; value=&quot;ไม่มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;x3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev4&quot; value=&quot;มี&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev7&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;x5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev8&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev9&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;s6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev10&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev11&quot; value=&quot;ไม่ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;x7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev12&quot; value=&quot;ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev13&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s6&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev15&quot; value=&quot;ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev16&quot; value=&quot;ยังไม่ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev17&quot; value=&quot;ไม่ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;s10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev18&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev19&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s10&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev20&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev21&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev22&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v13&quot; target=&quot;x13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev23&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v13&quot; target=&quot;v14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev24&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;x13&quot; target=&quot;v14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="740" height="1410" fill="#ffffff"/>
+<path d="M180,70 L180,120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,155 L360,155 L360,150 L420,150" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,190 L180,220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,255 L360,255 L360,250 L420,250" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,290 L180,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M560,280 L560,300 L180,300 L180,320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,370 L180,420" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,455 L360,455 L360,450 L420,450" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,490 L180,520" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,555 L360,555 L360,545 L420,545" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,590 L180,620" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,655 L360,655 L360,650 L420,650" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,690 L180,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M560,570 L560,800 L180,800 L180,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,770 L180,820" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,890 L180,920" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M60,855 L16,855 L16,455 L60,455" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,955 L360,955 L360,945 L420,945" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,990 L180,1020" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M560,970 L560,1100 L180,1100 L180,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,1070 L180,1120" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,1170 L180,1220" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M300,1255 L360,1255 L360,1250 L420,1250" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M180,1290 L180,1320" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<path d="M560,1280 L560,1345 L320,1345" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowV)"/>
+<text x="350" y="144" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่ได้</text>
+<text x="196" y="205" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ได้</text>
+<text x="350" y="244" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่มี</text>
+<text x="196" y="305" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">มี</text>
+<text x="350" y="444" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่</text>
+<text x="196" y="505" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="350" y="539" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่ใช่</text>
+<text x="196" y="605" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ใช่</text>
+<text x="350" y="644" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่ได้</text>
+<text x="196" y="705" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ได้</text>
+<text x="196" y="905" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ครบ</text>
+<text x="22" y="670" text-anchor="start" dominant-baseline="central" font-size="11" fill="#b85450">ยังไม่ครบ</text>
+<text x="350" y="939" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444">ไม่ว่าง</text>
+<text x="196" y="1005" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">ว่าง</text>
+<text x="352" y="1244" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#b85450">ไม่สำเร็จ</text>
+<text x="196" y="1305" text-anchor="start" dominant-baseline="central" font-size="11" fill="#2e7d32">สำเร็จ</text>
+<rect x="40" y="20" width="280" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="180" y="45" text-anchor="middle" dominant-baseline="central" font-size="11">รับ 1 กลุ่มข้อมูล (1 key ของ separateField)</text>
+<polygon points="180,120 300,155 180,190 60,155" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="155" text-anchor="middle" dominant-baseline="central" font-size="11">paperSize แปลงเป็นตัวเลขได้? (VR-05)</text>
+<polygon points="180,220 300,255 180,290 60,255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="255" text-anchor="middle" dominant-baseline="central" font-size="11">separateField มีอยู่จริงใน VIEW? (VR-09)</text>
+<rect x="40" y="320" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="180" y="345" text-anchor="middle" dominant-baseline="central" font-size="11">เขียนแถวที่ 0 = ชื่อคอลัมน์ทุกคอลัมน์ (BR-08)</text>
+<polygon points="180,420 300,455 180,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="455" text-anchor="middle" dominant-baseline="central" font-size="11">แถวลำดับที่ i ≤ 32,767? (VR-10)</text>
+<polygon points="180,520 300,555 180,590 60,555" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="555" text-anchor="middle" dominant-baseline="central" font-size="11">DATA_TYPE ของคอลัมน์ = NUMBER?</text>
+<polygon points="180,620 300,655 180,690 60,655" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="655" text-anchor="middle" dominant-baseline="central" font-size="11">ค่าในคอลัมน์แปลงเป็น Double ได้? (VR-06)</text>
+<rect x="40" y="720" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="180" y="737" text-anchor="middle" dominant-baseline="central" font-size="11">setCellValue(Double) + format "#,##0.00"</text>
+<text x="180" y="753" text-anchor="middle" dominant-baseline="central" font-size="11">(BR-08)</text>
+<polygon points="180,820 300,855 180,890 60,855" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="855" text-anchor="middle" dominant-baseline="central" font-size="11">เขียนครบทุกแถวแล้ว?</text>
+<polygon points="180,920 300,955 180,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="955" text-anchor="middle" dominant-baseline="central" font-size="11">separateField ว่าง? (BR-06)</text>
+<rect x="40" y="1020" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="180" y="1045" text-anchor="middle" dominant-baseline="central" font-size="11">ชื่อไฟล์ = prefix + ".xls" (BR-07)</text>
+<polygon points="58,1120 320,1120 302,1170 40,1170" fill="#fff2cc" stroke="#d6b656"/>
+<text x="180" y="1137" text-anchor="middle" dominant-baseline="central" font-size="11">mkdirs(path) + FileOutputStream</text>
+<text x="180" y="1153" text-anchor="middle" dominant-baseline="central" font-size="11">เขียน HSSFWorkbook ลงไฟล์</text>
+<polygon points="180,1220 300,1255 180,1290 60,1255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="180" y="1255" text-anchor="middle" dominant-baseline="central" font-size="11">เขียนไฟล์สำเร็จ? (VR-08)</text>
+<rect x="40" y="1320" width="280" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="180" y="1345" text-anchor="middle" dominant-baseline="central" font-size="11">จบกลุ่มนี้ → ทำกลุ่มถัดไป</text>
+<rect x="420" y="520" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="560" y="537" text-anchor="middle" dominant-baseline="central" font-size="11">setEncoding(UTF-16)</text>
+<text x="560" y="553" text-anchor="middle" dominant-baseline="central" font-size="11">+ setCellValue(String) (BR-08)</text>
+<rect x="420" y="920" width="280" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="560" y="937" text-anchor="middle" dominant-baseline="central" font-size="11">ชื่อไฟล์ = prefix-separateField-key.xls</text>
+<text x="560" y="953" text-anchor="middle" dominant-baseline="central" font-size="11">key ว่าง → "ว่าง" (BR-07)</text>
+<rect x="420" y="120" width="280" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="560" y="142" text-anchor="middle" dominant-baseline="central" font-size="11">NumberFormatException → throw</text>
+<text x="560" y="158" text-anchor="middle" dominant-baseline="central" font-size="11">log.error("Error in execute : ") หยุดทั้ง batch</text>
+<rect x="420" y="220" width="280" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="560" y="242" text-anchor="middle" dominant-baseline="central" font-size="11">hmKey = null ทุกแถว → รวมเป็นกลุ่มเดียว</text>
+<text x="560" y="258" text-anchor="middle" dominant-baseline="central" font-size="11">ไม่มีข้อความเตือน → ไฟล์ "…-ว่าง.xls" (VR-09)</text>
+<rect x="420" y="420" width="280" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="560" y="442" text-anchor="middle" dominant-baseline="central" font-size="11">(short)i ล้น → row index ติดลบ</text>
+<text x="560" y="458" text-anchor="middle" dominant-baseline="central" font-size="11">throw → "Error in execute : " หยุดทั้ง batch</text>
+<rect x="420" y="620" width="280" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="560" y="642" text-anchor="middle" dominant-baseline="central" font-size="11">NumberFormatException → throw</text>
+<text x="560" y="658" text-anchor="middle" dominant-baseline="central" font-size="11">log.error("Error in execute : ") หยุดทั้ง batch</text>
+<rect x="420" y="1220" width="280" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="560" y="1242" text-anchor="middle" dominant-baseline="central" font-size="11">log.error(ex.getMessage()) ใน toFile()</text>
+<text x="560" y="1258" text-anchor="middle" dominant-baseline="central" font-size="11">กลืน exception → ทำกลุ่มถัดไปต่อ</text>
+</svg>
+      </div>
+      <h3>8.3 Sequence (Batch &#8596; Engine &#8596; DB &#8596; File Share)</h3>
+      <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="866" viewBox="0 0 1280 866" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;ProcessViewReportAbountMonth Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;900&quot; dy=&quot;700&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1280&quot; pageHeight=&quot;866&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l1&quot; value=&quot;Scheduler&amp;lt;br&amp;gt;(ภายนอกระบบ)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;20&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l2&quot; value=&quot;ProcessViewReportAbountMonth&amp;lt;br&amp;gt;main()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;270&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l3&quot; value=&quot;ProcessViewReport&amp;lt;br&amp;gt;execute() / toFile()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;520&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l4&quot; value=&quot;Oracle DB&amp;lt;br&amp;gt;NHAFE (jdbc:oracle:thin)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;770&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l5&quot; value=&quot;File Share&amp;lt;br&amp;gt;//192.168.142.12/data/ใบเสร็จ/&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1020&quot; y=&quot;20&quot; width=&quot;220&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es0&quot; value=&quot;1. รัน java ProcessViewReportAbountMonth args[0]–args[5]&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es1&quot; value=&quot;2. คำนวณ fromDate / toDate / suffixPath &amp;quot;yyyy-MM&amp;quot; (BR-01)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es2&quot; value=&quot;3. queryPM2R090FieldList() — SELECT ALL_TAB_COLS + ALL_COL_COMMENTS (A.1)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es3&quot; value=&quot;4. รายการคอลัมน์ + COMMENTS + DATA_TYPE (เรียงตาม column_id)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es4&quot; value=&quot;5. ประกอบ WHERE useddate0 between … (BR-03) + กำหนด path (BR-02)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es5&quot; value=&quot;6. execute(viewName, fileName, fieldList, paperSize, path, separateField, addWhereString)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es6&quot; value=&quot;7. queryPM2R090Report() — SELECT … FROM {viewName} WHERE 1=1 AND … (A.2)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es7&quot; value=&quot;8. ResultSet → HashMap แยกกลุ่มตาม separateField (BR-06)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es8&quot; value=&quot;9. สร้าง HSSFWorkbook + เขียนหัวตาราง/แถวข้อมูล (BR-08, BR-09)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es9&quot; value=&quot;10. toFile() — เขียน prefix[-separateField-key].xls ลง path + &amp;quot;yyyy-MM/&amp;quot; (BR-07)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es10&quot; value=&quot;11. สำเร็จ / IOException (ถูกกลืนที่ toFile() — VR-08)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l5&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es11&quot; value=&quot;12. log.debug(&amp;quot;พบข้อมูล&amp;quot;) หรือ log.debug(&amp;quot;ไม่พบข้อมูล&amp;quot;) (VR-07)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es12&quot; value=&quot;13. return void — ไม่มีสถานะส่งกลับให้ผู้เรียก&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es13&quot; value=&quot;14. จบ process (exception ทุกชนิดถูกจับที่ catch(Throwable) ใน main())&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="1280" height="866" fill="#ffffff"/>
+<line x1="130" y1="74" x2="130" y2="846" stroke="#999999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="380" y1="74" x2="380" y2="846" stroke="#999999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="630" y1="74" x2="630" y2="846" stroke="#999999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="880" y1="74" x2="880" y2="846" stroke="#999999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="1130" y1="74" x2="1130" y2="846" stroke="#999999" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M132,130 L374,130" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="92.6" y="108" width="324.8" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="255" y="115" text-anchor="middle" dominant-baseline="central" font-size="11">1. รัน java ProcessViewReportAbountMonth args[0]–args[5]</text>
+<path d="M380,182 L426,182 L426,200 L384,200" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<text x="434" y="191" text-anchor="start" dominant-baseline="central" font-size="11">2. คำนวณ fromDate / toDate / suffixPath "yyyy-MM" (BR-01)</text>
+<path d="M382,234 L874,234" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="418.3" y="212" width="423.4" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="630" y="219" text-anchor="middle" dominant-baseline="central" font-size="11">3. queryPM2R090FieldList() — SELECT ALL_TAB_COLS + ALL_COL_COMMENTS (A.1)</text>
+<path d="M878,286 L386,286" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="456" y="264" width="348" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="630" y="271" text-anchor="middle" dominant-baseline="central" font-size="11">4. รายการคอลัมน์ + COMMENTS + DATA_TYPE (เรียงตาม column_id)</text>
+<path d="M380,338 L426,338 L426,356 L384,356" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<text x="434" y="347" text-anchor="start" dominant-baseline="central" font-size="11">5. ประกอบ WHERE useddate0 between … (BR-03) + กำหนด path (BR-02)</text>
+<path d="M382,390 L624,390" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="246.9" y="368" width="516.2" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="505" y="375" text-anchor="middle" dominant-baseline="central" font-size="11">6. execute(viewName, fileName, fieldList, paperSize, path, separateField, addWhereString)</text>
+<path d="M632,442 L874,442" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="546.2" y="420" width="417.6" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="755" y="427" text-anchor="middle" dominant-baseline="central" font-size="11">7. queryPM2R090Report() — SELECT … FROM {viewName} WHERE 1=1 AND … (A.2)</text>
+<path d="M878,494 L636,494" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="592.6" y="472" width="324.8" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="755" y="479" text-anchor="middle" dominant-baseline="central" font-size="11">8. ResultSet → HashMap แยกกลุ่มตาม separateField (BR-06)</text>
+<path d="M630,546 L676,546 L676,564 L634,564" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<text x="684" y="555" text-anchor="start" dominant-baseline="central" font-size="11">9. สร้าง HSSFWorkbook + เขียนหัวตาราง/แถวข้อมูล (BR-08, BR-09)</text>
+<path d="M632,598 L1124,598" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<rect x="648" y="576" width="464" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="880" y="583" text-anchor="middle" dominant-baseline="central" font-size="11">10. toFile() — เขียน prefix[-separateField-key].xls ลง path + "yyyy-MM/" (BR-07)</text>
+<path d="M1128,650 L636,650" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="723.4" y="628" width="313.2" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="880" y="635" text-anchor="middle" dominant-baseline="central" font-size="11">11. สำเร็จ / IOException (ถูกกลืนที่ toFile() — VR-08)</text>
+<path d="M630,702 L676,702 L676,720 L634,720" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+<text x="684" y="711" text-anchor="start" dominant-baseline="central" font-size="11">12. log.debug("พบข้อมูล") หรือ log.debug("ไม่พบข้อมูล") (VR-07)</text>
+<path d="M628,754 L386,754" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="371.6" y="732" width="266.8" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="505" y="739" text-anchor="middle" dominant-baseline="central" font-size="11">13. return void — ไม่มีสถานะส่งกลับให้ผู้เรียก</text>
+<path d="M378,806 L136,806" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<rect x="52" y="784" width="406" height="14" fill="#ffffff" opacity="0.9"/>
+<text x="255" y="791" text-anchor="middle" dominant-baseline="central" font-size="11">14. จบ process (exception ทุกชนิดถูกจับที่ catch(Throwable) ใน main())</text>
+<rect x="20" y="20" width="220" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="130" y="39" text-anchor="middle" dominant-baseline="central" font-size="11">Scheduler</text>
+<text x="130" y="55" text-anchor="middle" dominant-baseline="central" font-size="11">(ภายนอกระบบ)</text>
+<rect x="270" y="20" width="220" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="380" y="39" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessViewReportAbountMonth</text>
+<text x="380" y="55" text-anchor="middle" dominant-baseline="central" font-size="11">main()</text>
+<rect x="520" y="20" width="220" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="630" y="39" text-anchor="middle" dominant-baseline="central" font-size="11">ProcessViewReport</text>
+<text x="630" y="55" text-anchor="middle" dominant-baseline="central" font-size="11">execute() / toFile()</text>
+<rect x="770" y="20" width="220" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="880" y="39" text-anchor="middle" dominant-baseline="central" font-size="11">Oracle DB</text>
+<text x="880" y="55" text-anchor="middle" dominant-baseline="central" font-size="11">NHAFE (jdbc:oracle:thin)</text>
+<rect x="1020" y="20" width="220" height="54" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1130" y="39" text-anchor="middle" dominant-baseline="central" font-size="11">File Share</text>
+<text x="1130" y="55" text-anchor="middle" dominant-baseline="central" font-size="11">//192.168.142.12/data/ใบเสร็จ/</text>
+</svg>
+      </div>
+      <p class="note">ไฟล์ต้นฉบับของทั้ง 3 แผนภาพอยู่ในโฟลเดอร์เดียวกับเอกสารนี้
+        (<code>ProcessViewReportAbountMonth_SA_flow.svg</code>, <code>_SA_validation.svg</code>, <code>_SA_sequence.svg</code>)
+        เปิดแก้ไขต่อได้ด้วย draw.io / diagrams.net</p>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case &nbsp;|&nbsp; ช่อง Covers อ้างกลับไปยัง BR-/VR- ที่ทดสอบ</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:74px">ID</th><th>คำอธิบาย</th><th>Pre-condition</th><th>ขั้นตอน</th><th>ผลลัพธ์ที่คาดหวัง</th><th style="width:70px">ชนิด</th><th style="width:104px">Covers</th></tr>
+
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+          <td>ส่งออกข้อมูลสำเร็จ 1 ไฟล์ (happy path, ไม่แยกไฟล์)</td>
+          <td>มี VIEW ที่มีคอลัมน์ <code>USEDDATE0</code> และมีข้อมูลอยู่ในเดือนก่อนหน้า ; บัญชีที่รันเขียนไฟล์ลง path ปลายทางได้</td>
+          <td>รัน <code>ProcessViewReportAbountMonth &lt;VIEW&gt; TEST 9 D:/out/ "" ""</code></td>
+          <td>ได้ไฟล์ <code>D:/out/{yyyy-MM}/TEST.xls</code> 1 ไฟล์ ; แถวที่ 0 เป็นชื่อคอลัมน์ทุกคอลัมน์เรียงตาม <code>column_id</code> ;
+              คอลัมน์ <code>DATE</code> แสดงเป็นข้อความ <code>dd/mm/yyyy</code> ; log มี <code>พบข้อมูล</code></td>
+          <td>Positive</td><td>BR-04, BR-05, BR-06, BR-07, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+          <td>ช่วงวันที่ถูกคำนวณเป็นเดือนก่อนหน้าเสมอ</td>
+          <td>ตั้งวันที่ระบบเป็นวันที่ 1 และวันที่ 28 ของเดือนเดียวกัน (ทดสอบ 2 รอบ)</td>
+          <td>รัน batch แล้วดูบรรทัด <code>log.debug(addWhereString)</code></td>
+          <td>ทั้งสองรอบได้ข้อความเดียวกัน คือ
+              <code>useddate0 between to_date('{วันที่ 1 เดือนก่อน yyyymmdd}','yyyymmdd') and to_date('{วันสุดท้ายเดือนก่อน yyyymmdd}','yyyymmdd')</code>
+              และปีต้องเป็น <strong>ค.ศ.</strong></td>
+          <td>Positive</td><td>BR-01, BR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+          <td>ข้ามเดือน / ข้ามปี (รันวันที่ 1 มกราคม)</td>
+          <td>ตั้งวันที่ระบบเป็น 01/01 ของปีถัดไป</td>
+          <td>รัน batch</td>
+          <td>ช่วงวันที่เป็น 1–31 ธันวาคมของปีก่อนหน้า และโฟลเดอร์ปลายทางเป็น <code>{ปีก่อนหน้า}-12/</code></td>
+          <td>Positive</td><td>BR-01, BR-02</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+          <td>ไม่ระบุ path ปลายทาง (<code>args[3]</code> ว่าง)</td>
+          <td>เครื่องที่รันเข้าถึง share <code>//192.168.142.12/data/ใบเสร็จ/</code> ได้</td>
+          <td>รัน batch โดยส่ง <code>args[3]</code> เป็นสตริงว่าง</td>
+          <td>ไฟล์ถูกเขียนลง <code>//192.168.142.12/data/ใบเสร็จ/{yyyy-MM}/</code> และโฟลเดอร์รายเดือนถูกสร้างให้อัตโนมัติ</td>
+          <td>Positive</td><td>BR-02, BR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+          <td>แยกไฟล์ตาม <code>separateField</code></td>
+          <td>VIEW มีคอลัมน์ (เช่น <code>PROJ_ID</code>) ที่มีค่าต่างกัน 3 ค่าในเดือนก่อนหน้า และมีบางแถวที่คอลัมน์นั้นเป็น <code>NULL</code></td>
+          <td>รัน batch โดยส่ง <code>args[4] = PROJ_ID</code></td>
+          <td>ได้ไฟล์ 4 ไฟล์: <code>{prefix}-PROJ_ID-{ค่า}.xls</code> ค่าละ 1 ไฟล์ และไฟล์ของแถวที่เป็น <code>NULL</code>
+              ชื่อ <code>{prefix}-PROJ_ID-ว่าง.xls</code></td>
+          <td>Positive</td><td>BR-06, BR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+          <td>ไม่ระบุ <code>args[1]</code> (prefix ว่าง)</td>
+          <td>เหมือน TC-01</td>
+          <td>รัน batch โดยส่ง <code>args[1]</code> เป็นสตริงว่าง</td>
+          <td>ไฟล์ที่ได้ชื่อ <code>PM2R090.xls</code></td>
+          <td>Positive</td><td>BR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+          <td>รูปแบบเซลล์แยกตามชนิดข้อมูล</td>
+          <td>VIEW มีคอลัมน์ครบทั้ง <code>NUMBER</code>, <code>DATE</code>, <code>VARCHAR2</code> (มีข้อความไทย) และมีแถวที่คอลัมน์ <code>NUMBER</code> เป็น <code>NULL</code></td>
+          <td>รัน batch แล้วเปิดไฟล์ <code>.xls</code> ที่ได้</td>
+          <td>คอลัมน์ <code>NUMBER</code> เป็นตัวเลขจริงและแสดงรูปแบบ <code>#,##0.00</code> ; แถวที่เป็น <code>NULL</code> ว่างเปล่าและไม่มี format ;
+              คอลัมน์ <code>DATE</code> เป็นข้อความ <code>dd/mm/yyyy</code> ; ข้อความไทยอ่านออกไม่เป็นอักขระเพี้ยน</td>
+          <td>Positive</td><td>BR-05, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+          <td>การตั้งค่าหน้ากระดาษของ sheet</td>
+          <td>เหมือน TC-01</td>
+          <td>รัน batch แล้วเปิด Print Preview ของไฟล์</td>
+          <td>sheet ชื่อเดียวกับ <code>args[0]</code> ; วางแนวนอน ; ขนาดกระดาษตรงกับรหัสใน <code>args[2]</code> ;
+              header ซ้ายเป็นวันที่+เวลา กลางเป็นชื่อ VIEW ขวาเป็นเลขหน้า/จำนวนหน้า ; footer ซ้ายเป็นชื่อไฟล์ ;
+              แถวหัวตารางถูกพิมพ์ซ้ำทุกหน้า</td>
+          <td>Positive</td><td>BR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+          <td>เงื่อนไข <code>WHERE</code> เพิ่มเติมจาก <code>args[5]</code> ถูกนำไปใช้จริง</td>
+          <td>VIEW มีข้อมูลของโครงการมากกว่า 1 โครงการในเดือนก่อนหน้า</td>
+          <td>รัน batch โดยส่ง <code>args[5] = "and proj_id = '{รหัสหนึ่ง}'"</code></td>
+          <td>ไฟล์มีเฉพาะแถวของโครงการนั้น และบรรทัด <code>log.info("command queryPM2R090Report = ...")</code>
+              แสดง SQL ที่มีทั้งช่วงวันที่และเงื่อนไขเพิ่มเติมต่อกัน</td>
+          <td>Positive</td><td>BR-03, BR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+          <td>ไม่ทำ transaction / ไม่แก้ไขข้อมูล</td>
+          <td>บันทึกจำนวนแถวของตารางต้นทางไว้ก่อนรัน</td>
+          <td>รัน batch จนจบ แล้วนับแถวและตรวจ <code>V$SESSION</code>/audit อีกครั้ง</td>
+          <td>ข้อมูลในฐานข้อมูลไม่เปลี่ยนแปลงเลย และไม่มี transaction ค้าง (connection ถูกปิดครบทุกครั้ง)</td>
+          <td>Positive</td><td>BR-11, BR-12</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+          <td>ส่ง argument ไม่ครบ 6 ตัว</td>
+          <td>—</td>
+          <td>รัน <code>ProcessViewReportAbountMonth &lt;VIEW&gt; TEST 9</code> (ส่งแค่ 3 ตัว)</td>
+          <td>log แสดง stack trace ของ <code>ArrayIndexOutOfBoundsException</code> ; ไม่มีไฟล์ถูกสร้าง ;
+              <strong>process ยังจบด้วย exit code 0</strong></td>
+          <td>Negative</td><td>VR-01, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+          <td>อ่านรายการคอลัมน์ไม่ได้ — ทดสอบ 2 รอบเพื่อแยก VR-02 ออกจาก VR-03</td>
+          <td>รอบ ก: ไม่ต้องเตรียมอะไร ; รอบ ข: ถอนสิทธิ์ <code>SELECT</code> บน <code>ALL_TAB_COLS</code> ของ user <code>nhafe</code> หรือหยุดฐานข้อมูล</td>
+          <td>รอบ ก: รัน batch โดยส่ง <code>args[0]</code> เป็นชื่อ VIEW ที่ไม่มีในฐานข้อมูล<br>
+              รอบ ข: รัน batch ด้วย VIEW ที่ถูกต้องแต่เชื่อมฐานข้อมูล/อ่าน dictionary ไม่ได้</td>
+          <td>รอบ ก: log <strong>ไม่มี</strong> <code>เกิดความผิดพลาดค้นหารายการ VIEW</code> (query คืน 0 แถวโดยไม่มี exception)
+              มีเพียง <code>Error in method queryPM2R090Report</code> → <code>Error in execute : </code><br>
+              รอบ ข: log มี <code>Error in method queryPM2R090FieldList</code> → <code>เกิดความผิดพลาดค้นหารายการ VIEW</code>
+              → <code>Error in method queryPM2R090Report</code> → <code>Error in execute : </code><br>
+              ทั้งสองรอบไม่มีไฟล์ถูกสร้าง</td>
+          <td>Negative</td><td>VR-02, VR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+          <td>VIEW ที่ระบุไม่มีคอลัมน์ <code>USEDDATE0</code></td>
+          <td>มี VIEW ที่มีอยู่จริงแต่ไม่มีคอลัมน์ <code>USEDDATE0</code></td>
+          <td>รัน batch ชี้ไปที่ VIEW นั้น</td>
+          <td>Oracle คืน <code>ORA-00904</code> ; log แสดง <code>Error in method queryPM2R090Report</code> ตามด้วย <code>Error in execute : </code> ;
+              ไม่มีไฟล์ถูกสร้าง</td>
+          <td>Negative</td><td>VR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-14</span></td>
+          <td><code>args[5]</code> เป็น SQL ที่ผิดไวยากรณ์</td>
+          <td>เหมือน TC-01</td>
+          <td>รัน batch โดยส่ง <code>args[5] = "proj_id = 1"</code> (ลืมคำว่า <code>and</code> นำหน้า)</td>
+          <td>Oracle คืน <code>ORA-00933</code> ; log แสดง <code>Error in method queryPM2R090Report</code> + <code>Error in execute : </code></td>
+          <td>Negative</td><td>VR-04, BR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-15</span></td>
+          <td><code>paperSize</code> ไม่ใช่ตัวเลข</td>
+          <td>VIEW มีข้อมูลหลายกลุ่ม (ตั้ง <code>separateField</code> ให้ได้ ≥ 2 ไฟล์)</td>
+          <td>รัน batch โดยส่ง <code>args[2] = "A4"</code></td>
+          <td>log แสดงข้อความของ <code>NumberFormatException</code> ตามด้วย <code>Error in execute : </code> ;
+              <strong>ไม่มีไฟล์ใดถูกสร้างเลย</strong> (ยืนยันว่า throw ตัดลูปกลุ่มที่เหลือทิ้ง)</td>
+          <td>Negative</td><td>VR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-16</span></td>
+          <td>คอลัมน์ชนิด <code>NUMBER</code> มีค่าที่แปลงเป็นตัวเลขไม่ได้</td>
+          <td>สร้าง VIEW ที่ประกาศคอลัมน์เป็น <code>NUMBER</code> แต่มีค่าที่ <code>Double.parseDouble()</code> อ่านไม่ได้ (เช่นผ่าน <code>CAST</code>/นิพจน์)</td>
+          <td>รัน batch ชี้ไปที่ VIEW นั้น</td>
+          <td>log แสดง <code>NumberFormatException</code> + <code>Error in execute : </code> ;
+              <strong>หยุดทั้ง batch</strong> ไม่ใช่การข้ามเฉพาะเซลล์นั้น</td>
+          <td>Negative</td><td>VR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-17</span></td>
+          <td>ไม่มีข้อมูลในเดือนก่อนหน้า + ระบุ <code>separateField</code></td>
+          <td>VIEW ไม่มีแถวใดที่ <code>USEDDATE0</code> อยู่ในเดือนก่อนหน้า</td>
+          <td>รัน batch โดยส่ง <code>args[4]</code> เป็นชื่อคอลัมน์ (ไม่ว่าง)</td>
+          <td>log แสดง <code>ไม่พบข้อมูล</code> ; ไม่มีไฟล์ถูกสร้าง ; ไม่มีข้อความ error</td>
+          <td>Negative</td><td>VR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-18</span></td>
+          <td>ไม่มีข้อมูลในเดือนก่อนหน้า + <strong>ไม่</strong>ระบุ <code>separateField</code></td>
+          <td>เหมือน TC-17</td>
+          <td>รัน batch โดยส่ง <code>args[4]</code> เป็นสตริงว่าง</td>
+          <td><strong>ได้ไฟล์ <code>.xls</code> ที่มีแต่แถวหัวตาราง</strong> และ log แสดง <code>พบข้อมูล</code>
+              (ไม่ใช่ <code>ไม่พบข้อมูล</code>) — ยืนยันพฤติกรรมตาม BR-06</td>
+          <td>Negative</td><td>BR-06, VR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-19</span></td>
+          <td>เขียนไฟล์ปลายทางไม่ได้</td>
+          <td>ตั้ง <code>args[3]</code> เป็นโฟลเดอร์ที่บัญชีผู้รันไม่มีสิทธิ์เขียน (หรือถอด share ออก) ; ข้อมูลมีหลายกลุ่ม</td>
+          <td>รัน batch</td>
+          <td>log แสดงข้อความของ <code>IOException</code> ทุกกลุ่ม แต่ batch <strong>ยังทำงานจนจบและพิมพ์ <code>พบข้อมูล</code></strong> ;
+              ไม่มีไฟล์ในปลายทาง — ยืนยันว่า scheduler ไม่ได้รับสัญญาณความล้มเหลว<br>
+              ทดสอบซ้ำอีกรอบโดยตั้ง <code>args[4]</code> เป็นคอลัมน์ชนิด <code>DATE</code> — ค่า <code>key</code> จะมี <code>/</code>
+              ทำให้เกิด <code>FileNotFoundException</code> และถูกกลืนแบบเดียวกัน</td>
+          <td>Negative</td><td>VR-08, BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-20</span></td>
+          <td><code>separateField</code> พิมพ์ชื่อคอลัมน์ผิด (คอลัมน์ไม่มีอยู่ใน VIEW) — ความผิดพลาดแบบเงียบ</td>
+          <td>เหมือน TC-05 (VIEW มีคอลัมน์ <code>PROJ_ID</code> ที่มีค่าต่างกันหลายค่า)</td>
+          <td>รัน batch โดยส่ง <code>args[4] = "PROJID"</code> (ขาดขีดล่าง)</td>
+          <td><strong>ได้ไฟล์เดียวชื่อ <code>{prefix}-PROJID-ว่าง.xls</code> ที่มีข้อมูลทุกแถวรวมกัน</strong> แทนที่จะแยกหลายไฟล์ ;
+              log <strong>ไม่มีข้อความเตือนใด ๆ</strong> และยังพิมพ์ <code>พบข้อมูล</code> ตามปกติ</td>
+          <td>Negative</td><td>VR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-21</span></td>
+          <td>ข้อมูล 1 กลุ่มมีจำนวนแถวเกิน 32,767 แถว</td>
+          <td>เตรียม VIEW ที่มีข้อมูลของเดือนก่อนหน้ามากกว่า 32,767 แถวใน 1 กลุ่ม</td>
+          <td>รัน batch</td>
+          <td>เกิด exception ตอนสร้างแถวที่ 32,768 (ดัชนีแถวพลิกเป็นลบ) ; log แสดง <code>Error in execute : </code> ;
+              ไฟล์ของกลุ่มนั้นและกลุ่มที่เหลือไม่ถูกเขียน</td>
+          <td>Negative</td><td>VR-10</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+      <p><strong>ประเด็นที่ต้องยืนยันกับผู้ใช้งาน / ฝ่าย IT ก่อนพัฒนาระบบใหม่</strong></p>
+      <ol>
+        <li><strong>ค่า argument จริงและรอบเวลาที่ใช้บน production ไม่มีอยู่ใน source code</strong> —
+            ค้นทั้ง reference project (ทุกไฟล์ <code>.java</code>, <code>.jsp</code>, <code>.xml</code>, <code>.properties</code>, <code>.bat</code>, <code>.sh</code>)
+            ไม่พบสิ่งใดที่เรียก <code>ProcessViewReportAbountMonth</code> เลย ไม่มี cron expression ไม่มี Quartz และไม่มีสคริปต์ห่อ
+            คำสั่งรันจริงจึงอยู่ในตัว scheduler ของเครื่องแม่ข่าย (เช่น Windows Task Scheduler) เท่านั้น
+            <strong>ขอให้ฝ่ายปฏิบัติการส่งคำสั่งรันจริงมาให้ครบทุกชุด</strong> — ต้องทราบว่า export VIEW ใดบ้าง กี่ชุดต่อเดือน
+            ใช้ <code>separateField</code> อะไร และ <code>args[5]</code> ส่งเงื่อนไขอะไรเพิ่ม เพราะระบบใหม่ต้องรองรับทุกชุดที่ใช้อยู่จริง</li>
+
+        <li><strong>รายชื่อ VIEW ปลายทางยังไม่ทราบ</strong> — <code>args[0]</code> ต้องเป็น object ที่มีคอลัมน์ <code>USEDDATE0</code>
+            จาก <code>existing_schema.sql</code> พบคอลัมน์ชื่อนี้ใน 17 ตาราง (เช่น <code>PM_TRANSFERPAYMENT</code>, <code>DOCCONTROL_TEMP</code>,
+            <code>BILL06</code>, <code>BILL_4BP</code>, <code>DC_TEMP</code>, <code>TAY_BANK</code>, <code>TMP_TRANS_WATER_GL</code>)
+            แต่ไฟล์ schema ที่มีอยู่ไม่ได้เก็บ <code>CREATE VIEW</code> ไว้เลย จึงตรวจไม่ได้ว่า VIEW ที่ batch ใช้จริงคือ VIEW ใด
+            <strong>ขอให้ฝ่าย IT ยืนยันรายชื่อ VIEW ที่ถูก export อยู่</strong></li>
+
+        <li><strong>ปลายทางเป็น UNC share ที่มีชื่อโฟลเดอร์เป็นภาษาไทย</strong> —
+            <code>DEFAULT_PATH = "//192.168.142.12/data/ใบเสร็จ/"</code> ฝังอยู่ในโค้ด
+            ขอให้ยืนยัน (ก) share นี้ยังใช้งานอยู่หรือถูกย้ายไปที่อื่นแล้ว (ข) บัญชีที่รัน batch มีสิทธิ์เขียนหรือไม่
+            (ค) ระบบใหม่ควรเก็บไฟล์ไว้ที่ใด (file share เดิม / object storage / ให้ผู้ใช้ดาวน์โหลดจากหน้าจอ)
+            เนื่องจากชื่อโฟลเดอร์เป็นภาษาไทย การย้ายไป container/Linux ต้องระวังเรื่อง encoding ของชื่อไฟล์ด้วย</li>
+
+        <li><strong>ชนิดข้อมูลของ <code>USEDDATE0</code> ไม่ตรงกันทุกตาราง</strong> —
+            <span class="mismatch">mismatch</span> <code>PM_AMT_ABNORMAL_TRANSFER_LOG.USEDDATE0</code> ประกาศเป็น <code>VARCHAR2(10)</code>
+            ขณะที่อีก 16 ตารางเป็น <code>DATE</code> เงื่อนไข <code>useddate0 between to_date(...)</code> ที่ batch ใส่ตายตัว
+            จะทำให้ Oracle ต้อง implicit convert และอาจได้ <code>ORA-01861</code> ถ้า VIEW ปลายทางอ้างคอลัมน์แบบข้อความนี้
+            <strong>ขอให้ยืนยันว่า VIEW ที่ใช้จริงอ้างคอลัมน์ชนิด <code>DATE</code> เท่านั้น</strong></li>
+
+        <li><strong>ข้อจำกัดจำนวนแถวของไฟล์ <code>.xls</code></strong> — โค้ดใช้ POI HSSF (รูปแบบ Excel 97-2003) ซึ่งรองรับสูงสุด 65,536 แถว
+            และคำสั่ง <code>sheet.createRow((short)i + 1)</code> (<code>execute():195</code>) cast ดัชนีเป็น <code>short</code> ก่อนบวก
+            ทำให้ค่าพลิกเป็นลบตั้งแต่แถวที่ 32,768 เป็นต้นไป
+            <strong>ขอให้ยืนยันว่า VIEW ที่ export จริงมีข้อมูลต่อเดือน (ต่อกลุ่ม) ไม่เกิน ~32,000 แถว</strong>
+            ถ้าเกิน ระบบใหม่ต้องเปลี่ยนไปใช้รูปแบบ <code>.xlsx</code> (XSSF/SXSSF)</li>
+
+        <li><strong>ความล้มเหลวไม่ถูกรายงานออกนอกระบบเลย</strong> — ไม่มีไฟล์ error ไม่มีตาราง log ไม่มี e-mail แจ้งเตือน
+            และ <code>main()</code> จับ <code>Throwable</code> ทั้งหมด ทำให้ process จบด้วย exit code 0 เสมอ
+            ที่หนักที่สุดคือกรณีเขียนไฟล์ไม่สำเร็จ (<span class="tag tag-vr">VR-08</span>) ซึ่งถูกกลืนแล้วยังพิมพ์ <code>พบข้อมูล</code> ตามปกติ
+            <strong>ขอให้ยืนยันว่าปัจจุบันมีใครเฝ้าดู log ไฟล์นี้หรือไม่ และระบบใหม่ต้องมีการแจ้งเตือนเมื่อล้มเหลวหรือไม่</strong></li>
+
+        <li><strong>ไม่สามารถสั่งรันย้อนหลังได้</strong> — ช่วงวันที่ผูกกับนาฬิกาของเครื่องที่รัน (<span class="tag tag-br">BR-01</span>)
+            ไม่มี argument ใดกำหนดเดือนได้ ถ้ารันพลาดหรือต้องออกรายงานซ้ำของเดือนเก่า วิธีเดียวในระบบเดิมคือปรับเวลาเครื่อง
+            <strong>ขอให้ยืนยันว่าระบบใหม่ควรเพิ่ม parameter เดือน/ปี หรือไม่</strong></li>
+
+        <li><strong>การ join data dictionary ไม่ได้กรอง OWNER</strong> — <code>queryPM2R090FieldList()</code> join
+            <code>ALL_TAB_COLS</code> กับ <code>ALL_COL_COMMENTS</code> ด้วย <code>TABLE_NAME</code> + <code>COLUMN_NAME</code> เท่านั้น
+            โดยไม่มีเงื่อนไข <code>OWNER</code> (หน้าจอ <code>PM2R090</code> ซึ่งเป็นเวอร์ชันหน้าจอของงานเดียวกัน กรอง <code>owner = 'NHAFE'</code>)
+            ถ้ามี object ชื่อเดียวกันในมากกว่า 1 schema ที่ user มองเห็น รายการคอลัมน์จะถูกคูณซ้ำ ทำให้ไฟล์มีคอลัมน์ซ้ำ
+            <strong>ขอให้ยืนยันว่าบน production มี object ชื่อซ้ำข้าม schema หรือไม่</strong></li>
+
+        <li><strong><code>args[5]</code> ถูกต่อเข้า SQL โดยตรง ไม่ผ่าน bind parameter</strong> (<code>main():53</code> + <code>queryPM2R090Report():60-64</code>)
+            ในระบบเดิมค่านี้มาจาก scheduler ที่ควบคุมได้ จึงไม่ถือเป็นความเสี่ยงจากภายนอก
+            แต่ถ้าระบบใหม่จะเปิดให้ผู้ใช้กรอกเงื่อนไขเองผ่านหน้าจอ <strong>ต้องออกแบบใหม่ให้ปลอดภัย</strong>
+            ขอให้ยืนยันว่าระบบใหม่จะให้ผู้ใช้กำหนดเงื่อนไขเองหรือคงเป็น batch ที่ตั้งค่าไว้ล่วงหน้า</li>
+
+        <li><strong>การพิมพ์ชื่อคอลัมน์ <code>separateField</code> ผิดไม่มีการตรวจจับเลย</strong> (<span class="tag tag-vr">VR-09</span>) —
+            ระบบเดิมจะรวมข้อมูลทุกแถวไว้ในไฟล์เดียวชื่อลงท้าย <code>-ว่าง.xls</code> โดยไม่มีข้อความเตือน
+            <strong>ขอให้ยืนยันว่าเคยเกิดเหตุการณ์นี้บน production หรือไม่</strong> (สังเกตได้จากไฟล์ <code>-ว่าง.xls</code> ในโฟลเดอร์ย้อนหลัง)
+            และระบบใหม่ควรตรวจสอบชื่อคอลัมน์ก่อนรันหรือไม่</li>
+
+        <li><strong>ค่าที่ดึงมาแต่ไม่ถูกใช้</strong> — คอลัมน์ <code>COMMENTS</code> (คำอธิบายภาษาไทยของคอลัมน์) ถูก query และเก็บลง
+            <code>PM2R090Bean.description</code> แต่ไม่มีที่ใดนำไปแสดง หัวตารางใน Excel ใช้ชื่อคอลัมน์ดิบของฐานข้อมูลแทน
+            <strong>ขอให้ยืนยันว่าผู้ใช้ต้องการหัวตารางเป็นภาษาไทยในระบบใหม่หรือไม่</strong> (ข้อมูลมีอยู่แล้ว เพียงไม่ได้ถูกใช้)</li>
+      </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th style="width:250px">Section</th><th>ไฟล์ต้นฉบับ (Reference Project)</th><th style="width:260px">หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>nha/process/auto/ProcessViewReportAbountMonth.java</code> (<code>main():18-60</code>) + <code>nha/process/auto/ProcessViewReport.java</code></td><td>ไม่มี javadoc header — สรุปจากพฤติกรรมของ <code>main()</code> โดยตรง</td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td><td><code>ProcessUtils.getJDBCConnection():80</code>, <code>resources/AutoProcess.properties</code>, <code>ProcessViewReport:17</code> (<code>DEFAULT_PATH</code>)</td><td>ระบบภายนอกมีเพียงฐานข้อมูลกับ file share</td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>main():29-45</code>, <code>ProcessUtils.getAutoProcessResource()</code>, <code>resources/AutoProcess.properties</code></td><td>config + สิทธิ์ที่ต้องมีก่อนรัน</td></tr>
+        <tr><td>4. Input Parameters &amp; Configuration</td><td><code>main():20-56</code> ; <code>NhaDateTimeUtil.getGeneralEnglishFormat():247</code>, <code>getGeneralPathFormat():1869</code> ; <code>resources/AutoProcess.properties</code> ; <code>../nha-backend/db/existing_schema.sql</code></td><td>args / ค่า derived / config keys + cross-check <code>USEDDATE0</code></td></tr>
+        <tr><td>5. Business Rules</td><td><code>ProcessViewReportAbountMonth.java</code> (BR-01..BR-03) ; <code>ProcessViewReport.java</code> (BR-04..BR-09) ; <code>ProcessUtils.java</code> + <code>AbstractNhaQueryUtils.closeResources():70</code> (BR-11) ; ทั้งสองคลาส (BR-10, BR-12)</td><td>ทุกข้อมีเลขบรรทัดกำกับในเนื้อหา</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td><td><code>ProcessViewReportAbountMonth.java:29-59</code> ; <code>ProcessViewReport.java:82-84, 92-107, 116-119, 172, 195, 202-207, 221-232, 260-271, 330-333</code></td><td>ข้อความทั้งหมดคัดลอกแบบ verbatim</td></tr>
+        <tr><td>7. Process Flow</td><td><code>ProcessViewReportAbountMonth.main()</code> + <code>ProcessViewReport.execute()</code> / <code>toFile()</code></td><td>สรุปลำดับการทำงาน 2 ระดับ</td></tr>
+        <tr><td>8. Diagrams</td><td>สังเคราะห์จากลำดับใน Section 7 ; ไฟล์ต้นฉบับ <code>.svg</code> อยู่ในโฟลเดอร์เดียวกับเอกสารนี้</td><td>เปิดแก้ไขได้ด้วย draw.io</td></tr>
+        <tr><td>9. Test Scenarios</td><td>จัดทำจาก Section 5 และ 6 (ทุก TC อ้าง BR-/VR- ที่ครอบคลุม)</td><td>ทดสอบตามข้อความ verbatim ที่ระบุ</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>เทียบโค้ดกับ <code>../nha-backend/db/existing_schema.sql</code> และการค้นทั้ง reference project หา caller/scheduler</td><td>เฉพาะประเด็นที่ต้องยืนยันจริง</td></tr>
+        <tr><td>ภาคผนวก A</td><td><code>ProcessViewReport.java:33-78</code> (SELECT ข้อมูล) และ <code>:294-301</code> (SELECT รายการคอลัมน์)</td><td>SQL คัดลอกแบบ verbatim จาก source</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ทั้งหมดในภาคผนวกนี้คัดลอกแบบ verbatim จาก
+        <code>nhaWEB/src/nha/process/auto/ProcessViewReport.java</code> โดยนำชิ้นส่วน <code>sql.append(...)</code>
+        มาต่อกันเป็นคำสั่งสมบูรณ์ และจัดบรรทัด/ย่อหน้าใหม่เพื่อให้อ่านง่ายเท่านั้น — ชื่อตาราง ชื่อคอลัมน์ JOIN เงื่อนไข WHERE
+        และตำแหน่ง <code>?</code> ไม่มีการเปลี่ยนแปลง batch นี้มีคำสั่ง SQL เพียง 2 คำสั่ง และ<strong>เป็น <code>SELECT</code> ทั้งคู่
+        ไม่มี <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> เลย</strong></p>
+
+      <h3>A.1 queryPM2R090FieldList() — SELECT (ค้นหารายการคอลัมน์และชนิดข้อมูลของ VIEW)</h3>
+      <pre> SELECT A.COLUMN_NAME, COMMENTS, DATA_TYPE 
+ FROM ALL_TAB_COLS A, ALL_COL_COMMENTS B 
+ WHERE A.TABLE_NAME = B.TABLE_NAME 
+ AND A.COLUMN_NAME = B.COLUMN_NAME 
+ AND A.TABLE_NAME = ? 
+ ORDER BY column_id </pre>
+      <p class="note"><strong>Bind parameters:</strong> <code>? 1</code> → <code>viewSelectKey</code> = <code>args[0]</code> (ชื่อ VIEW)
+        &nbsp;|&nbsp; <strong>Dynamic:</strong> บรรทัด <code>AND A.TABLE_NAME = ?</code> จะถูกต่อเข้า SQL<em>ก็ต่อเมื่อ</em>
+        <code>viewSelectKey</code> ไม่ว่างเท่านั้น (<code>:298-300</code>) — ถ้าว่างจะกลายเป็นการดึงคอลัมน์ของทุก object ที่ user มองเห็น
+        &nbsp;|&nbsp; <code>ORDER BY column_id</code> เป็นตัวกำหนดลำดับคอลัมน์ในไฟล์ Excel
+        &nbsp;|&nbsp; ที่มา: <code>ProcessViewReport.java:294-301</code>
+        &nbsp;|&nbsp; <code>ALL_TAB_COLS</code> / <code>ALL_COL_COMMENTS</code> เป็น data dictionary view ของ Oracle จึงไม่ปรากฏใน
+        <code>existing_schema.sql</code> (ยึดตาม SQL ต้นฉบับ)</p>
+      <p class="note">ค่าที่อ่านออกมาถูกทำความสะอาดก่อนเก็บลง bean (<code>:315-320</code>) —
+        <code>replaceAll("\n", " ")</code> และ <code>replaceAll("\"", "\\\\\"")</code> ทั้ง <code>COLUMN_NAME</code>, <code>COMMENTS</code> และ <code>DATA_TYPE</code></p>
+
+      <h3>A.2 queryPM2R090Report() — SELECT (ดึงข้อมูลจาก VIEW ตามช่วงวันที่)</h3>
+      <p class="note">คำสั่งนี้ถูกประกอบขึ้นทั้งหมดตอนรัน (ไม่มี bind parameter แม้แต่ตัวเดียว) โครงที่ได้คือ</p>
+      <pre> SELECT  &lt;col_1&gt;, &lt;col_2&gt;, ... , &lt;col_n&gt;
+ FROM &lt;viewName&gt;
+ WHERE 1=1 
+ AND &lt;addWhereString&gt;                      -- ต่อเมื่อ addWhereString ไม่ว่าง
+ ORDER BY  &lt;col_1&gt;, &lt;col_2&gt;, ... , &lt;col_n&gt;
+
+-- กติกาของ &lt;col_i&gt; ในส่วน SELECT :
+--   DATA_TYPE = 'DATE' หรือ 'TIMESTAMP(6)'  ->  TO_CHAR(&lt;COL&gt;, 'dd/mm/yyyy') &lt;COL&gt;
+--   ชนิดอื่น                                ->  &lt;COL&gt;
+-- ส่วน ORDER BY ใช้ชื่อคอลัมน์ล้วน ไม่มี TO_CHAR</pre>
+      <p class="note">โดย <code>&lt;addWhereString&gt;</code> ที่ <code>ProcessViewReportAbountMonth</code> ส่งเข้ามาเสมอคือ
+        (<code>main():46-53</code>)</p>
+      <pre>useddate0 between to_date('&lt;fromDate yyyymmdd&gt;','yyyymmdd') and to_date('&lt;toDate yyyymmdd&gt;','yyyymmdd') &lt;args[5]&gt;</pre>
+      <p class="note"><strong>ตัวอย่างคำสั่งจริง</strong> (VIEW สมมติชื่อ <code>V_SAMPLE</code> มีคอลัมน์ <code>USEDDATE0 DATE</code>,
+        <code>PROJ_ID VARCHAR2</code>, <code>AMOUNT NUMBER</code> ; รันวันที่ 11/09/2026 ; <code>args[5] = "and proj_id = '1234'"</code>)</p>
+      <pre> SELECT  TO_CHAR(USEDDATE0, 'dd/mm/yyyy') USEDDATE0, PROJ_ID, AMOUNT
+ FROM V_SAMPLE
+ WHERE 1=1 
+ AND useddate0 between to_date('20260801','yyyymmdd') and to_date('20260831','yyyymmdd') and proj_id = '1234'
+ ORDER BY  USEDDATE0, PROJ_ID, AMOUNT</pre>
+      <p class="note"><strong>Bind parameters:</strong> ไม่มี — ค่าทั้งหมดถูกต่อเป็นสตริง (<code>:82</code> เรียก
+        <code>conn.prepareStatement(sql.toString())</code> โดยไม่ <code>setXxx()</code> ใด ๆ)
+        &nbsp;|&nbsp; ที่มา: <code>ProcessViewReport.java:33-78</code>
+        &nbsp;|&nbsp; คำสั่งเต็มถูกพิมพ์ลง log ก่อนรันด้วย <code>log.info("command queryPM2R090Report = " + command)</code> (<code>:80</code>)
+        ซึ่งเป็นหลักฐานเดียวที่ใช้ตามรอยเวลาเกิดปัญหา</p>
+      <p class="note"><strong>ข้อสังเกตสำหรับการ map เป็น MyBatis:</strong> ทั้งชื่อ object ใน <code>FROM</code> และรายชื่อคอลัมน์
+        ไม่ทราบล่วงหน้าตอน compile ระบบใหม่จึงต้องใช้ mapper แบบ dynamic (<code>${}</code> พร้อมการตรวจสอบชื่อ object
+        กับ data dictionary ก่อน) หรือเปลี่ยนไปใช้ JDBC template ตรง ๆ — ไม่สามารถเขียนเป็น <code>resultMap</code> คงที่ได้</p>
+
+      <div class="doc-footer">
+        ProcessViewReportAbountMonth &mdash; ส่งออกข้อมูล VIEW รายเดือนเป็นไฟล์ Excel &middot; SA Document &middot; Version 1.0 &middot; 11/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

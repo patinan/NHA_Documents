@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoCheckObjectInHeapMemoryUtils - โปรแกรมตรวจสอบ Object ค้างใน Heap Memory (Check Object In Heap Memory) (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ &middot; System Analysis Document</p>
+      <h1>โปรแกรมตรวจสอบ Object ค้างใน Heap Memory (Check Object In Heap Memory)</h1>
+      <p class="refid">Ref ID: AutoCheckObjectInHeapMemoryUtils &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info (document-control + revision history) -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoCheckObjectInHeapMemoryUtils</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>โปรแกรมตรวจสอบ Object ค้างใน Heap Memory (Check Object In Heap Memory) (Batch Job &mdash; Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / nha.process.auto)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoCheckObjectInHeapMemoryUtils</code> / Engine: <code>CheckObjectInHeapMemoryUtils.process()</code> &rarr; <code>checkObject()</code></td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>11/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft &mdash; รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>11/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul><li><code>nhaWEB/src/nha/process/auto/AutoCheckObjectInHeapMemoryUtils.java</code> &mdash; orchestrator (<code>main()</code>)</li>
+<li><code>nhaWEB/src/nha/process/utils/CheckObjectInHeapMemoryUtils.java</code> &mdash; engine (<code>process()</code>, <code>checkJVM()</code>, <code>checkObject()</code>, <code>isIndexOf()</code>)</li>
+<li><code>nhaWEB/src/nha/test/bean/JVMBean.java</code> &mdash; bean เก็บข้อมูล process (name / pid / memoryUsed / cpuTime)</li>
+<li><code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code> &mdash; การเขียนไฟล์ผลลัพธ์ (<code>writeLines()</code>, encoding TIS620)</li>
+<li><code>nhaEJB/ejbModule/nha/common/utils/NhaNumberUtil.java</code> &mdash; การจัดรูปแบบตัวเลข (<code>formatToNumberFormat()</code>, <code>#,##0.00</code>)</li>
+<li><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code> &mdash; การจัดรูปแบบวันเวลา (<code>formatToFullDateTimeWithSecond()</code>, <code>getGeneralThaiFormat()</code>)</li>
+<li><code>../nha-backend/db/existing_schema.sql</code> &mdash; ตรวจสอบแล้ว: batch นี้ไม่อ้างอิงตารางใดในฐานข้อมูล</li></ul></div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p><code>AutoCheckObjectInHeapMemoryUtils</code> เป็นโปรแกรม Batch ประเภท <strong>เครื่องมือเฝ้าดูหน่วยความจำ (memory monitoring / diagnostic tool)</strong> ไม่ใช่ batch ที่ประมวลผลข้อมูลทางธุรกิจ หน้าที่คือ <strong>ตรวจสอบว่ามี Object ของระบบ NHA ค้างอยู่ใน Heap Memory ของ JVM มากผิดปกติหรือไม่</strong> เพื่อใช้สืบหาสาเหตุของอาการ Out Of Memory / memory leak บนเครื่อง Application Server</p>
+      <p>ลำดับการทำงานโดยสรุป (<code>CheckObjectInHeapMemoryUtils.checkObject()</code>):</p>
+      <ol>
+        <li>เรียกคำสั่ง Windows <code>tasklist</code> เพื่อหา process <code>java.exe</code> ทุกตัวที่กำลังทำงานอยู่บนเครื่อง</li>
+        <li>คัดเฉพาะ process ที่ใช้หน่วยความจำตั้งแต่ <code>100000</code> ขึ้นไป (ค่าที่อ่านจากคอลัมน์ Mem Usage ของ <code>tasklist</code>)</li>
+        <li>เรียก <code>jmap -histo:live &lt;pid&gt;</code> กับแต่ละ process เพื่อดึง histogram ของ Object ที่ยังมีชีวิตอยู่ใน Heap</li>
+        <li>คัดเฉพาะบรรทัดที่จำนวน Object เกินเกณฑ์ <code>maxValidate</code> <strong>และ</strong> ชื่อ class อยู่ในกลุ่มที่เฝ้าดู (<code>aczept</code>, <code>nha</code>, <code>framework</code>, <code>cdg</code>, <code>bapi</code>, <code>bapiBean</code>, <code>bapiUtil</code>, <code>beanLov</code>, <code>Total</code>)</li>
+        <li>เขียนรายการที่ผิดปกติทั้งหมดต่อท้ายไฟล์ <code>d:/autoprocess/checkmemory/log/memoryuserd.txt</code></li>
+      </ol>
+      <div class="info-box">
+        <p><strong>ผลลัพธ์ปลายทาง:</strong> ไฟล์ข้อความ <code>memoryuserd.txt</code> ที่ระบุ วัน-เวลา, PID, ชื่อ class, จำนวน Object และขนาดหน่วยความจำ (Byte / KB / MB) ของ class ที่มีจำนวน Object เกินเกณฑ์ ผู้ดูแลระบบนำไฟล์นี้ไปวิเคราะห์ต่อว่า class ใดของระบบเป็นต้นเหตุของการใช้หน่วยความจำผิดปกติ</p>
+        <p><strong>ข้อสังเกตสำคัญ:</strong> batch นี้ <strong>ไม่ติดต่อฐานข้อมูล ไม่เรียก SAP/BAPI และไม่แก้ไขข้อมูลธุรกิจใด ๆ</strong> เป็นการอ่านสถานะเครื่องอย่างเดียว (read-only ต่อระบบงาน) จึงไม่มี SQL และไม่มี transaction</p>
+      </div>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>ไม่มีผู้ใช้งานหน้าจอ (no end-user, no JSP, no struts-config) โปรแกรมถูกสั่งรันเป็น Java <code>main()</code> จากภายนอกระบบ และทำงานจนจบในครั้งเดียวโดยไม่มีการโต้ตอบ</p>
+      <table>
+        <tr><th>Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>Scheduler / ผู้ดูแลระบบ</td><td>สั่งรัน <code>java nha.process.auto.AutoCheckObjectInHeapMemoryUtils [maxValidate] [javaPath]</code> ตามรอบที่กำหนด หรือสั่งรันด้วยมือเมื่อสงสัยว่าเครื่องมีปัญหาหน่วยความจำ</td></tr>
+        <tr><td>Operating System (Windows)</td><td>ให้บริการคำสั่ง <code>tasklist</code> เพื่อแจกแจง process <code>java.exe</code> พร้อมหน่วยความจำที่ใช้ — เรียกผ่าน <code>Runtime.getRuntime().exec()</code></td></tr>
+        <tr><td>JDK Tool <code>jmap</code></td><td>ให้ histogram ของ Object ที่ยังมีชีวิตใน Heap ของ JVM ปลายทาง (<code>jmap -histo:live &lt;pid&gt;</code>) — เรียกผ่าน <code>Runtime.getRuntime().exec()</code> เช่นกัน</td></tr>
+        <tr><td>JVM ปลายทาง (java.exe)</td><td>เป้าหมายที่ถูกตรวจสอบ — เป็น process แยกต่างหากจาก batch นี้ (เช่น Application Server ที่รันระบบ NHA อยู่)</td></tr>
+        <tr><td>File System</td><td>ปลายทางของผลลัพธ์ <code>d:/autoprocess/checkmemory/log/memoryuserd.txt</code> (เขียนผ่าน <code>FileMessagesUtils.writeLines()</code>)</td></tr>
+        <tr><td>Log4j (<code>log.error</code>)</td><td>รับข้อความข้อผิดพลาดที่ batch ดักได้ทั้งหมด (ดู Section 6)</td></tr>
+        <tr><td><strong>Database / SAP</strong></td><td><strong>ไม่มีการใช้งาน</strong> — batch นี้ไม่เปิด connection ฐานข้อมูลและไม่เรียก BAPI/RFC ใด ๆ (ตรวจสอบจาก import และเนื้อโค้ดทั้งสองคลาส)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ต้องรันบน <strong>เครื่อง Windows</strong> ที่มีคำสั่ง <code>tasklist</code> — คำสั่งนี้ถูก hard-code ไว้ใน <code>checkJVM()</code></li>
+        <li>ต้องรัน <strong>บนเครื่องเดียวกันกับ JVM ที่ต้องการตรวจสอบ</strong> เพราะ <code>tasklist</code> และ <code>jmap</code> ทำงานกับ process บนเครื่อง local เท่านั้น (ไม่มีการระบุ remote host)</li>
+        <li>ต้องมี <strong>JDK</strong> (ไม่ใช่ JRE) ติดตั้งอยู่ และ path ไปยังโฟลเดอร์ <code>bin</code> ต้องถูกต้อง — ค่า default คือ <code>C:/Program Files/Java/jdk1.6.0/bin/</code> ถ้า path ไม่ตรงกับเครื่องจริงต้องส่งเข้ามาทาง <code>args[1]</code></li>
+        <li>ผู้ใช้ที่รัน batch ต้องมีสิทธิ์เพียงพอที่จะ attach <code>jmap</code> เข้ากับ process ปลายทาง (โดยทั่วไปต้องเป็น owner ของ process นั้นหรือเป็น Administrator)</li>
+        <li>ต้องมีสิทธิ์เขียนลงไดรฟ์ <code>d:</code> — ถ้าโฟลเดอร์ <code>d:/autoprocess/checkmemory/log</code> ยังไม่มี <code>FileMessagesUtils.writeLines()</code> จะสร้างให้เองด้วย <code>path.mkdirs()</code> แต่ตัวไดรฟ์ต้องมีอยู่จริง</li>
+        <li><strong>ไม่ต้องมีไฟล์ config ใด ๆ</strong> — batch นี้ไม่อ่าน <code>.properties</code> และไม่อ่านไฟล์ควบคุมโควตาแบบ batch อื่น (ดู Section 4.4)</li>
+        <li><strong>ไม่ต้องมี connection ฐานข้อมูลหรือ SAP</strong></li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+      <h3>4.1 Command-line Arguments (<code>AutoCheckObjectInHeapMemoryUtils.main()</code>)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:90px">Argument</th><th>ความหมาย</th><th>ค่า Default</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td><code>args[0]</code></td>
+          <td><code>maxValidate</code> — เกณฑ์จำนวน Object ต่อ 1 class ที่ถือว่า "ผิดปกติ" บรรทัดใดมีจำนวน Object <strong>มากกว่า</strong> ค่านี้จึงจะถูกบันทึกลงไฟล์</td>
+          <td><code>10000</code></td>
+          <td><span class="required">ไม่มี guard</span> — โค้ดเรียก <code>Integer.parseInt(args[0])</code> โดยตรง ถ้าส่งค่าที่ไม่ใช่ตัวเลขจะเกิด <code>NumberFormatException</code> และ batch จบทันทีก่อนทำงานใด ๆ (ดู VR-01) และไม่มีการตรวจว่าค่าต้องเป็นบวก</td>
+        </tr>
+        <tr>
+          <td><code>args[1]</code></td>
+          <td><code>javaPath</code> — path ของโฟลเดอร์ <code>bin</code> ของ JDK ที่มีคำสั่ง <code>jmap</code> จะถูกนำไปต่อหน้าคำสั่ง</td>
+          <td><code>C:/Program Files/Java/jdk1.6.0/bin/</code></td>
+          <td>รับเมื่อ <code>args.length &gt;= 2</code> เท่านั้น ถ้าส่งมาแค่ตัวเดียวจะใช้ค่า default ไม่มีการตรวจว่าโฟลเดอร์มีอยู่จริง — ถ้าผิด <code>jmap</code> จะรันไม่ได้และเข้าเงื่อนไข VR-05</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note">ตัวอย่างการเรียก: <code>java nha.process.auto.AutoCheckObjectInHeapMemoryUtils 50000 "D:/Java/jdk1.8.0/bin/"</code> &nbsp;|&nbsp; เรียกโดยไม่ใส่ argument เลย (<code>args.length == 0</code>) ถือว่าถูกต้อง จะใช้ค่า default ทั้งสองตัว</p>
+
+      <h3>4.2 รายการ Class ที่เฝ้าดู (<code>indexOfValue</code>)</h3>
+      <p>เป็น <code>private static String[]</code> ที่ hard-code ไว้ในคลาส <code>AutoCheckObjectInHeapMemoryUtils</code> แล้วส่งต่อให้ engine เป็นพารามิเตอร์ตัวที่ 3 ใช้กรองว่า class ใดที่สนใจ (ดู BR-09)</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:60px">ลำดับ</th><th style="width:180px">ค่า (verbatim)</th><th>ครอบคลุม class กลุ่มใด</th></tr>
+        <tr><td>0</td><td><code>aczept</code></td><td>คลาสของ framework <code>aczept</code> (framework พื้นฐานของระบบ)</td></tr>
+        <tr><td>1</td><td><code>nha</code></td><td>คลาสของระบบ NHA เองทั้งหมด (package <code>nha.*</code>)</td></tr>
+        <tr><td>2</td><td><code>framework</code></td><td>คลาสที่มีคำว่า <code>framework</code> อยู่ในชื่อเต็ม</td></tr>
+        <tr><td>3</td><td><code>cdg</code></td><td>คลาสของผู้พัฒนา (CDGS)</td></tr>
+        <tr><td>4</td><td><code>bapi</code></td><td>คลาสที่เกี่ยวกับการเชื่อมต่อ SAP BAPI</td></tr>
+        <tr><td>5</td><td><code>bapiBean</code></td><td>bean ของ BAPI (ครอบคลุมโดย <code>bapi</code> อยู่แล้วเพราะเป็นการเทียบแบบ substring)</td></tr>
+        <tr><td>6</td><td><code>bapiUtil</code></td><td>utility ของ BAPI (ครอบคลุมโดย <code>bapi</code> เช่นกัน)</td></tr>
+        <tr><td>7</td><td><code>beanLov</code></td><td>bean ของ LOV (List of Values)</td></tr>
+        <tr><td>8</td><td><code>Total</code></td><td>บรรทัดสรุปยอดรวมท้ายผลลัพธ์ของ <code>jmap</code> — ทำให้ยอดรวม Object ทั้ง Heap ถูกบันทึกด้วยเสมอเมื่อเกินเกณฑ์</td></tr>
+      </table>
+      </div>
+
+      <h3>4.3 ค่าที่คำนวณขณะทำงาน (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:130px">ค่า</th><th>ที่มา / สูตร</th><th>รูปแบบ</th><th>ตัวอย่าง</th></tr>
+        <tr><td><code>objects</code></td><td><code>Integer.parseInt(values[1])</code> — คอลัมน์ <code>#instances</code> ของ <code>jmap</code></td><td>จำนวนเต็ม (ใช้เทียบกับ <code>maxValidate</code> โดยตรง ไม่ผ่าน format)</td><td><code>125430</code></td></tr>
+        <tr><td><code>instances</code></td><td><code>NhaNumberUtil.formatToNumberFormat(values[1])</code></td><td><code>#,##0.00</code></td><td><code>125,430.00</code> — <em>คำนวณไว้แต่ไม่ถูกนำไปใช้ในข้อความผลลัพธ์ (ใช้ <code>objects</code> แทน)</em></td></tr>
+        <tr><td><code>sizeByte</code></td><td><code>NhaNumberUtil.formatToNumberFormat(values[2])</code> — คอลัมน์ <code>#bytes</code></td><td><code>#,##0.00</code></td><td><code>8,027,520.00</code></td></tr>
+        <tr><td><code>kb</code> / <code>sizeKB</code></td><td><code>Integer.parseInt(size) / 1024</code> แล้ว format</td><td><code>#,##0.00</code></td><td><code>7,839.00</code></td></tr>
+        <tr><td><code>mb</code> / <code>sizeMB</code></td><td><code>kb / 1024</code> แล้ว format</td><td><code>#,##0.00</code></td><td><code>7.66</code></td></tr>
+        <tr><td><code>className</code></td><td><code>"Total".equals(values[0]) ? "Total" : values[3]</code></td><td>ข้อความ</td><td><code>nha.re.bean.ReCustRegisterBean</code></td></tr>
+        <tr><td>วัน-เวลาในข้อความ</td><td><code>NhaDateTimeUtil.formatToFullDateTimeWithSecond(new Date())</code> — <code>SimpleDateFormat("d MMM yyyy HH:mm:ss", Locale("th","TH"))</code></td><td>วัน เดือนย่อภาษาไทย ปี พ.ศ. เวลา 24 ชม.</td><td><code>11 ก.ย. 2569 14:30:05</code></td></tr>
+        <tr><td>ชื่อโฟลเดอร์สำรอง</td><td><code>NhaDateTimeUtil.getGeneralThaiFormat(lastDate)</code> — <code>SimpleDateFormat("yyyyMMdd", Locale("th","TH"))</code> ใช้เมื่อไฟล์เดิมเป็นของวันก่อนหน้า (ดู BR-12)</td><td><code>yyyyMMdd</code> (ปี พ.ศ.)</td><td><code>25690910</code></td></tr>
+      </table>
+      </div>
+      <p class="note">หมายเหตุ: <code>Locale("th","TH")</code> ของ Java ใช้ <code>BuddhistCalendar</code> ปีที่ format ออกมาจึงเป็น <strong>พ.ศ.</strong> ทั้งในข้อความผลลัพธ์และในชื่อโฟลเดอร์สำรอง</p>
+
+      <h3>4.4 Config File</h3>
+      <div class="info-box">
+        <p><strong>batch นี้ไม่มีไฟล์ config</strong> — ไม่มีการเรียก <code>ResourceBundle</code> / <code>getBundle</code> / <code>.properties</code> และไม่อ่านไฟล์ควบคุมโควตาแบบ <code>quantity_*.txt</code> เหมือน batch กลุ่ม <code>AutoProcessDue</code> / <code>AutoProcessFine</code> ค่าที่ต้องปรับทั้งหมดส่งผ่าน command-line argument (4.1) ส่วนค่าที่เหลือถูก hard-code ไว้ในโค้ดตามตารางด้านล่าง</p>
+      </div>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:230px">ค่าที่ hard-code</th><th style="width:300px">ค่า (verbatim)</th><th>ตำแหน่ง / ความหมาย</th></tr>
+        <tr><td>คำสั่งค้นหา JVM</td><td><code>tasklist /V /FI "IMAGENAME eq java.exe"</code></td><td><code>CheckObjectInHeapMemoryUtils.checkJVM()</code> — กรองเฉพาะ process ชื่อ <code>java.exe</code></td></tr>
+        <tr><td>เกณฑ์หน่วยความจำขั้นต่ำ</td><td><code>100000</code></td><td><code>checkJVM()</code> — <code>if(memory &lt; 100000){ continue; }</code> หน่วยตามที่ <code>tasklist</code> รายงาน (คอลัมน์ Mem Usage หน่วย K)</td></tr>
+        <tr><td>คำสั่งดึง histogram</td><td><code>jmap -histo:live </code> (ต่อท้ายด้วย <code>pid.trim()</code> และนำหน้าด้วย <code>javaPath</code>)</td><td><code>checkObject()</code></td></tr>
+        <tr><td>จำนวนบรรทัดหัวตารางที่ข้าม</td><td><code>count &lt; 4</code> (ข้าม 3 บรรทัดแรก)</td><td>ใช้ทั้งใน <code>checkJVM()</code> (ผลจาก <code>tasklist</code>) และ <code>checkObject()</code> (ผลจาก <code>jmap</code>)</td></tr>
+        <tr><td>Path ไฟล์ผลลัพธ์</td><td><code>d:/autoprocess/checkmemory/log</code></td><td><code>checkObject()</code> — บล็อก <code>finally</code></td></tr>
+        <tr><td>ชื่อไฟล์ผลลัพธ์</td><td><code>memoryuserd.txt</code></td><td><code>checkObject()</code> — บล็อก <code>finally</code></td></tr>
+        <tr><td>Encoding ของไฟล์</td><td><code>TIS620</code></td><td><code>FileMessagesUtils</code> — <code>private static final String encoding = "TIS620";</code></td></tr>
+        <tr><td>ตัวขึ้นบรรทัดใหม่</td><td><code>\r\n</code></td><td><code>FileMessagesUtils</code> — <code>private static final String newLine = "\r\n";</code></td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>การรับ argument และการใช้ค่า default</strong> — <code>AutoCheckObjectInHeapMemoryUtils.main()</code> ตั้งค่าเริ่มต้น <code>maxValidate = 10000</code> และ <code>javaPath = "C:/Program Files/Java/jdk1.6.0/bin/"</code> ไว้ก่อน แล้วจึงทับด้วย argument ที่ส่งมา: ถ้า <code>args.length &gt; 0</code> จะอ่าน <code>args[0]</code> เป็น <code>maxValidate</code> และ <strong>ต่อเมื่อ</strong> <code>args.length &gt;= 2</code> จึงอ่าน <code>args[1]</code> เป็น <code>javaPath</code> จากนั้นเรียก <code>CheckObjectInHeapMemoryUtils.process(maxValidate, javaPath, indexOfValue)</code></p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>ขอบเขต process ที่ตรวจสอบ</strong> — ตรวจเฉพาะ process ที่ชื่อ <code>java.exe</code> บนเครื่อง local เท่านั้น กำหนดด้วย filter ของ <code>tasklist</code> เอง (<code>/FI "IMAGENAME eq java.exe"</code>) ไม่ใช่การกรองในโค้ด Java — <code>checkJVM()</code></p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>การข้ามบรรทัดหัวตาราง</strong> — ผลลัพธ์ทั้งของ <code>tasklist</code> และของ <code>jmap</code> ถูกอ่านทีละบรรทัดโดยนับ <code>count</code> และข้ามด้วย <code>if(count &lt; 4){ continue; }</code> กล่าวคือ <strong>ข้าม 3 บรรทัดแรกเสมอ</strong> (บรรทัดว่าง + หัวคอลัมน์ + เส้นคั่น) — <code>checkJVM()</code> และ <code>checkObject()</code></p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>การอ่านคอลัมน์ของ <code>tasklist</code> มี 2 รูปแบบ (primary + fallback)</strong> — โค้ดตัดบรรทัดด้วย <code>StringUtils.split(s)</code> แล้วพยายามอ่านตำแหน่งคอลัมน์ชุดแรกก่อน ถ้าการแปลงตัวเลขล้มเหลว (<code>NumberFormatException</code>) จะเลื่อนไปอ่านชุดที่สองแทน เพื่อรองรับกรณีที่ <code>tasklist</code> ของ Windows คนละรุ่น/คนละภาษาให้จำนวนคอลัมน์ไม่เท่ากัน — <code>checkJVM()</code></p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:130px">ฟิลด์</th><th>ชุดหลัก (primary)</th><th>ชุดสำรอง (fallback เมื่อเกิด <code>NumberFormatException</code>)</th></tr>
+        <tr><td><code>name</code></td><td><code>value[0]</code></td><td><code>value[0]</code> (เหมือนเดิม)</td></tr>
+        <tr><td><code>pid</code></td><td><code>value[1]</code></td><td><code>value[1]</code> (เหมือนเดิม)</td></tr>
+        <tr><td><code>memoryUsed</code></td><td><code>value[4] + " " + value[5]</code></td><td><code>value[3] + " " + value[4]</code></td></tr>
+        <tr><td><code>cpuTime</code></td><td><code>value[8]</code></td><td><code>value[7]</code></td></tr>
+        <tr><td><code>memory</code> (ตัวเลขที่ใช้เทียบ)</td><td><code>Integer.parseInt(value[4].replaceAll(",", ""))</code></td><td><code>Integer.parseInt(value[3].replaceAll(",", ""))</code></td></tr>
+      </table>
+      </div>
+      <p class="note">ก่อน <code>parseInt</code> ทุกครั้งจะตัดเครื่องหมายจุลภาคออกด้วย <code>use.replaceAll(",", "")</code> เพราะ <code>tasklist</code> แสดงตัวเลขแบบมีคั่นหลักพัน (เช่น <code>1,234,567 K</code>) &nbsp;|&nbsp; ถ้าชุดสำรองก็ยัง <code>parseInt</code> ไม่ผ่าน จะเกิด <code>NumberFormatException</code> ซ้ำซึ่ง<strong>ไม่ถูกดักอีก</strong> (ดู VR-10)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>เกณฑ์คัดเลือก JVM ที่จะตรวจ Heap</strong> — process ที่ใช้หน่วยความจำ <code>&lt; 100000</code> จะถูกข้าม (<code>continue</code>) ไม่ถูกเก็บลง <code>jvmList</code> และไม่ถูกเรียก <code>jmap</code> เลย เฉพาะ process ที่ผ่านเกณฑ์จึงถูกสร้างเป็น <code>JVMBean</code> (<code>name</code>, <code>pid</code>, <code>memoryUsed</code>, <code>cpuTime</code>) เก็บใน <code>jvmList</code> — <code>checkJVM()</code></p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>การประกอบคำสั่ง <code>jmap</code></strong> — คำสั่งถูกประกอบตามลำดับนี้ แล้วจึงส่งให้ <code>Runtime.exec()</code> โดยมีการ <code>trim()</code> ทั้งที่ตัว <code>pid</code> และที่คำสั่งรวม — <code>checkObject()</code></p>
+      <pre>String param = "jmap -histo:live " + pid.trim();
+param = javaPath + param;
+Process p = r.exec(param.trim());</pre>
+      <p class="note">ผลลัพธ์คือคำสั่งเช่น <code>C:/Program Files/Java/jdk1.6.0/bin/jmap -histo:live 4512</code> — สังเกตว่า <code>javaPath</code> ถูกต่อแบบตรง ๆ จึง<strong>ต้องลงท้ายด้วยเครื่องหมาย <code>/</code></strong> ค่า default ก็เป็นเช่นนั้น &nbsp;|&nbsp; ตัวเลือก <code>-histo:live</code> สั่งให้ JVM ปลายทางทำ full GC ก่อนนับ จึงได้เฉพาะ Object ที่ยังมีชีวิตจริง</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>การระบุชื่อ class จากผลลัพธ์ <code>jmap</code></strong> — ปกติชื่อ class อยู่ที่คอลัมน์ที่ 4 (<code>values[3]</code>) แต่บรรทัดสรุปท้ายตารางของ <code>jmap</code> มีเพียง 3 คอลัมน์ (<code>Total</code>, จำนวน, ขนาด) โค้ดจึงตรวจก่อนว่าคอลัมน์แรกเป็นคำว่า <code>Total</code> หรือไม่ — <code>checkObject()</code></p>
+      <pre>if("Total".equals(values[0])){
+    className = "Total";
+} else{
+    className = values[3];
+}</pre>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>สูตรคำนวณขนาดหน่วยความจำ</strong> — <code>checkObject()</code></p>
+      <pre>String instances = values[1];
+int objects = Integer.parseInt(instances);
+instances = NhaNumberUtil.formatToNumberFormat(instances);
+
+String size = values[2];
+String sizeByte = NhaNumberUtil.formatToNumberFormat(size);
+double kb = Integer.parseInt(size) / 1024;
+String sizeKB = NhaNumberUtil.formatToNumberFormat(kb);
+double mb = kb / 1024;
+String sizeMB = NhaNumberUtil.formatToNumberFormat(mb);</pre>
+      <div class="warn-box">
+        <p><strong>จุดที่ต้องทราบ:</strong> <code>Integer.parseInt(size) / 1024</code> เป็นการ<strong>หารจำนวนเต็ม (integer division)</strong> ทศนิยมถูกตัดทิ้งก่อนที่ผลลัพธ์จะถูกแปลงเป็น <code>double</code> ดังนั้น <code>sizeKB</code> จึงลงท้ายด้วย <code>.00</code> เสมอ (เช่น <code>8,027,520</code> ไบต์ ได้ <code>7,839.00</code> KB ไม่ใช่ <code>7,839.38</code>) ส่วน <code>mb = kb / 1024</code> เป็นการหารแบบ <code>double</code> จึงมีทศนิยมจริง แต่คำนวณจากค่า KB ที่ถูกปัดลงมาแล้ว</p>
+        <p><strong>ข้อจำกัดของ <code>Integer.parseInt(size)</code>:</strong> ถ้าขนาดรวมเกิน <code>2,147,483,647</code> ไบต์ (~2 GB) เช่นบรรทัด <code>Total</code> ของ Heap ขนาดใหญ่ จะเกิด <code>NumberFormatException</code> (ดู VR-10)</p>
+      </div>
+      <p class="note">ค่า <code>instances</code> ที่ format แล้ว (<code>#,##0.00</code>) ถูกคำนวณไว้แต่ไม่ได้ถูกใช้ในข้อความผลลัพธ์ — ข้อความใช้ตัวแปร <code>objects</code> ซึ่งเป็น <code>int</code> ดิบ จึงไม่มีเครื่องหมายคั่นหลักพัน (ดู BR-10)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>เงื่อนไขที่ทำให้บรรทัดถูกบันทึก — ต้องเป็นจริงทั้งสองข้อ</strong> — <code>checkObject()</code></p>
+      <pre>if(objects &gt; maxValidate &amp;&amp; isIndexOf(className, indexOfValue)){ ... }</pre>
+      <p>เมธอด <code>isIndexOf()</code> วนทุกค่าใน <code>indexOfValue</code> แล้วคืน <code>true</code> ทันทีที่พบว่า <code>className.indexOf(indexOfValue[i]) &gt;= 0</code> กล่าวคือเป็นการเทียบ <strong>substring ที่ตำแหน่งใดก็ได้ในชื่อ class เต็ม และ case-sensitive</strong> ไม่ใช่การเทียบ package prefix ดังนั้น</p>
+      <ul>
+        <li>คำว่า <code>nha</code> จะจับได้ทั้ง <code>nha.re.bean.XxxBean</code> และคลาสของ third-party ใดก็ตามที่บังเอิญมีตัวอักษร <code>nha</code> อยู่ในชื่อ</li>
+        <li><code>bapiBean</code> และ <code>bapiUtil</code> ถูกครอบคลุมโดย <code>bapi</code> อยู่แล้ว จึงไม่มีผลเพิ่มเติมในทางปฏิบัติ</li>
+        <li><code>Total</code> อยู่ในรายการด้วย บรรทัดสรุปท้ายตารางของ <code>jmap</code> จึงถูกบันทึกเสมอเมื่อจำนวน Object รวมเกิน <code>maxValidate</code> (ซึ่งเกินแทบทุกครั้ง)</li>
+        <li>เมธอดนี้พิมพ์ <code>System.out.println("className " + className + " index " + indexOfValue[i]);</code> ทุกครั้งที่วนลูป จึงเกิด log ปริมาณมากบน console (จำนวน class × 9)</li>
+      </ul>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>รูปแบบข้อความที่บันทึกลงไฟล์ (verbatim)</strong> — <code>checkObject()</code></p>
+      <pre>String message = NhaDateTimeUtil.formatToFullDateTimeWithSecond(new Date()) + " : PID [" + pid + "] "
+                 + " Class [" + className + "] " + "จำนวน Object [*****   " + objects + "   *****] sizeByte [" + sizeByte + "] "
+                 + " sizeKB [" + sizeKB + "] sizeMB [" + sizeMB + "]";</pre>
+      <p>ตัวอย่างบรรทัดที่ได้ (สังเกตช่องว่างซ้อนกันหน้า <code>Class</code> และหน้า <code>sizeKB</code> ซึ่งเกิดจากการต่อ string ในโค้ด และเครื่องหมาย <code>*****</code> ที่ขนาบจำนวน Object เพื่อให้สะดุดตา):</p>
+      <pre>11 ก.ย. 2569 14:30:05 : PID [4512]  Class [nha.re.bean.ReCustRegisterBean] จำนวน Object [*****   125430   *****] sizeByte [8,027,520.00]  sizeKB [7,839.00] sizeMB [7.66]</pre>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>การคั่นข้อมูลระหว่าง PID</strong> — หลังจบลูปบรรทัดของแต่ละ PID โค้ดจะเติมรายการ <code>"\n\n"</code> ลงใน <code>messages</code> เมื่อ <code>messages</code> ไม่ว่าง</p>
+      <pre>if(!messages.isEmpty()){
+    messages.add("\n\n");
+}</pre>
+      <p>ผลที่เกิดจริง: (ก) <code>messages</code> เป็น list เดียวที่<strong>สะสมข้ามทุก PID</strong> ไม่ได้ถูกล้างเมื่อขึ้น PID ใหม่ (ข) เงื่อนไขตรวจว่า list รวม "ไม่ว่าง" ไม่ใช่ว่า "PID นี้เพิ่มรายการหรือไม่" ดังนั้นเมื่อมี PID ใดเพิ่มรายการไปแล้ว <strong>PID ถัด ๆ ไปที่ไม่พบรายการผิดปกติเลยก็ยังเติมตัวคั่นเพิ่ม</strong> ทำให้มีบรรทัดว่างซ้อนกันในไฟล์ผลลัพธ์ (ค) ตัวคั่นนี้ถูกเขียนเป็นอีก 1 รายการของ <code>writeLines()</code> ซึ่งเติม <code>\r\n</code> ต่อท้ายอีก จึงได้ 2 บรรทัดว่างรวดเดียว</p>
+
+      <p><span class="tag tag-br">BR-12</span> <strong>การเขียนไฟล์ผลลัพธ์ (ทำครั้งเดียวใน <code>finally</code>)</strong> — <code>checkObject()</code> เรียก</p>
+      <pre>FileMessagesUtils.writeLines("d:/autoprocess/checkmemory/log", "memoryuserd.txt", messages, true, false, false, false);</pre>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:230px">พารามิเตอร์</th><th style="width:110px">ค่าที่ส่ง</th><th>ผลที่เกิด</th></tr>
+        <tr><td><code>filePath</code></td><td><code>d:/autoprocess/checkmemory/log</code></td><td>ถ้าโฟลเดอร์ยังไม่มี <code>writeLines()</code> จะสร้างให้เองด้วย <code>path.mkdirs()</code></td></tr>
+        <tr><td><code>fileName</code></td><td><code>memoryuserd.txt</code></td><td>ชื่อไฟล์ผลลัพธ์</td></tr>
+        <tr><td><code>newFileIfDateNotEqual</code></td><td><code>true</code></td><td><strong>การหมุนไฟล์ตามวัน:</strong> ถ้าไฟล์เดิมมี <code>lastModified</code> เป็นวันก่อนหน้า จะสร้างโฟลเดอร์ย่อยชื่อตามวันที่ของไฟล์เดิม (<code>getGeneralThaiFormat(lastDate)</code> = <code>yyyyMMdd</code> ปี พ.ศ.) คัดลอกไฟล์เดิมเข้าไปเก็บ แล้วเขียนไฟล์ใหม่ทับของเดิม</td></tr>
+        <tr><td><code>writeDateTime</code></td><td><code>false</code></td><td>ไม่เติมวัน-เวลาไว้หน้าบรรทัด (เพราะข้อความมีวัน-เวลาอยู่แล้วตาม BR-10)</td></tr>
+        <tr><td><code>writeDateBeginLine</code></td><td><code>false</code></td><td>ไม่แทรกบรรทัดคั่นวันที่</td></tr>
+        <tr><td><code>autoSeparateFileByYearAndMonth</code></td><td><code>false</code></td><td>ไม่แยกโฟลเดอร์ตามปี/เดือน</td></tr>
+        <tr><td><code>replaceFile</code> (ค่าที่ overload ส่งต่อ)</td><td><code>false</code></td><td>เป็นการ <strong>append</strong> — กรณีวันเดียวกัน จะอ่านเนื้อไฟล์เดิมกลับมาเขียนใหม่แล้วต่อท้ายด้วยข้อความใหม่</td></tr>
+        <tr><td><code>addedPath</code> (ค่าที่ overload ส่งต่อ)</td><td><code>null</code></td><td>ไม่มีโฟลเดอร์ย่อยเพิ่ม</td></tr>
+      </table>
+      </div>
+      <p class="note">ไฟล์ถูกเขียนด้วย encoding <code>TIS620</code> และขึ้นบรรทัดใหม่ด้วย <code>\r\n</code> (ค่าคงที่ใน <code>FileMessagesUtils</code>) ทุกรายการใน <code>messages</code> ถูกเขียน 1 บรรทัด</p>
+
+      <p><span class="tag tag-br">BR-13</span> <strong>Status code-logic — ระบบนี้ไม่มีคอลัมน์สถานะและไม่มีฐานข้อมูล</strong> ต่างจาก batch อื่นในระบบ NHA ที่อ่าน/เขียนสถานะจากคอลัมน์วันที่หรือ flag ใน DB batch นี้ไม่มีสถานะถาวรเลย "สถานะ" ของผลการทำงานดูได้จาก 2 แหล่งเท่านั้น: (ก) ไฟล์ <code>memoryuserd.txt</code> มีบรรทัดเพิ่มขึ้นหรือไม่ — ถ้าไม่มีบรรทัดใหม่แปลว่าไม่พบ class ใดเกินเกณฑ์ (หรือรันไม่สำเร็จ) และ (ข) ข้อความบน <code>System.out</code> / log4j ระหว่างรัน จึง<strong>ไม่สามารถแยกได้จากไฟล์ผลลัพธ์ว่า "รันแล้วไม่พบอะไรผิดปกติ" ต่างจาก "รันไม่สำเร็จ"</strong> เพราะทั้งสองกรณีไฟล์ไม่ถูกแตะต้องเหมือนกัน (ดู VR-08)</p>
+
+      <p><span class="tag tag-br">BR-14</span> <strong>Transaction scope — ไม่มี</strong> batch นี้ไม่เปิด connection ฐานข้อมูล จึงไม่มี <code>setAutoCommit</code> / <code>commit</code> / <code>rollback</code> ใด ๆ หน่วยความคงทนของงานคือ <strong>การเขียนไฟล์ครั้งเดียวในบล็อก <code>finally</code></strong> ซึ่งครอบคลุมผลของทุก PID รวมกัน กล่าวคือเป็น "all or nothing" ระดับไฟล์: ถ้าการเขียนล้มเหลว ผลการตรวจของทุก PID ในรอบนั้นสูญไปทั้งหมด (เหลือเพียงข้อความบน console)</p>
+
+      <p><span class="tag tag-br">BR-15</span> <strong>การพิมพ์เวลาเริ่ม-จบของ <code>checkJVM()</code></strong> — โค้ดพิมพ์ทั้งสองข้อความติดกันที่ต้นเมธอด <strong>ก่อน</strong> ที่จะเริ่มเรียก <code>tasklist</code> จริง</p>
+      <pre>System.out.println("เริ่มเวลา [" + new Date() + "]");
+List jvmList = new ArrayList();
+System.out.println("จบเวลา [" + new Date() + "]");</pre>
+      <p>ค่าที่พิมพ์ออกมาจึงเป็นเวลาเดียวกันเสมอ และ<strong>ไม่ได้สื่อถึงระยะเวลาที่ใช้ค้นหา JVM</strong> ตามที่ชื่อข้อความบอก — ต้องอ่าน log นี้โดยเข้าใจตามนี้ ไม่ใช่ใช้วัดประสิทธิภาพ</p>
+
+      <p><span class="tag tag-br">BR-16</span> <strong>บล็อกบันทึกทุกบรรทัด (ไม่กรอง) ถูกปิดไว้</strong> — ในโค้ดมีชุดคำสั่งสร้างข้อความและ <code>System.out.println(message)</code> สำหรับ <strong>ทุก</strong> class ที่อ่านได้ วางไว้ก่อนบล็อกที่กรอง แต่ถูก comment ปิดทั้งชุด พฤติกรรมที่ใช้งานจริงจึงเป็นแบบกรองเท่านั้น (BR-09) — <code>checkObject()</code> โครงสร้างในโค้ดเรียงเป็น: บล็อกสร้างข้อความแบบไม่กรองที่ถูก comment ปิด (ขึ้นต้นด้วย <code>// String message = ...</code> จนถึง <code>// System.out.println(message);</code>) จากนั้นจึงเป็นคอมเมนต์อธิบาย <code>// ทำการตรวจสอบว่ามีจำนวน</code> ซึ่งกำกับบล็อก <strong>ที่ยังทำงานอยู่</strong> คือ <code>if(objects &gt; maxValidate ...)</code></p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ record (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:70px">ID</th><th style="width:290px">เงื่อนไข</th><th style="width:330px">ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td><code>args[0]</code> ไม่ใช่ตัวเลข — <code>Integer.parseInt(args[0])</code> ใน <code>main()</code></td>
+          <td><em>ไม่มีข้อความของระบบ</em> — เป็น <code>java.lang.NumberFormatException</code> ที่ JVM โยนออกมาเอง</td>
+          <td><strong>ยุติทั้ง batch</strong> ทันที ก่อนที่ <code>process()</code> จะถูกเรียก ไม่มีการเขียนไฟล์ใด ๆ (ไม่มี try/catch ครอบ)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>เรียก <code>tasklist</code> ไม่สำเร็จ (<code>IOException</code>) — <code>checkJVM()</code></td>
+          <td><code>เกิดข้อผิดพลาด</code></td>
+          <td>บันทึกผ่าน <code>log.error("เกิดข้อผิดพลาด", ex)</code> แล้ว <strong>คืน <code>jvmList</code> เท่าที่อ่านได้</strong> (อาจว่างเปล่า) batch ทำงานต่อและจบแบบไม่มีผลลัพธ์ — ไม่ยุติ</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>process ใช้หน่วยความจำ <code>&lt; 100000</code> — <code>checkJVM()</code></td>
+          <td><em>ไม่มีข้อความ</em> (มีเพียง <code>System.out.println("memory [" + memory + "]")</code> ที่พิมพ์ค่าออกมาก่อนหน้า)</td>
+          <td><strong>ข้าม process นี้</strong> (<code>continue</code>) ไม่ถูกเก็บลง <code>jvmList</code> และไม่ถูกเรียก <code>jmap</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>เป็น 3 บรรทัดแรกของผลลัพธ์ (<code>count &lt; 4</code>) — ทั้งใน <code>checkJVM()</code> และ <code>checkObject()</code></td>
+          <td><em>ไม่มีข้อความ</em></td>
+          <td><strong>ข้ามบรรทัด</strong> (<code>continue</code>) — เป็นบรรทัดหัวตาราง ไม่ใช่ข้อมูล</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td>
+          <td>เรียก <code>jmap</code> ไม่สำเร็จ หรืออ่านผลลัพธ์ไม่ได้ (<code>IOException</code>) เช่น <code>javaPath</code> ผิด / ไม่มี JDK / ไม่มีสิทธิ์ attach — <code>checkObject()</code></td>
+          <td><code>เกิดข้อผิดพลาดระหว่างการ อ่านข้อมูล Object จาก Heap</code></td>
+          <td>บันทึกผ่าน <code>log.error(...)</code> แล้ว <strong>ไปทำ PID ถัดไป</strong> — ไม่ยุติ batch (catch อยู่ภายในลูป PID)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-06</span></td>
+          <td>จำนวน Object <code>&lt;= maxValidate</code> — <code>checkObject()</code></td>
+          <td><em>ไม่มีข้อความ</em></td>
+          <td><strong>ข้ามบรรทัดนี้</strong> ไม่ถูกบันทึกลง <code>messages</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-07</span></td>
+          <td>ชื่อ class ไม่มี substring ใดใน <code>indexOfValue</code> — <code>isIndexOf()</code> คืน <code>false</code></td>
+          <td><em>ไม่มีข้อความ</em> (แต่มี <code>System.out.println("className " + className + " index " + indexOfValue[i])</code> ทุกรอบการเทียบ)</td>
+          <td><strong>ข้ามบรรทัดนี้</strong> — เป็นการกรองเอา class ของ JDK/third-party ออก</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-08</span></td>
+          <td><code>messages</code> ว่างเปล่าเมื่อถึงบล็อก <code>finally</code> (ไม่พบอะไรผิดปกติเลย หรือรันไม่สำเร็จเลย)</td>
+          <td><em>ไม่มีข้อความ</em></td>
+          <td><strong>ไม่เขียนไฟล์</strong> — ไฟล์ <code>memoryuserd.txt</code> คงเดิม ไม่ถูกสร้างและไม่ถูกหมุน</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-09</span></td>
+          <td>เขียนไฟล์ผลลัพธ์ไม่สำเร็จ (ไม่มีสิทธิ์ / ไดรฟ์ <code>d:</code> ไม่มี / ดิสก์เต็ม) — บล็อก <code>finally</code> ของ <code>checkObject()</code></td>
+          <td><code>เกิดข้อผิดพลาดในการ เขียน File </code> <span class="note">(มีช่องว่าง 1 ตัวต่อท้ายคำว่า File)</span></td>
+          <td>บันทึกผ่าน <code>log.error(...)</code> โดย catch เป็น <code>Exception</code> (กว้าง) แล้ว <strong>จบ batch ตามปกติ</strong> — ผลการตรวจของรอบนั้นสูญทั้งหมด</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-10</span></td>
+          <td>บรรทัดผลลัพธ์แปลงเป็นตัวเลขไม่ได้ — <code>Integer.parseInt(values[1])</code> หรือ <code>Integer.parseInt(size)</code> ใน <code>checkObject()</code> (รวมกรณีขนาดรวมเกิน 2 GB)</td>
+          <td><em>ไม่มีข้อความ</em> — <code>NumberFormatException</code> ไม่ถูกดัก (catch ครอบไว้เฉพาะ <code>IOException</code>)</td>
+          <td><strong>หลุดออกจากลูป PID ทั้งหมด</strong> ไปถึงบล็อก <code>finally</code> ทันที — ข้อความที่สะสมไว้แล้ว<strong>ยังถูกเขียนลงไฟล์</strong> แต่ PID ที่เหลือไม่ถูกตรวจ และ exception ถูกโยนต่อออกจาก <code>main()</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-11</span></td>
+          <td>คอลัมน์ของ <code>tasklist</code> ไม่ตรงทั้งชุดหลักและชุดสำรอง — <code>Integer.parseInt</code> ในบล็อก <code>catch(NumberFormatException)</code> ของ <code>checkJVM()</code> ล้มเหลวซ้ำ (เช่น <code>tasklist</code> คนละภาษา/รุ่น หรือรูปแบบผลลัพธ์เปลี่ยน)</td>
+          <td><em>ไม่มีข้อความ</em> — <code>NumberFormatException</code> ในบล็อก catch ไม่ถูกดักซ้ำ (catch ชั้นนอกครอบเฉพาะ <code>IOException</code>)</td>
+          <td><strong>หลุดออกจาก <code>checkJVM()</code> ทันที</strong> ก่อนที่จะมีการเรียก <code>jmap</code> แม้แต่ครั้งเดียว ดังนั้น <code>messages</code> ยังว่าง และ<strong>ไม่มีการเขียนไฟล์ใด ๆ</strong> — ต่างจาก VR-10 ที่ข้อความที่สะสมไว้ยังถูกบันทึก</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note"><strong>รูปแบบบรรทัดในไฟล์ผลลัพธ์:</strong> batch นี้<strong>ไม่มีไฟล์ error แยกต่างหาก</strong> — ไฟล์ <code>memoryuserd.txt</code> เก็บเฉพาะ "รายการที่ตรวจพบ" ตามรูปแบบของ BR-10 เท่านั้น ส่วนข้อความข้อผิดพลาดทุกตัวใน VR-02 / VR-05 / VR-09 ไปที่ <strong>log4j</strong> และ <code>System.out</code> ไม่ได้ถูกเขียนลงไฟล์ผลลัพธ์ เขียนด้วย encoding <code>TIS620</code> ขึ้นบรรทัดด้วย <code>\r\n</code> และเป็นการ append</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับ Batch (Orchestration)</h3>
+      <ol>
+        <li>Scheduler สั่งรัน <code>main(args)</code> — กำหนด <code>maxValidate</code> และ <code>javaPath</code> จาก argument หรือค่า default (BR-01)</li>
+        <li>เรียก <code>CheckObjectInHeapMemoryUtils.process()</code> ซึ่งเรียกต่อไปยัง <code>checkObject()</code></li>
+        <li><code>checkObject()</code> เรียก <code>checkJVM()</code> เพื่อได้รายการ JVM ที่ต้องตรวจ: รัน <code>tasklist</code> (BR-02), ข้าม 3 บรรทัดแรก (BR-03/VR-04), แยกคอลัมน์แบบ primary/fallback (BR-04), คัดเฉพาะที่หน่วยความจำถึงเกณฑ์ (BR-05/VR-03) แล้วสร้าง <code>JVMBean</code> ลง <code>jvmList</code></li>
+        <li>วนลูปทีละ PID ใน <code>jvmList</code> ทำงานระดับ record (ข้อ 7.2)</li>
+        <li>เมื่อจบทุก PID — บล็อก <code>finally</code> ตรวจว่า <code>messages</code> ว่างหรือไม่ (VR-08) ถ้าไม่ว่างจึงเขียนไฟล์ครั้งเดียว (BR-12/BR-14) ถ้าเขียนไม่สำเร็จบันทึกเป็น log (VR-09)</li>
+        <li>จบโปรแกรม — ไม่มีการปิด connection ใด ๆ เพราะไม่ได้เปิด และไม่มีการปรับปรุงไฟล์ควบคุมรอบถัดไป</li>
+      </ol>
+      <h3>7.2 ระดับ Record (1 PID / 1 บรรทัดของ <code>jmap</code>)</h3>
+      <p>"record" ของ batch นี้มี 2 ระดับซ้อนกัน — ระดับนอกคือ 1 PID ระดับในคือ 1 บรรทัดของ histogram</p>
+      <ol>
+        <li><strong>ต่อ 1 PID:</strong> ประกอบคำสั่ง <code>javaPath + "jmap -histo:live " + pid.trim()</code> แล้วเรียก <code>Runtime.exec()</code> (BR-06) — ถ้าล้มเหลวบันทึก log แล้วไป PID ถัดไป (VR-05)</li>
+        <li><strong>ต่อ 1 บรรทัด:</strong> ข้าม 3 บรรทัดแรก (VR-04) → แยกคอลัมน์ → คำนวณ <code>objects</code> / <code>sizeByte</code> / <code>sizeKB</code> / <code>sizeMB</code> (BR-08) → ระบุ <code>className</code> (BR-07) → ตรวจเงื่อนไขคู่ <code>objects &gt; maxValidate</code> (VR-06) และ <code>isIndexOf()</code> (VR-07/BR-09) → ถ้าผ่านทั้งคู่จึงสร้างข้อความ (BR-10) เพิ่มลง <code>messages</code></li>
+        <li><strong>จบ 1 PID:</strong> ถ้า <code>messages</code> ไม่ว่าง เติมตัวคั่น <code>"\n\n"</code> (BR-11) แล้วไป PID ถัดไป</li>
+      </ol>
+      <p class="note">ดูแผนภาพประกอบใน Section 8 — 8.1 ระดับ orchestration, 8.2 ระดับ record, 8.3 ลำดับการติดต่อระหว่างระบบ</p>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Batch Process Flow (Orchestration)</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="1321" viewBox="0 0 760 1321" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoCheckObjectInHeapMemoryUtils Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;760&quot; pageHeight=&quot;1321&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม batch (main)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;อ่าน args: maxValidate,&amp;#10;javaPath (มีค่า default)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;เรียก tasklist /V /FI&amp;#10;&amp;quot;IMAGENAME eq java.exe&amp;quot;&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;ข้าม 3 บรรทัดแรก (VR-04)&amp;#10;แล้วแยกคอลัมน์ PID / Mem&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;Mem Usage &amp;gt;= 100,000 K?&amp;#10;(VR-03)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;เก็บลง jvmList (JVMBean)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;วนลูปทีละ PID ใน jvmList&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;เรียก javaPath + jmap&amp;#10;-histo:live {pid}  (BR-06)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;objects &amp;gt; maxValidate และ class&amp;#10;ตรง indexOfValue (VR-06, VR-07)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;สะสมลง messages (BR-10)&amp;#10;คั่น \n\n ต่อ 1 PID (BR-11)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;920&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;messages ว่าง? (VR-08)&amp;#10;— บล็อก finally&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1020&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;เขียน memoryuserd.txt&amp;#10;TIS620, append (BR-12)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;จบ batch&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1x&quot; value=&quot;ข้าม PID นี้ (continue)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;420&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2x&quot; value=&quot;ไม่เขียนไฟล์ แล้วจบ (VR-08)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1020&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note&quot; value=&quot;ไฟล์ผลลัพธ์ (batch นี้ไม่มี config file)&amp;#10;path : d:/autoprocess/checkmemory/log&amp;#10;file : memoryuserd.txt&amp;#10;encoding TIS620, ขึ้นบรรทัดด้วย \r\n&amp;#10;newFileIfDateNotEqual = true : ถ้าไฟล์เดิม&amp;#10;เป็นของวันก่อน จะคัดลอกไปโฟลเดอร์ชื่อ&amp;#10;yyyyMMdd (พ.ศ.) แล้วเขียนไฟล์ใหม่&amp;#10;writeDateTime = false (ไม่เติมวัน-เวลาหน้าบรรทัด)&amp;#10;batch นี้ไม่ติดต่อ DB และไม่เรียก SAP&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF8DC;strokeColor=#D6B656;align=left;verticalAlign=top;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;1100&quot; width=&quot;320&quot; height=&quot;181&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed13&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;e1x&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed14&quot; value=&quot;ว่าง&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;e2x&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed15&quot; value=&quot;PID ถัดไป&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ed16&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;note&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+  <rect x="0" y="0" width="760" height="1321" fill="#ffffff"/>
+  <path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,490 L170,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,570 L170,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,670 L170,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,770 L170,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,870 L170,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,970 L170,1020" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,1090 L170,1120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <path d="M280,455 L400,445" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="340" y="449" text-anchor="middle" font-size="12" fill="#444">ไม่</text>
+  <text x="176" y="508" text-anchor="start" font-size="12" fill="#444">ใช่</text>
+  <path d="M280,1055 L400,1045" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+  <text x="340" y="1049" text-anchor="middle" font-size="12" fill="#444">ว่าง</text>
+  <text x="176" y="1108" text-anchor="start" font-size="12" fill="#444">ไม่ว่าง</text>
+  <path d="M40,945 L16,945 L16,645 L40,645" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowF)"/>
+  <text x="12" y="770" text-anchor="middle" font-size="12" fill="#444" transform="rotate(-90 12 770)">PID ถัดไป</text>
+  <path d="M300,1145 L400,1130" fill="none" stroke="#999999" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="170" y="45" text-anchor="middle" dominant-baseline="central" font-size="12.5">เริ่ม batch (main)</text>
+  <rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="145" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">อ่าน args: maxValidate,</tspan><tspan x="170" dy="17">javaPath (มีค่า default)</tspan></text>
+  <polygon points="62,220 300,220 278,270 40,270" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="170" y="245" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">เรียก tasklist /V /FI</tspan><tspan x="170" dy="17">"IMAGENAME eq java.exe"</tspan></text>
+  <rect x="40" y="320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="345" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">ข้าม 3 บรรทัดแรก (VR-04)</tspan><tspan x="170" dy="17">แล้วแยกคอลัมน์ PID / Mem</tspan></text>
+  <polygon points="170,420 280,455 170,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="170" y="455" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">Mem Usage &gt;= 100,000 K?</tspan><tspan x="170" dy="17">(VR-03)</tspan></text>
+  <rect x="40" y="520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="545" text-anchor="middle" dominant-baseline="central" font-size="12.5">เก็บลง jvmList (JVMBean)</text>
+  <rect x="40" y="620" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="645" text-anchor="middle" dominant-baseline="central" font-size="12.5">วนลูปทีละ PID ใน jvmList</text>
+  <polygon points="62,720 300,720 278,770 40,770" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="170" y="745" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">เรียก javaPath + jmap</tspan><tspan x="170" dy="17">-histo:live {pid}  (BR-06)</tspan></text>
+  <rect x="40" y="820" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="845" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">objects &gt; maxValidate และ class</tspan><tspan x="170" dy="17">ตรง indexOfValue (VR-06, VR-07)</tspan></text>
+  <rect x="40" y="920" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="170" y="945" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">สะสมลง messages (BR-10)</tspan><tspan x="170" dy="17">คั่น \n\n ต่อ 1 PID (BR-11)</tspan></text>
+  <polygon points="170,1020 280,1055 170,1090 60,1055" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="170" y="1055" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">messages ว่าง? (VR-08)</tspan><tspan x="170" dy="17">— บล็อก finally</tspan></text>
+  <polygon points="62,1120 300,1120 278,1170 40,1170" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="170" y="1145" text-anchor="middle" font-size="12" dominant-baseline="central"><tspan x="170" dy="-8">เขียน memoryuserd.txt</tspan><tspan x="170" dy="17">TIS620, append (BR-12)</tspan></text>
+  <rect x="40" y="1220" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="170" y="1245" text-anchor="middle" dominant-baseline="central" font-size="12.5">จบ batch</text>
+  <rect x="400" y="420" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="520" y="445" text-anchor="middle" dominant-baseline="central" font-size="12.5">ข้าม PID นี้ (continue)</text>
+  <rect x="400" y="1020" width="240" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="520" y="1045" text-anchor="middle" dominant-baseline="central" font-size="12.5">ไม่เขียนไฟล์ แล้วจบ (VR-08)</text>
+  <polygon points="400,1100 704,1100 720,1116 720,1281 400,1281" fill="#FFF8DC" stroke="#D6B656"/>
+  <path d="M704,1100 L704,1116 L720,1116" fill="none" stroke="#D6B656"/>
+  <text x="410" y="1120" font-size="11.5" font-weight="bold" fill="#3b3b3b">ไฟล์ผลลัพธ์ (batch นี้ไม่มี config file)</text>
+  <text x="410" y="1137" font-size="11.5" fill="#3b3b3b">path : d:/autoprocess/checkmemory/log</text>
+  <text x="410" y="1154" font-size="11.5" fill="#3b3b3b">file : memoryuserd.txt</text>
+  <text x="410" y="1171" font-size="11.5" fill="#3b3b3b">encoding TIS620, ขึ้นบรรทัดด้วย \r\n</text>
+  <text x="410" y="1188" font-size="11.5" fill="#3b3b3b">newFileIfDateNotEqual = true : ถ้าไฟล์เดิม</text>
+  <text x="410" y="1205" font-size="11.5" fill="#3b3b3b">เป็นของวันก่อน จะคัดลอกไปโฟลเดอร์ชื่อ</text>
+  <text x="410" y="1222" font-size="11.5" fill="#3b3b3b">yyyyMMdd (พ.ศ.) แล้วเขียนไฟล์ใหม่</text>
+  <text x="410" y="1239" font-size="11.5" fill="#3b3b3b">writeDateTime = false (ไม่เติมวัน-เวลาหน้าบรรทัด)</text>
+  <text x="410" y="1256" font-size="11.5" fill="#3b3b3b">batch นี้ไม่ติดต่อ DB และไม่เรียก SAP</text>
+</svg></div>
+      <h3>8.2 Per-Record Validation / Decision Logic</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="1310" viewBox="0 0 760 1310" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoCheckObjectInHeapMemoryUtils Validation&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;760&quot; pageHeight=&quot;1310&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่ม — 1 PID จาก jvmList&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;Mem Usage &amp;gt;= 100,000 K?&amp;#10;(VR-03 / BR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;รัน javaPath + jmap&amp;#10;-histo:live {pid}  (BR-06)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;รัน jmap สำเร็จ? (VR-05)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;อ่านผลลัพธ์ทีละบรรทัด&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;420&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;เป็นบรรทัดที่ 1-3? (VR-04)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;คำนวณ objects / sizeByte /&amp;#10;sizeKB / sizeMB  (BR-08)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;className = &amp;quot;Total&amp;quot; หรือ&amp;#10;values[3]  (BR-07)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;objects &amp;gt; maxValidate?&amp;#10;(VR-06)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;className มี indexOfValue?&amp;#10;(VR-07 / BR-09)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;สร้าง message แล้ว&amp;#10;messages.add()  (BR-10)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v12&quot; value=&quot;จบ PID: ถ้า messages ไม่ว่าง&amp;#10;เติม \n\n  (BR-11)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v13&quot; value=&quot;จบ 1 PID&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1220&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x1&quot; value=&quot;ข้าม PID นี้ (continue)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;120&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x2&quot; value=&quot;log &amp;quot;เกิดข้อผิดพลาดระหว่างการ&amp;#10;อ่านข้อมูล Object จาก Heap&amp;quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;320&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x3&quot; value=&quot;ข้ามบรรทัดหัวตาราง&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;520&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x4&quot; value=&quot;ข้ามบรรทัดนี้&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;820&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x5&quot; value=&quot;ข้ามบรรทัดนี้&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;420&quot; y=&quot;920&quot; width=&quot;300&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev6&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v12&quot; target=&quot;v13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev13&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;x1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev14&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;x2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev15&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;x3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev16&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;x4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev17&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;x5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev18&quot; value=&quot;บรรทัดถัดไป&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v11&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+  <rect x="0" y="0" width="760" height="1310" fill="#ffffff"/>
+  <path d="M190,70 L190,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,190 L190,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,270 L190,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,390 L190,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,470 L190,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,590 L190,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,670 L190,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,770 L190,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,890 L190,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,990 L190,1020" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,1070 L190,1120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M190,1170 L190,1220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <path d="M320,155 L420,145" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="370" y="149" text-anchor="middle" font-size="12" fill="#444">ไม่</text>
+  <text x="196" y="208" text-anchor="start" font-size="12" fill="#444">ใช่</text>
+  <path d="M320,355 L420,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="370" y="349" text-anchor="middle" font-size="12" fill="#444">ไม่สำเร็จ</text>
+  <text x="196" y="408" text-anchor="start" font-size="12" fill="#444">สำเร็จ</text>
+  <path d="M320,555 L420,545" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="370" y="549" text-anchor="middle" font-size="12" fill="#444">ใช่</text>
+  <text x="196" y="608" text-anchor="start" font-size="12" fill="#444">ไม่ใช่</text>
+  <path d="M320,855 L420,845" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="370" y="849" text-anchor="middle" font-size="12" fill="#444">ไม่</text>
+  <text x="196" y="908" text-anchor="start" font-size="12" fill="#444">ใช่</text>
+  <path d="M320,955 L420,945" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+  <text x="370" y="949" text-anchor="middle" font-size="12" fill="#444">ไม่</text>
+  <text x="196" y="1008" text-anchor="start" font-size="12" fill="#444">ใช่</text>
+  <path d="M40,1045 L16,1045 L16,445 L40,445" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowV)"/>
+  <text x="12" y="720" text-anchor="middle" font-size="12" fill="#444" transform="rotate(-90 12 720)">บรรทัดถัดไป</text>
+  <rect x="40" y="20" width="300" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="190" y="45" text-anchor="middle" dominant-baseline="central" font-size="12.5">เริ่ม — 1 PID จาก jvmList</text>
+  <polygon points="190,120 320,155 190,190 60,155" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="190" y="155" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="190" dy="-8">Mem Usage &gt;= 100,000 K?</tspan><tspan x="190" dy="17">(VR-03 / BR-05)</tspan></text>
+  <polygon points="62,220 340,220 318,270 40,270" fill="#fff2cc" stroke="#d6b656"/>
+  <text x="190" y="245" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="190" dy="-8">รัน javaPath + jmap</tspan><tspan x="190" dy="17">-histo:live {pid}  (BR-06)</tspan></text>
+  <polygon points="190,320 320,355 190,390 60,355" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="190" y="355" text-anchor="middle" dominant-baseline="central" font-size="12.5">รัน jmap สำเร็จ? (VR-05)</text>
+  <rect x="40" y="420" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="190" y="445" text-anchor="middle" dominant-baseline="central" font-size="12.5">อ่านผลลัพธ์ทีละบรรทัด</text>
+  <polygon points="190,520 320,555 190,590 60,555" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="190" y="555" text-anchor="middle" dominant-baseline="central" font-size="12.5">เป็นบรรทัดที่ 1-3? (VR-04)</text>
+  <rect x="40" y="620" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="190" y="645" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="190" dy="-8">คำนวณ objects / sizeByte /</tspan><tspan x="190" dy="17">sizeKB / sizeMB  (BR-08)</tspan></text>
+  <rect x="40" y="720" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="190" y="745" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="190" dy="-8">className = "Total" หรือ</tspan><tspan x="190" dy="17">values[3]  (BR-07)</tspan></text>
+  <polygon points="190,820 320,855 190,890 60,855" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="190" y="855" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="190" dy="-8">objects &gt; maxValidate?</tspan><tspan x="190" dy="17">(VR-06)</tspan></text>
+  <polygon points="190,920 320,955 190,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+  <text x="190" y="955" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="190" dy="-8">className มี indexOfValue?</tspan><tspan x="190" dy="17">(VR-07 / BR-09)</tspan></text>
+  <rect x="40" y="1020" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="190" y="1045" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="190" dy="-8">สร้าง message แล้ว</tspan><tspan x="190" dy="17">messages.add()  (BR-10)</tspan></text>
+  <rect x="40" y="1120" width="300" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="190" y="1145" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="190" dy="-8">จบ PID: ถ้า messages ไม่ว่าง</tspan><tspan x="190" dy="17">เติม \n\n  (BR-11)</tspan></text>
+  <rect x="40" y="1220" width="300" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+  <text x="190" y="1245" text-anchor="middle" dominant-baseline="central" font-size="12.5">จบ 1 PID</text>
+  <rect x="420" y="120" width="300" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="570" y="145" text-anchor="middle" dominant-baseline="central" font-size="12.5">ข้าม PID นี้ (continue)</text>
+  <rect x="420" y="320" width="300" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="570" y="345" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="570" dy="-8">log "เกิดข้อผิดพลาดระหว่างการ</tspan><tspan x="570" dy="17">อ่านข้อมูล Object จาก Heap"</tspan></text>
+  <rect x="420" y="520" width="300" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="570" y="545" text-anchor="middle" dominant-baseline="central" font-size="12.5">ข้ามบรรทัดหัวตาราง</text>
+  <rect x="420" y="820" width="300" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="570" y="845" text-anchor="middle" dominant-baseline="central" font-size="12.5">ข้ามบรรทัดนี้</text>
+  <rect x="420" y="920" width="300" height="50" rx="8" fill="#f8cecc" stroke="#b85450"/>
+  <text x="570" y="945" text-anchor="middle" dominant-baseline="central" font-size="12.5">ข้ามบรรทัดนี้</text>
+</svg></div>
+      <h3>8.3 Sequence (Batch &lt;-&gt; Engine &lt;-&gt; OS Process &lt;-&gt; File)</h3>
+      <p class="note">ไม่มี lane ของ Database และ SAP เพราะ batch นี้ไม่ติดต่อทั้งสองระบบ (ดู Section 2)</p>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1150" height="772" viewBox="0 0 1150 772" style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoCheckObjectInHeapMemoryUtils Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1150&quot; pageHeight=&quot;772&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;l1&quot; value=&quot;Scheduler / OS&amp;#10;(ผู้สั่งรัน)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;20&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l2&quot; value=&quot;AutoCheckObject&amp;#10;InHeapMemoryUtils&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;250&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l3&quot; value=&quot;CheckObjectIn&amp;#10;HeapMemoryUtils&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;480&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l4&quot; value=&quot;OS Process&amp;#10;tasklist / jmap&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;710&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;l5&quot; value=&quot;File System&amp;#10;memoryuserd.txt&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;940&quot; y=&quot;20&quot; width=&quot;190&quot; height=&quot;54&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es1&quot; value=&quot;1. รัน main(args) — args[0]=maxValidate, args[1]=javaPath&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es2&quot; value=&quot;2. process(maxValidate, javaPath, indexOfValue)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es3&quot; value=&quot;3. checkJVM() — พิมพ์ &amp;quot;เริ่มเวลา [...]&amp;quot; / &amp;quot;จบเวลา [...]&amp;quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es4&quot; value=&quot;4. exec tasklist /V /FI &amp;quot;IMAGENAME eq java.exe&amp;quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es5&quot; value=&quot;5. รายการ process java.exe (name / pid / Mem Usage / CPU Time)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es6&quot; value=&quot;6. ข้าม 3 บรรทัดแรก, กรอง Mem Usage &amp;gt;= 100,000 K -&amp;gt; jvmList (JVMBean)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es7&quot; value=&quot;7. [ทุก PID ใน jvmList] exec javaPath + jmap -histo:live {pid}&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es8&quot; value=&quot;8. histogram: instances / bytes / class name&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l4&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es9&quot; value=&quot;9. คัดบรรทัด objects &amp;gt; maxValidate และ className ตรง indexOfValue&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es10&quot; value=&quot;10. สะสมลง messages แล้วเติม \n\n ท้ายแต่ละ PID&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es11&quot; value=&quot;11. [finally, messages ไม่ว่าง] FileMessagesUtils.writeLines(...) TIS620 append&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es12&quot; value=&quot;12. บันทึกสำเร็จ / IOException -&amp;gt; log &amp;quot;เกิดข้อผิดพลาดในการ เขียน File &amp;quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l5&quot; target=&quot;l3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es13&quot; value=&quot;13. return (void)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l3&quot; target=&quot;l2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;es14&quot; value=&quot;14. จบ process (exit)&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l2&quot; target=&quot;l1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+  <rect x="0" y="0" width="1150" height="772" fill="#ffffff"/>
+  <line x1="115" y1="74" x2="115" y2="748" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="345" y1="74" x2="345" y2="748" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="575" y1="74" x2="575" y2="748" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="805" y1="74" x2="805" y2="748" stroke="#999" stroke-dasharray="4 4"/>
+  <line x1="1035" y1="74" x2="1035" y2="748" stroke="#999" stroke-dasharray="4 4"/>
+  <path d="M121,96 L339,96" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="230" y="89" text-anchor="middle" font-size="11.5" fill="#1f2d3d">1. รัน main(args) — args[0]=maxValidate, args[1]=javaPath</text>
+  <path d="M351,140 L569,140" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="460" y="133" text-anchor="middle" font-size="11.5" fill="#1f2d3d">2. process(maxValidate, javaPath, indexOfValue)</text>
+  <path d="M575,184 L609,184 L609,200 L578,200" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="617" y="190" text-anchor="start" font-size="11.5" fill="#1f2d3d">3. checkJVM() — พิมพ์ "เริ่มเวลา [...]" / "จบเวลา [...]"</text>
+  <path d="M581,228 L799,228" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="690" y="221" text-anchor="middle" font-size="11.5" fill="#1f2d3d">4. exec tasklist /V /FI "IMAGENAME eq java.exe"</text>
+  <path d="M799,272 L581,272" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="690" y="265" text-anchor="middle" font-size="11.5" fill="#1f2d3d">5. รายการ process java.exe (name / pid / Mem Usage / CPU Time)</text>
+  <path d="M575,316 L609,316 L609,332 L578,332" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="617" y="322" text-anchor="start" font-size="11.5" fill="#1f2d3d">6. ข้าม 3 บรรทัดแรก, กรอง Mem Usage &gt;= 100,000 K -&gt; jvmList (JVMBean)</text>
+  <path d="M581,360 L799,360" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="690" y="353" text-anchor="middle" font-size="11.5" fill="#1f2d3d">7. [ทุก PID ใน jvmList] exec javaPath + jmap -histo:live {pid}</text>
+  <path d="M799,404 L581,404" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="690" y="397" text-anchor="middle" font-size="11.5" fill="#1f2d3d">8. histogram: instances / bytes / class name</text>
+  <path d="M575,448 L609,448 L609,464 L578,464" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="617" y="454" text-anchor="start" font-size="11.5" fill="#1f2d3d">9. คัดบรรทัด objects &gt; maxValidate และ className ตรง indexOfValue</text>
+  <path d="M575,492 L609,492 L609,508 L578,508" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="617" y="498" text-anchor="start" font-size="11.5" fill="#1f2d3d">10. สะสมลง messages แล้วเติม \n\n ท้ายแต่ละ PID</text>
+  <path d="M581,536 L1029,536" fill="none" stroke="#444" stroke-width="1.4" marker-end="url(#arrowS)"/>
+  <text x="805" y="529" text-anchor="middle" font-size="11.5" fill="#1f2d3d">11. [finally, messages ไม่ว่าง] FileMessagesUtils.writeLines(...) TIS620 append</text>
+  <path d="M1029,580 L581,580" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="805" y="573" text-anchor="middle" font-size="11.5" fill="#1f2d3d">12. บันทึกสำเร็จ / IOException -&gt; log "เกิดข้อผิดพลาดในการ เขียน File "</text>
+  <path d="M569,624 L351,624" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="460" y="617" text-anchor="middle" font-size="11.5" fill="#1f2d3d">13. return (void)</text>
+  <path d="M339,668 L121,668" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrowS)"/>
+  <text x="230" y="661" text-anchor="middle" font-size="11.5" fill="#1f2d3d">14. จบ process (exit)</text>
+  <rect x="20" y="20" width="190" height="54" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="115" y="47" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="115" dy="-8">Scheduler / OS</tspan><tspan x="115" dy="17">(ผู้สั่งรัน)</tspan></text>
+  <rect x="250" y="20" width="190" height="54" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="345" y="47" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="345" dy="-8">AutoCheckObject</tspan><tspan x="345" dy="17">InHeapMemoryUtils</tspan></text>
+  <rect x="480" y="20" width="190" height="54" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="575" y="47" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="575" dy="-8">CheckObjectIn</tspan><tspan x="575" dy="17">HeapMemoryUtils</tspan></text>
+  <rect x="710" y="20" width="190" height="54" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="805" y="47" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="805" dy="-8">OS Process</tspan><tspan x="805" dy="17">tasklist / jmap</tspan></text>
+  <rect x="940" y="20" width="190" height="54" rx="4" fill="#dae8fc" stroke="#6c8ebf"/>
+  <text x="1035" y="47" text-anchor="middle" dominant-baseline="central" font-size="12"><tspan x="1035" dy="-8">File System</tspan><tspan x="1035" dy="17">memoryuserd.txt</tspan></text>
+</svg></div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:66px">ID</th><th style="width:180px">คำอธิบาย</th><th style="width:210px">Pre-condition</th><th style="width:230px">Steps</th><th>Expected result</th><th style="width:80px">ชนิด</th><th style="width:110px">Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>Happy path — พบ class เกินเกณฑ์และถูกบันทึกลงไฟล์</td>
+          <td>มี process <code>java.exe</code> อย่างน้อย 1 ตัวที่ใช้หน่วยความจำ &gt;= 100,000 K และภายในมี class <code>nha.*</code> ที่มี Object เกิน 10,000 ตัว / มี JDK ตาม path default</td>
+          <td>รัน <code>java nha.process.auto.AutoCheckObjectInHeapMemoryUtils</code> โดยไม่ใส่ argument</td>
+          <td>ไฟล์ <code>d:/autoprocess/checkmemory/log/memoryuserd.txt</code> ถูกสร้าง/ต่อท้าย มีบรรทัดรูปแบบ <code>&lt;วันเวลา พ.ศ.&gt; : PID [xxxx]  Class [...] จำนวน Object [*****   n   *****] sizeByte [...]  sizeKB [...] sizeMB [...]</code> encoding TIS620</td>
+          <td>Positive</td>
+          <td>BR-01, BR-09, BR-10, BR-12</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>ส่ง <code>maxValidate</code> ทาง argument แล้วเกณฑ์เปลี่ยนจริง</td>
+          <td>เหมือน TC-01 และทราบจำนวน Object สูงสุดของ class ที่เฝ้าดู (สมมติ 125,430)</td>
+          <td>รัน 2 ครั้ง: (1) <code>... 10000</code> (2) <code>... 999999999</code> แล้วเทียบไฟล์ผลลัพธ์</td>
+          <td>ครั้งที่ 1 มีบรรทัดถูกเพิ่ม / ครั้งที่ 2 ไม่มีบรรทัดใดถูกเพิ่มเลย (ไฟล์ไม่ถูกแตะต้อง)</td>
+          <td>Positive</td>
+          <td>BR-01, VR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>ส่ง <code>javaPath</code> ทาง argument ที่ 2</td>
+          <td>มี JDK ติดตั้งที่ path อื่นที่ไม่ใช่ค่า default (เช่น <code>D:/Java/jdk1.8.0/bin/</code>)</td>
+          <td>รัน <code>... 10000 "D:/Java/jdk1.8.0/bin/"</code></td>
+          <td>คำสั่งที่ถูกเรียกคือ <code>D:/Java/jdk1.8.0/bin/jmap -histo:live &lt;pid&gt;</code> และ batch ทำงานสำเร็จโดยไม่เข้า VR-05</td>
+          <td>Positive</td>
+          <td>BR-01, BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>รันโดยไม่ใส่ argument เลย ต้องใช้ค่า default ทั้งคู่</td>
+          <td>มี JDK ที่ <code>C:/Program Files/Java/jdk1.6.0/bin/</code></td>
+          <td>รัน <code>... </code> โดย <code>args.length == 0</code></td>
+          <td>ทำงานสำเร็จด้วย <code>maxValidate = 10000</code> และ path default — ไม่เกิด <code>ArrayIndexOutOfBoundsException</code></td>
+          <td>Positive</td>
+          <td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>ส่ง argument เดียว — ต้องไม่ไปอ่าน <code>args[1]</code></td>
+          <td>เหมือน TC-04</td>
+          <td>รัน <code>... 50000</code></td>
+          <td><code>maxValidate = 50000</code>, <code>javaPath</code> ยังเป็นค่า default, ไม่เกิด exception</td>
+          <td>Positive</td>
+          <td>BR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>บรรทัด <code>Total</code> ถูกบันทึกด้วย</td>
+          <td>มี JVM ที่จำนวน Object รวมทั้ง Heap เกิน <code>maxValidate</code></td>
+          <td>รันตามปกติ แล้วค้นคำว่า <code>Class [Total]</code> ในไฟล์ผลลัพธ์</td>
+          <td>พบบรรทัดที่ <code>Class [Total]</code> — ยืนยันว่า <code>values[0] == "Total"</code> ถูกจับและ <code>Total</code> อยู่ในรายการ <code>indexOfValue</code></td>
+          <td>Positive</td>
+          <td>BR-07, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>สูตร KB ปัดลง (integer division)</td>
+          <td>ทราบค่า <code>#bytes</code> ของ class หนึ่งที่หารด้วย 1024 ไม่ลงตัว (เช่น 8,027,520)</td>
+          <td>รันแล้วเทียบค่า <code>sizeKB</code> ในไฟล์กับค่าที่คำนวณด้วยมือ</td>
+          <td><code>sizeKB</code> ลงท้ายด้วย <code>.00</code> เสมอ (เช่น <code>7,839.00</code> ไม่ใช่ <code>7,839.38</code>) และ <code>sizeMB</code> คำนวณต่อจากค่าที่ปัดแล้ว</td>
+          <td>Positive</td>
+          <td>BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>การหมุนไฟล์เมื่อไฟล์เดิมเป็นของวันก่อนหน้า</td>
+          <td>มีไฟล์ <code>memoryuserd.txt</code> อยู่แล้วและตั้ง <code>lastModified</code> เป็นเมื่อวาน</td>
+          <td>รัน batch ในวันใหม่ให้มีผลลัพธ์อย่างน้อย 1 บรรทัด</td>
+          <td>ไฟล์เดิมถูกคัดลอกไปไว้ในโฟลเดอร์ย่อยชื่อ <code>yyyyMMdd</code> (ปี พ.ศ. ของไฟล์เดิม เช่น <code>25690910</code>) และไฟล์หลักถูกเขียนใหม่ด้วยผลรอบนี้เท่านั้น</td>
+          <td>Positive</td>
+          <td>BR-12</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>รันซ้ำในวันเดียวกันเป็นการต่อท้าย ไม่ทับ</td>
+          <td>รัน batch สำเร็จมีผลลัพธ์แล้ว 1 ครั้งในวันนี้</td>
+          <td>รัน batch ซ้ำอีกครั้งในวันเดียวกัน</td>
+          <td>บรรทัดของรอบแรกยังอยู่ครบ และบรรทัดของรอบที่สองถูกต่อท้าย (append) ไม่มีการสร้างโฟลเดอร์สำรอง</td>
+          <td>Positive</td>
+          <td>BR-12</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>ตัวคั่นระหว่าง PID ถูกเติมแม้ PID นั้นไม่พบอะไร</td>
+          <td>มี JVM ผ่านเกณฑ์หน่วยความจำอย่างน้อย 2 ตัว โดยตัวแรกมี class เกินเกณฑ์ ตัวที่สองไม่มี</td>
+          <td>รัน batch แล้วเปิดไฟล์ผลลัพธ์ดูท้ายรายการ</td>
+          <td>พบบรรทัดว่างซ้อนกันหลังรายการของ PID แรก และมีบรรทัดว่างเพิ่มอีกชุดจาก PID ที่สองแม้ไม่มีรายการของ PID นั้น</td>
+          <td>Positive</td>
+          <td>BR-11</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-11</span></td>
+          <td><code>args[0]</code> ไม่ใช่ตัวเลข</td>
+          <td>-</td>
+          <td>รัน <code>... abc</code></td>
+          <td>เกิด <code>java.lang.NumberFormatException</code> ที่ <code>main()</code> batch ยุติทันที ไฟล์ผลลัพธ์ไม่ถูกแตะต้อง และไม่มีการเรียก <code>tasklist</code> เลย</td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-12</span></td>
+          <td>ไม่มี process <code>java.exe</code> ที่ผ่านเกณฑ์หน่วยความจำ</td>
+          <td>บนเครื่องไม่มี <code>java.exe</code> ตัวใดใช้หน่วยความจำถึง 100,000 K</td>
+          <td>รัน batch ตามปกติ</td>
+          <td><code>jvmList</code> ว่าง ไม่มีการเรียก <code>jmap</code> เลย <code>messages</code> ว่าง จึง<strong>ไม่มีการเขียนไฟล์</strong> — ไฟล์เดิม (ถ้ามี) คงเดิมทุกประการ</td>
+          <td>Negative</td>
+          <td>VR-03, VR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-13</span></td>
+          <td><code>javaPath</code> ผิด — เรียก <code>jmap</code> ไม่ได้</td>
+          <td>มี JVM ผ่านเกณฑ์อย่างน้อย 1 ตัว</td>
+          <td>รัน <code>... 10000 "X:/no/such/path/"</code></td>
+          <td>log4j บันทึก <code>เกิดข้อผิดพลาดระหว่างการ อ่านข้อมูล Object จาก Heap</code> ต่อ PID batch <strong>ไม่ยุติ</strong> ทำ PID ถัดไปต่อจนครบ แล้วจบโดยไม่เขียนไฟล์ (เพราะ <code>messages</code> ว่าง)</td>
+          <td>Negative</td>
+          <td>VR-05, VR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-14</span></td>
+          <td>เรียก <code>tasklist</code> ไม่ได้ (รันบนเครื่องที่ไม่ใช่ Windows)</td>
+          <td>เครื่องไม่มีคำสั่ง <code>tasklist</code></td>
+          <td>รัน batch</td>
+          <td>log4j บันทึก <code>เกิดข้อผิดพลาด</code> <code>jvmList</code> ว่าง batch จบตามปกติโดยไม่เขียนไฟล์ ไม่มี exception หลุดออกจาก <code>main()</code></td>
+          <td>Negative</td>
+          <td>VR-02, VR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-15</span></td>
+          <td>เขียนไฟล์ผลลัพธ์ไม่ได้</td>
+          <td>มีผลลัพธ์อย่างน้อย 1 บรรทัด และตั้งให้เขียน <code>d:/autoprocess/checkmemory/log</code> ไม่ได้ (ถอนสิทธิ์ หรือไม่มีไดรฟ์ <code>d:</code>)</td>
+          <td>รัน batch</td>
+          <td>log4j บันทึก <code>เกิดข้อผิดพลาดในการ เขียน File </code> (มีช่องว่างท้าย) batch จบโดยไม่โยน exception ออกมา และ<strong>ผลการตรวจของรอบนั้นสูญทั้งหมด</strong></td>
+          <td>Negative</td>
+          <td>VR-09, BR-14</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-16</span></td>
+          <td>class ที่ไม่อยู่ในรายการเฝ้าดูต้องไม่ถูกบันทึก</td>
+          <td>มี JVM ที่มี <code>java.lang.String</code> หรือ <code>[C</code> เกิน <code>maxValidate</code> จำนวนมาก (เกิดเป็นปกติ)</td>
+          <td>รัน batch แล้วค้นไฟล์ผลลัพธ์ด้วยคำว่า <code>java.lang.String</code></td>
+          <td>ไม่พบบรรทัดของ <code>java.lang.String</code> / <code>[C</code> — ยืนยันว่าการกรองด้วย <code>indexOfValue</code> ทำงาน</td>
+          <td>Negative</td>
+          <td>VR-07, BR-09</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-17</span></td>
+          <td>Heap ใหญ่เกิน 2 GB ทำให้ <code>Integer.parseInt</code> ล้ม</td>
+          <td>มี JVM ที่ขนาดรวมในบรรทัด <code>Total</code> ของ <code>jmap</code> เกิน <code>2,147,483,647</code> ไบต์</td>
+          <td>รัน batch</td>
+          <td>เกิด <code>NumberFormatException</code> ที่ไม่ถูกดัก หลุดออกจากลูป PID → บล็อก <code>finally</code> ยังเขียนข้อความที่สะสมไว้ก่อนหน้าลงไฟล์ แต่ PID ที่เหลือไม่ถูกตรวจ และ exception โยนต่อออกจาก <code>main()</code></td>
+          <td>Negative</td>
+          <td>VR-10, BR-08, BR-14</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-19</span></td>
+          <td>ผลลัพธ์ <code>tasklist</code> มีคอลัมน์ไม่ตรงทั้งสองชุด</td>
+          <td>เครื่องที่ <code>tasklist</code> ให้ผลลัพธ์คนละรูปแบบ (เช่น Windows ภาษาอื่น) จนคอลัมน์ที่ <code>value[4]</code> และ <code>value[3]</code> ไม่ใช่ตัวเลข</td>
+          <td>รัน batch</td>
+          <td>เกิด <code>NumberFormatException</code> หลุดออกจาก <code>checkJVM()</code> ก่อนเรียก <code>jmap</code> — <strong>ไม่มีการเขียนไฟล์เลย</strong> และ exception โยนต่อออกจาก <code>main()</code> (ต่างจาก TC-17 ที่ยังได้ผลบางส่วน)</td>
+          <td>Negative</td>
+          <td>VR-11, BR-04</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-18</span></td>
+          <td>ข้อความ <code>เริ่มเวลา</code> / <code>จบเวลา</code> เป็นเวลาเดียวกัน</td>
+          <td>-</td>
+          <td>รัน batch แล้วดู console</td>
+          <td>ทั้งสองบรรทัดแสดงเวลาเดียวกัน (หรือห่างกันไม่เกินมิลลิวินาที) และปรากฏ<strong>ก่อน</strong>บรรทัด <code>line = ...</code> ของ <code>tasklist</code> — ยืนยันว่าไม่ใช่ตัววัดเวลาค้นหา JVM</td>
+          <td>Positive</td>
+          <td>BR-15</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>ไม่พบการตั้งเวลารัน (scheduler) ที่ใดในระบบเดิม — ต้องการการยืนยันจากผู้ใช้</strong> ตรวจค้นทั้งโปรเจกต์อ้างอิงแล้วพบว่าคลาสนี้ถูกอ้างถึงเพียง 2 แห่งคือตัวมันเองกับ <code>CheckObjectInHeapMemoryUtils</code> เท่านั้น ไม่มีไฟล์ <code>.bat</code> ไม่มี key ใน <code>AutoProcess.properties</code> และไม่มี job definition ใด ๆ ที่เรียกคลาสนี้ <strong>คำถามที่ต้องยืนยัน:</strong> ปัจจุบันยังมีการรันโปรแกรมนี้อยู่หรือไม่ ถ้ามี รันด้วยวิธีใด (Windows Task Scheduler / สั่งมือ) รันบนเครื่องใด และใช้ argument อะไร</li>
+          <li><strong>โปรแกรมผูกกับ Windows และ path แบบตายตัว</strong> คำสั่ง <code>tasklist</code>, ไดรฟ์ปลายทาง <code>d:</code> และ path default <code>C:/Program Files/Java/jdk1.6.0/bin/</code> ถูก hard-code ไว้ทั้งหมด หากระบบใหม่ย้ายไปรันบน Linux/container หรือใช้ JDK รุ่นใหม่ ต้องกำหนดวิธีทดแทนทั้ง 3 จุด (JDK 1.6 เป็นรุ่นที่สิ้นสุดการสนับสนุนแล้ว) <strong>ต้องยืนยัน:</strong> สภาพแวดล้อมปลายทางของระบบใหม่คืออะไร และยังต้องการฟังก์ชันนี้อยู่หรือไม่ หรือจะแทนด้วยเครื่องมือ monitoring มาตรฐาน</li>
+          <li><strong>ไม่มีการตรวจสอบความถูกต้องของ argument</strong> <code>Integer.parseInt(args[0])</code> ถูกเรียกโดยไม่มี try/catch และไม่มีการตรวจว่าค่าเป็นบวก หรือว่า <code>javaPath</code> มีอยู่จริง (VR-01) <strong>ต้องยืนยัน:</strong> ในระบบใหม่ควรเพิ่ม guard พร้อมข้อความแจ้งที่ชัดเจน หรือคงพฤติกรรมเดิมไว้</li>
+          <li><strong>ตัวคั่นระหว่าง PID ทำงานไม่ตรงเจตนา (BR-11)</strong> <code>messages</code> ไม่ถูกล้างเมื่อขึ้น PID ใหม่ และเงื่อนไข <code>!messages.isEmpty()</code> ตรวจ list รวม ไม่ใช่ผลของ PID นั้น ทำให้มีบรรทัดว่างเกินเมื่อมีหลาย PID <strong>ต้องยืนยัน:</strong> ถือเป็นข้อบกพร่องที่ต้องแก้ในระบบใหม่ หรือคงรูปแบบไฟล์เดิมไว้เพื่อไม่ให้กระทบเครื่องมือที่อ่านไฟล์นี้อยู่</li>
+          <li><strong>ไม่สามารถแยก "ไม่พบปัญหา" ออกจาก "รันไม่สำเร็จ" ได้จากไฟล์ผลลัพธ์ (BR-13/VR-08)</strong> ทั้งสองกรณีไฟล์ไม่ถูกแตะต้องเหมือนกัน และข้อความข้อผิดพลาดไปอยู่ใน log4j เท่านั้น <strong>ต้องยืนยัน:</strong> ต้องการให้ระบบใหม่บันทึกบรรทัดสรุปผลการรันทุกครั้ง (เช่น "ตรวจ n process ไม่พบรายการเกินเกณฑ์") หรือไม่</li>
+          <li><strong>stderr ของ process ลูกไม่ถูกอ่าน</strong> โค้ดอ่านเฉพาะ <code>p.getInputStream()</code> ไม่ได้อ่าน <code>getErrorStream()</code> และไม่เรียก <code>p.waitFor()</code> — ถ้า <code>jmap</code> พิมพ์ข้อความผิดพลาดออก stderr ปริมาณมาก (เช่นกรณี attach ไม่ได้) buffer ของระบบปฏิบัติการอาจเต็มและทำให้ process ลูกค้าง ซึ่งจะทำให้ batch ค้างตามไปด้วย <strong>ต้องยืนยัน:</strong> เคยเกิดอาการ batch ค้างหรือไม่ และระบบใหม่ควรจัดการ stream ทั้งสองฝั่งพร้อม timeout</li>
+          <li><strong><code>jmap -histo:live</code> บังคับให้ JVM ปลายทางทำ full GC</strong> ซึ่งหยุดการทำงานของ Application Server ชั่วขณะ (stop-the-world) <strong>ต้องยืนยันกับผู้ดูแลระบบ:</strong> ช่วงเวลาที่รันโปรแกรมนี้ได้โดยไม่กระทบผู้ใช้งาน และเกณฑ์หน่วยความจำ 100,000 K ยังเหมาะกับขนาด Heap ของเครื่องปัจจุบันหรือไม่ (ค่านี้ hard-code ไว้ในโค้ด ไม่มีที่มาหรือคำอธิบายกำกับ)</li>
+          <li><strong>รายการ class ที่เฝ้าดูอาจไม่ครบตามระบบปัจจุบัน</strong> <code>indexOfValue</code> ถูก hard-code ไว้ในโค้ดและอ้างถึง framework ยุคเดิม (<code>aczept</code>, <code>cdg</code>) <strong>ต้องยืนยัน:</strong> รายการนี้ยังตรงกับ package ของระบบใหม่หรือไม่ และควรย้ายไปเป็นค่า config แทนการ hard-code หรือไม่</li>
+          <li><strong>ตารางฐานข้อมูล: ไม่มี</strong> — ตรวจสอบแล้วว่า batch นี้ไม่อ่านและไม่เขียนตารางใดเลย จึงไม่มีรายการใดต้องเทียบกับ <code>../nha-backend/db/existing_schema.sql</code> และไม่มี mismatch ด้านขนาด/ชนิดข้อมูลให้รายงาน</li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th style="width:230px">Section</th><th style="width:420px">ไฟล์ต้นฉบับ (Reference Project)</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>nhaWEB/src/nha/process/auto/AutoCheckObjectInHeapMemoryUtils.java</code><br><code>nhaWEB/src/nha/process/utils/CheckObjectInHeapMemoryUtils.java</code></td><td><code>main()</code>, <code>process()</code>, <code>checkObject()</code></td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td><td><code>CheckObjectInHeapMemoryUtils.java</code></td><td><code>Runtime.getRuntime().exec()</code> ใน <code>checkJVM()</code> และ <code>checkObject()</code>; ไม่มี import ของ JDBC/SAP</td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>AutoCheckObjectInHeapMemoryUtils.java</code>, <code>CheckObjectInHeapMemoryUtils.java</code>, <code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code></td><td>ค่า default ของ path, คำสั่ง OS, การ <code>mkdirs()</code></td></tr>
+        <tr><td>4.1 Arguments</td><td><code>AutoCheckObjectInHeapMemoryUtils.main()</code></td><td>บรรทัด <code>maxValidate</code> / <code>javaPath</code> / <code>length</code></td></tr>
+        <tr><td>4.2 indexOfValue</td><td><code>AutoCheckObjectInHeapMemoryUtils</code> — field <code>private static String[] indexOfValue</code></td><td>ค่าทั้ง 9 verbatim</td></tr>
+        <tr><td>4.3 Derived Values</td><td><code>CheckObjectInHeapMemoryUtils.checkObject()</code><br><code>nhaEJB/ejbModule/nha/common/utils/NhaNumberUtil.java</code><br><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code></td><td><code>defaultCurrencyFormat = new DecimalFormat("#,##0.00")</code>; <code>dateTimeFullFormat = new SimpleDateFormat("d MMM yyyy HH:mm:ss", LOCALE_TH)</code>; <code>dateFormatyyyyMMddThai = new SimpleDateFormat("yyyyMMdd", LOCALE_TH)</code></td></tr>
+        <tr><td>4.4 Config</td><td>ทั้งสองคลาสหลัก</td><td>ตรวจแล้วไม่มี <code>ResourceBundle</code>/<code>.properties</code>; ค่าทั้งหมด hard-code</td></tr>
+        <tr><td>5. Business Rules</td><td><code>CheckObjectInHeapMemoryUtils.java</code> — <code>checkJVM()</code>, <code>checkObject()</code>, <code>isIndexOf()</code><br><code>nha/test/bean/JVMBean.java</code><br><code>FileMessagesUtils.writeLines()</code></td><td>BR-01..BR-16</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td><td><code>AutoCheckObjectInHeapMemoryUtils.main()</code>, <code>CheckObjectInHeapMemoryUtils.java</code> ทุก catch block</td><td>ข้อความ verbatim จาก <code>log.error(...)</code></td></tr>
+        <tr><td>7. Process Flow / 8. Diagrams</td><td>ทั้งสองคลาสหลัก</td><td>สังเคราะห์จากลำดับการเรียกจริง</td></tr>
+        <tr><td>9. Test Scenarios</td><td>-</td><td>อนุมานจาก BR / VR ใน Section 5 และ 6</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>ผลการค้นทั้งโปรเจกต์อ้างอิง + <code>../nha-backend/db/existing_schema.sql</code></td><td>ยืนยันว่าไม่มี scheduler config และไม่มีตารางที่เกี่ยวข้อง</td></tr>
+        <tr><td>ภาคผนวก A</td><td>-</td><td>ไม่มี SQL (ดูคำชี้แจงในภาคผนวก)</td></tr>
+      </table>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <div class="info-box">
+        <p><strong>batch นี้ไม่มี SQL</strong> — ตรวจสอบ <code>AutoCheckObjectInHeapMemoryUtils.java</code> และ <code>CheckObjectInHeapMemoryUtils.java</code> แล้วไม่พบการเปิด connection ฐานข้อมูล ไม่มีการเรียก EJB / DAO / <code>QueryUtils</code> และไม่มีการอ้างอิงคลาสใน <code>nha.process.constants</code> โปรแกรมทำงานกับ <strong>คำสั่งของระบบปฏิบัติการและไฟล์ข้อความเท่านั้น</strong> จึงไม่มี statement ใดให้ map ไปเป็น MyBatis mapper ในระบบใหม่</p>
+        <p>คำสั่งภายนอกที่โปรแกรมเรียก (แทนที่บทบาทของ SQL ในเอกสารฉบับนี้) มี 2 คำสั่ง:</p>
+      </div>
+      <h3>A.1 <code>checkJVM()</code> — OS COMMAND (ค้นหา process java.exe ที่กำลังทำงาน)</h3>
+      <pre>tasklist /V /FI "IMAGENAME eq java.exe"</pre>
+      <p class="note">เรียกผ่าน <code>Runtime.getRuntime().exec(...)</code> ไม่มีพารามิเตอร์ผูก (bind) — คำสั่งเป็นค่าคงที่ทั้งบรรทัด &nbsp;|&nbsp; คอลัมน์ที่นำมาใช้: <code>value[0]</code> = ชื่อ image, <code>value[1]</code> = PID, <code>value[4]</code>+<code>value[5]</code> (หรือ <code>value[3]</code>+<code>value[4]</code>) = Mem Usage, <code>value[8]</code> (หรือ <code>value[7]</code>) = CPU Time — ดู BR-04</p>
+      <h3>A.2 <code>checkObject()</code> — OS COMMAND (ดึง histogram ของ Object ใน Heap ต่อ 1 PID)</h3>
+      <pre>{javaPath}jmap -histo:live {pid}</pre>
+      <p class="note">พารามิเตอร์ที่แทนค่า: <code>{javaPath}</code> = <code>args[1]</code> หรือค่า default <code>C:/Program Files/Java/jdk1.6.0/bin/</code> &nbsp;|&nbsp; <code>{pid}</code> = <code>JVMBean.getPid()</code> ที่ผ่าน <code>.trim()</code> แล้ว &nbsp;|&nbsp; คอลัมน์ที่นำมาใช้: <code>values[1]</code> = <code>#instances</code>, <code>values[2]</code> = <code>#bytes</code>, <code>values[3]</code> = ชื่อ class (หรือ <code>values[0]</code> เมื่อเป็นบรรทัด <code>Total</code>) — ดู BR-07, BR-08</p>
+      <h3>A.3 ปลายทางการเขียนข้อมูล — FILE (ไม่ใช่ตารางฐานข้อมูล)</h3>
+      <pre>FileMessagesUtils.writeLines("d:/autoprocess/checkmemory/log", "memoryuserd.txt", messages, true, false, false, false);</pre>
+      <p class="note">พารามิเตอร์ตามลำดับ: 1 = filePath, 2 = fileName, 3 = <code>messages</code> (Collection ของบรรทัดผลลัพธ์), 4 = <code>newFileIfDateNotEqual</code>, 5 = <code>writeDateTime</code>, 6 = <code>writeDateBeginLine</code>, 7 = <code>autoSeparateFileByYearAndMonth</code> — รายละเอียดผลของแต่ละค่าอยู่ใน BR-12 &nbsp;|&nbsp; encoding <code>TIS620</code>, ขึ้นบรรทัดด้วย <code>\r\n</code></p>
+      <p class="note"><strong>ไม่มีหัวข้อ A.SAP</strong> เนื่องจาก batch นี้ไม่มีการเชื่อมต่อ SAP/BAPI/RFC หรือระบบภายนอกอื่นใด</p>
+
+      <div class="doc-footer">
+        AutoCheckObjectInHeapMemoryUtils &mdash; โปรแกรมตรวจสอบ Object ค้างใน Heap Memory (Check Object In Heap Memory) &middot; SA Document &middot; Version 1.0 &middot; 11/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

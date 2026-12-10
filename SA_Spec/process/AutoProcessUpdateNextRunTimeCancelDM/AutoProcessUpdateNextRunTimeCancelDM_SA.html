@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProcessUpdateNextRunTimeCancelDM - ปรับปรุงวันที่ประมวลผลงวดถัดไป ของประมวลผลปิดอายัด (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+
+    /* Cover band */
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+
+    /* Table of contents */
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>ปรับปรุงวันที่ประมวลผลงวดถัดไป ของประมวลผลปิดอายัด</h1>
+      <p class="refid">Ref ID: AutoProcessUpdateNextRunTimeCancelDM &nbsp;|&nbsp; Module: Process (Batch / nha.process.auto) &mdash; งานปิดอายัด/ติดตามหนี้ (DM)</p>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 0: Document Info -->
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>AutoProcessUpdateNextRunTimeCancelDM</td></tr>
+        <tr><td>ชื่อโปรแกรม</td><td>ปรับปรุงวันที่ประมวลผลงวดถัดไป ของประมวลผลปิดอายัด (Batch Job &mdash; Java <code>main()</code>)</td></tr>
+        <tr><td>ประเภท</td><td>Batch / Scheduled Job (ไม่มีหน้าจอ UI, ไม่มี JSP/struts-config)</td></tr>
+        <tr><td>Module</td><td>Process (Batch / <code>nha.process.auto</code>) &mdash; งานปิดอายัด/ติดตามหนี้ (DM)</td></tr>
+        <tr><td>Class หลัก</td><td><code>AutoProcessUpdateNextRunTimeCancelDM</code> / Method หลัก: <code>writeDateForNextRuntime()</code><br>
+          Utils ที่ใช้: <code>FileMessagesUtils.readLines()</code>, <code>FileMessagesUtils.writeFile()</code>, <code>NhaDateTimeUtil.getCurrentDateEnglishString()</code></td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>10/09/2026</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft &mdash; รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>10/09/2026</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessUpdateNextRunTimeCancelDM.java</code> &mdash; ตัวโปรแกรมทั้งหมด (orchestrator + logic รวมอยู่ในคลาสเดียว)</li>
+        <li><code>nhaWEB/src/resources/AutoProcess.properties</code> &mdash; ค่า config (path + ชื่อไฟล์สถานะ 5 ไฟล์)</li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code> &mdash; อ่าน/เขียนไฟล์ข้อความ encoding <code>TIS620</code></li>
+        <li><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java</code> &mdash; วันที่ปัจจุบันรูปแบบ <code>yyyyMMdd</code> (ปี ค.ศ.)</li>
+        <li><code>nhaWEB/src/nha/process/auto/AutoProcessCancelDM.java</code>, <code>AutoProcessCancelDMNotAid.java</code>, <code>AutoProcessCancelDMHirePurchase.java</code>, <code>AutoProcessCancelDMHireContract.java</code>, <code>AutoProcessCancelDMBuying.java</code> &mdash; โปรแกรมปลายทางที่อ่านไฟล์สถานะที่โปรแกรมนี้เขียน</li>
+        <li><code>nhaWEB/src/nha/process/utils/ProcessCancelDMUtils.java</code> &mdash; <code>writeDateForNextRuntime()</code> (ถูกปิดการทำงาน), <code>writeNewDateForNextRuntime()</code>, <code>getSelectCustCodeForCancelDM()</code></li>
+      </ul>
+      <p class="note">โปรแกรมนี้ไม่ติดต่อฐานข้อมูล จึงไม่มีการ cross-check กับ <code>../nha-backend/db/existing_schema.sql</code> (ดู BR-10 และ Remark ข้อ 7)</p>
+      </div>
+
+      <!-- TABLE OF CONTENTS -->
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Execution Context &amp; Actors</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Input Parameters &amp; Configuration</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Processing &amp; Skip Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 1 --> <h2 id="s1">1. Purpose</h2>
+      <p>โปรแกรมนี้เป็น <strong>Batch Job ตัวช่วย (housekeeping)</strong> ของงาน <strong>ประมวลผลปิดอายัด / ส่งหนังสือบอกเลิกสัญญา</strong>
+      (กลุ่มโปรแกรม <code>AutoProcessCancelDM*</code>) คำบรรยายหน้าที่ตามต้นฉบับใน Javadoc ของคลาสคือ
+      <code>&quot;ใช้สำหรับทำการปรับปรุงวันที่ประมวลผลงวดถัดไป ของประมวลผลปิดอายัด&quot;</code>
+      (ที่มา: <code>AutoProcessUpdateNextRunTimeCancelDM.java</code> ส่วนหัวคลาส)</p>
+
+      <p>งานปิดอายัดไม่ได้อ่าน &quot;วันที่ประมวลผล&quot; จากนาฬิกาของเครื่อง แต่อ่านจาก <strong>ไฟล์สถานะ (store file)</strong> ที่เก็บเป็นข้อความ
+      <code>key=value</code> โปรแกรมนี้จึงมีหน้าที่เดียวคือ <strong>เลื่อนค่า <code>existsDate</code> และ <code>processDate</code> ในไฟล์สถานะเหล่านั้นไปเป็นเดือนถัดไป</strong>
+      โดยไม่แตะข้อมูลอื่นใด (ที่มา: <code>writeDateForNextRuntime()</code>)</p>
+
+      <p><strong>ขอบเขตต่อการรัน 1 ครั้ง</strong> &mdash; ปรับปรุง <strong>3 รอบ &times; 5 ไฟล์ = 15 ไฟล์</strong> ดังตาราง:</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:130px">รอบ (endDate)</th><th style="width:330px">โฟลเดอร์</th><th>ไฟล์สถานะที่ถูกปรับปรุง (ทั้ง 5 ไฟล์เหมือนกันทุกรอบ)</th></tr>
+        <tr><td><code>10</code></td><td><code>&lt;cancel_auto_process_file_path&gt;/run10</code></td>
+            <td rowspan="3">
+              <code>data_store_cancel_process_aid.txt</code> &mdash; โครงการเอื้ออาทร<br>
+              <code>data_store_cancel_process_Buying.txt</code> &mdash; โครงการจะซื้อจะขาย<br>
+              <code>data_store_cancel_process_HireContract.txt</code> &mdash; โครงการเช่าเหมา<br>
+              <code>data_store_cancel_process_HirePurchase.txt</code> &mdash; โครงการเช่าซื้อ<br>
+              <code>data_store_cancel_process_NotAid.txt</code> &mdash; โครงการเช่า
+            </td></tr>
+        <tr><td><code>15</code></td><td><code>&lt;cancel_auto_process_file_path&gt;/run15</code></td></tr>
+        <tr><td><code>25</code></td><td><code>&lt;cancel_auto_process_file_path&gt;/run25</code></td></tr>
+      </table>
+      </div>
+
+      <p><strong>รันเมื่อไร:</strong> ตามเจตนาของโค้ด โปรแกรมนี้ต้องรัน <strong>เดือนละ 1 ครั้ง ภายในเดือนเดียวกันกับรอบที่เพิ่งประมวลผลไป
+      คือหลังงานปิดอายัดรอบวันที่ 25 ทำงานเสร็จ และก่อนสิ้นเดือนนั้น</strong>
+      เพราะทุกครั้งที่รัน โปรแกรมจะเลื่อนไฟล์ทั้ง 15 ไฟล์ไปเดือนถัดไปพร้อมกัน หลักฐานคือ comment ที่กำกับโค้ดชุดเดียวกันเวอร์ชันที่ถูกปิดไว้
+      ใน <code>ProcessCancelDMUtils.writeDateForNextRuntime()</code> ซึ่งระบุเงื่อนไข <code>&quot;25&quot;.equals(endDate)</code> ไว้ชัดเจน:</p>
+      <pre>// ทำการแก้ไข ส่วนที่จะปรับปรุง File ว่าต้องเป็นวันที่ 25 เท่านั้น จึงจะทำการปรับปรุง File เพื่อแก้ไขกรณีที่ เคยประมวลผล วันใด
+// วันหนึ่งแล้ว ในแต่ละช่วงเวลา ก็ยังสามารถประมวลผลได้อีก โดยไม่เกิดปัญหาการเลื่อนเดือนที่เกินไป โดยจะทำการปรับปรุงทุกๆ File
+// ที่เกี่ยวข้องกับ การใช้งานด้านการกำหนดวันที่ในการประมวลผล</pre>
+      <p class="note"><strong>ห้ามรันข้ามเดือน</strong> &mdash; เพราะโปรแกรมคำนวณจากวันที่ปัจจุบันของเครื่อง (BR-03, BR-04)
+      ถ้าปล่อยให้รันในวันที่ 3 ตุลาคม มันจะเขียน <code>existsDate=202611</code> ทำให้รอบทั้งสามของ <strong>เดือนตุลาคมถูกข้ามไปทั้งเดือน</strong>
+      หน้าต่างเวลาที่ปลอดภัยจึงเป็น &quot;หลังรอบ 25 ของเดือน M และก่อนสิ้นเดือน M&quot; เท่านั้น (ดู TC-18 และ Remark ข้อ 1)</p>
+      <p class="note">ไม่พบไฟล์ตั้งเวลา (cron / quartz / .bat / .cmd / .xml) ที่อ้างถึงคลาสนี้ในโครงการอ้างอิง &mdash; ตารางเวลาจริงต้องยืนยันกับผู้ดูแลระบบ (Remark ข้อ 1)</p>
+
+      <p><strong>ผลลัพธ์ปลายทาง</strong> ต่อไฟล์ 1 ไฟล์:</p>
+      <ul>
+        <li>บรรทัดที่ขึ้นต้นด้วย <code>existsDate</code> ถูกแทนด้วย <code>existsDate=&lt;ปี+เดือนถัดไป&gt;</code> รูปแบบ <code>yyyyMM</code></li>
+        <li>บรรทัดที่ขึ้นต้นด้วย <code>processDate</code> ถูกแทนด้วย <code>processDate=&lt;ปี+เดือนถัดไป+เลขรอบ&gt;</code> รูปแบบ <code>yyyyMMdd</code></li>
+        <li>บรรทัดอื่น (เช่น <code>processAid=</code> ซึ่งเป็นจำนวน process ที่รันขนาน) <strong>คงเดิมทุกตัวอักษร</strong></li>
+        <li>ไฟล์ถูกเขียนทับทั้งไฟล์ด้วย encoding <code>TIS620</code></li>
+      </ul>
+      <p class="note"><strong>โปรแกรมนี้ไม่ติดต่อฐานข้อมูล ไม่เรียก SAP ไม่รับ command-line argument และไม่เขียนไฟล์ error ใด ๆ</strong> (ดู BR-10)</p>
+
+      <hr>
+      <!-- SECTION 2 --> <h2 id="s2">2. Execution Context &amp; Actors</h2>
+      <p>โปรแกรมนี้ <strong>ไม่มีผู้ใช้งานหน้าจอ (no end-user)</strong> ถูกเรียกโดยตัวตั้งเวลาของระบบเป็น Java <code>main()</code>
+      โดย <strong>ไม่ส่ง argument ใด ๆ</strong> ทุกอย่างทำงานแบบ non-interactive และรายงานผลผ่าน log4j เท่านั้น
+      (ไม่มี <code>System.out</code>, ไม่มีไฟล์ error, ไม่มีตาราง log)</p>
+      <table>
+        <tr><th style="width:280px">Actor / ระบบ</th><th>บทบาท</th></tr>
+        <tr><td>Scheduler (ตัวตั้งเวลาภายนอก)</td><td>เรียก <code>main(args)</code> โดยไม่ต้องส่ง argument (โปรแกรมไม่อ่าน <code>args</code> เลย) &mdash; ตามเจตนาของโค้ดควรตั้งให้รันเดือนละครั้งหลังรอบวันที่ 25</td></tr>
+        <tr><td>File System (เครื่องที่รัน batch)</td><td><strong>เป็นทั้งแหล่งข้อมูลและปลายทางเพียงอย่างเดียว</strong> &mdash; ไฟล์สถานะ 15 ไฟล์ใต้ <code>D:/autoprocess/AutoProcessDM/store_File/run10|run15|run25</code></td></tr>
+        <tr><td><code>resources/AutoProcess.properties</code></td><td>ไฟล์ config ที่ให้ path หลักและชื่อไฟล์สถานะทั้ง 5 (โหลดผ่าน <code>ResourceBundle.getBundle(&quot;resources.AutoProcess&quot;, Locale.ENGLISH)</code>)</td></tr>
+        <tr><td><code>FileMessagesUtils</code> (nhaEJB)</td><td>ตัวกลางอ่าน/เขียนไฟล์ข้อความ encoding <code>TIS620</code> ขึ้นบรรทัดใหม่ด้วย <code>\r\n</code></td></tr>
+        <tr><td><code>AutoProcessCancelDM</code>, <code>AutoProcessCancelDMNotAid</code>, <code>AutoProcessCancelDMHirePurchase</code>, <code>AutoProcessCancelDMHireContract</code>, <code>AutoProcessCancelDMBuying</code></td>
+            <td><strong>ผู้บริโภคปลายทาง</strong> &mdash; batch ปิดอายัดทั้ง 5 สาย แต่ละตัวอ่านไฟล์สถานะของตนเองจากโฟลเดอร์ <code>run{args[1]}</code> เพื่อเอา <code>existsDate</code>, <code>processAid</code> และ <code>processDate</code> ไปใช้ (ดู BR-07)</td></tr>
+        <tr><td>ฐานข้อมูล Oracle / SAP</td><td><strong>ไม่เกี่ยวข้อง</strong> &mdash; โปรแกรมนี้ไม่เปิด <code>Connection</code> และไม่เรียก BAPI ใด ๆ (ตรวจสอบจาก import list และเนื้อโค้ดทั้งคลาส)</td></tr>
+      </table>
+
+      <hr>
+      <!-- SECTION 3 --> <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>ไฟล์ <code>resources/AutoProcess.properties</code> ต้องมีอยู่ใน classpath และต้องมีคีย์ครบ 6 คีย์:
+          <code>cancel_auto_process_file_path</code>, <code>cancel_processAid_fileName</code>, <code>cancel_processNotAid_fileName</code>,
+          <code>cancel_processHirePurchase_fileName</code>, <code>cancel_processHireContract_fileName</code>, <code>cancel_processBuying_fileName</code>
+          &mdash; ถ้าขาดคีย์ใดคีย์หนึ่งจะเกิด <code>MissingResourceException</code> ตั้งแต่ก่อนเข้า loop (VR-03)</li>
+        <li>โฟลเดอร์ <code>&lt;cancel_auto_process_file_path&gt;/run10</code>, <code>/run15</code> และ <code>/run25</code> ต้องมีอยู่จริง
+          และแต่ละโฟลเดอร์ต้องมีไฟล์สถานะครบทั้ง 5 ไฟล์ &mdash; <strong>ไฟล์ต้องมีอยู่ก่อน</strong> เพราะขั้นตอนแรกของแต่ละไฟล์คือการอ่าน
+          (<code>FileMessagesUtils.readLines()</code> จะ throw <code>FileNotFoundException</code> ถ้าไม่พบไฟล์ &mdash; VR-01)</li>
+        <li>ไฟล์สถานะแต่ละไฟล์ควรมีบรรทัด <code>existsDate=</code> และ <code>processDate=</code> อยู่แล้ว
+          &mdash; ถ้าไม่มี โปรแกรมจะเขียนไฟล์กลับด้วยเนื้อหาเดิมโดย <strong>ไม่แจ้งเตือนใด ๆ</strong> (VR-04)</li>
+        <li>บัญชีที่รัน batch ต้องมีสิทธิ์อ่านและเขียนทับไฟล์ทั้ง 15 ไฟล์</li>
+        <li>งานประมวลผลปิดอายัดรอบวันที่ 25 ของเดือนปัจจุบัน ต้องทำงานเสร็จแล้ว มิฉะนั้นการเลื่อนเดือนจะทำให้รอบนั้นถูกข้ามไปทั้งเดือน (Remark ข้อ 1, ข้อ 2)</li>
+        <li><strong>วันที่ของเครื่องต้องยังอยู่ในเดือนที่เพิ่งประมวลผลไป</strong> &mdash; โปรแกรมคำนวณ &quot;เดือนถัดไป&quot; จากนาฬิกาของเครื่อง (BR-03)
+          การรันหลังขึ้นเดือนใหม่แล้วจะข้ามเดือนนั้นทั้งเดือน (TC-18, Remark ข้อ 1)</li>
+        <li><strong>ไม่ต้องมี</strong> การเชื่อมต่อฐานข้อมูล, การเชื่อมต่อ SAP หรือ command-line argument</li>
+      </ul>
+
+      <hr>
+      <!-- SECTION 4 --> <h2 id="s4">4. Input Parameters &amp; Configuration</h2>
+      <p>Batch ไม่มีฟอร์มหรือ field บนหน้าจอ &mdash; &quot;input&quot; ของโปรแกรมนี้คือ <strong>นาฬิกาของเครื่อง</strong> และ <strong>ไฟล์ config</strong> เท่านั้น</p>
+
+      <h3>4.1 Command-line Arguments</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:110px">Argument</th><th style="width:220px">ความหมาย</th><th style="width:150px">ค่า / ช่วงค่า</th><th>หมายเหตุ</th></tr>
+        <tr>
+          <td><code>args</code></td>
+          <td>ไม่มีการใช้งาน</td>
+          <td>&mdash;</td>
+          <td><strong>โปรแกรมนี้ไม่อ่าน <code>args</code> เลย</strong> &mdash; <code>main(String[] args)</code> เรียก <code>writeDateForNextRuntime()</code> ทันทีโดยไม่อ้างถึง <code>args</code>
+            ต่างจากโปรแกรมปิดอายัดสาย <code>AutoProcessCancelDM*</code> ที่รับ <code>args[0]</code> (ลำดับ process) และ <code>args[1]</code> (รอบ 10/15/25)
+            จึงส่ง argument มาหรือไม่ก็ได้ ผลลัพธ์เท่ากัน และไม่มีทางกำหนดให้ปรับปรุงเฉพาะบางรอบได้</td>
+        </tr>
+      </table>
+      </div>
+
+      <h3>4.2 รอบประมวลผล (Round Map) &mdash; กำหนดตายตัวในคลาส</h3>
+      <p>รอบทั้ง 3 มาจาก array ที่ hardcode ไว้ในเมธอด ไม่ได้อ่านจาก config และไม่ได้มาจาก argument:</p>
+      <pre>String[] rounds = new String[]{"10", "15", "25"};</pre>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:120px">ค่าในลูป (<code>endDate</code>)</th><th style="width:180px">ตัวแปร <code>filePath</code></th><th style="width:150px"><code>dd</code> ที่ใช้ต่อท้าย</th><th>ผลต่อค่าที่เขียนลงไฟล์</th></tr>
+        <tr><td><code>&quot;10&quot;</code></td><td><code>pathRound10</code> = <code>path + &quot;/run10&quot;</code></td><td><code>10</code></td><td><code>processDate=yyyyMM10</code></td></tr>
+        <tr><td><code>&quot;15&quot;</code></td><td><code>pathRound15</code> = <code>path + &quot;/run15&quot;</code></td><td><code>15</code></td><td><code>processDate=yyyyMM15</code></td></tr>
+        <tr><td><code>&quot;25&quot;</code></td><td><code>pathRound25</code> = <code>path + &quot;/run25&quot;</code></td><td><code>25</code></td><td><code>processDate=yyyyMM25</code></td></tr>
+      </table>
+      </div>
+      <p class="note">ค่า <code>existsDate</code> ที่เขียนลงไฟล์ <strong>เหมือนกันทั้ง 3 รอบ</strong> (เป็นเดือนถัดไปเท่านั้น ไม่มีส่วนของวัน) ต่างกันเฉพาะ <code>processDate</code> (BR-05)</p>
+      <p class="note">คำบรรยายของลูปตามต้นฉบับ:</p>
+      <pre>// ทำการวนลูป 3 รอบเพื่อทำการ บันทึกการเปลี่ยนแปลงเข้าไปใน File ในแต่ละรอบ
+// ของการ run process ซึ่งมี 3 รอบคือรอบของวันที่ 10 15 และ 25</pre>
+      <pre>// ทำการวนลูปเข้าไปตาม path ของ file ที่มีทั้งหมด เพื่อทำการ update file
+// ในทุกๆ path ที่มี เพื่อให้ครบตาม process ที่มี</pre>
+
+      <h3>4.3 ค่าที่คำนวณระหว่างรัน (Derived Values)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:150px">ชื่อค่า</th><th style="width:340px">ที่มา / สูตร</th><th style="width:110px">รูปแบบ</th><th>ตัวอย่าง (รันวันที่ 10/09/2026 ค.ศ.)</th></tr>
+        <tr><td><code>processDate</code> (ตัวแปรท้องถิ่น)</td>
+            <td><code>NhaDateTimeUtil.getCurrentDateEnglishString()</code> &rarr; <code>SimpleDateFormat(&quot;yyyyMMdd&quot;, Locale.ENGLISH).format(new Date())</code></td>
+            <td><code>yyyyMMdd</code><br>ปี <strong>ค.ศ.</strong></td>
+            <td><code>20260910</code> &mdash; ใช้เป็นฐานตั้งต้นของการคำนวณเท่านั้น ไม่ได้ถูกเขียนลงไฟล์โดยตรง</td></tr>
+        <tr><td><code>yyyy</code></td><td><code>processDate.substring(0, 4)</code> แล้ว <code>+1</code> เฉพาะเมื่อ <code>mm</code> เท่ากับ <code>&quot;12&quot;</code></td><td><code>yyyy</code></td><td><code>2026</code></td></tr>
+        <tr><td><code>mm</code></td><td><code>processDate.substring(4, 6)</code> แล้ว <code>+1</code> (หรือกลับเป็น <code>&quot;01&quot;</code> เมื่อเดิมเป็น <code>&quot;12&quot;</code>) พร้อมเติม <code>0</code> หน้าเมื่อได้เลขหลักเดียว</td><td><code>MM</code></td><td><code>09</code> &rarr; <code>10</code></td></tr>
+        <tr><td><code>dd</code></td><td><code>dd = endDate</code> คือหมายเลขรอบของลูปรอบนอก</td><td><code>dd</code></td><td><code>10</code> / <code>15</code> / <code>25</code></td></tr>
+        <tr><td><code>newExistsDate</code></td><td><code>yyyy + mm</code></td><td><code>yyyyMM</code></td><td><code>202610</code> &mdash; ค่าที่เขียนลงบรรทัด <code>existsDate=</code> ของทั้ง 15 ไฟล์</td></tr>
+        <tr><td><code>newProcessDate</code></td><td><code>yyyy + mm + dd</code></td><td><code>yyyyMMdd</code></td><td><code>20261010</code> (run10), <code>20261015</code> (run15), <code>20261025</code> (run25)</td></tr>
+      </table>
+      </div>
+      <p class="note"><code>yyyy</code> ที่เขียนลงไฟล์เป็น <strong>ปี ค.ศ.</strong> ไม่ใช่ พ.ศ. เพราะมาจาก <code>dateFormatyyyyMMddEnglish</code> ซึ่งประกาศเป็น
+      <code>new SimpleDateFormat(&quot;yyyyMMdd&quot;, Locale.ENGLISH)</code> (<code>NhaDateTimeUtil.java:47</code>) และตรงกับรูปแบบที่โปรแกรมปลายทางคาดหวัง</p>
+
+      <h3>4.4 Config File Keys</h3>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:230px">ไฟล์</th><th style="width:260px">Key</th><th style="width:300px">ค่า (verbatim)</th><th>การใช้งานในโปรแกรมนี้</th></tr>
+        <tr><td rowspan="6"><code>nhaWEB/src/resources/<br>AutoProcess.properties</code></td>
+            <td><code>cancel_auto_process_file_path</code></td><td><code>D:/autoprocess/AutoProcessDM/store_File</code></td>
+            <td>โฟลเดอร์หลัก ต่อท้ายด้วย <code>/run10</code>, <code>/run15</code>, <code>/run25</code> เป็น <code>pathRound10/15/25</code></td></tr>
+        <tr><td><code>cancel_processAid_fileName</code></td><td><code>data_store_cancel_process_aid.txt</code></td><td>ไฟล์สถานะ&quot;โครงการเอื้ออาทร&quot; &mdash; ลำดับที่ 1 ในลูปไฟล์</td></tr>
+        <tr><td><code>cancel_processBuying_fileName</code></td><td><code>data_store_cancel_process_Buying.txt</code></td><td>ไฟล์สถานะ&quot;โครงการจะซื้อจะขาย&quot; &mdash; ลำดับที่ 2 ในลูปไฟล์</td></tr>
+        <tr><td><code>cancel_processHireContract_fileName</code></td><td><code>data_store_cancel_process_HireContract.txt</code></td><td>ไฟล์สถานะ&quot;โครงการเช่าเหมา&quot; &mdash; ลำดับที่ 3 ในลูปไฟล์</td></tr>
+        <tr><td><code>cancel_processHirePurchase_fileName</code></td><td><code>data_store_cancel_process_HirePurchase.txt</code></td><td>ไฟล์สถานะ&quot;โครงการเช่าซื้อ&quot; &mdash; ลำดับที่ 4 ในลูปไฟล์</td></tr>
+        <tr><td><code>cancel_processNotAid_fileName</code></td><td><code>data_store_cancel_process_NotAid.txt</code></td><td>ไฟล์สถานะ&quot;โครงการเช่า&quot; &mdash; ลำดับที่ 5 ในลูปไฟล์</td></tr>
+      </table>
+      </div>
+      <p class="note">คีย์อื่นในไฟล์เดียวกันที่ชื่อคล้ายกัน (<code>cancel_auto_process_file_name</code>, <code>cancel_auto_process_file_name_NA</code>,
+      <code>cancel_processAll_fileName</code>, <code>cancel_process_endDate_10/15/25</code>) <strong>ไม่ถูกโปรแกรมนี้อ่าน</strong> &mdash;
+      เป็นของหน้าจอ <code>DM1I010</code> และงานอื่น</p>
+
+      <h3>4.5 โครงสร้างไฟล์สถานะ (Store File)</h3>
+      <p>ไฟล์ข้อความธรรมดา encoding <code>TIS620</code> รูปแบบ <code>key=value</code> บรรทัดละคีย์ ตัวอย่างเนื้อหาไฟล์
+      <code>run25/data_store_cancel_process_aid.txt</code>:</p>
+      <pre>existsDate=202609
+processAid=1
+processDate=20260925</pre>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:170px">บรรทัด</th><th style="width:130px">รูปแบบ</th><th style="width:230px">โปรแกรมนี้ทำอะไร</th><th>ความหมายต่อโปรแกรมปลายทาง</th></tr>
+        <tr><td><code>existsDate</code></td><td><code>yyyyMM</code></td><td><strong>แทนที่</strong> ด้วยเดือนถัดไป</td>
+            <td>เดือนที่ &quot;ห้ามออกหนังสือซ้ำ&quot; &mdash; ใช้ในเงื่อนไข <code>not exists</code> เทียบกับ <code>DM_NOTICE.PROCESS_MMYYYY</code> (ดู ภาคผนวก A.1)</td></tr>
+        <tr><td><code>processAid</code></td><td>จำนวนเต็ม</td><td><span class="mismatch">ไม่แตะ</span> &mdash; คงข้อความเดิมทุกตัวอักษร</td>
+            <td>จำนวน process ที่ตั้งใจให้รันขนานกัน (<code>totalProcess</code>) &mdash; ชื่อคีย์เป็น <code>processAid</code> เหมือนกันในไฟล์ทั้ง 5 สาย ไม่ได้เปลี่ยนตามสาย (Remark ข้อ 6)</td></tr>
+        <tr><td><code>processDate</code></td><td><code>yyyyMMdd</code></td><td><strong>แทนที่</strong> ด้วยเดือนถัดไป + เลขรอบ</td>
+            <td>วันที่ประมวลผลที่โปรแกรมปลายทางใช้เป็น business date (<code>dateSendAuto</code>) และใช้กำหนดวันที่ของหนังสือบอกเลิก</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 5 --> <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule (ถอดจากโค้ดระบบเดิม พร้อมอ้าง class/method)</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>ขอบเขตงานคงที่: 3 รอบ &times; 5 ไฟล์ = 15 ไฟล์ ต่อการรัน 1 ครั้ง</strong> &mdash;
+      โปรแกรมวนลูปซ้อนกัน 2 ชั้น ชั้นนอกคือรอบ <code>{&quot;10&quot;, &quot;15&quot;, &quot;25&quot;}</code> ชั้นในคือชื่อไฟล์ 5 ไฟล์
+      ไม่มีเงื่อนไขใดข้ามรอบหรือข้ามไฟล์ และไม่มีทางสั่งให้ทำเฉพาะบางรอบ (ไม่รับ argument)
+      (ที่มา: <code>writeDateForNextRuntime()</code> ลูป <code>for(int j...)</code> และ <code>for(int k...)</code>)</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>โปรแกรมนี้เป็นตัวเดียวที่เลื่อนเดือนของไฟล์สถานะ</strong> &mdash;
+      โค้ดชุดเดียวกันมีอยู่ใน <code>ProcessCancelDMUtils.writeDateForNextRuntime()</code> ซึ่งโปรแกรมปิดอายัดเรียกใช้ใน <code>finally</code> แต่
+      <strong>ถูกปิดการทำงานถาวร</strong> ด้วยตัวแปร <code>boolean writeFile = false;</code> พร้อม comment ที่ระบุเหตุผลไว้ตรง ๆ:</p>
+      <pre>// ใส่ไว้เพื่อว่า ไม่ให้มัน writeFile ไม่อยากไป comment หลายๆ file ที่เรียกใช้งาน
+// ถ้ามีการเลือกใช้งาน File นี้จะไม่ทำอะไร แต่การ writeFile ที่จะทำการปรับปรุง
+// เปลี่ยนไปใช้ AutoProcessUpdateNextRunTimeCancelDM แทน
+boolean writeFile = false;</pre>
+      <p>ผลคือ ถ้าไม่รันโปรแกรมนี้ <strong>ไม่มีสิ่งใดในระบบเลื่อนเดือนให้</strong> (ที่มา: <code>ProcessCancelDMUtils.java:6619-6624</code>)</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>ฐานการคำนวณคือนาฬิกาของเครื่อง ไม่ใช่ค่าที่อยู่ในไฟล์เดิม</strong> &mdash;
+      โปรแกรมอ่าน <code>processDate = NhaDateTimeUtil.getCurrentDateEnglishString()</code> เพียงครั้งเดียวตอนเริ่ม แล้วคำนวณ &quot;เดือนถัดไป&quot; จากค่านั้น
+      <strong>โดยไม่อ่านค่า <code>existsDate</code>/<code>processDate</code> เดิมในไฟล์มาใช้คำนวณเลย</strong> ผลที่ตามมา 2 ข้อ:</p>
+      <ul>
+        <li><strong>รันซ้ำในเดือนปฏิทินเดียวกันได้ผลเท่าเดิม (idempotent)</strong> &mdash; รันวันที่ 26 กับวันที่ 28 ของเดือนกันยายน 2026 เขียนค่าเดียวกันคือ <code>202610</code> และ <code>20261010</code> / <code>20261015</code> / <code>20261025</code>
+          จึงไม่เกิดปัญหา &quot;เลื่อนเดือนซ้อน&quot; จากการรันซ้ำ</li>
+        <li><strong>ล้างผลการเลื่อนวันแบบชั่วคราวให้อัตโนมัติ</strong> &mdash; เมื่อโปรแกรมปิดอายัดพบว่ายังไม่ได้รันค่าปรับ มันจะเรียก
+          <code>ProcessCancelDMUtils.writeNewDateForNextRuntime()</code> ซึ่งเลื่อน <strong>เฉพาะ <code>processDate</code> ไป 1 วัน</strong>
+          (<code>newProcessDate = yy + mm + String.valueOf(Integer.parseInt(dd) + 1)</code>) ทำให้ค่าในไฟล์ค่อย ๆ เลื่อนออกจากวันประจำรอบ
+          (<code>20260925</code> &rarr; <code>20260926</code> &rarr; <code>20260927</code> ...) และถ้าเลื่อนเกินวันที่ 31 จะกลายเป็นข้อความที่ไม่ใช่วันที่จริง
+          เพราะ <code>String.valueOf(31 + 1)</code> ให้ <code>&quot;32&quot;</code> โดยไม่มีการขึ้นเดือนใหม่
+          เมื่อโปรแกรมนี้รันครั้งถัดไป มันจะเขียนทับด้วยค่าที่คำนวณใหม่ทั้งหมด ค่าที่เลื่อนออกไปจึงถูกตั้งกลับให้เอง</li>
+      </ul>
+      <p>(ที่มา: <code>AutoProcessUpdateNextRunTimeCancelDM.writeDateForNextRuntime()</code> บรรทัดแรกของเมธอด; <code>ProcessCancelDMUtils.writeNewDateForNextRuntime()</code> บรรทัด 6781-6790)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>สูตรคำนวณเดือนถัดไป</strong> &mdash; ตัดปีและเดือนจากวันที่ปัจจุบัน บวกเดือนไป 1 และขึ้นปีใหม่เมื่อเดิมเป็นเดือนธันวาคม
+      โดยเติมเลข <code>0</code> หน้าให้เดือนหลักเดียว:</p>
+      <pre>String mm = processDate.substring(4, 6);
+String yyyy = processDate.substring(0, 4);
+if(mm.equals("12")){
+    yyyy = String.valueOf(Integer.parseInt(yyyy) + 1);
+    mm = "01";
+} else{
+    mm = String.valueOf(Integer.parseInt(mm) + 1);
+    mm = mm.length() != 1 ? mm : (mm = "0" + mm);
+}
+newExistsDate  = yyyy + mm;
+newProcessDate = yyyy + mm + dd;</pre>
+      <p>ตัวอย่างผลลัพธ์:</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:180px">วันที่รัน (ค.ศ.)</th><th style="width:160px"><code>newExistsDate</code></th><th><code>newProcessDate</code> ของ run10 / run15 / run25</th></tr>
+        <tr><td>10/09/2026</td><td><code>202610</code></td><td><code>20261010</code> / <code>20261015</code> / <code>20261025</code></td></tr>
+        <tr><td>28/01/2026</td><td><code>202602</code></td><td><code>20260210</code> / <code>20260215</code> / <code>20260225</code></td></tr>
+        <tr><td>27/12/2026</td><td><code>202701</code></td><td><code>20270110</code> / <code>20270115</code> / <code>20270125</code></td></tr>
+      </table>
+      </div>
+      <p class="note">การเติมศูนย์ทำงานถูกต้องทั้งสองทาง: เดือน <code>01</code>-<code>08</code> ได้เลขหลักเดียวจึงถูกเติม <code>0</code>
+      ส่วนเดือน <code>09</code> ให้ <code>10</code> ซึ่งมี 2 หลักอยู่แล้วจึงไม่ถูกเติม (<code>Integer.parseInt(&quot;09&quot;)</code> ใน Java ตีความเป็นฐานสิบ ไม่ใช่ฐานแปด)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>ทั้ง 3 รอบใช้ <code>existsDate</code> เดียวกัน ต่างกันเฉพาะวันใน <code>processDate</code></strong> &mdash;
+      <code>newExistsDate</code> ไม่มีส่วนของวัน จึงเป็น <code>yyyyMM</code> ค่าเดียวกันทั้ง 15 ไฟล์
+      ส่วน <code>dd</code> มาจากหมายเลขรอบโดยตรง (<code>dd = endDate</code>) ทำให้ไฟล์ใน <code>/run10</code> ได้วันที่ 10, <code>/run15</code> ได้วันที่ 15 และ <code>/run25</code> ได้วันที่ 25
+      ในทางธุรกิจหมายถึง &quot;ห้ามออกหนังสือซ้ำภายในเดือนเดียวกัน&quot; ใช้ร่วมกันทุกรอบ แต่ &quot;วันประมวลผล&quot; แยกตามรอบ
+      (ที่มา: <code>writeDateForNextRuntime()</code> ส่วน <code>newExistsDate = yyyy + mm;</code> และ <code>newProcessDate = yyyy + mm + dd;</code>)</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>แทนที่เฉพาะ 2 บรรทัด บรรทัดอื่นคงเดิมทุกตัวอักษร</strong> &mdash;
+      โปรแกรมวนทีละบรรทัด ทำ <code>trim()</code> ลงตัวแปรท้องถิ่นเพื่อ &quot;ตรวจ&quot; เท่านั้น แล้วเขียนทับรายการเฉพาะเมื่อเข้าเงื่อนไข:</p>
+      <pre>String line = (String)linesFile.get(i);
+line = line.trim();
+if(line.startsWith("existsDate")){
+    line = "existsDate=" + newExistsDate;
+    linesFile.remove(i);
+    linesFile.add(i, line);
+} else
+if(line.startsWith("processDate")){
+    line = "processDate=" + newProcessDate;
+    linesFile.remove(i);
+    linesFile.add(i, line);
+}</pre>
+      <p>เนื่องจาก <code>linesFile</code> ถูกแก้ไขเฉพาะภายในสองสาขานี้ บรรทัดที่ไม่เข้าเงื่อนไข (เช่น <code>processAid=1</code> หรือบรรทัดว่าง)
+      จึงถูกเขียนกลับด้วย <strong>ข้อความเดิมที่ยังไม่ถูก trim</strong> ช่องว่างนำหน้า/ตามหลังของบรรทัดเหล่านั้นจึงคงอยู่
+      ในทางกลับกัน บรรทัดที่ถูกแทนที่จะสูญเสียการเยื้องเดิม เพราะถูกแทนด้วยข้อความที่ประกอบขึ้นใหม่ทั้งบรรทัด
+      (ที่มา: <code>writeDateForNextRuntime()</code> ลูป <code>for(int i...)</code>)</p>
+      <p class="note">การตรวจใช้ <code>startsWith</code> ไม่ใช่การเทียบเท่ากับคีย์เต็ม ดังนั้นบรรทัดที่ขึ้นต้นด้วยคำเดียวกันแต่เป็นคีย์อื่น
+      (เช่นสมมติมี <code>processDateOld=</code>) จะถูกแทนที่ไปด้วย &mdash; ในไฟล์จริงทั้ง 5 ไฟล์ไม่มีคีย์เช่นนั้น</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>ค่าที่เขียนถูกนำไปใช้ที่ใดในระบบปลายทาง</strong> &mdash;
+      โปรแกรมปิดอายัดทั้ง 5 สายอ่านไฟล์สถานะของตนด้วยรูปแบบ <code>startsWith</code> เดียวกัน แล้วนำไปใช้ต่างกัน:</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:150px">ค่า</th><th style="width:250px">ตัวแปรฝั่งปลายทาง</th><th>ถูกใช้ทำอะไร</th></tr>
+        <tr><td><code>existsDate</code></td><td><code>existsDate</code></td>
+            <td>ต่อเข้า SQL คัดกรองสัญญาเป็นเงื่อนไข <code>not exists</code> กับ <code>DM_NOTICE.PROCESS_MMYYYY</code>
+              เพื่อไม่ให้ออกหนังสือบอกเลิกซ้ำภายในเดือนเดียวกัน (ดู ภาคผนวก A.1)</td></tr>
+        <tr><td><code>processAid</code></td><td><code>totalProcess</code></td><td>จำนวน process ที่ให้รันขนาน ใช้แบ่งช่วงข้อมูล begin/end ต่อ process &mdash; <strong>โปรแกรมนี้ไม่แตะ</strong></td></tr>
+        <tr><td><code>processDate</code></td><td><code>processDate</code> &rarr; <code>dateSendAuto</code> &rarr; <code>dateAidAuto</code></td>
+            <td>เป็น business date ของรอบนั้น ใช้เป็นวันที่ของหนังสือบอกเลิกและใช้บันทึกลง <code>CL_AUTO_PROCESS_LOG</code></td></tr>
+      </table>
+      </div>
+      <p>(ที่มา: <code>AutoProcessCancelDM.autoProcessCancelDMAid()</code> ส่วนอ่าน <code>linesFile</code>; <code>ProcessCancelDMUtils.getSelectCustCodeForCancelDM()</code> บรรทัด 5968)</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ลำดับการทำงานและผลเมื่อหยุดกลางคัน &mdash; ไม่มี transaction, ไม่มีการย้อนกลับ</strong> &mdash;
+      ลำดับไฟล์ในลูปชั้นในถูกกำหนดโดย array นี้ (สังเกตว่า <strong>ลำดับต่างจากลำดับที่อ่านค่ามาจาก properties</strong>):</p>
+      <pre>String[] fileNames = new String[]{fileAid, fileBuying, fileHireContract, fileHirePurchase, fileNotAid};</pre>
+      <p>ลำดับการทำงานจริงจึงเป็น run10 (aid &rarr; Buying &rarr; HireContract &rarr; HirePurchase &rarr; NotAid) &rarr; run15 (ลำดับเดิม) &rarr; run25 (ลำดับเดิม)
+      เนื่องจากบล็อก <code>try ... catch(IOException)</code> ครอบ <strong>ลูปทั้งสองชั้น</strong> ความผิดพลาดที่ไฟล์ใดไฟล์หนึ่งจะทำให้
+      <strong>ไฟล์ที่เหลือทั้งหมดของรอบนั้นและของรอบถัด ๆ ไปไม่ถูกปรับปรุงเลย</strong> ในขณะที่ไฟล์ที่เขียนสำเร็จไปแล้วยังคงค่าใหม่ไว้
+      ระบบจึงอยู่ในสภาพ &quot;เลื่อนเดือนไปบางส่วน&quot; และต้องแก้ด้วยมือ (ที่มา: <code>writeDateForNextRuntime()</code> โครงสร้าง try/catch รอบลูป)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>กลไกการเขียนไฟล์: เขียนทับทั้งไฟล์เสมอ</strong> &mdash;
+      <code>FileMessagesUtils.writeFile()</code> เปิดสตรีมด้วย <code>new FileOutputStream(file)</code> (โหมด truncate ไม่ใช่ append)
+      แล้วเขียนทุกบรรทัดใหม่ตามลำดับใน list โดย:</p>
+      <ul>
+        <li>สร้างโฟลเดอร์ให้ก่อนถ้ายังไม่มี (<code>if(!path.exists()){ path.mkdirs(); }</code>) &mdash; แต่ในทางปฏิบัติจะไปไม่ถึงขั้นนี้ถ้าโฟลเดอร์หาย เพราะการอ่านไฟล์ล้มเหลวก่อนแล้ว (VR-01)</li>
+        <li>encoding <code>TIS620</code> (<code>private static final String encoding = &quot;TIS620&quot;;</code>)</li>
+        <li>ขึ้นบรรทัดใหม่ด้วย <code>\r\n</code> (<code>private static final String newLine = &quot;\r\n&quot;;</code>) <strong>ต่อท้ายทุกบรรทัดรวมบรรทัดสุดท้าย</strong> ไฟล์ผลลัพธ์จึงจบด้วย newline เสมอ</li>
+      </ul>
+      <p>(ที่มา: <code>FileMessagesUtils.writeFile()</code> บรรทัด 340-390 และค่าคงที่บรรทัด 27, 29)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>ไม่มีฐานข้อมูล ไม่มี SAP ไม่มี argument ไม่มีไฟล์ error และไม่มี log สรุปผล</strong> &mdash;
+      import ของคลาสมีเพียง <code>FileMessagesUtils</code>, <code>NhaDateTimeUtil</code>, <code>java.util.*</code>, <code>java.io.IOException</code> และ log4j
+      ไม่มี <code>java.sql.Connection</code>, ไม่มี proxy ของ SAP และไม่มีการเขียน <code>CL_AUTO_PROCESS_LOG</code> เหมือนโปรแกรมปิดอายัด
+      การรายงานผลมีเพียงข้อความ log4j เมื่อเกิดข้อผิดพลาดเท่านั้น &mdash; <strong>เมื่อทำงานสำเร็จโปรแกรมจะเงียบสนิท ไม่มีร่องรอยใด ๆ ว่าเคยรัน</strong>
+      (ที่มา: import list และเนื้อคลาสทั้งหมด)</p>
+
+      <p><span class="tag tag-br">BR-11</span> <strong>โครงสร้างที่ไม่มีผลในทางปฏิบัติ (dead guard)</strong> &mdash; มี 2 จุดที่เขียนเผื่อไว้แต่ไม่มีทางเกิด
+      เพราะค่าที่ป้อนเข้ามาจาก array คงที่เสมอ ควรรับรู้ไว้เพื่อไม่ให้ระบบใหม่ลอกความซับซ้อนที่ไม่จำเป็นไป:</p>
+      <ul>
+        <li><code>if(endDate != null &amp;&amp; !&quot;&quot;.equals(endDate)){ dd = endDate; }</code> &mdash; <code>endDate</code> มาจาก
+          <code>rounds[j]</code> จึงไม่มีทางเป็น <code>null</code> หรือค่าว่าง (ถ้าเกิดขึ้นได้จริง <code>dd</code> จะคงเป็น <code>null</code> และ
+          <code>newProcessDate</code> จะกลายเป็นข้อความ <code>&quot;yyyyMMnull&quot;</code>)</li>
+        <li><code>switch(Integer.parseInt(endDate))</code> ไม่มี <code>default:</code> และ <code>filePath</code> ถูกประกาศไว้นอกลูป
+          &mdash; ถ้ามีการเพิ่มค่ารอบใหม่ที่ไม่ตรง 3 case โปรแกรมจะเขียนทับไฟล์ของ <strong>รอบก่อนหน้า</strong> ซ้ำอีกครั้งแทนที่จะแจ้งข้อผิดพลาด</li>
+      </ul>
+      <p>(ที่มา: <code>writeDateForNextRuntime()</code> ส่วน <code>switch</code> และการกำหนด <code>dd</code>)</p>
+
+      <hr>
+      <!-- SECTION 6 --> <h2 id="s6">6. Processing &amp; Skip Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = เงื่อนไขที่ทำให้ไฟล์ (หรือทั้ง batch) ถูกข้าม/บันทึกเป็นข้อผิดพลาด พร้อมข้อความ verbatim</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:80px">ID</th><th style="width:260px">เงื่อนไข</th><th style="width:330px">ข้อความ (verbatim)</th><th>ผล / จังหวะ</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>อ่านไฟล์สถานะไม่ได้ &mdash; ไม่มีไฟล์, ไม่มีโฟลเดอร์ <code>run10/run15/run25</code>, หรือไม่มีสิทธิ์อ่าน
+            (<code>FileUtils.readLines()</code> โยน <code>FileNotFoundException</code> ซึ่งเป็น <code>IOException</code>)</td>
+          <td>จาก <code>FileMessagesUtils.readLines()</code>:<br><code>เกิดข้อผิดพลาด ในการใช้งาน IO </code><br>
+            แล้ว re-throw ขึ้นไปให้ผู้เรียกดักได้เป็น:<br><code>เกิดข้อผิดพลาดในการเขียน File</code></td>
+          <td><strong>หยุดทั้ง batch</strong> &mdash; บล็อก <code>catch(IOException)</code> ครอบลูปทั้งสองชั้น ไฟล์และรอบที่เหลือทั้งหมดไม่ถูกปรับปรุง
+            ส่วนไฟล์ที่เขียนสำเร็จไปแล้วยังคงค่าใหม่ไว้ (BR-08) ข้อความออกทาง <strong>log4j เท่านั้น</strong>
+            <span class="mismatch">ไม่มีไฟล์ error และไม่บันทึกลงตาราง log</span>
+            และเนื่องจาก <code>catch</code> ทั้งสองชั้นเพียง log โดยไม่ throw ต่อ <code>main()</code> จึงจบปกติและคืน
+            <strong>exit code <code>0</code></strong> &mdash; <span class="mismatch">ตัวตั้งเวลาจะเห็นว่างานสำเร็จทุกครั้ง แม้จะล้มเหลว</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>เขียนไฟล์สถานะกลับไม่ได้ &mdash; ไฟล์ถูกล็อกโดยโปรเซสอื่น, สิทธิ์เขียนไม่พอ, ดิสก์เต็ม</td>
+          <td>จาก <code>FileMessagesUtils.writeFile()</code>:<br><code>เกิดข้อผิดพลาด โดยไม่สามารถค้นหา File ตามที่ระบุได้ </code><br>
+            หรือ <code>เกิดข้อผิดพลาด ระหว่างการติดต่อกับ IO </code><br>
+            แล้ว re-throw ขึ้นไปให้ผู้เรียกดักได้เป็น:<br><code>เกิดข้อผิดพลาดในการเขียน File</code></td>
+          <td><strong>หยุดทั้ง batch</strong> เหมือน VR-01 และมีความเสี่ยงเพิ่มคือไฟล์อาจถูก truncate ไปแล้วบางส่วนก่อนเกิดข้อผิดพลาด
+            เพราะ <code>writeFile()</code> เปิดสตรีมแบบเขียนทับก่อนเริ่มวนเขียน (BR-09)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-03</span></td>
+          <td>โหลด <code>resources/AutoProcess.properties</code> ไม่ได้ หรือขาดคีย์ใดคีย์หนึ่งใน 6 คีย์
+            (<code>ResourceBundle.getBundle()</code> / <code>rb.getString()</code> โยน <code>MissingResourceException</code>)</td>
+          <td><code>เกิดข้อผิดพลาด ในการปรับปรุงวันที่ ประมวลผลครั้งถัดไป</code></td>
+          <td><strong>หยุดทั้ง batch ตั้งแต่ยังไม่แตะไฟล์ใดเลย</strong> &mdash; ขั้นตอนอ่าน config อยู่ <strong>ก่อน</strong> บล็อก <code>try</code>
+            ที่ดัก <code>IOException</code> ข้อยกเว้นจึงหลุดไปถึง <code>catch(Exception ex)</code> ใน <code>main()</code>
+            เป็นกรณีเดียวที่ระบบยังคงสภาพเดิมครบถ้วน (ไม่มีไฟล์ใดถูกเลื่อนเดือนบางส่วน)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-04</span></td>
+          <td>ไฟล์สถานะไม่มีบรรทัดที่ขึ้นต้นด้วย <code>existsDate</code> หรือ <code>processDate</code> (เช่นสะกดผิด, ถูกลบ, มีช่องว่างแทรกกลางคีย์)</td>
+          <td><span class="mismatch">ไม่มีข้อความใด ๆ</span></td>
+          <td><strong>เงียบสนิท (silent no-op)</strong> &mdash; ลูปไม่เข้าเงื่อนไขใดเลย แล้วโปรแกรมยังคงเรียก <code>writeFile()</code>
+            เขียนไฟล์กลับด้วยเนื้อหาเดิม ผลคือไฟล์ไม่ถูกเลื่อนเดือน แต่ batch รายงานว่าสำเร็จ
+            <strong>ความผิดพลาดจะไปปรากฏที่โปรแกรมปิดอายัดในเดือนถัดไป</strong> ซึ่งจะใช้เดือนเก่าและอาจออกหนังสือซ้ำ (Remark ข้อ 3)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-05</span></td>
+          <td>ไฟล์สถานะมีอยู่แต่ว่างเปล่า (0 ไบต์)</td>
+          <td><span class="mismatch">ไม่มีข้อความใด ๆ</span></td>
+          <td><strong>เงียบสนิท</strong> &mdash; <code>readLines()</code> คืน list ว่าง ลูปไม่ทำงาน แล้ว <code>writeFile()</code> เขียนไฟล์ว่างทับไฟล์ว่าง
+            ไฟล์ยังคงว่าง ไม่มีการเติมคีย์ที่หายไปกลับให้</td>
+        </tr>
+      </table>
+      </div>
+      <p class="note"><strong>โปรแกรมนี้ไม่เขียนไฟล์รายงานข้อผิดพลาดใด ๆ</strong> (ต่างจาก <code>AutoProcessCancelDM*</code> ที่เขียน
+      <code>ErrorCustcode_*.txt</code>) ช่องทางเดียวที่ผู้ดูแลจะทราบว่าเกิดปัญหาคือ log ของ log4j
+      โดยข้อความทั้งหมดถูกส่งผ่าน <code>log.error(&quot;...&quot;, ex)</code> พร้อม stack trace</p>
+
+      <hr>
+      <!-- SECTION 7 --> <h2 id="s7">7. Process Flow</h2>
+      <h3>7.1 ระดับ Batch (Orchestration)</h3>
+      <ol>
+        <li>Scheduler เรียก <code>main(args)</code> &mdash; ไม่ส่ง argument (BR-10) แล้ว <code>main()</code> เรียก <code>writeDateForNextRuntime()</code> ทันที</li>
+        <li>อ่านวันที่ปัจจุบันของเครื่องเป็น <code>yyyyMMdd</code> ปี ค.ศ. (<code>NhaDateTimeUtil.getCurrentDateEnglishString()</code>)</li>
+        <li>โหลด <code>resources/AutoProcess.properties</code> เอา path หลักและชื่อไฟล์สถานะ 5 ไฟล์ แล้วประกอบเป็น <code>pathRound10</code>, <code>pathRound15</code>, <code>pathRound25</code>
+          &mdash; ขั้นตอนนี้อยู่นอกบล็อก <code>try</code> ที่ดัก <code>IOException</code> (VR-03)</li>
+        <li>วนลูปรอบ <code>{&quot;10&quot;, &quot;15&quot;, &quot;25&quot;}</code> ในแต่ละรอบ:
+          <ol type="a">
+            <li>เลือก <code>filePath</code> ตามหมายเลขรอบด้วย <code>switch</code></li>
+            <li>คำนวณเดือนถัดไปจากวันที่ปัจจุบัน ได้ <code>newExistsDate</code> (<code>yyyyMM</code>) และ <code>newProcessDate</code> (<code>yyyyMM</code> + หมายเลขรอบ) &mdash; BR-04</li>
+            <li>วนลูปไฟล์ 5 ไฟล์ตามลำดับ <code>aid &rarr; Buying &rarr; HireContract &rarr; HirePurchase &rarr; NotAid</code> แล้วประมวลผลทีละไฟล์ตามหัวข้อ 7.2</li>
+          </ol>
+        </li>
+        <li>จบการทำงาน &mdash; ไม่มีการสรุปผล ไม่มีการเขียน DB ไม่มีการตัดการเชื่อมต่อใด ๆ (BR-10)</li>
+      </ol>
+      <p class="note">ข้อผิดพลาด <code>IOException</code> ที่เกิดขึ้น ณ ไฟล์ใดก็ตามจะถูกดักที่ระดับนอกสุดของลูปทั้งสองชั้น ทำให้งานที่เหลือทั้งหมดถูกยกเลิก (BR-08, VR-01, VR-02)</p>
+
+      <h3>7.2 ระดับไฟล์ (Per-File)</h3>
+      <ol>
+        <li>อ่านไฟล์ทั้งไฟล์เข้ามาเป็น list ของบรรทัด ด้วย <code>FileMessagesUtils.readLines(filePath, fileName)</code> encoding <code>TIS620</code>
+          &mdash; ถ้าไฟล์ไม่มีจะ throw ทันที (VR-01)</li>
+        <li>วนทีละบรรทัด <code>i = 0..n-1</code> ทำ <code>trim()</code> ลงตัวแปรท้องถิ่นเพื่อตรวจสอบ:
+          <ul>
+            <li>ขึ้นต้นด้วย <code>existsDate</code> &rarr; แทนบรรทัดที่ <code>i</code> ด้วย <code>&quot;existsDate=&quot; + newExistsDate</code></li>
+            <li>ขึ้นต้นด้วย <code>processDate</code> &rarr; แทนบรรทัดที่ <code>i</code> ด้วย <code>&quot;processDate=&quot; + newProcessDate</code></li>
+            <li>นอกเหนือจากนั้น &rarr; ไม่แตะ list ข้อความเดิมคงอยู่ทั้งบรรทัด (BR-06, VR-04)</li>
+          </ul>
+        </li>
+        <li>เขียนทับไฟล์ทั้งไฟล์ด้วย <code>FileMessagesUtils.writeFile(filePath, fileName, linesFile)</code>
+          encoding <code>TIS620</code> ขึ้นบรรทัดใหม่ด้วย <code>\r\n</code> รวมบรรทัดสุดท้าย (BR-09) &mdash; ถ้าเขียนไม่ได้จะ throw (VR-02)</li>
+        <li>ไปยังไฟล์ถัดไปของรอบเดิม หรือไปยังรอบถัดไปเมื่อครบ 5 ไฟล์</li>
+      </ol>
+
+      <hr>
+      <!-- SECTION 8 --> <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Batch Process Flow (ระดับ Orchestration)</h3>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="720" height="1410" viewBox="0 0 720 1410"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessUpdateNextRunTimeCancelDM - Batch Flow&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;720&quot; pageHeight=&quot;1410&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;n1&quot; value=&quot;เริ่ม main()&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n2&quot; value=&quot;อ่านวันที่ปัจจุบันของเครื่อง&amp;#10;processDate = yyyyMMdd (ค.ศ.)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n3&quot; value=&quot;อ่าน config&amp;#10;resources/AutoProcess.properties&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n4&quot; value=&quot;วนรอบที่ 10 / 15 / 25&amp;#10;เลือก path /run10 /run15 /run25&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n5&quot; value=&quot;เดือนปัจจุบัน = 12 ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;420&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n6&quot; value=&quot;yyyy = yyyy + 1, mm = 01&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;420&quot; width=&quot;240&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n7&quot; value=&quot;mm = mm + 1 (เติม 0 หน้า)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;520&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n8&quot; value=&quot;newExistsDate = yyyyMM&amp;#10;newProcessDate = yyyyMM + dd(รอบ)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;620&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n9&quot; value=&quot;วนไฟล์สถานะ 5 ไฟล์ของรอบนั้น&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;720&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n10&quot; value=&quot;อ่านไฟล์ readLines (TIS620)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;820&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n11&quot; value=&quot;อ่าน/เขียนไฟล์สำเร็จ ?&amp;#10;(VR-01, VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;920&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;log &amp;quot;เกิดข้อผิดพลาดในการเขียน File&amp;quot;&amp;#10;หยุดรอบ/ไฟล์ที่เหลือทั้งหมด&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;400&quot; y=&quot;920&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n12&quot; value=&quot;แทนบรรทัด existsDate= / processDate=&amp;#10;บรรทัดอื่นคงเดิม (BR-06, VR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1020&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n13&quot; value=&quot;เขียนทับไฟล์ writeFile (TIS620)&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n14&quot; value=&quot;ครบ 5 ไฟล์ และ 3 รอบ ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;60&quot; y=&quot;1220&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;n15&quot; value=&quot;จบ (ปรับปรุงครบ 15 ไฟล์)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;40&quot; y=&quot;1320&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;note&quot; value=&quot;resources/AutoProcess.properties (key = ค่า)&amp;#10;cancel_auto_process_file_path&amp;#10;   = D:/autoprocess/AutoProcessDM/store_File&amp;#10;cancel_processAid_fileName&amp;#10;   = data_store_cancel_process_aid.txt&amp;#10;cancel_processNotAid_fileName&amp;#10;   = data_store_cancel_process_NotAid.txt&amp;#10;cancel_processHirePurchase_fileName&amp;#10;   = data_store_cancel_process_HirePurchase.txt&amp;#10;cancel_processHireContract_fileName&amp;#10;   = data_store_cancel_process_HireContract.txt&amp;#10;cancel_processBuying_fileName&amp;#10;   = data_store_cancel_process_Buying.txt&amp;#10;&amp;#10;รอบ 10 / 15 / 25 กำหนดตายตัวในคลาส ไม่ได้อ่านจาก config&amp;#10;ไฟล์สถานะ 1 ไฟล์มี 3 บรรทัด:&amp;#10;   existsDate=yyyyMM / processAid=n / processDate=yyyyMMdd&amp;#10;โปรแกรมนี้แก้เฉพาะ existsDate และ processDate&quot; style=&quot;shape=note;whiteSpace=wrap;html=1;size=14;verticalAlign=top;align=left;fillColor=#FFF8DC;strokeColor=#D6B656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;370&quot; y=&quot;520&quot; width=&quot;290&quot; height=&quot;250&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n1&quot; target=&quot;n2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n2&quot; target=&quot;n3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_3&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_4&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n4&quot; target=&quot;n5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_note&quot; value=&quot;&quot; style=&quot;edgeStyle=none;html=1;dashed=1;endArrow=none;strokeColor=#999999;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n3&quot; target=&quot;note&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_5&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_6&quot; value=&quot;ไม่ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n5&quot; target=&quot;n7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_7&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n6&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_8&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n7&quot; target=&quot;n8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_9&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n8&quot; target=&quot;n9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n9&quot; target=&quot;n10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n10&quot; target=&quot;n11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_12&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;e1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_13&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n11&quot; target=&quot;n12&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_14&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n12&quot; target=&quot;n13&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n13&quot; target=&quot;n14&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_16&quot; value=&quot;ไฟล์ถัดไป / รอบถัดไป&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_17&quot; value=&quot;ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;n14&quot; target=&quot;n15&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowF" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="720" height="1410" fill="#ffffff"/>
+<path d="M170,70 L170,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,170 L170,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,270 L170,320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,370 L170,420" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M300,245 L330,245 L330,600 L370,600" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M280,455 L340,455 L340,445 L400,445" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,490 L170,520" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M520,470 L520,495 L350,495 L350,645 L300,645" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,570 L170,620" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,670 L170,720" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,770 L170,820" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,870 L170,920" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,955 L340,955 L340,950 L400,950" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,990 L170,1020" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,1070 L170,1120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,1170 L170,1220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M280,1255 L680,1255 L680,345 L300,345" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<path d="M170,1290 L170,1320" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF)"/>
+<rect x="296.25" y="438.5" width="27.5" height="15" fill="#ffffff" stroke="none"/><text x="310" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="186.5" y="497.5" width="47" height="15" fill="#ffffff" stroke="none"/><text x="210" y="505" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่ใช่</text>
+<rect x="306.75" y="925.5" width="66.5" height="15" fill="#ffffff" stroke="none"/><text x="340" y="933" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่สำเร็จ</text>
+<rect x="188.5" y="997.5" width="47" height="15" fill="#ffffff" stroke="none"/><text x="212" y="1005" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">สำเร็จ</text>
+<rect x="411" y="1236.5" width="138" height="15" fill="#ffffff" stroke="none"/><text x="480" y="1244" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไฟล์ถัดไป / รอบถัดไป</text>
+<rect x="196.25" y="1297.5" width="27.5" height="15" fill="#ffffff" stroke="none"/><text x="210" y="1305" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ครบ</text>
+<rect x="40" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="45" text-anchor="middle" dominant-baseline="central" font-size="12">เริ่ม main()</text>
+<rect x="40" y="120" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="137.5" text-anchor="middle" dominant-baseline="central" font-size="12">อ่านวันที่ปัจจุบันของเครื่อง</text>
+<text x="170" y="152.5" text-anchor="middle" dominant-baseline="central" font-size="12">processDate = yyyyMMdd (ค.ศ.)</text>
+<polygon points="58,220 300,220 282,270 40,270" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="237.5" text-anchor="middle" dominant-baseline="central" font-size="12">อ่าน config</text>
+<text x="170" y="252.5" text-anchor="middle" dominant-baseline="central" font-size="12">resources/AutoProcess.properties</text>
+<rect x="40" y="320" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="337.5" text-anchor="middle" dominant-baseline="central" font-size="12">วนรอบที่ 10 / 15 / 25</text>
+<text x="170" y="352.5" text-anchor="middle" dominant-baseline="central" font-size="12">เลือก path /run10 /run15 /run25</text>
+<polygon points="170,420 280,455 170,490 60,455" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="455" text-anchor="middle" dominant-baseline="central" font-size="12">เดือนปัจจุบัน = 12 ?</text>
+<rect x="400" y="420" width="240" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="520" y="445" text-anchor="middle" dominant-baseline="central" font-size="12">yyyy = yyyy + 1, mm = 01</text>
+<rect x="40" y="520" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="545" text-anchor="middle" dominant-baseline="central" font-size="12">mm = mm + 1 (เติม 0 หน้า)</text>
+<rect x="40" y="620" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="637.5" text-anchor="middle" dominant-baseline="central" font-size="12">newExistsDate = yyyyMM</text>
+<text x="170" y="652.5" text-anchor="middle" dominant-baseline="central" font-size="12">newProcessDate = yyyyMM + dd(รอบ)</text>
+<rect x="40" y="720" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="745" text-anchor="middle" dominant-baseline="central" font-size="12">วนไฟล์สถานะ 5 ไฟล์ของรอบนั้น</text>
+<polygon points="58,820 300,820 282,870 40,870" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="845" text-anchor="middle" dominant-baseline="central" font-size="12">อ่านไฟล์ readLines (TIS620)</text>
+<polygon points="170,920 280,955 170,990 60,955" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="947.5" text-anchor="middle" dominant-baseline="central" font-size="12">อ่าน/เขียนไฟล์สำเร็จ ?</text>
+<text x="170" y="962.5" text-anchor="middle" dominant-baseline="central" font-size="12">(VR-01, VR-02)</text>
+<rect x="400" y="920" width="240" height="60" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="520" y="942.5" text-anchor="middle" dominant-baseline="central" font-size="12">log &quot;เกิดข้อผิดพลาดในการเขียน File&quot;</text>
+<text x="520" y="957.5" text-anchor="middle" dominant-baseline="central" font-size="12">หยุดรอบ/ไฟล์ที่เหลือทั้งหมด</text>
+<rect x="40" y="1020" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="170" y="1037.5" text-anchor="middle" dominant-baseline="central" font-size="12">แทนบรรทัด existsDate= / processDate=</text>
+<text x="170" y="1052.5" text-anchor="middle" dominant-baseline="central" font-size="12">บรรทัดอื่นคงเดิม (BR-06, VR-04)</text>
+<polygon points="58,1120 300,1120 282,1170 40,1170" fill="#fff2cc" stroke="#d6b656"/>
+<text x="170" y="1145" text-anchor="middle" dominant-baseline="central" font-size="12">เขียนทับไฟล์ writeFile (TIS620)</text>
+<polygon points="170,1220 280,1255 170,1290 60,1255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="170" y="1255" text-anchor="middle" dominant-baseline="central" font-size="12">ครบ 5 ไฟล์ และ 3 รอบ ?</text>
+<rect x="40" y="1320" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="170" y="1345" text-anchor="middle" dominant-baseline="central" font-size="12">จบ (ปรับปรุงครบ 15 ไฟล์)</text>
+<path d="M370,520 L646,520 L660,534 L660,770 L370,770 Z" fill="#FFF8DC" stroke="#D6B656"/>
+<path d="M646,520 L646,534 L660,534" fill="none" stroke="#D6B656"/>
+<text x="378" y="536" font-size="10" font-weight="bold">resources/AutoProcess.properties (key = ค่า)</text>
+<text x="378" y="549" font-size="10">cancel_auto_process_file_path</text>
+<text x="378" y="562" font-size="10">   = D:/autoprocess/AutoProcessDM/store_File</text>
+<text x="378" y="575" font-size="10">cancel_processAid_fileName</text>
+<text x="378" y="588" font-size="10">   = data_store_cancel_process_aid.txt</text>
+<text x="378" y="601" font-size="10">cancel_processNotAid_fileName</text>
+<text x="378" y="614" font-size="10">   = data_store_cancel_process_NotAid.txt</text>
+<text x="378" y="627" font-size="10">cancel_processHirePurchase_fileName</text>
+<text x="378" y="640" font-size="10">   = data_store_cancel_process_HirePurchase.txt</text>
+<text x="378" y="653" font-size="10">cancel_processHireContract_fileName</text>
+<text x="378" y="666" font-size="10">   = data_store_cancel_process_HireContract.txt</text>
+<text x="378" y="679" font-size="10">cancel_processBuying_fileName</text>
+<text x="378" y="692" font-size="10">   = data_store_cancel_process_Buying.txt</text>
+<text x="378" y="705" font-size="10"></text>
+<text x="378" y="718" font-size="10">รอบ 10 / 15 / 25 กำหนดตายตัวในคลาส ไม่ได้อ่านจาก config</text>
+<text x="378" y="731" font-size="10">ไฟล์สถานะ 1 ไฟล์มี 3 บรรทัด:</text>
+<text x="378" y="744" font-size="10">   existsDate=yyyyMM / processAid=n / processDate=yyyyMMdd</text>
+<text x="378" y="757" font-size="10">โปรแกรมนี้แก้เฉพาะ existsDate และ processDate</text>
+</svg></div>
+
+      <h3>8.2 Per-File Validation / Decision Logic</h3>
+      <p class="note">โปรแกรมนี้ไม่มี &quot;record&quot; แบบฐานข้อมูล หน่วยประมวลผลย่อยที่สุดคือ <strong>1 ไฟล์สถานะ</strong> (รอบ &times; ชื่อไฟล์) แผนภาพนี้จึงเป็น decision tree ระดับไฟล์และระดับบรรทัด</p>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="1210" viewBox="0 0 800 1210"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessUpdateNextRunTimeCancelDM - Per-File Decision Logic&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;800&quot; pageHeight=&quot;1210&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;v1&quot; value=&quot;เริ่มประมวลผล 1 ไฟล์สถานะ&amp;#10;(รอบ r = 10/15/25, ไฟล์ f = 1 ใน 5)&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;20&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v2&quot; value=&quot;readLines(path + /run{r}, f)&amp;#10;FileMessagesUtils - TIS620&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v3&quot; value=&quot;ไฟล์มีอยู่และอ่านได้ ?&amp;#10;(VR-01)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;220&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x1&quot; value=&quot;IOException - log&amp;#10;&amp;quot;เกิดข้อผิดพลาดในการเขียน File&amp;quot;&amp;#10;หยุดรอบ/ไฟล์ที่เหลือทั้งหมด&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;220&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v4&quot; value=&quot;วนทีละบรรทัด i = 0..n-1&amp;#10;line = linesFile.get(i).trim()&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;340&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v5&quot; value=&quot;line ขึ้นต้นด้วย&amp;#10;&amp;quot;existsDate&amp;quot; ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;440&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;r5&quot; value=&quot;แทนบรรทัดที่ i ด้วย&amp;#10;existsDate=&amp;lt;newExistsDate&amp;gt;&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;440&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v6&quot; value=&quot;line ขึ้นต้นด้วย&amp;#10;&amp;quot;processDate&amp;quot; ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;560&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;r6&quot; value=&quot;แทนบรรทัดที่ i ด้วย&amp;#10;processDate=&amp;lt;newProcessDate&amp;gt;&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;560&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v7&quot; value=&quot;บรรทัดอื่น (เช่น processAid=)&amp;#10;คงข้อความเดิมทุกตัวอักษร (VR-04)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;680&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v8&quot; value=&quot;ครบทุกบรรทัดแล้ว ?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;780&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v9&quot; value=&quot;writeFile(...) เขียนทับทั้งไฟล์&amp;#10;TIS620 + CRLF + newline ท้ายไฟล์&quot; style=&quot;shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;900&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v10&quot; value=&quot;เขียนไฟล์สำเร็จ ?&amp;#10;(VR-02)&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;120&quot; y=&quot;1000&quot; width=&quot;220&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;x2&quot; value=&quot;IOException - log&amp;#10;&amp;quot;เกิดข้อผิดพลาดในการเขียน File&amp;quot;&amp;#10;หยุดรอบ/ไฟล์ที่เหลือทั้งหมด&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;460&quot; y=&quot;1000&quot; width=&quot;260&quot; height=&quot;70&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;v11&quot; value=&quot;ไฟล์นี้เสร็จ - ไปไฟล์/รอบถัดไป&quot; style=&quot;rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;100&quot; y=&quot;1120&quot; width=&quot;260&quot; height=&quot;50&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev1&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v1&quot; target=&quot;v2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev2&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v2&quot; target=&quot;v3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev3&quot; value=&quot;อ่านไม่ได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;x1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev4&quot; value=&quot;อ่านได้&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v3&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev5&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v4&quot; target=&quot;v5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev6&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;r5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev7&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v5&quot; target=&quot;v6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev8&quot; value=&quot;ใช่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;r6&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev9&quot; value=&quot;ไม่&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v6&quot; target=&quot;v7&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev10&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v7&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev11&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;r5&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev12&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;r6&quot; target=&quot;v8&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev13&quot; value=&quot;ยังไม่ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev14&quot; value=&quot;ครบ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v8&quot; target=&quot;v9&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev15&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v9&quot; target=&quot;v10&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev16&quot; value=&quot;ไม่สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;x2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ev17&quot; value=&quot;สำเร็จ&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;v10&quot; target=&quot;v11&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="800" height="1210" fill="#ffffff"/>
+<path d="M230,70 L230,120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,170 L230,220" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M340,255 L460,255" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,290 L230,340" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,390 L230,440" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M340,475 L410,475 L410,465 L460,465" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,510 L230,560" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M340,595 L410,595 L410,585 L460,585" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,630 L230,680" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,730 L230,780" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M590,490 L760,490 L760,700" fill="none" stroke="#444" stroke-width="1.5"/>
+<path d="M590,610 L760,610" fill="none" stroke="#444" stroke-width="1.5"/>
+<path d="M760,700 L760,815 L340,815" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M120,815 L50,815 L50,365 L100,365" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,850 L230,900" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,950 L230,1000" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M340,1035 L460,1035" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<path d="M230,1070 L230,1120" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV)"/>
+<rect x="363.5" y="239.5" width="73" height="15" fill="#ffffff" stroke="none"/><text x="400" y="247" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">อ่านไม่ได้</text>
+<rect x="245.25" y="297.5" width="53.5" height="15" fill="#ffffff" stroke="none"/><text x="272" y="305" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">อ่านได้</text>
+<rect x="364.25" y="458.5" width="27.5" height="15" fill="#ffffff" stroke="none"/><text x="378" y="466" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="248.25" y="517.5" width="27.5" height="15" fill="#ffffff" stroke="none"/><text x="262" y="525" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่</text>
+<rect x="364.25" y="578.5" width="27.5" height="15" fill="#ffffff" stroke="none"/><text x="378" y="586" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ใช่</text>
+<rect x="248.25" y="637.5" width="27.5" height="15" fill="#ffffff" stroke="none"/><text x="262" y="645" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่</text>
+<rect x="16.75" y="582.5" width="66.5" height="15" fill="#ffffff" stroke="none"/><text x="50" y="590" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ยังไม่ครบ</text>
+<rect x="256.25" y="857.5" width="27.5" height="15" fill="#ffffff" stroke="none"/><text x="270" y="865" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ครบ</text>
+<rect x="366.75" y="1019.5" width="66.5" height="15" fill="#ffffff" stroke="none"/><text x="400" y="1027" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">ไม่สำเร็จ</text>
+<rect x="244.5" y="1077.5" width="47" height="15" fill="#ffffff" stroke="none"/><text x="268" y="1085" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#333">สำเร็จ</text>
+<rect x="100" y="20" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="230" y="37.5" text-anchor="middle" dominant-baseline="central" font-size="12">เริ่มประมวลผล 1 ไฟล์สถานะ</text>
+<text x="230" y="52.5" text-anchor="middle" dominant-baseline="central" font-size="12">(รอบ r = 10/15/25, ไฟล์ f = 1 ใน 5)</text>
+<polygon points="118,120 360,120 342,170 100,170" fill="#fff2cc" stroke="#d6b656"/>
+<text x="230" y="137.5" text-anchor="middle" dominant-baseline="central" font-size="12">readLines(path + /run{r}, f)</text>
+<text x="230" y="152.5" text-anchor="middle" dominant-baseline="central" font-size="12">FileMessagesUtils - TIS620</text>
+<polygon points="230,220 340,255 230,290 120,255" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="230" y="247.5" text-anchor="middle" dominant-baseline="central" font-size="12">ไฟล์มีอยู่และอ่านได้ ?</text>
+<text x="230" y="262.5" text-anchor="middle" dominant-baseline="central" font-size="12">(VR-01)</text>
+<rect x="460" y="220" width="260" height="70" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="590" y="240" text-anchor="middle" dominant-baseline="central" font-size="12">IOException - log</text>
+<text x="590" y="255" text-anchor="middle" dominant-baseline="central" font-size="12">&quot;เกิดข้อผิดพลาดในการเขียน File&quot;</text>
+<text x="590" y="270" text-anchor="middle" dominant-baseline="central" font-size="12">หยุดรอบ/ไฟล์ที่เหลือทั้งหมด</text>
+<rect x="100" y="340" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="230" y="357.5" text-anchor="middle" dominant-baseline="central" font-size="12">วนทีละบรรทัด i = 0..n-1</text>
+<text x="230" y="372.5" text-anchor="middle" dominant-baseline="central" font-size="12">line = linesFile.get(i).trim()</text>
+<polygon points="230,440 340,475 230,510 120,475" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="230" y="467.5" text-anchor="middle" dominant-baseline="central" font-size="12">line ขึ้นต้นด้วย</text>
+<text x="230" y="482.5" text-anchor="middle" dominant-baseline="central" font-size="12">&quot;existsDate&quot; ?</text>
+<rect x="460" y="440" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="590" y="457.5" text-anchor="middle" dominant-baseline="central" font-size="12">แทนบรรทัดที่ i ด้วย</text>
+<text x="590" y="472.5" text-anchor="middle" dominant-baseline="central" font-size="12">existsDate=&lt;newExistsDate&gt;</text>
+<polygon points="230,560 340,595 230,630 120,595" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="230" y="587.5" text-anchor="middle" dominant-baseline="central" font-size="12">line ขึ้นต้นด้วย</text>
+<text x="230" y="602.5" text-anchor="middle" dominant-baseline="central" font-size="12">&quot;processDate&quot; ?</text>
+<rect x="460" y="560" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="590" y="577.5" text-anchor="middle" dominant-baseline="central" font-size="12">แทนบรรทัดที่ i ด้วย</text>
+<text x="590" y="592.5" text-anchor="middle" dominant-baseline="central" font-size="12">processDate=&lt;newProcessDate&gt;</text>
+<rect x="100" y="680" width="260" height="50" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="230" y="697.5" text-anchor="middle" dominant-baseline="central" font-size="12">บรรทัดอื่น (เช่น processAid=)</text>
+<text x="230" y="712.5" text-anchor="middle" dominant-baseline="central" font-size="12">คงข้อความเดิมทุกตัวอักษร (VR-04)</text>
+<polygon points="230,780 340,815 230,850 120,815" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="230" y="815" text-anchor="middle" dominant-baseline="central" font-size="12">ครบทุกบรรทัดแล้ว ?</text>
+<polygon points="118,900 360,900 342,950 100,950" fill="#fff2cc" stroke="#d6b656"/>
+<text x="230" y="917.5" text-anchor="middle" dominant-baseline="central" font-size="12">writeFile(...) เขียนทับทั้งไฟล์</text>
+<text x="230" y="932.5" text-anchor="middle" dominant-baseline="central" font-size="12">TIS620 + CRLF + newline ท้ายไฟล์</text>
+<polygon points="230,1000 340,1035 230,1070 120,1035" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="230" y="1027.5" text-anchor="middle" dominant-baseline="central" font-size="12">เขียนไฟล์สำเร็จ ?</text>
+<text x="230" y="1042.5" text-anchor="middle" dominant-baseline="central" font-size="12">(VR-02)</text>
+<rect x="460" y="1000" width="260" height="70" rx="8" fill="#f8cecc" stroke="#b85450"/>
+<text x="590" y="1020" text-anchor="middle" dominant-baseline="central" font-size="12">IOException - log</text>
+<text x="590" y="1035" text-anchor="middle" dominant-baseline="central" font-size="12">&quot;เกิดข้อผิดพลาดในการเขียน File&quot;</text>
+<text x="590" y="1050" text-anchor="middle" dominant-baseline="central" font-size="12">หยุดรอบ/ไฟล์ที่เหลือทั้งหมด</text>
+<rect x="100" y="1120" width="260" height="50" rx="25" fill="#d5e8d4" stroke="#82b366"/>
+<text x="230" y="1145" text-anchor="middle" dominant-baseline="central" font-size="12">ไฟล์นี้เสร็จ - ไปไฟล์/รอบถัดไป</text>
+</svg></div>
+
+      <h3>8.3 Sequence (Batch &harr; Utils &harr; File System)</h3>
+      <p class="note">ไม่มี lane ของฐานข้อมูลและ SAP เพราะโปรแกรมนี้ไม่ติดต่อทั้งสองระบบ (BR-10)</p>
+      <div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1310" height="896" viewBox="0 0 1310 896"
+     style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram name=&quot;AutoProcessUpdateNextRunTimeCancelDM - Sequence&quot; id=&quot;d1&quot;&gt;&lt;mxGraphModel dx=&quot;800&quot; dy=&quot;600&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1310&quot; pageHeight=&quot;896&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;s1&quot; value=&quot;Scheduler&amp;#10;(ตัวตั้งเวลาภายนอก)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;-10&quot; y=&quot;20&quot; width=&quot;240&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s2&quot; value=&quot;AutoProcessUpdateNextRunTimeCancelDM&amp;#10;(Batch - main)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;260&quot; y=&quot;20&quot; width=&quot;240&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s3&quot; value=&quot;ResourceBundle / NhaDateTimeUtil&amp;#10;(Common Utils)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;530&quot; y=&quot;20&quot; width=&quot;240&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s4&quot; value=&quot;FileMessagesUtils&amp;#10;(nhaEJB Common Utils)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;780&quot; y=&quot;20&quot; width=&quot;240&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;s5&quot; value=&quot;File System&amp;#10;(store_File/run10|run15|run25)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1030&quot; y=&quot;20&quot; width=&quot;240&quot; height=&quot;55&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em1&quot; value=&quot;1. รัน main() - ไม่มี command-line argument&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s1&quot; target=&quot;s2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em2&quot; value=&quot;2. NhaDateTimeUtil.getCurrentDateEnglishString()&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;s3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em3&quot; value=&quot;3. processDate = yyyyMMdd (ปี ค.ศ.)&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s3&quot; target=&quot;s2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em4&quot; value=&quot;4. ResourceBundle.getBundle(&amp;quot;resources.AutoProcess&amp;quot;)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;s3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em5&quot; value=&quot;5. getString(cancel_auto_process_file_path) + ชื่อไฟล์ 5 คีย์&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;s3&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em6&quot; value=&quot;6. path = D:/autoprocess/AutoProcessDM/store_File + ชื่อไฟล์ 5 ไฟล์&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s3&quot; target=&quot;s2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em7&quot; value=&quot;7. คำนวณ newExistsDate=yyyyMM, newProcessDate=yyyyMM+dd ต่อรอบ 10/15/25&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;s2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em8&quot; value=&quot;8. [loop 3 รอบ x 5 ไฟล์ = 15 ครั้ง] readLines(path + /run{r}, fileName)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;s4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em9&quot; value=&quot;9. อ่านไฟล์ข้อความ encoding TIS620&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s4&quot; target=&quot;s5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em10&quot; value=&quot;10. บรรทัดทั้งหมด (existsDate= / processAid= / processDate=)&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s5&quot; target=&quot;s4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em11&quot; value=&quot;11. List บรรทัด (throw IOException ถ้าไม่พบไฟล์ -&amp;gt; VR-01)&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s4&quot; target=&quot;s2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em12&quot; value=&quot;12. แทนบรรทัดที่ขึ้นต้นด้วย existsDate / processDate - บรรทัดอื่นคงเดิม&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;s2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em13&quot; value=&quot;13. writeFile(path, fileName, linesFile)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;s4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em14&quot; value=&quot;14. mkdirs() ถ้ายังไม่มีโฟลเดอร์ + เขียนทับทั้งไฟล์ TIS620 (CRLF)&quot; style=&quot;edgeStyle=none;html=1;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s4&quot; target=&quot;s5&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em15&quot; value=&quot;15. สำเร็จ / IOException&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s5&quot; target=&quot;s4&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em16&quot; value=&quot;16. IOException -&amp;gt; log &amp;quot;เกิดข้อผิดพลาดในการเขียน File&amp;quot; หยุดรอบ/ไฟล์ที่เหลือ (VR-02)&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s4&quot; target=&quot;s2&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;em17&quot; value=&quot;17. จบการทำงาน - ไม่เขียน DB, ไม่เรียก SAP, ไม่มีไฟล์ error&quot; style=&quot;edgeStyle=none;html=1;endArrow=open;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;s1&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="1310" height="896" fill="#ffffff"/>
+<line x1="110" y1="75" x2="110" y2="876" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="380" y1="75" x2="380" y2="876" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="650" y1="75" x2="650" y2="876" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="900" y1="75" x2="900" y2="876" stroke="#999" stroke-dasharray="4 4"/>
+<line x1="1150" y1="75" x2="1150" y2="876" stroke="#999" stroke-dasharray="4 4"/>
+<path d="M110,108 L380,108" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="118" y="100" font-size="11" fill="#333">1. รัน main() - ไม่มี command-line argument</text>
+<path d="M380,152 L650,152" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="388" y="144" font-size="11" fill="#333">2. NhaDateTimeUtil.getCurrentDateEnglishString()</text>
+<path d="M650,196 L380,196" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<text x="388" y="188" font-size="11" fill="#333">3. processDate = yyyyMMdd (ปี ค.ศ.)</text>
+<path d="M380,240 L650,240" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="388" y="232" font-size="11" fill="#333">4. ResourceBundle.getBundle(&quot;resources.AutoProcess&quot;)</text>
+<path d="M380,284 L650,284" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="388" y="276" font-size="11" fill="#333">5. getString(cancel_auto_process_file_path) + ชื่อไฟล์ 5 คีย์</text>
+<path d="M650,328 L380,328" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<text x="388" y="320" font-size="11" fill="#333">6. path = D:/autoprocess/AutoProcessDM/store_File + ชื่อไฟล์ 5 ไฟล์</text>
+<path d="M380,362 L420,362 L420,380 L384,380" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="430" y="374" font-size="11" fill="#333">7. คำนวณ newExistsDate=yyyyMM, newProcessDate=yyyyMM+dd ต่อรอบ 10/15/25</text>
+<path d="M380,416 L900,416" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="388" y="408" font-size="11" fill="#333">8. [loop 3 รอบ x 5 ไฟล์ = 15 ครั้ง] readLines(path + /run{r}, fileName)</text>
+<path d="M900,460 L1150,460" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="908" y="452" font-size="11" fill="#333">9. อ่านไฟล์ข้อความ encoding TIS620</text>
+<path d="M1150,504 L900,504" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<text x="908" y="496" font-size="11" fill="#333">10. บรรทัดทั้งหมด (existsDate= / processAid= / processDate=)</text>
+<path d="M900,548 L380,548" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<text x="388" y="540" font-size="11" fill="#333">11. List บรรทัด (throw IOException ถ้าไม่พบไฟล์ -&gt; VR-01)</text>
+<path d="M380,582 L420,582 L420,600 L384,600" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="430" y="594" font-size="11" fill="#333">12. แทนบรรทัดที่ขึ้นต้นด้วย existsDate / processDate - บรรทัดอื่นคงเดิม</text>
+<path d="M380,636 L900,636" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="388" y="628" font-size="11" fill="#333">13. writeFile(path, fileName, linesFile)</text>
+<path d="M900,680 L1150,680" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS)"/>
+<text x="908" y="672" font-size="11" fill="#333">14. mkdirs() ถ้ายังไม่มีโฟลเดอร์ + เขียนทับทั้งไฟล์ TIS620 (CRLF)</text>
+<path d="M1150,724 L900,724" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<text x="908" y="716" font-size="11" fill="#333">15. สำเร็จ / IOException</text>
+<path d="M900,768 L380,768" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<text x="388" y="760" font-size="11" fill="#333">16. IOException -&gt; log &quot;เกิดข้อผิดพลาดในการเขียน File&quot; หยุดรอบ/ไฟล์ที่เหลือ (VR-02)</text>
+<path d="M380,812 L110,812" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowS)"/>
+<text x="118" y="804" font-size="11" fill="#333">17. จบการทำงาน - ไม่เขียน DB, ไม่เรียก SAP, ไม่มีไฟล์ error</text>
+<rect x="-10" y="20" width="240" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="110" y="40.5" text-anchor="middle" dominant-baseline="central" font-size="11">Scheduler</text>
+<text x="110" y="54.5" text-anchor="middle" dominant-baseline="central" font-size="11">(ตัวตั้งเวลาภายนอก)</text>
+<rect x="260" y="20" width="240" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="380" y="40.5" text-anchor="middle" dominant-baseline="central" font-size="11">AutoProcessUpdateNextRunTimeCancelDM</text>
+<text x="380" y="54.5" text-anchor="middle" dominant-baseline="central" font-size="11">(Batch - main)</text>
+<rect x="530" y="20" width="240" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="650" y="40.5" text-anchor="middle" dominant-baseline="central" font-size="11">ResourceBundle / NhaDateTimeUtil</text>
+<text x="650" y="54.5" text-anchor="middle" dominant-baseline="central" font-size="11">(Common Utils)</text>
+<rect x="780" y="20" width="240" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="900" y="40.5" text-anchor="middle" dominant-baseline="central" font-size="11">FileMessagesUtils</text>
+<text x="900" y="54.5" text-anchor="middle" dominant-baseline="central" font-size="11">(nhaEJB Common Utils)</text>
+<rect x="1030" y="20" width="240" height="55" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="1150" y="40.5" text-anchor="middle" dominant-baseline="central" font-size="11">File System</text>
+<text x="1150" y="54.5" text-anchor="middle" dominant-baseline="central" font-size="11">(store_File/run10|run15|run25)</text>
+</svg></div>
+
+      <hr>
+      <!-- SECTION 9 --> <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case (คอลัมน์ Covers อ้างกลับไปยัง BR/VR ในหัวข้อ 5 และ 6)</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:80px">ID</th><th style="width:200px">คำอธิบาย</th><th style="width:270px">Pre-condition</th><th style="width:210px">Steps</th><th style="width:320px">Expected result</th><th style="width:80px">ชนิด</th><th style="width:130px">Covers</th></tr>
+
+        <tr><td><span class="tag tag-tc">TC-01</span></td>
+          <td>Happy path &mdash; ปรับปรุงครบ 15 ไฟล์</td>
+          <td>โฟลเดอร์ <code>run10</code>, <code>run15</code>, <code>run25</code> มีไฟล์สถานะครบ 5 ไฟล์ต่อโฟลเดอร์ แต่ละไฟล์มีบรรทัด <code>existsDate=202609</code>, <code>processAid=1</code>, <code>processDate=202609xx</code></td>
+          <td>ตั้งวันที่เครื่องเป็น 10/09/2026 (ค.ศ.) แล้วรัน <code>java AutoProcessUpdateNextRunTimeCancelDM</code></td>
+          <td>ทั้ง 15 ไฟล์มี <code>existsDate=202610</code>; ไฟล์ใน <code>run10</code> มี <code>processDate=20261010</code>, <code>run15</code> มี <code>20261015</code>, <code>run25</code> มี <code>20261025</code>; ไม่มีข้อความ error ใน log</td>
+          <td>Positive</td><td>BR-01, BR-04, BR-05, BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-02</span></td>
+          <td>ข้ามปี &mdash; รันในเดือนธันวาคม</td>
+          <td>ไฟล์สถานะครบเหมือน TC-01</td>
+          <td>ตั้งวันที่เครื่องเป็น 27/12/2026 แล้วรันโปรแกรม</td>
+          <td><code>existsDate=202701</code> ทุกไฟล์ และ <code>processDate</code> เป็น <code>20270110</code> / <code>20270115</code> / <code>20270125</code> ตามโฟลเดอร์ (ปีถูกบวก 1 และเดือนกลับเป็น <code>01</code>)</td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-03</span></td>
+          <td>เติมศูนย์หน้าเดือนหลักเดียว</td>
+          <td>ไฟล์สถานะครบเหมือน TC-01</td>
+          <td>รันโดยตั้งวันที่เครื่องเป็น 28/01/2026</td>
+          <td><code>existsDate=202602</code> (ไม่ใช่ <code>20262</code>) และ <code>processDate=20260210</code> / <code>20260215</code> / <code>20260225</code></td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-04</span></td>
+          <td>เดือนกันยายนไม่ถูกเติมศูนย์เกิน</td>
+          <td>ไฟล์สถานะครบเหมือน TC-01</td>
+          <td>รันโดยตั้งวันที่เครื่องเป็น 30/09/2026</td>
+          <td><code>existsDate=202610</code> (ไม่ใช่ <code>2026010</code>) &mdash; ยืนยันว่าเงื่อนไข <code>mm.length() != 1</code> ทำงานถูกต้อง และ <code>parseInt(&quot;09&quot;)</code> ไม่ถูกตีความเป็นฐานแปด</td>
+          <td>Positive</td><td>BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-05</span></td>
+          <td>บรรทัดอื่นในไฟล์ต้องไม่ถูกแก้</td>
+          <td>ไฟล์ <code>run25/data_store_cancel_process_aid.txt</code> มี <code>processAid=3</code> และมีบรรทัดคอมเมนต์ภาษาไทยเพิ่ม 1 บรรทัด</td>
+          <td>รันโปรแกรม แล้วเทียบไฟล์ก่อน/หลังทีละไบต์</td>
+          <td>บรรทัด <code>processAid=3</code> และบรรทัดคอมเมนต์คงอยู่เหมือนเดิมทุกตัวอักษร (รวมช่องว่างนำหน้า/ตามหลัง) เปลี่ยนเฉพาะ 2 บรรทัดของ <code>existsDate</code> และ <code>processDate</code></td>
+          <td>Positive</td><td>BR-06</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-06</span></td>
+          <td>รันซ้ำในเดือนเดียวกันต้องได้ผลเท่าเดิม (idempotent)</td>
+          <td>ไฟล์สถานะครบเหมือน TC-01</td>
+          <td>รันโปรแกรมวันที่ 26/09/2026 แล้วเก็บสำเนาไฟล์ จากนั้นรันซ้ำอีกครั้งวันที่ 28/09/2026</td>
+          <td>เนื้อหาไฟล์ทั้ง 15 ไฟล์หลังรันครั้งที่ 2 เหมือนหลังรันครั้งที่ 1 ทุกประการ (<code>202610</code> ไม่กลายเป็น <code>202611</code>) เพราะการคำนวณอิงวันที่ปัจจุบัน ไม่ได้อิงค่าเดิมในไฟล์</td>
+          <td>Positive</td><td>BR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-07</span></td>
+          <td>ล้างผลการเลื่อนวันชั่วคราวของงานปิดอายัด</td>
+          <td>ไฟล์ <code>run10/data_store_cancel_process_aid.txt</code> มี <code>processDate=20260913</code> (ค่าที่ถูก <code>writeNewDateForNextRuntime()</code> เลื่อนมาแล้วหลายวัน) และ <code>existsDate=202609</code></td>
+          <td>รันโปรแกรมวันที่ 26/09/2026</td>
+          <td><code>processDate</code> ถูกเขียนทับเป็น <code>20261010</code> และ <code>existsDate</code> เป็น <code>202610</code> &mdash; ค่าที่เพี้ยนหายไปโดยไม่ต้องแก้ด้วยมือ</td>
+          <td>Positive</td><td>BR-03, BR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-08</span></td>
+          <td>ไฟล์สถานะหาย &mdash; หยุดกลางคันและเหลือสภาพเลื่อนเดือนบางส่วน</td>
+          <td>ลบไฟล์ <code>run15/data_store_cancel_process_HireContract.txt</code> (ไฟล์ลำดับที่ 3 ของรอบที่ 2) ไฟล์อื่นครบ</td>
+          <td>รันโปรแกรม</td>
+          <td>log มีข้อความ <code>เกิดข้อผิดพลาดในการเขียน File</code> พร้อม stack trace ของ <code>FileNotFoundException</code>;
+            ไฟล์ทั้ง 5 ของ <code>run15</code> และไฟล์ทั้ง 5 ของ <code>run25</code> ที่เหลือ <strong>ไม่ถูกปรับปรุง</strong>
+            ในขณะที่ไฟล์ทั้ง 5 ของ <code>run10</code> และ 2 ไฟล์แรกของ <code>run15</code> ถูกเลื่อนเดือนไปแล้ว</td>
+          <td>Negative</td><td>VR-01, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-09</span></td>
+          <td>โฟลเดอร์รอบหายทั้งโฟลเดอร์</td>
+          <td>ลบโฟลเดอร์ <code>run25</code> ทั้งโฟลเดอร์</td>
+          <td>รันโปรแกรม</td>
+          <td>ไฟล์ของ <code>run10</code> และ <code>run15</code> ถูกปรับปรุงครบ จากนั้น log ขึ้นข้อความ <code>เกิดข้อผิดพลาดในการเขียน File</code> และงานหยุด
+            &mdash; <strong>โฟลเดอร์ <code>run25</code> ไม่ถูกสร้างขึ้นใหม่</strong> เพราะการอ่านไฟล์ล้มเหลวก่อนถึงขั้นตอน <code>mkdirs()</code> ของการเขียน</td>
+          <td>Negative</td><td>VR-01, BR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-10</span></td>
+          <td>ไฟล์ถูกล็อก/เขียนไม่ได้</td>
+          <td>ตั้งสิทธิ์ไฟล์ <code>run10/data_store_cancel_process_Buying.txt</code> ให้อ่านได้อย่างเดียว</td>
+          <td>รันโปรแกรม</td>
+          <td>log ขึ้นข้อความ <code>เกิดข้อผิดพลาดในการเขียน File</code>; ไฟล์ <code>data_store_cancel_process_aid.txt</code> ของ <code>run10</code> ถูกเลื่อนเดือนไปแล้ว ส่วนไฟล์ที่เหลือทั้งหมดไม่ถูกแตะ</td>
+          <td>Negative</td><td>VR-02, BR-08</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-11</span></td>
+          <td>ไฟล์ไม่มีบรรทัดคีย์ที่ต้องแก้ &mdash; ต้องเงียบและไม่แจ้งเตือน</td>
+          <td>ไฟล์ <code>run10/data_store_cancel_process_NotAid.txt</code> มีเฉพาะบรรทัด <code>processAid=1</code> (ลบ 2 บรรทัดคีย์วันที่ออก)</td>
+          <td>รันโปรแกรม</td>
+          <td>งานสำเร็จ ไม่มีข้อความใน log; ไฟล์นั้นยังคงมีเฉพาะ <code>processAid=1</code> ไม่มีการเติมคีย์วันที่กลับ และไฟล์อื่นถูกปรับปรุงตามปกติ
+            &mdash; ยืนยันว่าความผิดพลาดชนิดนี้ไม่ถูกตรวจจับ (จุดที่ต้องพิจารณาปรับปรุงในระบบใหม่ &mdash; Remark ข้อ 3)</td>
+          <td>Negative</td><td>VR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-12</span></td>
+          <td>ไฟล์ว่างเปล่า</td>
+          <td>ทำให้ไฟล์ <code>run15/data_store_cancel_process_HirePurchase.txt</code> เป็นไฟล์ขนาด 0 ไบต์</td>
+          <td>รันโปรแกรม</td>
+          <td>งานสำเร็จ ไม่มีข้อความใน log; ไฟล์นั้นยังคงเป็น 0 ไบต์ (ไม่มีคีย์ใดถูกเติมกลับ) และไฟล์อื่นถูกปรับปรุงตามปกติ</td>
+          <td>Negative</td><td>VR-05</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-13</span></td>
+          <td>ขาดคีย์ใน config &mdash; ระบบต้องคงสภาพเดิมทั้งหมด</td>
+          <td>ลบคีย์ <code>cancel_processBuying_fileName</code> ออกจาก <code>AutoProcess.properties</code></td>
+          <td>รันโปรแกรม</td>
+          <td>log ขึ้นข้อความ <code>เกิดข้อผิดพลาด ในการปรับปรุงวันที่ ประมวลผลครั้งถัดไป</code> พร้อม <code>MissingResourceException</code>;
+            <strong>ไม่มีไฟล์ใดใน 15 ไฟล์ถูกแก้ไขเลย</strong> (ต่างจาก TC-08 ที่เหลือสภาพเลื่อนเดือนบางส่วน)</td>
+          <td>Negative</td><td>VR-03</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-14</span></td>
+          <td>รูปแบบไฟล์ผลลัพธ์ &mdash; encoding และการขึ้นบรรทัด</td>
+          <td>ไฟล์ <code>run25/data_store_cancel_process_aid.txt</code> มีบรรทัดคอมเมนต์ภาษาไทยอยู่ 1 บรรทัด</td>
+          <td>รันโปรแกรม แล้วตรวจไฟล์ผลลัพธ์ด้วยเครื่องมือดูไบต์ (hex dump)</td>
+          <td>ไฟล์ยังเป็น encoding <code>TIS620</code> อ่านข้อความไทยได้ไม่เพี้ยน; ทุกบรรทัดจบด้วย <code>0D 0A</code> (CRLF) รวมบรรทัดสุดท้าย</td>
+          <td>Positive</td><td>BR-09</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-15</span></td>
+          <td>ไม่พึ่งพาฐานข้อมูลและ SAP</td>
+          <td>ปิดฐานข้อมูล Oracle และตัดการเชื่อมต่อ SAP</td>
+          <td>รันโปรแกรม</td>
+          <td>งานสำเร็จตามปกติ ปรับปรุงครบ 15 ไฟล์ &mdash; ยืนยันว่าโปรแกรมไม่มีการพึ่งพาระบบภายนอกใดนอกจาก file system</td>
+          <td>Positive</td><td>BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-16</span></td>
+          <td>ส่ง argument เข้ามาต้องไม่มีผล</td>
+          <td>ไฟล์สถานะครบเหมือน TC-01</td>
+          <td>รัน <code>java AutoProcessUpdateNextRunTimeCancelDM 1 25</code> แล้วเทียบผลกับการรันแบบไม่ส่ง argument</td>
+          <td>ผลลัพธ์เหมือนกันทุกประการ &mdash; ปรับปรุงครบทั้ง 15 ไฟล์ ไม่ได้ทำเฉพาะรอบ 25</td>
+          <td>Positive</td><td>BR-10</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-17</span></td>
+          <td>ผลต่อเนื่องปลายทาง &mdash; งานปิดอายัดใช้ค่าที่เขียนได้จริง</td>
+          <td>รัน TC-01 สำเร็จแล้ว (ไฟล์ทุกไฟล์เป็น <code>existsDate=202610</code>)</td>
+          <td>รันงานปิดอายัดสายเอื้ออาทร <code>java AutoProcessCancelDM 1 25</code> แล้วตรวจ SQL ที่ถูกสร้าง</td>
+          <td>เงื่อนไขคัดกรองใน SQL มี <code>c.process_mmyyyy = '202610'</code> และวันที่ของหนังสือบอกเลิกอ้างอิง <code>processDate=20261025</code> ตรงกับค่าที่โปรแกรมนี้เขียน</td>
+          <td>Positive</td><td>BR-07</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-18</span></td>
+          <td><strong>รันผิดหน้าต่างเวลา &mdash; ข้ามเดือนทั้งเดือน</strong></td>
+          <td>ไฟล์สถานะครบ ทุกไฟล์อยู่ที่ <code>existsDate=202610</code> และ <code>processDate=2026101x/2026102x</code> (เดือนตุลาคมยังไม่ได้ประมวลผล)</td>
+          <td>ตั้งวันที่เครื่องเป็น 03/10/2026 แล้วรันโปรแกรม</td>
+          <td>ทั้ง 15 ไฟล์กลายเป็น <code>existsDate=202611</code> และ <code>processDate=20261110</code> / <code>20261115</code> / <code>20261125</code>
+            &mdash; <strong>รอบทั้งสามของเดือนตุลาคมถูกข้ามไปโดยไม่มีการแจ้งเตือนใด ๆ</strong>
+            ยืนยันว่าหน้าต่างเวลาการตั้ง scheduler ต้องอยู่ภายในเดือนเดียวกัน (Remark ข้อ 1, ข้อ 2)</td>
+          <td>Negative</td><td>BR-03, BR-04</td></tr>
+
+        <tr><td><span class="tag tag-tc">TC-19</span></td>
+          <td>งานปิดอายัดต้องไม่เลื่อนเดือนเอง (ยืนยันว่าโปรแกรมนี้เป็นตัวเดียวที่ทำ)</td>
+          <td>ไฟล์ใน <code>run25</code> ทั้ง 5 ไฟล์อยู่ที่ <code>existsDate=202609</code>, <code>processDate=20260925</code> และเก็บสำเนาไว้เทียบ</td>
+          <td>รันงานปิดอายัด <code>java AutoProcessCancelDM 1 25</code> จนจบ โดยยังไม่รันโปรแกรมนี้</td>
+          <td>ไฟล์สถานะทั้ง 5 ไฟล์ยังคงเป็น <code>existsDate=202609</code> และ <code>processDate=20260925</code> เหมือนเดิมทุกตัวอักษร
+            &mdash; ยืนยันว่า <code>ProcessCancelDMUtils.writeDateForNextRuntime()</code> ถูกปิดด้วย <code>writeFile = false</code> จริง
+            และถ้าไม่รันโปรแกรมนี้จะไม่มีสิ่งใดเลื่อนเดือนให้</td>
+          <td>Positive</td><td>BR-02</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- SECTION 10 --> <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+      <ol>
+        <li><strong>ตารางเวลาการรันต้องยืนยันกับผู้ดูแลระบบ</strong> &mdash; ไม่พบไฟล์ตั้งเวลา (cron, quartz, <code>.bat</code>, <code>.cmd</code>, <code>.xml</code>)
+          ที่อ้างถึงคลาสนี้ในโครงการอ้างอิงเลย เจตนาที่อ่านได้จากโค้ดคือ <strong>เดือนละ 1 ครั้ง หลังงานปิดอายัดรอบวันที่ 25 ทำงานเสร็จ และต้องยังอยู่ภายในเดือนเดียวกันนั้น (ก่อนสิ้นเดือน)</strong>
+          (อ้างจาก comment ของเวอร์ชันที่ถูกปิดไว้ใน <code>ProcessCancelDMUtils</code> ซึ่งกำหนดเงื่อนไข <code>&quot;25&quot;.equals(endDate)</code>)
+          ขอให้ผู้ดูแลระบบเดิมยืนยันวันและเวลาที่ตั้งไว้จริงบนเครื่อง production</li>
+
+        <li><strong>การรันหลังขึ้นเดือนใหม่จะข้ามงานทั้งเดือน</strong> &mdash; เพราะฐานการคำนวณคือนาฬิกาของเครื่อง (BR-03, BR-04)
+          ถ้าตั้งเวลาไว้เช่นวันที่ 3 ของเดือน โปรแกรมจะเขียน <code>existsDate</code> เป็นเดือน <strong>ถัดจากเดือนที่รัน</strong>
+          ตัวอย่าง: รันวันที่ 03/10/2026 จะได้ <code>existsDate=202611</code> และ <code>processDate=20261110/20261115/20261125</code>
+          ทำให้ <strong>รอบทั้งสามของเดือนตุลาคมไม่มีวันถูกประมวลผล</strong> ขอให้ยืนยันว่าเวลาที่ตั้งไว้จริงอยู่ภายในหน้าต่าง
+          &quot;หลังรอบ 25 และก่อนสิ้นเดือน&quot; และยืนยันว่าระบบใหม่ควรมีการตรวจสอบหน้าต่างเวลานี้หรือไม่ (TC-18)</li>
+
+        <li><strong>ถ้าเดือนใดไม่ได้รัน จะไม่มีสิ่งใดเตือน</strong> &mdash; ไฟล์ทั้ง 15 จะค้างอยู่ที่เดือนเก่า ทำให้เดือนถัดไปงานปิดอายัดใช้
+          <code>existsDate</code> ของเดือนเก่า (เงื่อนไขกันออกหนังสือซ้ำจึงตรวจผิดเดือน และอาจ <strong>ออกหนังสือบอกเลิกซ้ำ</strong>)
+          และใช้ <code>processDate</code> ที่เป็นวันที่ในอดีต ขอให้ยืนยันว่าปัจจุบันมีขั้นตอนตรวจสอบด้วยมือหรือไม่ และระบบใหม่ควรมีการแจ้งเตือนหรือไม่</li>
+
+        <li><strong>ไม่มีการตรวจสอบความถูกต้องของไฟล์เลย</strong> &mdash; กรณีไฟล์ไม่มีคีย์ที่ต้องแก้ (VR-04) หรือไฟล์ว่าง (VR-05)
+          โปรแกรมจะทำงานผ่านไปเงียบ ๆ และรายงานว่าสำเร็จ ปัญหาจะไปโผล่ที่งานปิดอายัดในเดือนถัดไปแทน
+          ยิ่งไปกว่านั้น แม้ในกรณีที่ล้มเหลวจริง (VR-01, VR-02) โปรแกรมก็ยังคืน exit code <code>0</code> เพราะ <code>catch</code> ทั้งสองชั้นเพียง log ไม่ throw ต่อ
+          <strong>ตัวตั้งเวลาและระบบ monitoring จึงไม่มีทางรู้ว่างานล้มเหลว</strong> ต้องเปิดอ่าน log เอง
+          ขอให้ยืนยันว่าระบบใหม่ควรเพิ่มการตรวจสอบและแจ้งเตือน (เช่น บันทึกจำนวนไฟล์ที่แก้สำเร็จจริง และคืนสถานะล้มเหลวให้ตัวตั้งเวลา) หรือคงพฤติกรรมเดิมไว้</li>
+
+        <li><strong>ไม่มี transaction ครอบการทำงาน</strong> &mdash; เมื่อเกิดข้อผิดพลาดกลางทาง (VR-01, VR-02) ไฟล์ที่เขียนสำเร็จไปแล้วจะคงค่าใหม่ไว้
+          ส่วนที่เหลือคงค่าเก่า ทำให้แต่ละรอบอยู่คนละเดือนกัน ขอให้ยืนยันขั้นตอนแก้ไขที่ใช้อยู่ (แก้ไฟล์ด้วยมือ แล้วรันซ้ำ?)
+          และยืนยันว่าระบบใหม่ควรทำให้เป็น all-or-nothing หรือไม่</li>
+
+        <li><strong>path เป็น path ของ Windows แบบ hardcode ใน config</strong> &mdash; <code>D:/autoprocess/AutoProcessDM/store_File</code>
+          ผูกกับไดรฟ์และเครื่องที่รัน batch ขอให้ยืนยัน path ที่ใช้จริงบน production และ path ที่ต้องการในระบบใหม่</li>
+
+        <li><strong>คีย์ <code>processAid</code> ถูกใช้เป็นชื่อคีย์เดียวกันในไฟล์ทั้ง 5 สาย</strong> &mdash; ไม่ใช่ <code>processBuying</code>,
+          <code>processNotAid</code> ฯลฯ ตามชื่อสาย (โปรแกรมปลายทางทุกตัวอ่านด้วย <code>startsWith(&quot;processAid&quot;)</code> เหมือนกันหมด)
+          โปรแกรมนี้ไม่แตะบรรทัดดังกล่าวอยู่แล้ว แต่ขอให้ยืนยันว่าเป็นเจตนาเดิมและระบบใหม่ควรคงชื่อคีย์นี้ไว้หรือเปลี่ยนให้สื่อความหมาย</li>
+
+        <li><strong>ไม่มีตารางฐานข้อมูลให้ตรวจสอบ (Rule 3 cross-check = N/A)</strong> &mdash; โปรแกรมนี้ไม่อ่านและไม่เขียนตารางใดเลย
+          จึงไม่มีการเทียบชนิด/ขนาดคอลัมน์กับ <code>existing_schema.sql</code> ค่าที่โปรแกรมเขียนเป็นข้อความในไฟล์ ไม่ใช่คอลัมน์</li>
+
+        <li><strong>รอบ 10 / 15 / 25 กำหนดตายตัวในโค้ด</strong> &mdash; ถ้าฝ่ายธุรกิจต้องการเพิ่มหรือเปลี่ยนรอบ ต้องแก้ทั้ง array <code>rounds</code>,
+          <code>switch</code> และชื่อโฟลเดอร์ <code>run*</code> พร้อมกัน (และต้องแก้ในโปรแกรมปิดอายัดทั้ง 5 ตัวด้วย)
+          ขอให้ยืนยันว่ารอบทั้งสามคงที่ถาวรหรือมีโอกาสเปลี่ยน เพื่อออกแบบให้อ่านจาก config ในระบบใหม่</li>
+      </ol>
+      </div>
+
+      <hr>
+      <!-- SECTION 11 --> <h2 id="s11">11. Source Traceability</h2>
+      <div class="scroll-x">
+      <table>
+        <tr><th style="width:230px">หัวข้อในเอกสาร</th><th style="width:430px">ไฟล์ต้นฉบับ (Reference Project)</th><th>หมายเหตุ</th></tr>
+        <tr><td>1. Purpose</td><td><code>nhaWEB/src/nha/process/auto/AutoProcessUpdateNextRunTimeCancelDM.java</code><br><code>nhaWEB/src/nha/process/utils/ProcessCancelDMUtils.java</code></td>
+            <td>Javadoc ส่วนหัวคลาส และ comment เงื่อนไข <code>&quot;25&quot;.equals(endDate)</code> ที่บรรทัด 6626-6628</td></tr>
+        <tr><td>2. Execution Context &amp; Actors</td><td><code>AutoProcessUpdateNextRunTimeCancelDM.java</code> (import list, <code>main()</code>)</td><td>ยืนยันว่าไม่มี DB/SAP และไม่อ่าน <code>args</code></td></tr>
+        <tr><td>3. Pre-conditions</td><td><code>AutoProcessUpdateNextRunTimeCancelDM.java</code><br><code>nhaEJB/ejbModule/nha/common/utils/FileMessagesUtils.java</code></td><td>ลำดับการเรียก <code>getBundle</code> / <code>readLines</code> / <code>writeFile</code></td></tr>
+        <tr><td>4.1-4.3 Arguments / Rounds / Derived</td><td><code>AutoProcessUpdateNextRunTimeCancelDM.writeDateForNextRuntime()</code><br><code>nhaEJB/ejbModule/nha/common/utils/NhaDateTimeUtil.java:47, 398-400</code></td><td>array <code>rounds</code>, <code>switch</code>, สูตรเดือนถัดไป, <code>dateFormatyyyyMMddEnglish</code></td></tr>
+        <tr><td>4.4 Config File Keys</td><td><code>nhaWEB/src/resources/AutoProcess.properties</code> บรรทัด 62, 67-71</td><td>ค่าคัดลอกตามต้นฉบับ</td></tr>
+        <tr><td>4.5 โครงสร้างไฟล์สถานะ</td><td><code>nhaWEB/src/nha/process/auto/AutoProcessCancelDM.java</code> (ส่วนอ่าน <code>linesFile</code>)</td><td>คีย์ 3 บรรทัดที่ปลายทางอ่านจริง</td></tr>
+        <tr><td>5. Business Rules (BR-01..BR-06, BR-08, BR-11)</td><td><code>AutoProcessUpdateNextRunTimeCancelDM.writeDateForNextRuntime()</code></td><td>ทั้งเมธอดอยู่ในคลาสเดียว ไม่มี engine แยก</td></tr>
+        <tr><td>5. Business Rules (BR-02, BR-03, BR-07)</td><td><code>ProcessCancelDMUtils.java:6619-6624</code> (<code>writeFile = false</code>), <code>:6781-6790</code> (<code>writeNewDateForNextRuntime</code>), <code>:5968</code> (SQL <code>existsDate</code>)</td><td>หลักฐานว่าโปรแกรมนี้เป็นตัวเดียวที่เลื่อนเดือน</td></tr>
+        <tr><td>5. Business Rules (BR-09)</td><td><code>FileMessagesUtils.java:27, 29, 82-93, 340-390</code></td><td>encoding, newLine, readLines, writeFile</td></tr>
+        <tr><td>6. Processing &amp; Skip Rules</td><td><code>AutoProcessUpdateNextRunTimeCancelDM.java</code> (โครงสร้าง try/catch)<br><code>FileMessagesUtils.java:88-91, 380-386</code></td><td>ข้อความ log ทั้งหมดคัดลอกตามต้นฉบับ</td></tr>
+        <tr><td>7-8. Process Flow &amp; Diagrams</td><td><code>AutoProcessUpdateNextRunTimeCancelDM.writeDateForNextRuntime()</code></td><td>แผนภาพสังเคราะห์จากลำดับโค้ดจริง</td></tr>
+        <tr><td>9. Test Scenarios</td><td>สังเคราะห์จากหัวข้อ 5 และ 6</td><td>ทุก TC อ้าง BR/VR ที่ครอบคลุม</td></tr>
+        <tr><td>10. Remarks &amp; Notes</td><td>ผลการค้นหาทั้งโครงการอ้างอิง (ไม่พบไฟล์ตั้งเวลา) + <code>AutoProcess.properties</code></td><td>เฉพาะประเด็นที่ต้องให้ผู้ใช้ยืนยัน</td></tr>
+        <tr><td>ภาคผนวก A</td><td><code>ProcessCancelDMUtils.getSelectCustCodeForCancelDM()</code> บรรทัด 5960-5970</td><td>SQL ของโปรแกรมปลายทาง (โปรแกรมนี้ไม่มี SQL)</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <!-- APPENDIX --> <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <div class="warn-box">
+      <p><strong>โปรแกรม <code>AutoProcessUpdateNextRunTimeCancelDM</code> ไม่มี SQL ให้ถอด</strong> &mdash;
+      คลาสนี้ไม่ import <code>java.sql.*</code> ไม่เปิด <code>Connection</code> และไม่เรียก <code>PreparedStatement</code> ใด ๆ
+      แหล่งข้อมูลและปลายทางทั้งหมดเป็นไฟล์ข้อความบน file system เมื่อย้ายมาระบบใหม่จึงไม่ต้องสร้าง MyBatis mapper สำหรับงานนี้
+      (ยืนยันจากการอ่านคลาสทั้งไฟล์ &mdash; ดู BR-10)</p>
+      <p>เช่นเดียวกัน <strong>ไม่มีการเชื่อมต่อ SAP / BAPI / RFC</strong> จึงไม่มีหัวข้อ <code>A.SAP SAP Integration</code> ในภาคผนวกนี้</p>
+      </div>
+
+      <h3>A.1 <code>ProcessCancelDMUtils.getSelectCustCodeForCancelDM()</code> &mdash; SELECT (จุดที่ค่าที่โปรแกรมนี้เขียนถูกนำไปใช้)</h3>
+      <p class="note">SQL ด้านล่าง <strong>อยู่ในโปรแกรมปลายทาง ไม่ใช่ในโปรแกรมนี้</strong> นำมาแสดงเพื่อให้เห็นว่าค่า <code>existsDate</code>
+      ที่โปรแกรมนี้เขียนลงไฟล์ถูกใช้ทำอะไร (BR-07) ถอดมาแบบ verbatim จาก
+      <code>nhaWEB/src/nha/process/utils/ProcessCancelDMUtils.java</code> บรรทัด 5965 และ 5968 จัดบรรทัดใหม่เพื่อให้อ่านง่ายเท่านั้น</p>
+      <pre>and a.pay_type = 'F' and a.end_due_date = ?      -- รันวันที่ 10, 15 ของเดือน
+
+and not exists (
+    select ''
+    from   dm_notice c
+    where  c.contract_id   = a.contract_id
+    and    c.process_mmyyyy = '" + existsDate + "'
+)</pre>
+      <p class="note">ค่าที่เชื่อมเข้า SQL:</p>
+      <ul>
+        <li><code>existsDate</code> &mdash; ต่อเข้า SQL แบบ string concatenation (ไม่ใช่ bind parameter) มาจากบรรทัด <code>existsDate=</code> ในไฟล์สถานะ
+          ซึ่ง <strong>โปรแกรมนี้เป็นผู้เขียน</strong> รูปแบบ <code>yyyyMM</code> เทียบกับคอลัมน์ <code>DM_NOTICE.PROCESS_MMYYYY</code></li>
+        <li><code>?</code> ในบรรทัดแรก &mdash; <code>endDate</code> คือหมายเลขรอบ <code>&quot;10&quot;</code> หรือ <code>&quot;15&quot;</code> เทียบกับ
+          <code>CT_CONTRACT.END_DUE_DATE</code> &mdash; เงื่อนไขนี้ถูกเติมเฉพาะรอบ 10 และ 15 ส่วนรอบ 25 ไม่กรองด้วยวันครบกำหนด</li>
+      </ul>
+
+      <div class="doc-footer">
+        AutoProcessUpdateNextRunTimeCancelDM &mdash; ปรับปรุงวันที่ประมวลผลงวดถัดไป ของประมวลผลปิดอายัด · SA Document · Version 1.0 · 10/09/2026
+      </div>
+    </div>
+  </div>
+</body>
+</html>

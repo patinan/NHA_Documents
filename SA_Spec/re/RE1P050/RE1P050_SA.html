@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RE1P050 - Export ข้อมูลผู้จองออกเป็นไฟล์ Excel (SA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2d3d;
+      line-height: 1.65; max-width: 1180px; margin: 0 auto; padding: 24px; background-color: #eef2f6; }
+    .container { background-color: #ffffff; padding: 0 0 40px; border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(20,40,80,0.10); overflow: hidden; }
+    .cover { background: linear-gradient(135deg, #1f3a5f 0%, #2c5d99 100%); color: #ffffff;
+      padding: 34px 40px 28px; }
+    .cover .doctype { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; margin: 0; }
+    .cover h1 { color: #ffffff; border: none; margin: 8px 0 4px; padding: 0; font-size: 30px; font-weight: 700; }
+    .cover .refid { font-size: 16px; opacity: 0.9; margin: 0; }
+    .content { padding: 10px 40px; }
+    h2 { color: #1f3a5f; margin-top: 36px; border-left: 5px solid #2c5d99; padding-left: 12px;
+      font-size: 21px; scroll-margin-top: 20px; }
+    h3 { color: #2c3e50; margin-top: 22px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { border: 1px solid #d7dee6; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background-color: #1f3a5f; color: #ffffff; font-weight: 600; }
+    tr:nth-child(even) td { background-color: #f5f8fb; }
+    .doc-meta td:first-child { background-color: #eef2f6; font-weight: 600; width: 180px; color: #34495e; }
+    .doc-meta tr:nth-child(even) td { background-color: #ffffff; }
+    .info-box { background-color: #e8f4fb; border-left: 4px solid #2c5d99; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .warn-box { background-color: #fef6e7; border-left: 4px solid #e0a800; padding: 14px 16px;
+      margin: 15px 0; border-radius: 4px; }
+    .required { color: #c0392b; font-weight: bold; }
+    .mismatch { color: #c0392b; font-weight: bold; }
+    code { background-color: #eef2f6; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88em; color: #1f3a5f; }
+    pre { background-color: #f7f9fc; color: #1f2d3d; padding: 16px; border: 1px solid #d7dee6;
+      border-left: 4px solid #2c5d99; border-radius: 6px; overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 0.86em; line-height: 1.55; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px;
+      font-weight: bold; color: #ffffff; white-space: nowrap; }
+    .tag-br { background-color: #16a085; } .tag-vr { background-color: #8e44ad; } .tag-tc { background-color: #2c3e50; }
+    .legend { font-size: 13px; color: #5b6b7b; margin: 6px 0 0; }
+    .legend .tag { margin-right: 4px; }
+    hr { border: none; border-top: 1px solid #e1e7ee; margin: 30px 0; }
+    .scroll-x { overflow-x: auto; margin: 15px 0; }
+    .scroll-x table { margin: 0; }
+    .diagram { text-align: center; margin: 22px 0; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e1e7ee; border-radius: 6px; }
+    p.note { font-size: 0.9em; color: #5b6b7b; margin-top: 4px; }
+    .toc { background-color: #f5f8fb; border: 1px solid #e1e7ee; border-radius: 6px; padding: 16px 22px; }
+    .toc h2 { margin-top: 0; border: none; padding: 0; font-size: 17px; }
+    .toc ol { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+    .toc a { color: #1f3a5f; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .doc-footer { text-align: center; color: #8a98a8; font-size: 12px; margin-top: 34px;
+      padding-top: 14px; border-top: 1px solid #e1e7ee; }
+    @page { margin: 16mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; max-width: none; }
+      .container { box-shadow: none; border-radius: 0; }
+      h2 { page-break-after: avoid; }
+      table, pre, .diagram, .info-box, .warn-box { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+      .toc ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <p class="doctype">เอกสารวิเคราะห์ระบบ · System Analysis Document</p>
+      <h1>Export ข้อมูลผู้จองออกเป็นไฟล์ Excel</h1>
+      <p class="refid">Ref ID: RE1P050 &nbsp;|&nbsp; Module: RE</p>
+    </div>
+
+    <div class="content">
+      <h2 id="s0">0. Document Info</h2>
+      <table class="doc-meta">
+        <tr><td>Ref ID</td><td>RE1P050</td></tr>
+        <tr><td>ชื่อจอ</td><td>Export ข้อมูลผู้จองออกเป็นไฟล์ Excel</td></tr>
+        <tr><td>Module</td><td>RE</td></tr>
+        <tr><td>Program ID</td><td>RE1P050 / RE1P050_1</td></tr>
+        <tr><td>Version</td><td>1.0</td></tr>
+        <tr><td>วันที่</td><td>23/06/2568</td></tr>
+        <tr><td>ผู้จัดทำ</td><td>Conan</td></tr>
+        <tr><td>สถานะ</td><td>Draft — รอยืนยัน requirement</td></tr>
+      </table>
+      <h3>Revision History</h3>
+      <table>
+        <tr><th>Version</th><th>วันที่</th><th>ผู้จัดทำ</th><th>รายละเอียด</th></tr>
+        <tr><td>1.0</td><td>23/06/2568</td><td>Conan</td><td>จัดทำเอกสารฉบับแรก (ถอดจากระบบเดิม)</td></tr>
+      </table>
+      <h3>ไฟล์ต้นฉบับที่อ้างอิง (Reference Project)</h3>
+      <div class="info-box"><ul>
+        <li>nhaWEB/WebContent/nha/re/RE1P050frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/re/RE1P050_1frm.jsp</li>
+        <li>nhaWEB/WebContent/nha/re/RE1P050.jsp</li>
+        <li>nhaWEB/WebContent/nha/re/RE1P050_1.jsp</li>
+        <li>nhaWEB/src/nha/re/action/RE1P050Action.java</li>
+        <li>nhaWEB/src/nha/re/action/PrepareRE1P050Action.java</li>
+        <li>nhaWEB/src/nha/re/action/PrepareRE1P050_1Action.java</li>
+        <li>nhaWEB/src/nha/re/action/query/utils/REQueryUtils.java (method: queryRE1P050)</li>
+      </ul></div>
+
+      <div class="toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#s1">Purpose</a></li>
+          <li><a href="#s2">Actors / Roles</a></li>
+          <li><a href="#s3">Pre-conditions</a></li>
+          <li><a href="#s4">Field Specification</a></li>
+          <li><a href="#s5">Business Rules</a></li>
+          <li><a href="#s6">Validation Rules</a></li>
+          <li><a href="#s7">Process Flow</a></li>
+          <li><a href="#s8">Diagrams</a></li>
+          <li><a href="#s9">Test Scenarios</a></li>
+          <li><a href="#s10">Remarks &amp; Notes</a></li>
+          <li><a href="#s11">Source Traceability</a></li>
+          <li><a href="#sA">Appendix: Existing SQL Queries</a></li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s1">1. Purpose</h2>
+      <p>จอ RE1P050 ใช้สำหรับ <strong>Export ข้อมูลผู้จองสิทธิออกเป็นไฟล์ Excel (.xls)</strong> โดยให้ผู้ใช้ระบุเงื่อนไขกรองข้อมูล (โครงการ, แบบบ้าน, ประเภทใบจองสิทธิ, ประเภทผู้จอง, สถานะผู้จองสิทธิ, วันที่จับสลาก) และชื่อไฟล์ที่ต้องการ จากนั้นระบบจะดึงข้อมูลจากตาราง <code>RE_CUST_BOOK</code> และส่งไฟล์ Excel ให้ดาวน์โหลดทันที</p>
+      <p>จอนี้อยู่ใน flow ของงาน <strong>ระบบจัดการข้อมูลผู้จองสิทธิ (RE)</strong> ใช้สำหรับรายงาน/ส่งออกข้อมูลเพื่อนำไปวิเคราะห์หรือส่งให้หน่วยงานอื่น</p>
+
+      <hr>
+      <h2 id="s2">2. Actors / Roles</h2>
+      <table>
+        <tr><th>Actor</th><th>สิทธิ์</th><th>หมายเหตุ</th></tr>
+        <tr><td>เจ้าหน้าที่ RE</td><td>Export ข้อมูล</td><td>Program ID: RE1P050 (pageType = "q")</td></tr>
+      </table>
+      <p>ไม่มีการ add/edit/delete ข้อมูล — จอนี้เป็น export-only</p>
+
+      <hr>
+      <h2 id="s3">3. Pre-conditions</h2>
+      <ul>
+        <li>มีข้อมูลผู้จองสิทธิในตาราง <code>RE_CUST_BOOK</code></li>
+        <li>ผู้ใช้มีสิทธิ์เข้าถึง Program ID: RE1P050</li>
+        <li>ต้องระบุชื่อไฟล์ Excel ก่อนกดตกลง</li>
+        <li>หากต้องการกรองตามวันที่จับสลาก ต้องเลือกโครงการก่อน</li>
+      </ul>
+
+      <hr>
+      <h2 id="s4">4. Field Specification</h2>
+      <h3>4.1 แบบฟอร์มค้นหา / Export (RE1P050frm.jsp)</h3>
+      <div class="scroll-x">
+      <table>
+        <tr>
+          <th>Label (verbatim)</th><th>Field</th><th>DB Column</th><th>Type</th>
+          <th>MaxLen (form)</th><th>DB Size</th><th>Match?</th><th>Required</th>
+          <th>Source</th><th>Default</th><th>Display conversion</th><th>หมายเหตุ</th>
+        </tr>
+        <tr>
+          <td>รหัสโครงการ</td><td>projCode</td><td>RE_CUST_BOOK.PROJ_ID (hidden: projId)</td>
+          <td>text+LOV</td><td>20</td><td>VARCHAR2(13)</td>
+          <td><span class="mismatch">mismatch (form 20 &gt; DB 13)</span></td>
+          <td>No</td><td>LOV: lov1 (projIdLov)</td><td>-</td>
+          <td>แสดงรหัส; projId hidden</td>
+          <td>projName readonly แสดงชื่อ</td>
+        </tr>
+        <tr>
+          <td>รหัสแบบบ้าน/อาคาร</td><td>modelCode</td><td>RE_CUST_BOOK.MODEL_ID (hidden: modelId)</td>
+          <td>text+LOV</td><td>20</td><td>VARCHAR2(20)</td><td>OK</td>
+          <td>No</td><td>LOV: lov2 (model1Lov, filter projId)</td><td>-</td>
+          <td>-</td>
+          <td>modelName readonly</td>
+        </tr>
+        <tr>
+          <td>ประเภทใบจองสิทธิ</td><td>reserveDocType</td><td>RE_CUST_BOOK.RESERVE_DOC_TYPE</td>
+          <td>radio</td><td>-</td><td>CHAR(1)</td><td>OK</td>
+          <td>No</td><td>A=ทั้งหมด, N=จองใหม่, C=ยืนยันสิทธิ</td>
+          <td>A (ทั้งหมด)</td>
+          <td>A → ไม่กรอง WHERE; N/C → AND RESERVE_DOC_TYPE = ?</td>
+          <td>-</td>
+        </tr>
+        <tr>
+          <td>ประเภทผู้จอง</td><td>typeCode</td><td>RE_CUST_BOOK.RESERVE_TYPE</td>
+          <td>text+LOV</td><td>2</td><td>CHAR(2)</td><td>OK</td>
+          <td>No</td><td>LOV: lov3 (RE1P050ReserveTypeLov)</td><td>-</td>
+          <td>-</td>
+          <td>typeDescr readonly</td>
+        </tr>
+        <tr>
+          <td>สถานะผู้จองสิทธิ</td><td>rightStatus</td><td>RE_CUST_BOOK.RIGHT_STATUS</td>
+          <td>text+LOV</td><td>2</td><td>VARCHAR2(2)</td><td>OK</td>
+          <td>No</td><td>LOV: re1p050rightStatusLov (RE_RIGHT_STATUS)</td><td>-</td>
+          <td>-</td>
+          <td>rightDescr readonly</td>
+        </tr>
+        <tr>
+          <td>วันที่จับสลาก</td><td>rightDateString</td><td>RE_CUST_BOOK.RIGHT_DATE</td>
+          <td>text readonly+LOV</td><td>-</td><td>VARCHAR2(8) yyyyMMdd</td><td>OK</td>
+          <td>No</td><td>LOV: rightLov (RIGHT_DATE is not null, filter by projId/modelId)</td><td>-</td>
+          <td>ค่าจาก LOV เป็น date string; ส่งไปแปลง getGeneralEnglishFormat()</td>
+          <td>ต้องเลือกโครงการก่อน (VR-02)</td>
+        </tr>
+        <tr>
+          <td>ระบุชื่อไฟล์ Excel</td><td>fileName</td><td>ไม่มี (ใช้เป็นชื่อ output file)</td>
+          <td>text</td><td>-</td><td>-</td><td>-</td>
+          <td><span class="required">Yes</span></td><td>manual</td><td>-</td>
+          <td>ระบบ append ".xls" ให้อัตโนมัติถ้าไม่มี</td>
+          <td>-</td>
+        </tr>
+      </table>
+      </div>
+      <h3>4.2 คอลัมน์ Excel Output (98 คอลัมน์ใน RE1P050Bean)</h3>
+      <p>ระบบสร้าง header row จาก <code>RE1P050Bean</code> ใน <code>PrepareRE1P050_1Action</code> โดย row แรกเป็น header Thai แล้วตามด้วยข้อมูล:</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>ลำดับ</th><th>Header (Thai)</th><th>DB Column / Expression</th></tr>
+        <tr><td>0</td><td>ปีที่จอง</td><td>RE_CUST_BOOK.RE_YEAR</td></tr>
+        <tr><td>1</td><td>ID ของผู้จอง</td><td>RE_CUST_BOOK.RESERVE_ID</td></tr>
+        <tr><td>2</td><td>รหัสบัตรประชาชน</td><td>RE_CUST_BOOK.PERSONAL_ID</td></tr>
+        <tr><td>3</td><td>รหัสโครงการ</td><td>CL_PROJECT.PROJ_NAME (subquery)</td></tr>
+        <tr><td>4</td><td>แบบบ้าน/อาคาร</td><td>CL_MODEL.MODEL_NAME (subquery)</td></tr>
+        <tr><td>5</td><td>สถานะผู้จองสิทธิ</td><td>RE_RIGHT_STATUS.RIGHT_DESCR (subquery)</td></tr>
+        <tr><td>6</td><td>ลำดับที่ได้สิทธิ์</td><td>RE_CUST_BOOK.RIGHT_NO</td></tr>
+        <tr><td>7</td><td>วันที่จับสลาก</td><td>to_char(add_months(to_date(RIGHT_DATE,'yyyymmdd'),12*543),'dd/mm/yyyy')</td></tr>
+        <tr><td>8</td><td>ลำดับที่เรียกทำสัญญา</td><td>RE_CUST_BOOK.CONTRACT_NO</td></tr>
+        <tr><td>9</td><td>เลขที่บ้าน</td><td>RE_CUST_BOOK.HOUSE_NO</td></tr>
+        <tr><td>10</td><td>ประเภทใบจองสิทธิ</td><td>DECODE(RESERVE_DOC_TYPE,'N','จองใหม่','C','ยืนยันสิทธิ','')</td></tr>
+        <tr><td>11</td><td>ประเภทผู้จองสิทธิ</td><td>RE_RESERVE_TYPE.TYPE_DESCR (subquery)</td></tr>
+        <tr><td>12</td><td>กลุ่มผู้จองสิทธิ</td><td>RE_CUST_BOOK.RESERVE_GROUP</td></tr>
+        <tr><td>13</td><td>วันที่จองโครงการ</td><td>to_char(add_months(to_date(RESERVE_DATE,'yyyymmdd'),12*543),'dd/mm/yyyy')</td></tr>
+        <tr><td>14</td><td>เดือน/ปีที่จองโครงการครั้งแรก</td><td>to_char(add_months(to_date(RESERVE_FIRST_DATE,'yyyymmdd'),12*543),'dd/mm/yyyy')</td></tr>
+        <tr><td>15–17</td><td>เล่มที่, เลขที่จอง, ลำดับที่</td><td>BOOK_ID, DOC_ID, DOC_SEQ</td></tr>
+        <tr><td>18–19</td><td>เลขที่นิติบุคคล, ชื่อบริษัท</td><td>COMPANY_CODE, COMPANY_NAME</td></tr>
+        <tr><td>20</td><td>คำนำหน้าชื่อ</td><td>CL_TITLE.TITLE_NAME (subquery)</td></tr>
+        <tr><td>21–22</td><td>ชื่อ, นามสกุล</td><td>FIRST_NAME, LAST_NAME</td></tr>
+        <tr><td>23</td><td>เพศ</td><td>DECODE(SEX,'M','ชาย','F','หญิง','')</td></tr>
+        <tr><td>24–25</td><td>วันเดือนปีเกิด, อายุ</td><td>BIRTH_DATE, AGE</td></tr>
+        <tr><td>26</td><td>สถานภาพการสมรส</td><td>DECODE(MARITAL_STATUS,'1','โสด','2','สมรสจดทะเบียน',...)</td></tr>
+        <tr><td>27–30</td><td>คู่สมรส (บัตร/คำนำ/ชื่อ/นามสกุล)</td><td>SPOUSE_PER_ID, CL_TITLE (subquery), SPOUSE_FNAME, SPOUSE_LNAME</td></tr>
+        <tr><td>31–32</td><td>จำนวนบุตร, จำนวนสมาชิก</td><td>SON_TOTAL, FAMILY_TOTAL</td></tr>
+        <tr><td>33–34</td><td>อาชีพ, รายละเอียดอาชีพ</td><td>DECODE(OCCUPATION,...), OCCUPATION_DESCR</td></tr>
+        <tr><td>35–36</td><td>รายได้ตนเอง, รายได้คู่สมรส</td><td>OWN_INCOME, SPOUSE_INCOME</td></tr>
+        <tr><td>37</td><td>ภูมิลำเนาเดิม</td><td>CL_LOCATION.LOC_NAME (subquery, amp_code='00')</td></tr>
+        <tr><td>38–40</td><td>สถานภาพอยู่อาศัย, รายละเอียด, ค่าเช่าบ้าน</td><td>DECODE(LIVE_STATUS,...), LIVE_STATUS_DESCR, RENT_RATE</td></tr>
+        <tr><td>41–46</td><td>เหตุผล1–6, รายละเอียดเหตุผล</td><td>DECODE(REASON1–6,'T','...',''), REASON6_DESCR</td></tr>
+        <tr><td>47</td><td>เหตุผลที่เลือกที่อยู่อาศัย</td><td>DECODE(EXPECTED,'1','แบบบ้าน','2','ที่ตั้ง','3','ราคา','4','กรรมสิทธิ์','')</td></tr>
+        <tr><td>48</td><td>สามารถผ่อนชำระได้มากที่สุด</td><td>MAX_RATE</td></tr>
+        <tr><td>49</td><td>สถานที่ให้ส่งจดหมาย</td><td>DECODE(DOC_SEND,'C','ที่อยู่ที่ติดต่อท่านได้','W','ที่อยู่ที่ทำงาน','P','ที่อยู่ตามทะเบียนบ้าน','N','ไม่ส่งจดหมาย','')</td></tr>
+        <tr><td>50–59</td><td>ที่อยู่ตามทะเบียนบ้าน (P_*)</td><td>ถ้า right_status='51' → ดึงจาก CT_CONTRACT (h_*); อื่นๆ → P_* จาก RE_CUST_BOOK</td></tr>
+        <tr><td>60–73</td><td>ที่อยู่ที่ทำงาน (W_*)</td><td>W_NAME, W_NO, W_MOO, W_SOI, W_ROAD, W_DISTRICT, W_AMP_CODE/NAME, W_PROV_CODE, W_POSTCODE, W_E_MAIL, W_TEL, W_MOBILE, W_FAX</td></tr>
+        <tr><td>74–87</td><td>ที่อยู่ที่ติดต่อได้ (C_*)</td><td>ถ้า right_status='51' → ดึงจาก CT_CONTRACT (c_*); อื่นๆ → C_* จาก RE_CUST_BOOK</td></tr>
+        <tr><td>88–90</td><td>วันที่ยกเลิก, รหัสผู้บันทึก, เหตุผล</td><td>CANCEL_DATE, CANCEL_USER_ID, CANCEL_REMARK</td></tr>
+        <tr><td>91</td><td>เลขที่ใบเสร็จ</td><td>BILL_ID</td></tr>
+        <tr><td>92</td><td>สถานะสมรส</td><td>MARITAL_STAT_DESCR</td></tr>
+        <tr><td>93</td><td>เหตุผลที่จองเพราะสาเหตุอื่นๆ</td><td>REASON6</td></tr>
+        <tr><td>94</td><td>ลักษณะของผู้จอง</td><td>DECODE(PERSONAL_TYPE,'1','บุคคลทั่วไป','2','บริษัท','3','ชาวต่างชาติ','')</td></tr>
+        <tr><td>95</td><td>กลุ่มที่</td><td>GROUP_NUMBER</td></tr>
+        <tr><td>96</td><td>รหัสผู้ใช้</td><td>USER_ID</td></tr>
+        <tr><td>97</td><td>เวลา</td><td>LAST_DATE</td></tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s5">5. Business Rules</h2>
+      <p class="legend"><span class="tag tag-br">BR-xx</span> = Business Rule</p>
+
+      <p><span class="tag tag-br">BR-01</span> <strong>ค่า default ของ reserveDocType และการ reset ด้วยปุ่มยกเลิก</strong><br>
+      PrepareRE1P050Action.java set <code>form.set("reserveDocType", "A")</code> → เปิดจอมา radio "ทั้งหมด" ถูกเลือกเป็น default<br>
+      ปุ่ม <strong>ยกเลิก</strong> ไปคนละทางกัน: <code>clearForm()</code> → <code>submitForm('cancel')</code> → <code>RE1P050Action.reset()</code>
+      ซึ่ง set <code>reserveDocType = "N"</code> (จองใหม่), ล้าง projId/projCode/projName, modelId/modelCode/modelName,
+      typeCode/typeDescr, fileName, rightDateString แต่ <strong>ไม่</strong> ล้าง rightStatus / rightDescr
+      ดังนั้นค่าหลังกดยกเลิกจึงไม่เท่ากับค่าตอนเพิ่งเปิดจอ</p>
+
+      <p><span class="tag tag-br">BR-02</span> <strong>การ clear field ที่ dependent</strong><br>
+      <code>clearField(obj)</code> ใน RE1P050frm.jsp: เมื่อ projCode เปลี่ยน → clear projName, modelId, modelName; เมื่อ modelCode เปลี่ยน → clear modelName; เมื่อ typeCode เปลี่ยน → clear typeDescr</p>
+
+      <p><span class="tag tag-br">BR-03</span> <strong>LOV วันที่จับสลาก (rightDateLov)</strong><br>
+      <code>openLovRightDate()</code>: ถ้า modelCode ไม่ว่าง → filter <code>PROJ_ID = projId AND MODEL_ID = modelId</code>; ถ้า projCode ไม่ว่าง (แต่ modelCode ว่าง) → filter <code>PROJ_ID = projId</code>; ถ้าไม่มีทั้งคู่ → alert "กรุณาเลือกโครงการ" (VR-02)</p>
+
+      <p><span class="tag tag-br">BR-04</span> <strong>การส่งค่าไปประมวลผล</strong><br>
+      <code>printReport()</code> รับ projId (hidden), modelId (hidden), reserveDocType (radio value), typeCode, fileName, rightDateString, rightStatus แล้วเรียก <code>prepareRE1P050_1.do</code> ผ่าน <code>openDGDialog()</code> (IE-specific popup)</p>
+
+      <p><span class="tag tag-br">BR-05</span> <strong>Logic ประมวลผล (PrepareRE1P050_1Action)</strong><br>
+      1. เรียก <code>REQueryUtils.queryRE1P050(projId, modelId, reserveDocType, typeCode, rightStatus, rightDate)</code><br>
+      2. ถ้า list.size()==0 → alert "ประมวลผลเสร็จเรียบร้อย 0 รายการ" แล้วจบ (ไม่ส่งไฟล์)<br>
+      3. ถ้ามีข้อมูล → สร้าง <code>HSSFWorkbook</code> เพิ่ม header row (row 0 = bean ที่ set ค่า Thai) แล้ว loop list ทั้งหมด<br>
+      4. set <code>response.setContentType("application/vnd.ms-excel")</code> + header <code>Content-Disposition: attachment;filename=FILENAME</code><br>
+      5. ส่ง workbook ไปยัง response outputStream</p>
+
+      <p><span class="tag tag-br">BR-06</span> <strong>ชื่อไฟล์ Excel</strong><br>
+      ถ้า fileName ว่าง → ใช้ "excel.xls"; ถ้าไม่มี ".xls" → append ".xls" ต่อท้าย</p>
+
+      <p><span class="tag tag-br">BR-07</span> <strong>การแปลงวันที่เป็น พ.ศ.</strong><br>
+      3 คอลัมน์ใน SQL ใช้ expression: <code>to_char(add_months(to_date(FIELD,'yyyymmdd'),12*543),'dd/mm/yyyy')</code>
+      ครอบคลุม: RIGHT_DATE (วันที่จับสลาก), RESERVE_DATE (วันที่จองโครงการ), RESERVE_FIRST_DATE (เดือน/ปีจองครั้งแรก)</p>
+
+      <p><span class="tag tag-br">BR-08</span> <strong>ที่อยู่สำหรับ RIGHT_STATUS = '51' (ได้สิทธิ์มีสัญญาแล้ว)</strong><br>
+      เมื่อ <code>RIGHT_STATUS = '51'</code> ระบบจะ DECODE ดึงที่อยู่จริงจาก CT_CONTRACT แทนที่อยู่ใน RE_CUST_BOOK:
+      <ul>
+        <li>ที่อยู่ตามทะเบียนบ้าน (col 50–59): ดึงจาก <code>CT_CONTRACT</code> คอลัมน์ h_* (h_number, h_moo, h_soi, h_street, h_district, h_amphur, h_province, h_POSTCODE) โดย <code>personal_id1 = A.personal_id AND rownum=1</code></li>
+        <li>ที่อยู่ที่ติดต่อได้ (col 74–87): ดึงจาก CT_CONTRACT คอลัมน์ c_* ด้วย logic เดียวกัน</li>
+      </ul>
+      (PrepareRE1P050_1Action.java, REQueryUtils.queryRE1P050)</p>
+
+      <p><span class="tag tag-br">BR-09</span> <strong>DECODE lookup ต่างๆ ใน SQL</strong><br>
+      <ul>
+        <li>SEX: M→ชาย, F→หญิง</li>
+        <li>RESERVE_DOC_TYPE: N→จองใหม่, C→ยืนยันสิทธิ</li>
+        <li>OCCUPATION: 1→รับจ้าง, 2→ค้าขาย, 3→อาชีพอิสระ, 4→รับราชการ/รัฐวิสาหกิจ, 5→ลูกจ้าง/พนักงานบริษัท, 6→ข้าราชการบาญ, 7→ไม่ประกอบอาชีพ</li>
+        <li>LIVE_STATUS: 1→อาศัยผู้อื่น, 2→เช่าบ้าน, 3→อยู่บ้านตัวเองบนที่ดินผู้อื่น, 4→อยู่บ้านผู้อื่นบนที่ดินตัวเอง, 5→ลูกจ้าง/อื่นๆ</li>
+        <li>DOC_SEND: C→ที่อยู่ที่ติดต่อท่านได้, W→ที่อยู่ที่ทำงาน, P→ที่อยู่ตามทะเบียนบ้าน, N→ไม่ส่งจดหมาย</li>
+        <li>MARITAL_STATUS: 1→โสด, 2→สมรสจดทะเบียน, 3→หย่า, 4→หม้าย, 5→สมรสไม่จดทะเบียน, 6→อื่นๆ</li>
+        <li>REASON1–6: T→ข้อความเหตุผลเต็ม, อื่นๆ→''</li>
+        <li>PERSONAL_TYPE: 1→บุคคลทั่วไป, 2→บริษัท, 3→ชาวต่างชาติ</li>
+        <li>EXPECTED: 1→แบบบ้าน, 2→ที่ตั้ง, 3→ราคา, 4→กรรมสิทธิ์</li>
+      </ul>
+      (REQueryUtils.queryRE1P050)</p>
+
+      <p><span class="tag tag-br">BR-10</span> <strong>กรณี IO error ขณะสร้างไฟล์</strong><br>
+      ถ้าเกิด <code>FileNotFoundException</code> หรือ <code>IOException</code> → log.error แต่ไม่ throw ต่อ → ผู้ใช้ไม่ได้รับแจ้ง error ชัดเจน (PrepareRE1P050_1Action.java)</p>
+
+      <hr>
+      <h2 id="s6">6. Validation Rules</h2>
+      <p class="legend"><span class="tag tag-vr">VR-xx</span> = Validation Rule</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>VR</th><th>Field</th><th>เงื่อนไข</th><th>ข้อความ error (verbatim)</th><th>Trigger</th></tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-01</span></td>
+          <td>fileName</td>
+          <td>ว่าง</td>
+          <td><code>กรุณากรอกข้อมูล ชื่อไฟล์ Excel</code> (จาก validate.js pattern: "required")</td>
+          <td>client-side ก่อน printReport()</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-vr">VR-02</span></td>
+          <td>rightDateString (LOV)</td>
+          <td>กดปุ่ม LOV วันที่จับสลาก โดยไม่มี projCode และ modelCode</td>
+          <td><code>กรุณาเลือกโครงการ</code></td>
+          <td>client-side openLovRightDate()</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s7">7. Process Flow</h2>
+      <p>ดู diagram 8.1 สำหรับ flow หลัก โดยสรุป:</p>
+      <ol>
+        <li>ผู้ใช้เปิดจอ RE1P050 — PrepareRE1P050Action ตั้งค่า default (reserveDocType=A) และ LOV map</li>
+        <li>ผู้ใช้เลือกเงื่อนไข (optional ทุกข้อยกเว้น fileName)</li>
+        <li>กด <strong>ตกลง</strong> → validateForm() ตรวจ VR-01 (fileName ต้องไม่ว่าง)</li>
+        <li>ถ้าผ่าน → เรียก <code>prepareRE1P050_1.do</code> ผ่าน openDGDialog</li>
+        <li>PrepareRE1P050_1Action query <code>RE_CUST_BOOK</code> ด้วย params ที่รับมา</li>
+        <li>ถ้าไม่มีข้อมูล → alert "ประมวลผลเสร็จเรียบร้อย 0 รายการ"</li>
+        <li>ถ้ามีข้อมูล → สร้าง Excel 98 คอลัมน์ → ส่งให้ดาวน์โหลด → alert "ประมวลผลเสร็จเรียบร้อย N รายการ"</li>
+        <li>กด <strong>ยกเลิก</strong> → clearForm() → RE1P050Action.reset(): ล้าง proj / model / type / fileName / rightDateString, set reserveDocType = "N" และคงค่า rightStatus / rightDescr ไว้</li>
+      </ol>
+
+      <hr>
+      <h2 id="s8">8. Diagrams</h2>
+      <h3>8.1 Business Process Flow</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="540" height="720" viewBox="0 0 540 720"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowF2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="195" y="20" width="150" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="270" y="45" text-anchor="middle" font-size="13" fill="#1f2d3d">เริ่มต้น</text>
+          <rect x="170" y="100" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="270" y="130" text-anchor="middle" font-size="12" fill="#1f2d3d">เปิดจอ RE1P050</text>
+          <rect x="155" y="190" width="230" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="270" y="212" text-anchor="middle" font-size="11" fill="#1f2d3d">กรอกเงื่อนไขค้นหา</text>
+          <text x="270" y="230" text-anchor="middle" font-size="11" fill="#1f2d3d">(โครงการ/ประเภท/สถานะ/ชื่อไฟล์)</text>
+          <rect x="170" y="290" width="200" height="50" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="270" y="320" text-anchor="middle" font-size="12" fill="#1f2d3d">กด ตกลง (printReport)</text>
+          <polygon points="270,375 375,410 270,445 165,410" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="270" y="408" text-anchor="middle" font-size="11" fill="#1f2d3d">VR-01: fileName?</text>
+          <rect x="390" y="390" width="130" height="40" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="455" y="414" text-anchor="middle" font-size="11" fill="#1f2d3d">แสดง error</text>
+          <rect x="155" y="480" width="230" height="60" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="270" y="502" text-anchor="middle" font-size="11" fill="#1f2d3d">PrepareRE1P050_1</text>
+          <text x="270" y="520" text-anchor="middle" font-size="11" fill="#1f2d3d">query RE_CUST_BOOK</text>
+          <polygon points="270,570 360,600 270,630 180,600" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="270" y="603" text-anchor="middle" font-size="11" fill="#1f2d3d">list.size()==0?</text>
+          <rect x="390" y="583" width="130" height="40" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="455" y="607" text-anchor="middle" font-size="10" fill="#1f2d3d">alert: 0 รายการ</text>
+          <rect x="170" y="660" width="200" height="40" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+          <text x="270" y="684" text-anchor="middle" font-size="11" fill="#1f2d3d">สร้าง Excel → download</text>
+          <line x1="270" y1="60" x2="270" y2="100" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <line x1="270" y1="150" x2="270" y2="190" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <line x1="270" y1="250" x2="270" y2="290" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <line x1="270" y1="340" x2="270" y2="375" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <line x1="375" y1="410" x2="390" y2="410" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="378" y="407" font-size="10" fill="#444">ไม่ผ่าน</text>
+          <line x1="270" y1="445" x2="270" y2="480" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="275" y="468" font-size="10" fill="#444">ผ่าน</text>
+          <line x1="270" y1="540" x2="270" y2="570" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <line x1="360" y1="600" x2="390" y2="600" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="363" y="597" font-size="10" fill="#444">ว่าง</text>
+          <line x1="270" y1="630" x2="270" y2="660" stroke="#444" stroke-width="1.5" marker-end="url(#arrowF2)"/>
+          <text x="275" y="650" font-size="10" fill="#444">มีข้อมูล</text>
+        </svg>
+      </div>
+
+      <h3>8.2 Validation Decision Tree</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="500" height="380" viewBox="0 0 500 380"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowV2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="175" y="20" width="150" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="250" y="45" text-anchor="middle" font-size="13" fill="#1f2d3d">กด ตกลง</text>
+          <polygon points="250,90 345,125 250,160 155,125" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="250" y="122" text-anchor="middle" font-size="11" fill="#1f2d3d">VR-01: fileName ว่าง?</text>
+          <rect x="360" y="103" width="130" height="44" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="425" y="120" text-anchor="middle" font-size="10" fill="#1f2d3d">error: กรุณากรอก</text>
+          <text x="425" y="135" text-anchor="middle" font-size="10" fill="#1f2d3d">ชื่อไฟล์ Excel</text>
+          <polygon points="250,200 370,235 250,270 130,235" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+          <text x="250" y="228" text-anchor="middle" font-size="10" fill="#1f2d3d">VR-02: เปิด LOV วันที่</text>
+          <text x="250" y="244" text-anchor="middle" font-size="10" fill="#1f2d3d">แต่ไม่มี projCode?</text>
+          <rect x="385" y="213" width="105" height="44" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+          <text x="437" y="230" text-anchor="middle" font-size="10" fill="#1f2d3d">alert:</text>
+          <text x="437" y="245" text-anchor="middle" font-size="10" fill="#1f2d3d">กรุณาเลือกโครงการ</text>
+          <rect x="155" y="310" width="190" height="40" rx="20" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+          <text x="250" y="335" text-anchor="middle" font-size="12" fill="#1f2d3d">ผ่านทุก VR → ประมวลผล</text>
+          <line x1="250" y1="60" x2="250" y2="90" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <line x1="345" y1="125" x2="360" y2="125" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="347" y="122" font-size="10" fill="#444">ใช่</text>
+          <line x1="250" y1="160" x2="250" y2="200" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="255" y="185" font-size="10" fill="#444">ไม่ใช่</text>
+          <line x1="370" y1="235" x2="385" y2="235" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="372" y="232" font-size="10" fill="#444">ใช่</text>
+          <line x1="250" y1="270" x2="250" y2="310" stroke="#444" stroke-width="1.5" marker-end="url(#arrowV2)"/>
+          <text x="255" y="295" font-size="10" fill="#444">ไม่ใช่</text>
+        </svg>
+      </div>
+
+      <h3>8.3 User ↔ System Sequence</h3>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+             width="700" height="520" viewBox="0 0 700 520"
+             style="background:#ffffff;font-family:'Sarabun','Segoe UI',Tahoma,sans-serif">
+          <defs>
+            <marker id="arrowS2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#444"/>
+            </marker>
+          </defs>
+          <rect x="30" y="20" width="110" height="40" rx="6" fill="#1f3a5f" stroke="#1f3a5f"/>
+          <text x="85" y="45" text-anchor="middle" font-size="12" fill="#fff">ผู้ใช้งาน</text>
+          <rect x="280" y="20" width="130" height="40" rx="6" fill="#1f3a5f" stroke="#1f3a5f"/>
+          <text x="345" y="45" text-anchor="middle" font-size="12" fill="#fff">RE1P050</text>
+          <rect x="530" y="20" width="140" height="40" rx="6" fill="#1f3a5f" stroke="#1f3a5f"/>
+          <text x="600" y="45" text-anchor="middle" font-size="12" fill="#fff">PrepareRE1P050_1/DB</text>
+          <line x1="85" y1="60" x2="85" y2="500" stroke="#aaa" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="345" y1="60" x2="345" y2="500" stroke="#aaa" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="600" y1="60" x2="600" y2="500" stroke="#aaa" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="85" y1="100" x2="345" y2="100" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="215" y="95" text-anchor="middle" font-size="11" fill="#1f2d3d">1. เปิดจอ RE1P050</text>
+          <line x1="345" y1="140" x2="85" y2="140" stroke="#444" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowS2)"/>
+          <text x="215" y="135" text-anchor="middle" font-size="11" fill="#1f2d3d">2. แสดงฟอร์ม (LOVs พร้อม)</text>
+          <line x1="85" y1="185" x2="345" y2="185" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="215" y="180" text-anchor="middle" font-size="11" fill="#1f2d3d">3. กรอกเงื่อนไข + ชื่อไฟล์ + กด ตกลง</text>
+          <rect x="260" y="215" width="170" height="30" fill="#fff2cc" stroke="#d6b656" rx="4"/>
+          <text x="345" y="234" text-anchor="middle" font-size="11" fill="#1f2d3d">4. validateForm() VR-01</text>
+          <line x1="345" y1="270" x2="600" y2="270" stroke="#444" stroke-width="1.5" marker-end="url(#arrowS2)"/>
+          <text x="472" y="265" text-anchor="middle" font-size="11" fill="#1f2d3d">5. queryRE1P050(params)</text>
+          <rect x="520" y="295" width="160" height="30" fill="#fff2cc" stroke="#d6b656" rx="4"/>
+          <text x="600" y="314" text-anchor="middle" font-size="11" fill="#1f2d3d">6. SELECT * FROM RE_CUST_BOOK</text>
+          <line x1="600" y1="350" x2="345" y2="350" stroke="#444" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowS2)"/>
+          <text x="472" y="345" text-anchor="middle" font-size="11" fill="#1f2d3d">7. List&lt;RE1P050Bean&gt;</text>
+          <rect x="250" y="375" width="190" height="30" fill="#dae8fc" stroke="#6c8ebf" rx="4"/>
+          <text x="345" y="394" text-anchor="middle" font-size="11" fill="#1f2d3d">8. สร้าง HSSFWorkbook</text>
+          <line x1="345" y1="430" x2="85" y2="430" stroke="#444" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowS2)"/>
+          <text x="215" y="425" text-anchor="middle" font-size="11" fill="#1f2d3d">9. response → download .xls</text>
+          <line x1="345" y1="470" x2="85" y2="470" stroke="#444" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowS2)"/>
+          <text x="215" y="465" text-anchor="middle" font-size="11" fill="#1f2d3d">10. alert: ประมวลผลเสร็จ N รายการ</text>
+        </svg>
+      </div>
+
+      <hr>
+      <h2 id="s9">9. Test Scenarios</h2>
+      <p class="legend"><span class="tag tag-tc">TC-xx</span> = Test Case</p>
+      <div class="scroll-x">
+      <table>
+        <tr><th>TC</th><th>คำอธิบาย</th><th>Pre-condition</th><th>Steps</th><th>Expected result</th><th>ชนิด</th><th>Covers</th></tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-01</span></td>
+          <td>Export ทั้งหมด (ไม่กรอง)</td>
+          <td>มีข้อมูลใน RE_CUST_BOOK</td>
+          <td>1. เปิดจอ 2. ระบุชื่อไฟล์ "test" 3. กด ตกลง</td>
+          <td>ดาวน์โหลด test.xls ที่มีข้อมูลทั้งหมด 98 คอลัมน์</td>
+          <td>Positive</td>
+          <td>BR-05, BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-02</span></td>
+          <td>Export กรองตามโครงการ</td>
+          <td>มีข้อมูลโครงการในระบบ</td>
+          <td>1. เลือกโครงการ 2. ระบุชื่อไฟล์ 3. กด ตกลง</td>
+          <td>ได้ไฟล์เฉพาะข้อมูลโครงการที่เลือก</td>
+          <td>Positive</td>
+          <td>BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-03</span></td>
+          <td>Export กรองประเภทใบจอง = จองใหม่</td>
+          <td>มีข้อมูล RESERVE_DOC_TYPE = 'N'</td>
+          <td>1. เลือก radio "จองใหม่" 2. ระบุชื่อไฟล์ 3. กด ตกลง</td>
+          <td>ได้เฉพาะแถวที่ RESERVE_DOC_TYPE = 'N'</td>
+          <td>Positive</td>
+          <td>BR-01, BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-04</span></td>
+          <td>fileName ว่าง → VR-01</td>
+          <td>-</td>
+          <td>1. ไม่ระบุชื่อไฟล์ 2. กด ตกลง</td>
+          <td>error message: <code>กรุณากรอกข้อมูล ชื่อไฟล์ Excel</code></td>
+          <td>Negative</td>
+          <td>VR-01</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-05</span></td>
+          <td>เปิด LOV วันที่โดยไม่มีโครงการ → VR-02</td>
+          <td>-</td>
+          <td>1. ไม่เลือกโครงการ 2. กดปุ่ม LOV วันที่จับสลาก</td>
+          <td>alert: <code>กรุณาเลือกโครงการ</code></td>
+          <td>Negative</td>
+          <td>VR-02</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-06</span></td>
+          <td>ไม่พบข้อมูล (list=0)</td>
+          <td>เงื่อนไขกรองไม่ match</td>
+          <td>1. ระบุเงื่อนไขที่ไม่มีข้อมูล 2. กด ตกลง</td>
+          <td>alert: <code>ประมวลผลเสร็จเรียบร้อย 0 รายการ</code>, ไม่ดาวน์โหลดไฟล์</td>
+          <td>Negative</td>
+          <td>BR-05</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-07</span></td>
+          <td>ชื่อไฟล์ไม่มี .xls → append อัตโนมัติ</td>
+          <td>มีข้อมูล</td>
+          <td>1. ระบุชื่อไฟล์ "myfile" (ไม่มี .xls) 2. กด ตกลง</td>
+          <td>ดาวน์โหลดไฟล์ชื่อ "myfile.xls"</td>
+          <td>Positive</td>
+          <td>BR-06</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-08</span></td>
+          <td>วันที่จับสลาก → แสดงเป็น พ.ศ.</td>
+          <td>มีข้อมูลที่มี RIGHT_DATE</td>
+          <td>1. Export ข้อมูลที่มี RIGHT_DATE 2. เปิดไฟล์ Excel</td>
+          <td>คอลัมน์ "วันที่จับสลาก" แสดง dd/mm/yyyy ปี พ.ศ.</td>
+          <td>Positive</td>
+          <td>BR-07</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-09</span></td>
+          <td>RIGHT_STATUS = '51' → ที่อยู่จาก CT_CONTRACT</td>
+          <td>มีข้อมูล RIGHT_STATUS='51' + มีสัญญา</td>
+          <td>1. Export โดยกรอง rightStatus='51'</td>
+          <td>คอลัมน์ที่อยู่ตามทะเบียนบ้านดึงจาก CT_CONTRACT (h_*)</td>
+          <td>Positive</td>
+          <td>BR-08</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-tc">TC-10</span></td>
+          <td>กด ยกเลิก → reset ฟอร์มตาม RE1P050Action.reset()</td>
+          <td>กรอกข้อมูลในฟอร์มแล้ว</td>
+          <td>1. เลือกโครงการ/แบบบ้าน/สถานะผู้จองสิทธิ + กรอกชื่อไฟล์ 2. กด ยกเลิก</td>
+          <td>proj / model / type / fileName / rightDateString ถูก clear, reserveDocType กลับเป็น "N" (จองใหม่)
+              และ rightStatus / rightDescr ยังคงค่าเดิม</td>
+          <td>Positive</td>
+          <td>BR-01</td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+      <h2 id="s10">10. Remarks &amp; Notes</h2>
+      <div class="warn-box">
+        <ol>
+          <li><strong>projCode maxlength=20 vs DB VARCHAR2(13)</strong> — form อนุญาต 20 ตัว แต่ DB จำกัด 13 ตัว — ควรแก้ maxlength ให้สอดคล้อง</li>
+          <li><strong>openDGDialog() เป็น IE-specific</strong> — ระบบเดิมใช้ Internet Explorer dialog สำหรับแสดง progress popup RE1P050_1; ระบบใหม่ต้องออกแบบกลไก download ใหม่ (Angular HttpClient blob download หรือ loading indicator)</li>
+          <li><strong>RE1P050_1frm.jsp มีแค่ปุ่ม "ปิด"</strong> — popup ฝั่ง legacy เปิดด้วย openDGDialog จาก RE1P050frm.jsp; ไม่มี form input ใน _1; ระบบใหม่ไม่จำเป็นต้องมี popup นี้</li>
+          <li><strong>IO error ไม่แจ้ง user</strong> — ถ้า HSSFWorkbook write ล้มเหลว (IOException) legacy เพียง log.error แต่ไม่แสดง error ให้ user เห็น — ควรเพิ่ม error handling ในระบบใหม่</li>
+          <li><strong>CL_PROJECT, CL_MODEL, RE_RIGHT_STATUS, RE_RESERVE_TYPE</strong> ไม่อยู่ใน existing_schema.sql — trust จาก query (schema file อาจไม่ครบ)</li>
+          <li><strong>RESERVE_FIRST_DATE</strong> เป็น VARCHAR2(6) ในสคีมา (yyyyMM) แต่ SQL ใช้ <code>to_date(RESERVE_FIRST_DATE,'yyyymmdd')</code> (8 หลัก) — อาจ error ถ้า value มี 6 หลัก — ต้องยืนยัน format จริง</li>
+        </ol>
+      </div>
+
+      <hr>
+      <h2 id="s11">11. Source Traceability</h2>
+      <table>
+        <tr><th>Section</th><th>ไฟล์ต้นฉบับ</th><th>หมายเหตุ</th></tr>
+        <tr><td>1 Purpose</td><td>RE1P050.jsp, RE1P050frm.jsp</td><td>Title, pageType="q"</td></tr>
+        <tr><td>2 Actors</td><td>RE1P050.jsp</td><td>programID, pageType</td></tr>
+        <tr><td>3 Pre-conditions</td><td>PrepareRE1P050Action.java</td><td>LOV setup, reset logic</td></tr>
+        <tr><td>4 Field Spec</td><td>RE1P050frm.jsp, PrepareRE1P050Action.java, existing_schema.sql</td><td>fields, LOVs, DB columns</td></tr>
+        <tr><td>5 Business Rules</td><td>RE1P050frm.jsp (JS), PrepareRE1P050_1Action.java, REQueryUtils.java</td><td>BR-01..BR-10</td></tr>
+        <tr><td>6 Validation Rules</td><td>RE1P050frm.jsp (validateForm, openLovRightDate)</td><td>VR-01..VR-02</td></tr>
+        <tr><td>7 Process Flow</td><td>PrepareRE1P050Action.java, PrepareRE1P050_1Action.java</td><td>flow steps</td></tr>
+        <tr><td>9 Test Scenarios</td><td>derived from Sections 5+6</td><td>TC-01..TC-10</td></tr>
+        <tr><td>A SQL</td><td>REQueryUtils.java (queryRE1P050)</td><td>verbatim SQL</td></tr>
+      </table>
+
+      <hr>
+      <h2 id="sA">ภาคผนวก A: Existing SQL Queries (ถอดจาก Source Code ระบบเดิม)</h2>
+      <p class="note">SQL ต่อไปนี้ถอดจาก <code>nhaWEB/src/nha/re/action/query/utils/REQueryUtils.java</code> method <code>queryRE1P050</code> (PreparedStatement, dynamic WHERE)</p>
+
+      <h3>A.1 queryRE1P050 — SELECT (ดึงข้อมูลผู้จองสิทธิพร้อม decode)</h3>
+      <pre>
+SELECT A.*,
+  (SELECT proj_name FROM CL_PROJECT WHERE proj_id = A.proj_id) proj_name,
+  (SELECT model_name FROM CL_MODEL WHERE proj_id = A.proj_id AND model_id = A.model_id) model_name,
+  (SELECT RIGHT_DESCR FROM RE_RIGHT_STATUS WHERE RIGHT_STATUS = A.RIGHT_STATUS) rightStatus,
+  DECODE(A.RESERVE_DOC_TYPE, 'N', 'จองใหม่', 'C', 'ยืนยันสิทธิ', '') reserveDocType,
+  (SELECT TYPE_DESCR FROM RE_RESERVE_TYPE WHERE TYPE_CODE = A.RESERVE_TYPE) reserveType,
+  DECODE(A.SEX, 'M', 'ชาย', 'F', 'หญิง', '') sexF,
+  (SELECT TITLE_NAME FROM CL_TITLE WHERE TITLE_CODE = A.TITLE_CODE) titleName,
+  (SELECT TITLE_NAME FROM CL_TITLE WHERE TITLE_CODE = A.SPOUSE_TITLE) spouseTitleName,
+  DECODE(A.OCCUPATION, '1','รับจ้าง', '2','ค้าขาย', '3','อาชีพอิสระ',
+    '4','รับราชการ/รัฐวิสาหกิจ', '5','ลูกจ้าง/พนักงานบริษัท', '6','ข้าราชการบาญ',
+    '7','ไม่ประกอบอาชีพ', '') occ,
+  DECODE(A.LIVE_STATUS, '1','อาศัยผู้อื่น', '2','เช่าบ้าน',
+    '3','อยู่บ้านตัวเองบนที่ดินผู้อื่น', '4','อยู่บ้านผู้อื่นบนที่ดินตัวเอง',
+    '5','ลูกจ้าง/อื่นๆ', '') live,
+  DECODE(A.DOC_SEND, 'C','ที่อยู่ที่ติดต่อท่านได้', 'W','ที่อยู่ที่ทำงาน',
+    'P','ที่อยู่ตามทะเบียนบ้าน', 'N','ไม่ส่งจดหมาย', '') docSend,
+  DECODE(A.MARITAL_STATUS, '1','โสด', '2','สมรสจดทะเบียน', '3','หย่า',
+    '4','หม้าย', '5','สมรสไม่จดทะเบียน', '6','อื่นๆ', '') mar,
+  -- ที่อยู่ที่ติดต่อ: ถ้า right_status='51' ใช้จาก CT_CONTRACT
+  DECODE(A.right_status, '51',
+    (SELECT distinct c_number FROM ct_contract c WHERE c.personal_id1=A.personal_id AND rownum=1),
+    A.c_no) cNo,
+  -- ... (คอลัมน์ address อื่นๆ ใช้ DECODE pattern เดียวกัน) ...
+  -- ที่อยู่ทะเบียนบ้าน: ถ้า right_status='51' ใช้ h_* จาก CT_CONTRACT
+  DECODE(A.right_status, '51',
+    (SELECT distinct h_number FROM ct_contract c WHERE c.personal_id1=A.personal_id AND rownum=1),
+    A.p_no) hNo,
+  -- ... (คอลัมน์ h_* อื่นๆ) ...
+  (SELECT loc_name FROM cl_location l WHERE l.prov_code = A.w_prov_code AND l.amp_code = A.w_amp_code) wAmpName,
+  (SELECT loc_name FROM cl_location l WHERE l.prov_code = A.w_prov_code AND l.amp_code = '00') wProvName,
+  (SELECT loc_name FROM cl_location l WHERE l.prov_code = A.OLD_PROVINCE AND l.amp_code = '00') oldProvName,
+  to_char(add_months(to_date(RIGHT_DATE, 'yyyymmdd'), 12*543), 'dd/mm/yyyy') rightDate,
+  to_char(add_months(to_date(RESERVE_DATE, 'yyyymmdd'), 12*543), 'dd/mm/yyyy') reserveDate,
+  to_char(add_months(to_date(RESERVE_FIRST_DATE, 'yyyymmdd'), 12*543), 'dd/mm/yyyy') reserveFirstDate,
+  DECODE(A.REASON1, 'T', 'ใกล้แหล่งชุมชนและบริการเช่น ตลาด,โรงพยาบาล', '') rea1,
+  -- ... REASON2–6 ...
+  DECODE(A.PERSONAL_TYPE, '1','บุคคลทั่วไป', '2','บริษัท', '3','ชาวต่างชาติ', '') personalType,
+  DECODE(A.EXPECTED, '1','แบบบ้าน', '2','ที่ตั้ง', '3','ราคา', '4','กรรมสิทธิ์', '') exp
+FROM RE_CUST_BOOK A
+WHERE 1=1
+  -- ถ้า projId ไม่ว่าง:
+  AND PROJ_ID = ?
+  -- ถ้า modelId ไม่ว่าง:
+  AND MODEL_ID = ?
+  -- ถ้า reserveDocType != 'A':
+  AND RESERVE_DOC_TYPE = ?
+  -- ถ้า typeCode ไม่ว่าง:
+  AND RESERVE_TYPE = ?
+  -- ถ้า rightStatus ไม่ว่าง:
+  AND RIGHT_STATUS = ?
+  -- ถ้า rightDate ไม่ว่าง:
+  AND RIGHT_DATE = ?
+ORDER BY
+  RE_YEAR, RESERVE_ID, PERSONAL_ID, PROJ_ID, MODEL_ID, RIGHT_STATUS, RIGHT_NO, RIGHT_DATE,
+  CONTRACT_NO, HOUSE_NO, RESERVE_DOC_TYPE, RESERVE_TYPE, RESERVE_GROUP, RESERVE_DATE,
+  RESERVE_FIRST_DATE, BOOK_ID, DOC_ID, DOC_SEQ, COMPANY_CODE, COMPANY_NAME, TITLE_CODE,
+  FIRST_NAME, LAST_NAME, SEX, BIRTH_DATE, AGE, MARITAL_STATUS, SPOUSE_PER_ID, SPOUSE_TITLE,
+  SPOUSE_FNAME, SPOUSE_LNAME, SON_TOTAL, FAMILY_TOTAL, OCCUPATION, OCCUPATION_DESCR,
+  OWN_INCOME, SPOUSE_INCOME, OLD_PROVINCE, LIVE_STATUS, LIVE_STATUS_DESCR, RENT_RATE,
+  REASON1, REASON2, REASON3, REASON4, REASON5, REASON6_DESCR, EXPECTED, MAX_RATE, DOC_SEND,
+  P_NAME, P_NO, P_MOO, P_SOI, P_ROAD, P_DISTRICT, P_AMP_CODE, P_AMP_NAME, P_PROV_CODE,
+  P_POSTCODE, W_NAME, W_NO, W_MOO, W_SOI, W_ROAD, W_DISTRICT, W_AMP_CODE, W_AMP_NAME,
+  W_PROV_CODE, W_POSTCODE, W_E_MAIL, W_TEL, W_MOBILE, W_FAX, C_NAME, C_NO, C_MOO, C_SOI,
+  C_ROAD, C_DISTRICT, C_AMP_CODE, C_AMP_NAME, C_PROV_CODE, C_POSTCODE, C_E_MAIL, C_TEL,
+  C_MOBILE, C_FAX, CANCEL_DATE, CANCEL_USER_ID, CANCEL_REMARK, BILL_ID, MARITAL_STAT_DESCR,
+  REASON6, PERSONAL_TYPE, GROUP_NUMBER, USER_ID, LAST_DATE
+      </pre>
+      <p class="note">Bind parameters (ตามลำดับ dynamic WHERE): ? 1=projId, ? 2=modelId, ? 3=reserveDocType (ถ้า != 'A'), ? 4=typeCode, ? 5=rightStatus, ? 6=rightDate (yyyy-MM-dd format จาก NhaDateTimeUtil.getGeneralEnglishFormat)</p>
+
+      <div class="doc-footer">
+        RE1P050 — Export ข้อมูลผู้จองออกเป็นไฟล์ Excel · SA Document · Version 1.0 · 23/06/2568
+      </div>
+    </div>
+  </div>
+</body>
+</html>

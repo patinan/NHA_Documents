@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NHADEV-77 - PM6I020 Dev Analysis</title>
+  <style>
+    :root {
+      --primary: #2c6faa;
+      --primary-dark: #1f5280;
+      --rose: #c2185b;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d9e2ec;
+      --ok: #e8f5e9;
+      --ok-border: #43a047;
+      --none: #eceff1;
+      --none-border: #90a4ae;
+      --wait: #fff8e1;
+      --wait-border: #f9a825;
+      --block: #fbe9e7;
+      --block-border: #ff7043;
+      --text: #263238;
+      --muted: #607d8b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Sarabun", "Tahoma", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .wrap { max-width: 1040px; margin: 0 auto; }
+
+    header.doc {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 24px 28px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    header.doc h1 { margin: 0 0 6px; font-size: 22px; }
+    header.doc .sub { font-size: 15px; opacity: .95; }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      padding: 18px 28px;
+    }
+
+    .meta div { font-size: 14px; }
+    .meta .k { color: var(--muted); font-size: 12px; display: block; }
+
+    .verdict {
+      background: #f1f8ff;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: 18px 28px;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    .verdict h3 { margin: 0 0 8px; font-size: 16px; color: var(--primary-dark); }
+
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 28px;
+      margin-bottom: 22px;
+    }
+
+    section.card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--primary-dark);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    section.card h3 { font-size: 15px; color: var(--rose); margin: 20px 0 8px; }
+
+    ol, ul { margin: 8px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: var(--primary); color: #fff; font-weight: 600; }
+    td.c, th.c { text-align: center; }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .tag.ok { background: var(--ok); border: 1px solid var(--ok-border); color: #1b5e20; }
+    .tag.none { background: var(--none); border: 1px solid var(--none-border); color: #37474f; }
+    .tag.wait { background: var(--wait); border: 1px solid var(--wait-border); color: #7a5a00; }
+    .tag.block { background: var(--block); border: 1px solid var(--block-border); color: #bf360c; }
+
+    tr.ok td { background: #f4fbf5; }
+    tr.none td { background: #fafbfc; }
+    tr.wait td { background: #fffdf3; }
+    tr.block td { background: #fff6f4; }
+
+    code { background: #eceff1; color: #0f172a; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+
+    pre {
+      background: #263238;
+      color: #eceff1;
+      padding: 12px 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    pre code { background: none; color: inherit; padding: 0; }
+
+    .note {
+      background: #f1f8ff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      font-size: 13px;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+
+    .warn {
+      background: #fff3e0;
+      border-left: 4px solid #fb8c00;
+      padding: 10px 14px;
+      font-size: 13px;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+
+    a { color: var(--primary); }
+    .path { font-family: "Consolas", "Menlo", monospace; font-size: 13px; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <header class="doc">
+      <h1>NHADEV-77 &mdash; PM6I020 Dev Analysis</h1>
+      <div class="sub">ผลวิเคราะห์การพัฒนา &mdash; [PM6I020] ใบนำส่งเพื่อออกใบเสร็จ / [PM6I020_1] รายละเอียดใบนำส่งเพื่อออกใบเสร็จ</div>
+    </header>
+
+    <div class="meta">
+      <div><span class="k">Task</span>NHADEV-77</div>
+      <div><span class="k">Ref ID</span>PM6I020 / PM6I020_1</div>
+      <div><span class="k">โมดูล</span>รับชำระ (Payment)</div>
+      <div><span class="k">สถานะ Jira</span>NEW</div>
+      <div><span class="k">Priority</span>Medium</div>
+      <div><span class="k">Assignee (Jira)</span>Chawala Phonsanong</div>
+      <div><span class="k">ผู้พัฒนา / วิเคราะห์</span>Patinan Piriyanont</div>
+      <div><span class="k">BA / Reporter</span>Chawala Phonsanong</div>
+      <div><span class="k">วิเคราะห์ ณ</span>11/09/2026 (ปรับปรุง 14/09/2026 และ 23/09/2026 ตามคำตอบ BA ใน Jira comment 43727; 29/09/2026 รวมรายละเอียดรายการเป็น 1 คอลัมน์ และใช้ <code>CL_RUNNING</code> แทน <code>PM_DELIVER_RUNNING</code>)</div>
+    </div>
+
+    <div class="verdict">
+      <h3>สรุปผล: พัฒนาได้บางส่วน (Partially blocked)</h3>
+      <p>
+        NHADEV-77 เป็นงาน <strong>สร้างฟีเจอร์ใหม่ทั้งชุด</strong> ไม่ใช่การ migrate หน้าจอเดิม &mdash; ตรวจสอบแล้วไม่มี PM6I020
+        ทั้งใน frontend, backend และไม่มีในระบบเดิม (reference project) ขอบเขตคือ 2 หน้าจอใหม่ + 4 Popup ใหม่
+        + ตารางใหม่ 3 ตาราง
+        &mdash; <strong>ไม่รวมงานเอกสาร/พิมพ์ (Template 2 ไฟล์ + PDF) ซึ่งอยู่ที่ Report server นอก phase นี้</strong>
+        <br><strong>แก้ขอบเขต 14/09/2026 &mdash; งานแก้จอเดิม 3 จอ (PM2I010 / PM2I011 / PM2I020) ตัดออกจาก ticket นี้</strong>
+        แยกไปเป็น ticket ของแต่ละหน้าจอ (รอเลข ticket) &mdash; NHADEV-77 ยังต้องส่งมอบ
+        <strong>ส่วนต่อประสานให้ ticket เหล่านั้นเรียกใช้</strong> ดูหัวข้อ 2.4
+      </p>
+      <p>
+        <strong>ส่วนที่เริ่มได้ทันที</strong> &mdash; โครงสร้างพื้นฐานพร้อมเกือบครบ: ตาราง Master Data <code>PM_BP_ACC_OPTION</code>
+        และหน้าจอต้นน้ำ PM6I010 (NHADEV-33) พัฒนาเสร็จแล้ว, <code>Profile</code> มี <code>userId / userName / position / orgCode / orgName / bpCode</code>
+        ครบตาม Section หน่วยงานต้นเรื่อง, <code>IS_IN_GROUP()</code> ใช้คุมสิทธิ์หน่วยงานรับเงินส่วนกลางได้,
+        codebook สถานะใช้ <code>TB_CODEBOOK</code> เพิ่มเป็นข้อมูล (ไม่ต้องแก้ schema), LOV หน่วยงาน/โครงการ/บ้านเลขที่/ลูกค้ามีอยู่แล้ว
+      </p>
+      <div class="note" style="margin-top:0">
+        <strong>อัปเดต 23/09/2026 &mdash; BA ตอบคำถามแล้ว (Jira comment 43727, 22/09/2026):</strong>
+        ปิดได้ 5 ข้อ ได้แก่ 1 ใบนำส่ง : 1 ใบเสร็จ, หน้ารายละเอียดมี 5 ส่วน, Popup กรองสถานะ &lsquo;ออกใบนำส่ง&rsquo;,
+        การเปลี่ยนสถานะเมื่อกดพิมพ์ใบนำส่ง และความหมายของหน่วยงานต้นเรื่อง (= รหัส สช. 5 หลัก)
+        พร้อมปรับ Popup ใบนำส่งเงินทั่วไปให้ค้นหาด้วยเลขที่ใบนำส่งช่องเดียว &mdash; รายละเอียดที่หัวข้อ 5
+        <br><strong>ข้อที่กำหนดโครงสร้างตารางตัดสินครบแล้ว 23/09/2026:</strong> ที่อยู่ใช้ 1 ช่องตามที่ระบบเก็บจริง (หัวข้อ 5 ข้อ 16)
+        และความยาวเลขที่ใบนำส่งยึด 13 หลัก (หัวข้อ 5 ข้อ 8)<br><strong>อัปเดต 23/09/2026 (บ่าย):</strong> ได้ PM6I020.xlsx ฉบับแก้แล้ว &mdash; ตรวจเทียบทุกเซลล์/ภาพ ยืนยันคำตอบใน comment 43727 ครบ ยกเว้นข้อความ &ldquo;6 ส่วน&rdquo; ที่ยังค้าง และ<strong>ชีต Flow ถูกลบทั้งชีต</strong> (หัวข้อ 5 ข้อ 17) &mdash; ไม่เปลี่ยนผลวิเคราะห์หรือประมาณการ
+        <br><strong>อัปเดต 29/09/2026:</strong> ตัดตาราง <code>PM_DELIVER_ITEM_DETAIL</code> ออก &mdash; เก็บรายละเอียดรายการทุกบรรทัดใน
+        <code>PM_DELIVER_ITEM.DETAIL</code> คอลัมน์เดียว คั่นด้วย <code>\n</code> (หัวข้อ 3.2) เหลือตารางใหม่ 4 ตาราง;
+        <s>ขนาดคอลัมน์ขึ้นกับ character set ของ DB ซึ่งยังต้องตรวจ</s> &mdash; <strong>ตัดสิน 29/09/2026: ใช้ <code>CLOB</code></strong> (หัวข้อ 5 ข้อ 18)
+        <br><strong>อัปเดต 29/09/2026 (2):</strong> ตัดตาราง <code>PM_DELIVER_RUNNING</code> ออก &mdash; ใช้ตัวนับกลาง <code>CL_RUNNING</code>
+        ชุดเดียวกับเลขที่ใบเสร็จ (หัวข้อ 2.3, 3.2) เหลือตารางใหม่ <strong>3 ตาราง</strong>
+      </div>
+      <p style="margin-bottom:4px"><strong>สิ่งที่ block การเริ่มงาน</strong></p>
+      <ul style="margin-top:0">
+        <li>
+          <s>(ก) ข้อขัดแย้ง &ldquo;1 ใบนำส่ง : 1 ใบเสร็จ&rdquo; vs. mockup ที่แสดง 2 เลขที่ใบเสร็จ</s>
+          <strong>&mdash; ปิดแล้ว 22/09/2026: BA ยืนยัน 1 : 1 เก็บเลขที่ใบเสร็จเป็นคอลัมน์ <code>BILL_NO</code> ใน header ไม่ต้องมีตารางลูก</strong>
+        </li>
+        <li>
+          <s>(ก2) ที่อยู่ผู้ชำระเงิน 1 ช่อง หรือ 4 ช่อง (หัวข้อ 5 ข้อ 16) และความยาวเลขที่ใบนำส่ง 13 หลัก (หัวข้อ 5 ข้อ 8)</s>
+          <strong>&mdash; ปิดแล้ว 23/09/2026: ที่อยู่ 1 คอลัมน์ตามที่ระบบเก็บจริง, <code>DELIVER_NO VARCHAR2(13)</code></strong>
+        </li>
+        <li>
+          <s>(ข) ไฟล์ Template .docx</s>
+        </li>
+        <li>
+          <s>(ค) backend ยังแปลง .docx &rarr; PDF และ clone แถวในตารางไม่ได้</s>
+        </li>
+        <li>
+          <strong>&mdash; ทั้ง (ข) และ (ค) ตัดออกจาก blocker แล้ว 14/09/2026: งานสร้างเอกสาร (ทั้ง Word template และ PDF)
+          อยู่ที่ Report server ซึ่งไม่อยู่ใน phase นี้</strong>
+        </li>
+      </ul>
+      <p style="margin-bottom:4px"><strong>สิ่งที่ block การปิดงาน</strong></p>
+      <ul style="margin-top:0">
+        <li>
+          <s>(ง) PM2I011 มี frontend แต่ <strong>ไม่มี backend</strong> เลย</s>
+          <strong>&mdash; ไม่ใช่ blocker ของ ticket นี้แล้ว 14/09/2026: งานแก้ PM2I011 แยกไป ticket ของหน้าจอนั้น
+          (ช่องว่าง backend ยังมีอยู่จริงและต้องแก้ใน ticket นั้น &mdash; ดูหัวข้อ 2.4)</strong>
+        </li>
+        <li>
+          <s>(จ) Role code ของ &ldquo;บัญชี &gt; รับชำระส่วนกลาง&rdquo; ยังไม่มีค่าจริง</s>
+          <strong>&mdash; ปิดแล้ว 14/09/2026: กลุ่ม = <code>FW_GROUP.GROUPCODE = '4_5'</code> (รับชำระส่วนกลาง, ผู้ใช้ 41 คน)
+          ตามไฟล์ <span class="path">Spec/jira/ตารางเมตริกซ์ กลุ่มงาน_BA edit.xlsx</span> ที่ IT NHA ส่งมาแล้ว</strong>
+        </li>
+        <li>
+          <s>(ฉ) &ldquo;หน่วยงานต้นเรื่อง&rdquo; คือกลุ่มงานใดยังไม่ถูกกำหนด</s>
+          <strong>&mdash; นิยามได้แล้ว 22/09/2026</strong> (กลุ่มที่มีสิทธิ์เข้าหน้าจอ, รหัสหน่วยงาน = รหัส สช. 5 หลัก)
+          เหลือรายชื่อกลุ่มครบชุดจาก BA / User และแถว PM6I020 ในตารางเมตริกซ์ ซึ่งใช้ตั้งสิทธิ์เมนูเท่านั้น (หัวข้อ 5 ข้อ 13)
+        </li>
+      </ul>
+      <p>
+        <strong>ขอบเขตที่รับเพิ่ม 14/09/2026</strong> &mdash; (ช) แก้ <code>IS_ROLE()</code>
+        (<span class="path">base.component.ts:113-122</span>) ที่ถูกทำให้คืน <code>true</code> เสมอ
+        ให้ตรวจสิทธิ์จริงจาก <code>FW_ROLE_MEMBERLIST</code> &mdash; <strong>ไม่ใช่ blocker</strong>
+        เพราะทำขนานไปได้ตั้งแต่วันแรกและยังไม่มีจอใดเรียกใช้ (แก้แล้วไม่มี regression)
+        แต่<strong>ไม่ได้แทนที่ <code>IS_IN_GROUP('4_5')</code></strong> ที่ใช้คุมฟิลด์เลขที่ใบนำส่ง
+        &mdash; ดูหัวข้อ 1 ข้อ 5 และหัวข้อ 2.3
+      </p>
+      <p>
+        <strong>ประเมินแรงงานฝั่ง Application</strong> ประมาณ <strong>6&ndash;9 วัน</strong> (หน้าจอหลัก 1&ndash;2 วัน,
+        หน้ารายละเอียด + 3 กรณีผู้ชำระเงิน 3&ndash;4 วัน, Popup 4 ตัว (ตัว component + API ที่ ticket อื่นเรียก) 1.5 วัน,
+        แก้ <code>IS_ROLE()</code> ครบทั้ง FE/BE 0.5 วัน)
+        <br><strong>ลดลง 0.5 วัน 23/09/2026</strong> เพราะไม่ต้องทำตารางลูกเลขที่ใบเสร็จ (1 : 1) และ Popup ใบนำส่งเงินทั่วไปเหลือช่องค้นหาช่องเดียว
+        <br><strong>ลดจาก 8.5&ndash;12.5 วัน เพราะตัดงานแก้จอเดิม 3 จอ + status transition (2&ndash;3 วัน) ออกไป
+        ticket แยก 14/09/2026</strong> &mdash; งาน backend PM2I011 ที่ขาดก็ย้ายไปอยู่กับ ticket ของหน้าจอนั้นด้วย
+        ยังไม่รวมเวลาทดสอบบน UAT &mdash;
+        <strong>งานสร้างเอกสาร/พิมพ์ (Word template + PDF) ไม่รวมอยู่ในตัวเลขนี้ เพราะอยู่ที่ Report server นอก phase นี้</strong>
+        เฟสนี้ทำได้แค่ปุ่มและ status transition ที่ผูกกับการพิมพ์
+      </p>
+    </div>
+
+    <section class="card">
+      <h2>1. ภาพรวมผลวิเคราะห์</h2>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:26%">ส่วนงาน</th>
+          <th style="width:12%" class="c">สถานะ</th>
+          <th>เหตุผล / หลักฐาน</th>
+        </tr>
+        <tr class="ok">
+          <td class="c">1</td>
+          <td>Frontend &mdash; หน้าจอหลัก PM6I020</td>
+          <td class="c"><span class="tag ok">ทำได้</span></td>
+          <td>ยังไม่มีไฟล์ใด ๆ (<code>find . -iname "*PM6I020*"</code> เจอเฉพาะ Spec) สร้างใหม่ตาม pattern
+            <span class="path">admin/codebook/codebook.component</span> ได้ตรง ๆ; ส่วน Filter by สถานะ (นับจำนวนต่อสถานะ)
+            เป็น component ใหม่ แต่เป็นแค่ HTML/SCSS + API นับ COUNT GROUP BY
+          </td>
+        </tr>
+        <tr class="ok">
+          <td class="c">2</td>
+          <td>Frontend &mdash; หน้ารายละเอียด PM6I020_1</td>
+          <td class="c"><span class="tag ok">ทำได้</span></td>
+          <td>เปิดเป็นหน้าใหม่ (ไม่ใช่ inline detail) เพราะมีหลาย Section + Popup ตาม pattern
+            <span class="path">pages/pm/PM6I010/PM6I010_1.component.ts</span> ที่ทำไปแล้วใน NHADEV-33 และใช้
+            <code>TabManageService.closeTabAndNavigate()</code> ตอนยกเลิก</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">3</td>
+          <td>Frontend &mdash; Popup รายการรับชำระเงิน / ส่งกลับแก้ไข / ใบนำส่งเงินทั่วไป / ยืนยันการเลือก</td>
+          <td class="c"><span class="tag ok">ทำได้</span></td>
+          <td>ใช้ <code>MatDialog</code> ตาม pattern <span class="path">pages/pm/PM2I010/modals/</span> (มี 9 modal
+            ใช้งานจริงอยู่แล้ว) และ <span class="path">pages/pm/PM2I011/PM2I011-payment-modal.component.ts</span></td>
+        </tr>
+        <tr class="ok">
+          <td class="c">4</td>
+          <td>Frontend &mdash; สิทธิ์กลุ่มหน่วยงานรับเงินส่วนกลาง</td>
+          <td class="c"><span class="tag ok">ทำได้</span></td>
+          <td><code>IS_IN_GROUP(groupCode)</code> อ่านจาก <code>FW_USERGROUP</code> ผ่าน
+            <span class="path">src/app/shared/base.component.ts:107</span>; <code>groupCodes</code> ถูกโหลดที่
+            <span class="path">src/app/shared/globals.ts:130</span> &mdash; กลไกพร้อม และ<strong>ได้ค่า group code แล้ว: <code>'4_5'</code></strong>
+            (ดูหัวข้อ 5 ข้อ 5)</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">5</td>
+          <td>Frontend &mdash; <code>IS_ROLE()</code> ใช้คุมสิทธิ์ไม่ได้ <span class="tag ok">รับเข้า ticket นี้ 14/09</span></td>
+          <td class="c"><span class="tag ok">แก้ใน ticket นี้</span></td>
+          <td>ฟังก์ชันถูก comment ทิ้งไว้และ <code>return true;</code> เสมอ
+            (<span class="path">src/app/shared/base.component.ts:113-122</span>) &mdash; ใครเรียกก็ผ่านหมด
+            <br><strong>อัปเดต 14/09/2026 &mdash; รับมาแก้ใน NHADEV-77 ด้วย</strong> (เดิมเป็น blocker ที่จะเลี่ยงไปใช้
+            <code>IS_IN_GROUP()</code> อย่างเดียว) &mdash; แก้ได้ปลอดภัยเพราะ
+            <strong>ยังไม่มีที่ไหนเรียกใช้เลย</strong>: <code>grep -rn "IS_ROLE(" src/app</code> เจอเฉพาะบรรทัดนิยาม
+            บรรทัดเดียว ฉะนั้นการเปลี่ยนจาก <code>return true</code> เป็นการตรวจจริง <strong>ไม่ทำให้จอเดิมจอใดพัง</strong>
+            &mdash; รายละเอียดการแก้อยู่ในหัวข้อ 2.3
+            <br><strong>แต่ไม่เปลี่ยนตัวคุมสิทธิ์ของงานนี้:</strong> ฟิลด์ &ldquo;เลขที่ใบนำส่ง&rdquo; ยังใช้
+            <code>IS_IN_GROUP('4_5')</code> เหมือนเดิม เพราะตรวจฐานข้อมูลจริงแล้ว <code>'4_5'</code>
+            <strong>มีอยู่ใน <code>FW_GROUP</code> เท่านั้น ไม่มีใน <code>FW_ROLE</code></strong>
+            (Role ที่ผูกกับกลุ่ม <code>4_5</code> คือ <code>bl_counter</code> ซึ่งกลุ่มรับชำระอื่นก็ใช้ร่วมได้)
+            &mdash; <code>IS_ROLE('4_5')</code> จึงคืน false เสมอแม้แก้แล้ว ห้ามสลับสองตัวนี้</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">6</td>
+          <td>Backend &mdash; PM6I020 API + mapper</td>
+          <td class="c"><span class="tag ok">ทำได้</span></td>
+          <td>ยังไม่มี package <code>pm6i020</code> (<code>ls src/main/java/th/co/locus/jlo/pm/</code>) สร้างใหม่ตาม
+            pattern <span class="path">pm/pm6i010/</span> (Controller + Service + ServiceImpl + bean + mapper/oracle)</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">7</td>
+          <td>Database &mdash; ตารางใบนำส่ง (3 ตารางใหม่)</td>
+          <td class="c"><span class="tag wait">รอยืนยัน</span></td>
+          <td>ไม่มีตารางใบนำส่งในระบบ (<code>grep "ใบนำส่ง" existing_schema.sql</code> เจอเฉพาะ
+            <code>PM_BP_ACC_OPTION</code> กับ <code>PM_DAILY_PAYIN</code> ซึ่งเป็นใบนำส่ง<em>ธนาคาร</em> คนละเรื่อง)
+            <br><strong>อัปเดต 23/09/2026:</strong> ข้อ &ldquo;1 ใบนำส่ง : กี่ใบเสร็จ&rdquo; ปิดแล้ว (1 : 1, หัวข้อ 5 ข้อ 1)
+            จึงเหลือ 5 ตาราง ไม่มี <code>PM_DELIVER_RECEIPT</code> &mdash; คอลัมน์ที่อยู่ปิดแล้ว 23/09/2026: 1 คอลัมน์ (หัวข้อ 5 ข้อ 16)
+            &mdash; ความยาว <code>DELIVER_NO</code> ปิดแล้ว 23/09/2026: VARCHAR2(13) (หัวข้อ 5 ข้อ 8)
+            <br><strong>อัปเดต 29/09/2026:</strong> เหลือ 4 ตาราง &mdash; ตัด <code>PM_DELIVER_ITEM_DETAIL</code>
+            เก็บรายละเอียดรายการเป็นคอลัมน์ <code>DETAIL</code> ใน <code>PM_DELIVER_ITEM</code> (หัวข้อ 3.2)
+            <br><strong>อัปเดต 29/09/2026 (2):</strong> เหลือ 3 ตาราง &mdash; ตัด <code>PM_DELIVER_RUNNING</code> ใช้ <code>CL_RUNNING</code> แทน</td>
+        </tr>
+        <tr class="none">
+          <td class="c">8</td>
+          <td>Database &mdash; Master Data รหัสบัญชี (dependency NHADEV-33)</td>
+          <td class="c"><span class="tag none">ไม่ต้องแก้</span></td>
+          <td><code>PM_BP_ACC_OPTION</code> มีใน schema แล้ว
+            (<span class="path">../nha-backend/db/existing_schema.sql:71535</span>) พร้อม DDL
+            <span class="path">../nha-backend/db/PM_BP_ACC_OPTION.sql</span> และหน้าจอ PM6I010 พัฒนาเสร็จแล้วทั้ง FE/BE</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">9</td>
+          <td>Database &mdash; Codebook สถานะใบนำส่ง 6 ค่า</td>
+          <td class="c"><span class="tag ok">ทำได้</span></td>
+          <td>ใช้ <code>TB_CODEBOOK</code> ที่มีอยู่ (<span class="path">existing_schema.sql:87121</span>) เพิ่มเป็น
+            <strong>ข้อมูล</strong> ไม่ใช่ schema change; จัดการผ่านหน้า <span class="path">admin/codebook</span></td>
+        </tr>
+        <tr class="ok">
+          <td class="c">10</td>
+          <td>Database &mdash; ที่อยู่เจ้าหนี้ / ลูกหนี้ (คำถามที่ BA ฝากตรวจสอบ)</td>
+          <td class="c"><span class="tag ok">ทำได้</span></td>
+          <td>ตอบได้แล้ว: <strong>ที่จัดเก็บจริงของระบบเป็นช่องเดียว ไม่ใช่ 4 ช่อง</strong> &mdash;
+            <code>PM_AP_TEMP</code> / <code>PM_AR_TEMP</code> มี 4 คอลัมน์จริงก็จริง แต่เป็นตารางพักต่อ session
+            ส่วนใบเสร็จที่เก็บถาวรใช้ <code>PM_BILL.ADDR VARCHAR2(300)</code> ก้อนเดียว และ backend ต่อ 4 ส่วนทันทีที่รับจาก SAP
+            (<span class="path">Pm2i010ServiceImpl.java:137</span>) &mdash; ดูหัวข้อ 3.1</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">11</td>
+          <td>หน้าจอเดิม PM2I010 / PM2I020 &mdash; เพิ่มฟิลด์ + status transition</td>
+          <td class="c"><span class="tag ok">นอก ticket</span></td>
+          <td><strong>แยกไป ticket ของแต่ละหน้าจอแล้ว 14/09/2026</strong> &mdash; ไม่ใช่งานของ NHADEV-77
+            <br>ผลวิเคราะห์เดิมยังใช้ได้และส่งต่อให้ ticket นั้น: ทั้งสองหน้ามีครบทั้ง FE/BE
+            (<span class="path">pm/pm2i010/</span>, <span class="path">pm/pm2i020/</span>)
+            จุดแทรกฟิลด์ระบุได้ชัด ดูหัวข้อ 2.2 (ข้อ 3, 4, 5, 8, 15) และหัวข้อ 2.4</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">12</td>
+          <td>หน้าจอเดิม PM2I011 &mdash; ไม่มี backend</td>
+          <td class="c"><span class="tag ok">นอก ticket</span></td>
+          <td><strong>แยกไป ticket ของหน้าจอนั้นแล้ว 14/09/2026</strong> &mdash; ไม่ใช่งานของ NHADEV-77
+            และไม่ใช่ blocker ของ ticket นี้อีกต่อไป
+            <br><strong>ข้อเท็จจริงที่ต้องส่งต่อ (ยังเป็นความเสี่ยงของ ticket นั้น):</strong> Frontend เรียก
+            <code>/api/pm/pm2i011/*</code> 16 endpoint
+            (<span class="path">src/app/pages/pm/PM2I011/PM2I011.service.ts:47-270</span>) แต่
+            <code>find ../nha-backend -ipath "*pm2i011*"</code> ไม่เจอไฟล์ใดเลย &mdash; ต้องพัฒนา backend PM2I011
+            ให้เสร็จก่อน จึงจะทดสอบการเพิ่มฟิลด์เลขที่ใบนำส่งในหน้านั้นได้</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">13</td>
+          <td>Template &mdash; ไฟล์ .docx 2 ไฟล์</td>
+          <td class="c"><span class="tag ok">นอก phase</span></td>
+          <td><strong>อัปเดต 14/09/2026 &mdash; ไม่ใช่งานของเฟสนี้:</strong> การผูก Template และสร้างเอกสารอยู่ที่
+            <strong>Report server</strong> ซึ่งไม่อยู่ใน phase นี้ ข้อมูลด้านล่างเก็บไว้ส่งต่อให้เฟสนั้น
+            <br><strong>สถานะไฟล์ &mdash; ได้มาแล้ว 1 ไฟล์:</strong>
+            <span class="path">Spec/jira/NHADEV-77_New-NHA-FrontEnd_Template_ใบนำส่งเงินทั่วไป_2.docx</span>
+            (commit 13c28eba) แต่ยังใช้พิมพ์จริงไม่ได้ &mdash; ในไฟล์เป็น mockup ล้วน:
+            ตรวจแล้วไม่มี bookmark และไม่มี <code>{{PLACEHOLDER}}</code> เลย ใช้ข้อความบรรยายในวงเล็บเหลี่ยมแทน เช่น
+            <code>[ชื่อผู้ชำระเงินทุกกรณี]</code>, <code>[จำนวนเงิน Format 9,999.00]</code> &mdash; ต้องให้ทีมออกแบบ (หรือเราเอง)
+            แปลงเป็นชื่อ placeholder ที่ <code>WordTemplateService</code> อ่านได้ก่อน
+            <br><s>ไฟล์ที่ยังขาด: <code>NHA-New FrontEnd_Template_ใบเสร็จเขียน_v3_26052026.docx</code></s>
+            <strong>อัปเดต 23/09/2026: ได้ครบ 2 ไฟล์แล้ว</strong> &mdash; BA แนบใน Jira 22/09/2026:
+            ใบเสร็จ <span class="path">Spec/jira/NHADEV-77_New-NHA-FrontEnd_Template_ใบเสร็จหน้างาน_ต้นฉบับ_v3_26052026.docx</span>
+            (ชื่อใน Jira &ldquo;ใบเสร็จหน้างาน ต้นฉบับ_v3&rdquo;) ยังเป็น mockup เช่นกัน (ไม่มี bookmark / <code>{{...}}</code>);
+            ใบนำส่งฉบับที่แนบใหม่ ข้อความเหมือนฉบับเดิมทุกช่อง ต่างเฉพาะรูปแบบ (แทนที่ไฟล์เดิมในรีโปแล้ว)
+            <br>ทั้งสองไฟล์ยังไม่ถูกวางใน <span class="path">../nha-backend/src/main/resources/templates/</span> (ยังมีแค่ <code>101000.docx</code>)</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">14</td>
+          <td>PDF Preview ของ Template</td>
+          <td class="c"><span class="tag ok">นอก phase</span></td>
+          <td><strong>อัปเดต 14/09/2026: ไม่ใช่งานของ backend ในเฟสนี้</strong> &mdash; การออก PDF จะทำผ่าน
+            <strong>Report server</strong> ซึ่งยังไม่อยู่ใน phase นี้
+            <br>ดังนั้นไม่ต้องหาตัวแปลง .docx &rarr; PDF ใน backend (ไม่มี LibreOffice / documents4j / docx4j ใน
+            <span class="path">pom.xml</span> ก็ไม่เป็นปัญหา) เฟสนี้ให้ส่งออกเป็น <code>.docx</code>
+            ตาม pattern ที่ใช้จริงในโมดูล CT ดูหัวข้อ 4</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">15</td>
+          <td>Template &mdash; ตารางจำนวนแถวไม่คงที่ (30 บรรทัด / หลายหน้า)</td>
+          <td class="c"><span class="tag ok">นอก phase</span></td>
+          <td><strong>อัปเดต 14/09/2026: ไม่ใช่งานของเฟสนี้</strong> &mdash; งานสร้างเอกสารทั้งหมดอยู่ที่ Report server
+            ไม่ต้องแก้ <code>WordTemplateService</code> ในงานนี้ บันทึกข้อจำกัดไว้ส่งต่อ:
+            <br><code>WordTemplateService.replacePlaceholdersInTables()</code>
+            (<span class="path">common/service/WordTemplateService.java:139-142</span>) วนเฉพาะ
+            <code>table.getRows()</code> ที่มีอยู่แล้ว ไม่มี <code>cloneRow</code>/<code>createRow</code> &mdash;
+            ต้องเพิ่มความสามารถ clone แถวใน service ก่อน จึงจะรองรับใบเสร็จ 30 บรรทัด และใบนำส่งหลายหน้า</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">16</td>
+          <td>เมนูย่อยใหม่ &ldquo;ใบนำส่ง&rdquo;</td>
+          <td class="c"><span class="tag ok">ทำได้</span></td>
+          <td>โฟลเดอร์ <span class="path">src/app/pages/pm/delivery-note-menu/</span> มีอยู่แต่<strong>ว่างเปล่า</strong>
+            และไม่ถูกอ้างถึงที่ใด; ทำตาม pattern
+            <span class="path">pages/pm/bank-deposit-menu/bank-deposit-menu.component.ts</span> +
+            <code>createMenuItem()</code> ใน <span class="path">globals.ts</span> + route ใน
+            <span class="path">app-routing.ts</span> + row ใน <code>FW_MENU_ITEM</code></td>
+        </tr>
+        <tr class="wait">
+          <td class="c">17</td>
+          <td>การทดสอบ status &ldquo;ออกใบเสร็จสำเร็จ&rdquo; (ปลายทาง SAP)</td>
+          <td class="c"><span class="tag wait">รอยืนยัน</span></td>
+          <td>สถานะสุดท้ายเกิดจากการออกใบเสร็จสำเร็จใน PM2I010/PM2I020 ซึ่ง post ไป SAP &mdash;
+            ปัจจุบัน SAP company 1000 รับเฉพาะงวด 2026/10/11 ทำให้ test case ปลายทางอาจ post ไม่ผ่านบน UAT
+            <br><strong>อัปเดต 14/09/2026 (หลังตัดจอเดิมออกจาก ticket):</strong> จุดที่เขียนสถานะนี้อยู่ในจอ PM2I010/PM2I020
+            ซึ่งย้ายไป ticket แยกแล้ว &mdash; <strong>NHADEV-77 จึงทดสอบสถานะปลายทางแบบ end-to-end ในตัวเองไม่ได้</strong>
+            ticket นี้ส่งมอบเพียง API ที่อัปเดตสถานะ (<code>updateDeliverNoteStatus</code>, หัวข้อ 2.4)
+            และทดสอบด้วยการเรียก API ตรง ส่วนการเรียกจากจอจริงเป็นงานของ ticket แต่ละหน้า</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>2. ส่วนที่ทำได้ทันที</h2>
+
+      <h3>2.1 ไฟล์ที่ต้องสร้างใหม่</h3>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:42%">ไฟล์ / ตำแหน่ง</th>
+          <th>สิ่งที่ต้องทำ</th>
+        </tr>
+        <tr>
+          <td class="c">1</td>
+          <td class="path">src/app/pages/pm/PM6I020/PM6I020.component.{ts,html,scss}</td>
+          <td>หน้าจอค้นหา: เงื่อนไข 7 ฟิลด์, Filter by สถานะ 2 กล่อง (6 ปุ่ม + จำนวน), ตารางผลลัพธ์ 8 คอลัมน์,
+            Label สีแดง, ปุ่ม Action ตามสถานะ; <code>onSearch()</code> แยกจาก <code>search()</code> เพื่อ
+            <code>resetPage()</code></td>
+        </tr>
+        <tr>
+          <td class="c">2</td>
+          <td class="path">src/app/pages/pm/PM6I020/PM6I020.{model,service}.ts</td>
+          <td>interface (ไม่ใช่ class) + service เรียก <code>/api/pm/pm6i020/*</code> ผ่าน
+            <code>this.api.call(url, { data })</code></td>
+        </tr>
+        <tr>
+          <td class="c">3</td>
+          <td class="path">src/app/pages/pm/PM6I020/PM6I020_1.component.{ts,html,scss}</td>
+          <td>หน้ารายละเอียด 5 Section + ปุ่มตามสถานะ/สิทธิ์; ใช้ <code>@if</code>/<code>@for</code> (Angular 21)</td>
+        </tr>
+        <tr>
+          <td class="c">4</td>
+          <td class="path">src/app/pages/pm/PM6I020/modals/*</td>
+          <td>Popup รายการรับชำระเงิน, Popup ส่งกลับแก้ไข, Popup ใบนำส่งเงินทั่วไป, Popup ยืนยันการเลือก;
+            ปิด dialog ด้วย <code>{ ...form.value, __confirmed: true }</code></td>
+        </tr>
+        <tr>
+          <td class="c">5</td>
+          <td class="path">src/app/pages/pm/delivery-note-menu/delivery-note-menu.component.ts</td>
+          <td>โฟลเดอร์ว่างอยู่แล้ว &mdash; เติม component แบบ inline template เรียก
+            <code>&lt;app-sub-menu-list&gt;</code></td>
+        </tr>
+        <tr>
+          <td class="c">6</td>
+          <td class="path">../nha-backend/src/main/java/th/co/locus/jlo/pm/pm6i020/</td>
+          <td>Controller / Service / ServiceImpl / bean / mapper/oracle/pm6i020-mapper.xml ตาม pattern
+            <span class="path">pm/pm6i010/</span></td>
+        </tr>
+        <tr>
+          <td class="c">7</td>
+          <td class="path">../nha-backend/db/PM_DELIVER_NOTE.sql</td>
+          <td>DDL ตารางใหม่ ตาม pattern ไฟล์ <span class="path">db/PM_BP_ACC_OPTION.sql</span> (CREATE TABLE + PK +
+            INDEX + COMMENT ภาษาไทยครบทุกคอลัมน์)</td>
+        </tr>
+      </table>
+
+      <h3>2.2 ไฟล์เดิมที่ต้องแก้ พร้อมเลขบรรทัด</h3>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:38%">ไฟล์ : บรรทัด</th>
+          <th>สิ่งที่ต้องแก้</th>
+        </tr>
+        <tr>
+          <td class="c">1</td>
+          <td class="path">src/app/shared/globals.ts:494-501</td>
+          <td>เพิ่ม <code>createMenuItem()</code> สำหรับเมนูย่อย &ldquo;ใบนำส่ง&rdquo; (parent 250) และรายการ PM6I020
+            ใต้เมนูนั้น &mdash; ดูโครงร่างด้านล่าง</td>
+        </tr>
+        <tr>
+          <td class="c">2</td>
+          <td class="path">src/app/app-routing.ts:1849-1857</td>
+          <td>เพิ่ม route <code>pm/PM6I020</code>, <code>pm/PM6I020/detail</code> และ
+            <code>pm/delivery-note-menu</code> ต่อจากบล็อก PM6I010</td>
+        </tr>
+        <tr>
+          <td class="c">3</td>
+          <td class="path">src/app/pages/pm/PM2I010/PM2I010.component.html:52</td>
+          <td><span class="tag ok">นอก ticket</span> <strong>ย้ายไป ticket ของ PM2I010 14/09/2026</strong> &mdash; รายละเอียดด้านล่างส่งต่อให้ ticket นั้น
+            <br>แทรกฟิลด์ &ldquo;เลขที่ใบนำส่ง&rdquo; (LOV, readonly + matSuffix) <strong>ก่อน</strong>
+            <code>formControlName="vendorCode"</code> ตามที่ requirement ระบุ &ldquo;ไว้หน้าฟิลด์ Vendor code&rdquo;
+            <br><strong>ห่อด้วย <code>@if (IS_IN_GROUP('4_5'))</code></strong> เพราะจอนี้เปิดให้ 9 กลุ่ม ไม่ใช่เฉพาะรับชำระส่วนกลาง
+            (ดูหัวข้อ 5 ข้อ 14) &mdash; ใช้กับข้อ 5 และ 6 ด้วย</td>
+        </tr>
+        <tr>
+          <td class="c">4</td>
+          <td class="path">src/app/pages/pm/PM2I010/PM2I010.component.ts:128</td>
+          <td><span class="tag ok">นอก ticket</span> <strong>ย้ายไป ticket ของ PM2I010</strong> &mdash; เพิ่ม control <code>deliverNo</code> ใน
+            <code>this.mainForm = this.fb.group({...})</code></td>
+        </tr>
+        <tr>
+          <td class="c">5</td>
+          <td class="path">src/app/pages/pm/PM2I020/PM2I020.component.html:43</td>
+          <td><span class="tag ok">นอก ticket</span> <strong>ย้ายไป ticket ของ PM2I020</strong> &mdash; แทรกฟิลด์ &ldquo;เลขที่ใบนำส่ง&rdquo; ก่อน
+            <code>formControlName="projCode"</code> (&ldquo;ไว้หน้าฟิลด์ โครงการ&rdquo;)</td>
+        </tr>
+        <tr>
+          <td class="c">6</td>
+          <td class="path">src/app/pages/pm/PM2I011/PM2I011.component.html:44</td>
+          <td><span class="tag ok">นอก ticket</span> <strong>ย้ายไป ticket ของ PM2I011</strong> &mdash; แทรกฟิลด์เดียวกันก่อน
+            <code>formControlName="projCode"</code>; ฝั่ง UI ทำได้ แต่รอ backend PM2I011 ที่ยังไม่มี
+            (ดูหัวข้อ 4 ข้อ 2 และหัวข้อ 1 ข้อ 12)</td>
+        </tr>
+        <tr>
+          <td class="c">7</td>
+          <td class="path">../nha-backend/.../pm/pm2i010/Pm2i010ServiceImpl.java:130-140</td>
+          <td><span class="tag ok">นอก ticket</span> <strong>ย้ายไป ticket ของ PM2I010</strong> (ทำเฉพาะถ้า BA เลือก &ldquo;4 ช่องแยก&rdquo;)
+            <br><strong>อัปเดต 23/09/2026: ตัดสินใช้ 1 ช่อง &mdash; บรรทัดนี้ไม่ต้องแก้</strong>
+            <br><code>searchCustomer()</code> ปัจจุบันรวมที่อยู่ 4 ส่วนเป็น string เดียวด้วย
+            <code>c.setAddr(join(" ", v.getAddress(), v.getDistrict(), v.getCity(), v.getPostalCode()))</code>
+            &mdash; <strong>ทำเฉพาะเมื่อ BA ยืนยันว่าต้องการ 4 ฟิลด์แยก</strong> (ค่าจาก SAP มีครบอยู่แล้ว ไม่ต้องแก้ BAPI)
+            ถ้ายึดตามที่ระบบเก็บจริง คือช่องเดียว บรรทัดนี้ไม่ต้องแก้เลย &mdash; ดูหัวข้อ 3.1</td>
+        </tr>
+        <tr>
+          <td class="c">8</td>
+          <td class="path">../nha-backend/.../pm/pm2i010/Pm2i010ServiceImpl.java:176-280</td>
+          <td><span class="tag ok">นอก ticket</span> <strong>ย้ายไป ticket ของ PM2I010</strong> &mdash; แต่ <strong>API ที่จุดนี้เรียก
+            เป็นของ NHADEV-77</strong> (<code>updateDeliverNoteStatus</code>, หัวข้อ 2.4)
+            <br><code>processPayment()</code> เริ่มที่บรรทัด 176 และเลื่อนเลขใบเสร็จใน <code>PM_FEBILL</code> ที่บรรทัด 276
+            &mdash; วางการอัปเดตสถานะใบนำส่งเป็น &ldquo;ออกใบเสร็จสำเร็จ&rdquo; ต่อจากจุดนั้น ในทรานแซกชันเดียวกัน</td>
+        </tr>
+        <tr>
+          <td class="c">9</td>
+          <td class="path">src/app/shared/base.component.ts:113-122</td>
+          <td><strong>แก้ <code>IS_ROLE()</code> ให้ตรวจจริง</strong> &mdash; เอา body ที่ comment ไว้ออก และเลิก
+            <code>return true;</code> เปลี่ยนเป็นอ่าน <code>profile.roleIds</code> แบบเดียวกับ
+            <code>IS_IN_GROUP()</code> ที่บรรทัด 106-108 &mdash; ดูโค้ดในหัวข้อ 2.3</td>
+        </tr>
+        <tr>
+          <td class="c">10</td>
+          <td class="path">src/app/model/profile.model.ts:22</td>
+          <td>เพิ่ม <code>roleIds?: string[]</code> ต่อจาก <code>groupCodes?: string[]</code>
+            (ชื่อ <code>roleIds</code> ไม่ใช่ <code>roleCode</code> ตาม body เดิมที่ comment ไว้ เพราะผู้ใช้ 1 คน
+            มีได้หลาย Role &mdash; ตรวจจริงแล้วผู้ใช้ในกลุ่ม <code>4_5</code> มี Role ตรง 1-3 ตัวต่อคน)</td>
+        </tr>
+        <tr>
+          <td class="c">11</td>
+          <td class="path">src/app/shared/globals.ts:130</td>
+          <td>เพิ่ม <code>this.profile.roleIds = accessRightsResult.roleIds || [];</code> ต่อจากบรรทัด
+            <code>groupCodes</code> ที่มีอยู่แล้ว</td>
+        </tr>
+        <tr>
+          <td class="c">12</td>
+          <td class="path">../nha-backend/.../auth/bean/UserAccessRightBean.java:28</td>
+          <td>เพิ่มฟิลด์ <code>private List&lt;String&gt; roleIds;</code> ต่อจาก <code>groupCodes</code></td>
+        </tr>
+        <tr>
+          <td class="c">13</td>
+          <td class="path">../nha-backend/.../auth/UserAccessRightService.java:26-30</td>
+          <td>เพิ่มการโหลด Role ต่อจากบล็อก <code>getUserGroups</code> ที่มีอยู่
+            (<code>selectList("enhanced-auth.getUserRoles", ...)</code> แล้ว <code>setRoleIds()</code>)
+            &mdash; อยู่ในเมธอดเดียวกัน ไม่เพิ่ม round trip ตอน login เกิน 1 query</td>
+        </tr>
+        <tr>
+          <td class="c">14</td>
+          <td class="path">../nha-backend/.../auth/mapper/oracle/enhanced-auth-mapper.xml</td>
+          <td>เพิ่ม <code>&lt;select id="getUserRoles"&gt;</code> ถัดจาก <code>getUserGroups</code>
+            (SQL ในหัวข้อ 2.3) &mdash; ตรวจว่ามี mapper ฝั่ง <code>mysql/</code> คู่กันหรือไม่ ถ้ามีต้องเพิ่มทั้งคู่</td>
+        </tr>
+        <tr>
+          <td class="c">15</td>
+          <td class="path">../nha-backend/.../pm/pm2i020/mapper/oracle/pm2i020-mapper.xml:469, 777</td>
+          <td><span class="tag ok">นอก ticket</span> <strong>ย้ายไป ticket ของ PM2I020</strong> &mdash; แต่ statement อัปเดตสถานะใบนำส่ง
+            เป็นของ NHADEV-77 (หัวข้อ 2.4)
+            <br>ใบเสร็จถูกบันทึกที่ <code>insertPmBill</code> (บรรทัด 469) และปรับปรุงเลขเอกสารที่
+            <code>updatePmBillFidoc</code> (บรรทัด 777) &mdash; เพิ่ม statement อัปเดตสถานะใบนำส่งต่อจากชุดนี้ และ
+            (ถ้าเลือกแนวทางคอลัมน์เดียว) เขียนเลขที่ใบเสร็จกลับไปที่ header</td>
+        </tr>
+      </table>
+
+      <h3>2.3 โครงร่างโค้ดที่ตั้งใจจะเขียน</h3>
+      <p>เมนูย่อยใหม่ (<span class="path">src/app/shared/globals.ts</span>):</p>
+      <pre><code>// Sub-menu: ใบนำส่ง (direct sub of ID 250)
+this.createMenuItem(258, 'ใบนำส่ง', 'link', 'folder', '/pm/delivery-note-menu', 250, 'RX', 'Y'),
+this.createMenuItem(2581, 'ใบนำส่งเพื่อออกใบเสร็จ', 'link', 'folder', '/pm/PM6I020', 258, 'RX', 'N'),</code></pre>
+
+      <p>สิทธิ์กลุ่มหน่วยงานรับเงินส่วนกลาง (ใช้ <code>IS_IN_GROUP</code> ไม่ใช่ <code>IS_ROLE</code>):</p>
+      <pre><code>// src/app/shared/globals.ts - วางไว้ข้าง RIGHT_STATUS_* constants
+/** กลุ่มหน่วยงานรับเงินส่วนกลาง (FW_USERGROUP.GROUPCODE) - ยืนยันจากตารางเมตริกซ์ IT NHA 14/09/2026 */
+export const GROUP_CENTRAL_RECEIPT = '4_5';
+
+// ในคอมโพเนนต์
+get isCentralReceipt(): boolean {
+  return this.IS_IN_GROUP(GROUP_CENTRAL_RECEIPT);
+}</code></pre>
+
+      <p><strong>แก้ <code>IS_ROLE()</code> ให้ใช้งานได้จริง</strong> (รับเข้า ticket นี้ 14/09/2026):</p>
+      <pre><code>// src/app/shared/base.component.ts:113-122 - แทนที่ของเดิมทั้งบล็อก
+// เดิม: body ถูก comment ไว้ทั้งหมด เหลือ return true; ทำให้ทุก Role ผ่านหมด
+/**
+ * Check if user has a specific role (from FW_ROLE_MEMBERLIST)
+ */
+public IS_ROLE(roleId: string): boolean {
+  return this.globals.profile?.roleIds?.includes(roleId) ?? false;
+}</code></pre>
+      <div class="note">
+        <strong>ทำไมไม่ใช้ body เดิมที่ comment ไว้:</strong> ของเดิมคือ
+        <code>profile.roleCode?.indexOf(roleName) == 0</code> ซึ่ง (ก) อ่านจาก <code>roleCode</code>
+        ที่เป็นสตริงเดียว แต่ผู้ใช้ 1 คนมีได้หลาย Role (ตรวจจริง: <code>FW_ROLE_MEMBERLIST</code>
+        มี 3,182 แถวชนิด <code>'u'</code> กระจายใน 74 Role และผู้ใช้ในกลุ่ม <code>4_5</code> มี Role ตรง 1-3 ตัวต่อคน)
+        และ (ข) <code>indexOf(...) == 0</code> เป็นการเทียบแบบ prefix ซึ่งทำให้ <code>IS_ROLE('bl_')</code>
+        ผ่านทุก Role ที่ขึ้นต้นด้วย <code>bl_</code> โดยไม่ตั้งใจ &mdash; จึงเปลี่ยนเป็น list + <code>includes()</code>
+        ให้รูปแบบเดียวกับ <code>IS_IN_GROUP()</code> ที่ใช้งานได้จริงอยู่แล้ว
+        <br><strong>ฟิลด์ <code>roleCode</code> ไม่มีอยู่จริง</strong> ทั้งใน <code>Profile</code> ฝั่ง Angular
+        และ <code>UserAccessRightBean</code> ฝั่ง backend &mdash; นี่คือเหตุผลที่ body ถูก comment ทิ้งไว้แต่แรก
+        ต้องเพิ่ม <code>roleIds</code> ให้ครบทั้ง 4 จุด (mapper &rarr; bean &rarr; globals &rarr; model) ตามหัวข้อ 2.2 ข้อ 10-14
+      </div>
+
+      <p>SQL โหลด Role ของผู้ใช้ (<span class="path">auth/mapper/oracle/enhanced-auth-mapper.xml</span>)
+        วางถัดจาก <code>getUserGroups</code> ที่มีอยู่แล้ว:</p>
+      <pre><code>&lt;select id="getUserRoles" resultType="string"&gt;
+    SELECT DISTINCT m.ROLEID
+    FROM   FW_ROLE_MEMBERLIST m
+    WHERE  (
+               m.MEMBERTYPE = 'u'
+           AND m.MEMBERID   = #{userId}
+           )
+    OR     (
+               m.MEMBERTYPE = 'g'
+           AND m.MEMBERID   IN (
+                   SELECT GROUPCODE
+                   FROM   FW_USERGROUP
+                   WHERE  USERID = #{userId}
+               )
+           )
+&lt;/select&gt;</code></pre>
+      <div class="note">
+        <strong>ทำไมต้องมี 2 ขา:</strong> <code>FW_ROLE_MEMBERLIST.MEMBERTYPE</code> มีค่า
+        <code>'u'</code> = ผูก Role กับผู้ใช้โดยตรง และ <code>'g'</code> = ผูก Role กับกลุ่ม
+        (comment ในตาราง: <code>'ชนิดของผู้ใช้ u=user, g=group'</code>) &mdash; ตรวจจริงพบ
+        <strong>3,182 แถวชนิด <code>'u'</code> และ 98 แถวชนิด <code>'g'</code></strong> จึงต้องรวมทั้งสองทาง
+        ไม่งั้นผู้ใช้ที่ได้ Role ผ่านกลุ่มจะหลุด
+        <br><strong>ข้อมูลที่ตรวจแล้วก่อนเขียน SQL นี้:</strong>
+        <br>&bull; ขา <code>'g'</code> ใช้ค่าเดียวกับ <code>FW_USERGROUP.GROUPCODE</code> จริง
+        (join ติด 96 จาก 98 แถว) &mdash; ต่อกับ <code>getUserGroups</code> ที่มีอยู่ได้ตรง ๆ
+        <br>&bull; ขา <code>'u'</code> ใช้ค่าเดียวกับ <code>FW_USER.USERID</code> จริง
+        (join ติด 3,000 จาก 3,182 แถว; ที่เหลือ 182 แถวเป็นผู้ใช้ที่ถูกลบไปแล้ว ไม่กระทบเพราะ query
+        วิ่งจากผู้ใช้ที่ login อยู่)
+        <br>&bull; ตารางมีแถวขยะ <strong>30 แถวที่ทุกคอลัมน์เป็น NULL</strong> &mdash; ถูกตัดทิ้งเองโดย
+        <code>WHERE</code> ทั้งสองขา ไม่ต้องเพิ่มเงื่อนไขกันเป็นพิเศษ
+      </div>
+
+      <p>เลขที่ใบนำส่ง 13 หลัก (2 ปี พ.ศ. + 5 BP_CODE + 6 running) &mdash; <strong>ใช้ตัวนับกลาง <code>CL_RUNNING</code></strong>
+        (แก้ 29/09/2026 แทน <code>PM_DELIVER_RUNNING</code>):</p>
+      <table>
+        <tr><th style="width:22%">คอลัมน์ <code>CL_RUNNING</code></th><th>ค่าสำหรับเลขที่ใบนำส่ง</th></tr>
+        <tr><td><code>TABLE_NAME</code></td><td><code>'PM_DELIVER_NOTE'</code></td></tr>
+        <tr><td><code>FIELD_NAME</code></td><td><code>'DELIVER_NO'</code></td></tr>
+        <tr><td><code>VALUE</code></td><td>prefix = <code>beYY(2) + bpCode(5)</code> = 7 ตัว เช่น <code>'6910000'</code> &mdash; ตรงกับ 7 หลักแรกของเลขที่ใบนำส่ง</td></tr>
+        <tr><td><code>RUN_NO</code></td><td>เลขล่าสุดที่จ่ายไปแล้ว</td></tr>
+      </table>
+      <pre><code>&lt;!-- pm6i020-mapper.xml : ล็อกแถวตัวนับก่อนอ่านเลขถัดไป กัน running ชนกัน --&gt;
+&lt;select id="lockDeliverRunningNo" resultType="int" parameterType="map"&gt;
+    SELECT RUN_NO
+    FROM   CL_RUNNING
+    WHERE  TABLE_NAME = 'PM_DELIVER_NOTE'
+    AND    FIELD_NAME = 'DELIVER_NO'
+    AND    VALUE      = #{prefix}
+    FOR UPDATE
+&lt;/select&gt;
+
+&lt;!-- ไม่พบแถว (ใบแรกของหน่วยงานในปีนั้น) : insert RUN_NO = 0 แล้วกลับไป lock ใหม่ --&gt;
+&lt;!-- จากนั้น UPDATE CL_RUNNING SET RUN_NO = RUN_NO + 1 ... แล้วใช้ค่าใหม่ --&gt;
+&lt;!-- เลขที่ = #{prefix} || LPAD(#{runNo}, 6, '0')  เช่น 6910000000001 --&gt;</code></pre>
+      <div class="note">
+        <strong>ทำไมไม่ใช้ Oracle sequence:</strong> requirement ให้ running ต่อเนื่อง &ldquo;เฉพาะหน่วยงานและปีนั้น&rdquo;
+        ซึ่ง sequence เดียวทำไม่ได้ (ต้องมี sequence ต่อ BP ต่อปี) และ <code>MAX(...)+1</code> ก็ไม่ปลอดภัยเมื่อมีผู้ใช้พร้อมกัน
+        จึงใช้ตัวนับพร้อม <code>SELECT ... FOR UPDATE</code>
+        <br><strong>ทำไมใช้ <code>CL_RUNNING</code> ไม่สร้างตารางเอง (29/09/2026):</strong> เป็นตัวนับกลางที่เลขที่ใบเสร็จ (<code>PM_BILL.BILL_NO</code>)
+        ใช้ตามแบบ <span class="path">NHA_Documents/Payment/CL_RUNNING.png</span> อยู่แล้ว &mdash; ใช้กติกาเดียวกันทั้งหมด:
+        <ul style="margin:6px 0 0">
+          <li>ล็อกด้วย <code>SELECT RUN_NO ... FOR UPDATE</code> กันเลขชนระดับ DB</li>
+          <li><strong>ไม่ต้อง seed จาก <code>MAX()</code></strong> ต่างจากใบเสร็จ &mdash; <code>PM_DELIVER_NOTE</code> เป็นตารางใหม่ ไม่มีเลขเดิมให้ชน ไม่พบแถวก็ insert <code>RUN_NO = 0</code></li>
+          <li>prefix มีปีอยู่ในตัว &rarr; ขึ้นปีใหม่ได้แถวใหม่ เริ่ม 000001 เอง ไม่ต้องมี job</li>
+          <li>Running เต็ม (6 หลัก = 999,999 ใบ/หน่วยงาน/ปี) &rarr; fail พร้อมข้อความชัดเจน แบบเดียวกับ PM1I021</li>
+          <li><strong>ต้องมี PK (<code>TABLE_NAME</code>, <code>FIELD_NAME</code>, <code>VALUE</code>)</strong> &mdash; ตอนยังไม่มีแถว <code>FOR UPDATE</code> ไม่มีอะไรให้ล็อก
+            ถ้าสองคนออกใบแรกของ prefix เดียวกันพร้อมกัน PK ทำให้ insert ของคนที่สองชน แล้ววนกลับไป lock ใหม่
+            (ดูหัวข้อ 5 ข้อ 19)</li>
+        </ul>
+      </div>
+
+      <h3>2.4 การแบ่งงานกับ ticket ของจอเดิม (PM2I010 / PM2I011 / PM2I020) <span class="tag ok">ใหม่ 14/09</span></h3>
+      <div class="warn">
+        <strong>เงื่อนไขที่ทำให้แยก ticket ได้จริง</strong> &mdash; การตัดจอเดิมออกไป ticket ละหน้าจะได้ผลก็ต่อเมื่อ
+        NHADEV-77 <strong>ส่งมอบส่วนต่อประสานให้ ticket เหล่านั้นเขียนโค้ดต่อได้โดยไม่ต้องรอ</strong>
+        ถ้าไม่กำหนดให้ชัดตั้งแต่ตอนนี้ งานจะไปกองอยู่ที่ ticket ปลายทางทั้งหมด และไม่มีใครเป็นเจ้าของการเขียนสถานะ
+        &ldquo;ออกใบเสร็จสำเร็จ&rdquo;
+      </div>
+
+      <p><strong>ก. สิ่งที่ NHADEV-77 ต้องส่งมอบให้ ticket ปลายทาง</strong> (ยังอยู่ในขอบเขต ticket นี้):</p>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:30%">ส่งมอบ</th>
+          <th>รายละเอียด / ใครใช้</th>
+        </tr>
+        <tr>
+          <td class="c">1</td>
+          <td>DDL <code>PM_DELIVER_NOTE</code> + ตารางลูก (ตัวนับใช้ <code>CL_RUNNING</code> ไม่ต้องสร้างตาราง &mdash; แก้ 29/09/2026)</td>
+          <td>พร้อม codebook สถานะ 6 ค่าใน <code>TB_CODEBOOK</code> &mdash; ทุก ticket ปลายทางอ้างตารางชุดนี้</td>
+        </tr>
+        <tr>
+          <td class="c">2</td>
+          <td>API ค้นหาใบนำส่งสำหรับ LOV &ldquo;เลขที่ใบนำส่ง&rdquo;</td>
+          <td>เป็นแหล่งข้อมูลของฟิลด์ที่จะไปแทรกในจอเดิมทั้ง 3 จอ &mdash; ถ้าไม่มี ticket ปลายทางเริ่มไม่ได้
+            <br><strong>ปรับ 23/09/2026:</strong> ผู้ใช้กรอกค้นหาได้ช่องเดียวคือ <code>deliverNo</code> (LIKE) ตาม mockup ใหม่;
+            ส่วน <code>status = '02'</code> (ออกใบนำส่ง) และ <code>payerType</code> ให้จอที่เรียกส่งมาเป็นเงื่อนไขตายตัว
+            (PM2I010 = เจ้าหนี้, PM2I011 = อื่น, PM2I020 = ลูกหนี้) &mdash; BA ยืนยันแล้ว</td>
+        </tr>
+        <tr>
+          <td class="c">3</td>
+          <td>Popup &ldquo;ใบนำส่งเงินทั่วไป&rdquo; + Popup &ldquo;ยืนยันการเลือก&rdquo; เป็น component ที่ใช้ร่วมกัน</td>
+          <td><strong>ตัว component อยู่ใน ticket นี้</strong> ส่วน<strong>การต่อเข้าจอเดิม (wiring) อยู่ใน ticket ปลายทาง</strong>
+            &mdash; แยกแบบนี้เพื่อไม่ให้แต่ละ ticket สร้าง popup ซ้ำกัน 3 ชุด</td>
+        </tr>
+        <tr>
+          <td class="c">4</td>
+          <td>Service/statement <code>updateDeliverNoteStatus(deliverNo, billNo, status)</code></td>
+          <td>จุดเรียกอยู่ใน <code>Pm2i010ServiceImpl.processPayment()</code> (บรรทัด 276) และชุด
+            <code>insertPmBill</code> ของ PM2I020 ซึ่งเป็นของ ticket ปลายทาง &mdash;
+            <strong>แต่ตัวเมธอดเป็นของ NHADEV-77</strong> ไม่งั้นจะไม่มี ticket ใดเป็นเจ้าของการเขียนสถานะนี้</td>
+        </tr>
+        <tr>
+          <td class="c">5</td>
+          <td><code>export const GROUP_CENTRAL_RECEIPT = '4_5';</code> ใน <span class="path">globals.ts</span></td>
+          <td>ticket ปลายทางใช้ค่านี้ห่อฟิลด์ด้วย <code>@if (IS_IN_GROUP(GROUP_CENTRAL_RECEIPT))</code>
+            &mdash; ประกาศที่เดียว ห้ามให้แต่ละ ticket hardcode <code>'4_5'</code> เอง</td>
+        </tr>
+      </table>
+
+      <p><strong>ข. สิ่งที่ย้ายออกไป ticket ของแต่ละหน้าจอ</strong> (รอเลข ticket):</p>
+      <table>
+        <tr>
+          <th style="width:14%">หน้าจอ</th>
+          <th style="width:43%">งานที่ย้ายออก</th>
+          <th>ข้อควรระวังที่ส่งต่อ</th>
+        </tr>
+        <tr>
+          <td><strong>PM2I010</strong></td>
+          <td>แทรกฟิลด์เลขที่ใบนำส่งก่อน <code>vendorCode</code> (<span class="path">.component.html:52</span>),
+            เพิ่ม control <code>deliverNo</code> (<span class="path">.component.ts:128</span>),
+            ต่อ popup, เรียก <code>updateDeliverNoteStatus</code> ใน <code>processPayment()</code>,
+            <s>และ (เฉพาะถ้า BA เลือก 4 ช่องแยก) แก้ <code>searchCustomer()</code></s> (ไม่ต้องแก้ &mdash; ตัดสินใช้ 1 ช่อง 23/09/2026)</td>
+          <td>ฟิลด์ต้องห่อด้วย <code>@if (IS_IN_GROUP('4_5'))</code> เพราะจอนี้เปิดให้ 9 กลุ่ม
+            ไม่ใช่เฉพาะรับชำระส่วนกลาง (หัวข้อ 5 ข้อ 14)</td>
+        </tr>
+        <tr>
+          <td><strong>PM2I020</strong></td>
+          <td>แทรกฟิลด์ก่อน <code>projCode</code> (<span class="path">.component.html:43</span>),
+            ต่อ popup, เพิ่ม statement อัปเดตสถานะต่อจาก <code>insertPmBill</code> /
+            <code>updatePmBillFidoc</code> (<span class="path">pm2i020-mapper.xml:469, 777</span>)</td>
+          <td>เงื่อนไขห่อฟิลด์เหมือน PM2I010; ยืนยันแล้วว่า PM2I020 คือหน้า &ldquo;รับชำระ&rdquo; จริง
+            ไม่ใช่ PM2I110 (หัวข้อ 5 ข้อ 6)</td>
+        </tr>
+        <tr>
+          <td><strong>PM2I011</strong></td>
+          <td>แทรกฟิลด์ก่อน <code>projCode</code> (<span class="path">.component.html:44</span>) + ต่อ popup</td>
+          <td><strong>ติดหนัก:</strong> หน้านี้ยังไม่มี backend เลย (16 endpoint ที่ frontend เรียกไม่มีไฟล์รองรับ)
+            ticket นี้ต้องรวมงานสร้าง backend PM2I011 ด้วย หรือรอ ticket ที่ทำเรื่องนั้นก่อน &mdash; หัวข้อ 1 ข้อ 12</td>
+        </tr>
+        <tr>
+          <td><strong>PM2I110</strong></td>
+          <td>ยังไม่ยืนยันว่าต้องเพิ่มฟิลด์ด้วยหรือไม่ (หัวข้อ 5 ข้อ 15)</td>
+          <td>ถ้า BA ตอบว่าต้อง ให้เปิดเป็น ticket ที่ 4 &mdash; ไม่ใช่ขยายขอบเขต NHADEV-77</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. ข้อมูลใน Database</h2>
+
+      <h3>3.1 คำตอบข้อที่ BA ฝากตรวจสอบ &mdash; ระบบเก็บที่อยู่อย่างไร</h3>
+      <div class="warn">
+        <strong>แก้ไขข้อสรุป 14/09/2026 &mdash; อ่านย่อหน้านี้ก่อนตาราง</strong>
+        คำถามของ BA คือ &ldquo;ระบบเก็บที่อยู่อย่างไร&rdquo; คำตอบคือ <strong>เก็บเป็นช่องเดียว ไม่ใช่ 4 ช่อง</strong>
+        ตารางด้านล่างแสดงว่า <code>PM_AP_TEMP</code> / <code>PM_AR_TEMP</code> <em>มี</em> 4 คอลัมน์จริง
+        แต่ทั้งสองเป็น<strong>ตารางพักต่อ session</strong> ที่รับค่ามาจาก SAP ไม่ใช่ที่จัดเก็บของระบบ &mdash;
+        backend ต่อ 4 ส่วนเป็นสตริงเดียวทันทีที่รับจาก BAPI
+        (<code>c.setAddr(join(" ", v.getAddress(), v.getDistrict(), v.getCity(), v.getPostalCode()))</code>,
+        <span class="path">Pm2i010ServiceImpl.java:137</span>) และเวลาบันทึกใบเสร็จก็ลงคอลัมน์เดียว
+        <code>PM_BILL.ADDR VARCHAR2(300)</code> (<span class="path">existing_schema.sql:67747, comment 67843</span>)
+        จอเดิม PM2I010 / PM2I011 / PM2I020 จึงแสดงที่อยู่ช่องเดียวทั้งหมด
+        <br><strong>ทางเลือก:</strong> ถ้า BA ต้องการ 4 ช่องแยกใน PM6I020_1 ทำได้ (ค่าจาก BAPI แยกอยู่แล้ว)
+        แต่ต้องตัดสินใจก่อนเขียน DDL ของ <code>PM_DELIVER_NOTE</code> และถ้าจะให้ใบเสร็จเก็บแยกด้วย
+        ต้อง <code>ALTER TABLE PM_BILL</code> เพิ่ม 3 คอลัมน์ ซึ่งกระทบจอเดิมทั้ง 3 จอ
+        &mdash; ตรงกับ requirement หัวข้อ 3 และ 10.1
+        <br><strong>ข้อมูลประกอบการตัดสินใจ:</strong> Template ใบนำส่งที่ได้มาพิมพ์ที่อยู่เป็นบรรทัดเดียวเว้นวรรค
+        (<code>[ที่อยู่] [ตำบล/แขวง] [อำเภอ/เขต/จังหวัด] [รหัสไปรษณีย์]</code>) ซึ่งให้ผลเหมือน
+        <code>join(" ", ...)</code> ทุกประการ &mdash; <strong>เอกสารที่พิมพ์ออกมาจะเหมือนกันไม่ว่าจะเก็บ 1 หรือ 4 คอลัมน์</strong>
+        เหตุผลเดียวที่จะเลือก 4 คอลัมน์คือการแสดงผลเป็น 4 ช่องบนหน้าจอ PM6I020_1 ไม่ใช่เรื่องการพิมพ์
+        <br><strong>ตัดสิน 23/09/2026: ใช้ 1 ช่องตามที่ระบบเก็บจริง</strong> &mdash; PM6I020_1 แสดงที่อยู่ช่องเดียว
+        และ <code>PM_DELIVER_NOTE</code> เก็บที่อยู่ 1 คอลัมน์ ไม่ต้องแก้ <code>PM_BILL</code> และ API ค้นหาเจ้าหนี้/ลูกหนี้เดิม (หัวข้อ 5 ข้อ 16)
+      </div>
+      <p>
+        รายละเอียดคอลัมน์ในตารางพัก (ใช้เป็นต้นทางค่า ไม่ใช่ที่จัดเก็บ) &mdash; ใช้ได้ทั้งกรณีเจ้าหนี้และลูกหนี้:
+      </p>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:18%">ฟิลด์ใน requirement</th>
+          <th style="width:24%">คอลัมน์จริง (เจ้าหนี้)</th>
+          <th style="width:24%">คอลัมน์จริง (ลูกหนี้)</th>
+          <th class="c">สถานะ</th>
+        </tr>
+        <tr class="ok">
+          <td class="c">1</td>
+          <td>ที่อยู่</td>
+          <td><code>PM_AP_TEMP.ADDRESS</code> VARCHAR2(100)</td>
+          <td><code>PM_AR_TEMP.ADDRESS</code> VARCHAR2(100)</td>
+          <td class="c"><span class="tag ok">พร้อม</span></td>
+        </tr>
+        <tr class="ok">
+          <td class="c">2</td>
+          <td>ตำบล/แขวง</td>
+          <td><code>PM_AP_TEMP.DISTRICT</code> VARCHAR2(100)</td>
+          <td><code>PM_AR_TEMP.DISTRICT</code> VARCHAR2(100)</td>
+          <td class="c"><span class="tag ok">พร้อม</span></td>
+        </tr>
+        <tr class="ok">
+          <td class="c">3</td>
+          <td>อำเภอ/เขต/จังหวัด</td>
+          <td><code>PM_AP_TEMP.CITY</code> VARCHAR2(100)</td>
+          <td><code>PM_AR_TEMP.CITY</code> VARCHAR2(100)</td>
+          <td class="c"><span class="tag ok">พร้อม</span></td>
+        </tr>
+        <tr class="ok">
+          <td class="c">4</td>
+          <td>รหัสไปรษณีย์</td>
+          <td><code>PM_AP_TEMP.POSTAL_CODE</code> VARCHAR2(50)</td>
+          <td><code>PM_AR_TEMP.POSTAL_CODE</code> VARCHAR2(50)</td>
+          <td class="c"><span class="tag ok">พร้อม</span></td>
+        </tr>
+        <tr class="ok">
+          <td class="c">5</td>
+          <td>เลขประจำตัวผู้เสียภาษี</td>
+          <td><code>PM_AP_TEMP.ID_NO4</code> VARCHAR2(13)</td>
+          <td>ไม่ใช้ในกรณีนี้ (requirement กรณีลูกหนี้ขอเฉพาะเลขที่บัตรประชาชน = <code>PM_AR_TEMP.ID_NO</code>)</td>
+          <td class="c"><span class="tag ok">พร้อม</span></td>
+        </tr>
+        <tr class="ok">
+          <td class="c">6</td>
+          <td>สาขา</td>
+          <td><code>PM_AP_TEMP.HOUSE_NUM1</code> VARCHAR2(5) (comment: &lsquo;สาขาภาษี&rsquo;)</td>
+          <td>&mdash;</td>
+          <td class="c"><span class="tag ok">พร้อม</span></td>
+        </tr>
+      </table>
+      <div class="warn">
+        <strong>ข้อควรรู้:</strong> ต้นทางที่อยู่คือ SAP ไม่ใช่ Oracle &mdash; เจ้าหนี้มาจาก <code>BAPI_ZAP_I_002</code>
+        (ตาราง LFA1) เรียกที่ <span class="path">Pm2i010ServiceImpl.java:107-124</span> ส่วนลูกหนี้มาจาก
+        <code>BAPI_ZAR_I_027</code> เขียนลง <code>PM_AR_TEMP</code>
+        (<span class="path">pm2i020-mapper.xml:10-28</span>) ดังนั้น PM6I020_1 ต้องเรียก BAPI เดียวกันตอนเลือกผู้ชำระเงิน
+        แล้ว <strong>เก็บสำเนาที่อยู่ลงตารางใบนำส่ง</strong> (เก็บเป็น 1 คอลัมน์ &mdash; ตัดสินแล้ว 23/09/2026)
+        ไม่ใช่ join ตาราง temp ตอนแสดงผลย้อนหลัง
+        เพราะ temp ถูกล้างตาม <code>SESSION_ID</code>
+      </div>
+
+      <h3>3.2 ตารางที่ต้องสร้างใหม่</h3>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:24%">ตาราง</th>
+          <th style="width:34%">เก็บอะไร</th>
+          <th class="c" style="width:12%">สถานะ</th>
+          <th>หมายเหตุ</th>
+        </tr>
+        <tr class="wait">
+          <td class="c">1</td>
+          <td><code>PM_DELIVER_NOTE</code></td>
+          <td>Header ใบนำส่ง: เลขที่ 13 หลัก, BP_CODE, ผู้นำส่ง, ตำแหน่ง, เบอร์โทร, ประเภทผู้ชำระเงิน (1/2/3),
+            ข้อมูลผู้ชำระเงิน + ที่อยู่, สถานะ, วันที่ออกใบนำส่ง, <strong>เลขที่ใบเสร็จ <code>BILL_NO</code></strong> (1 : 1 ยืนยันแล้ว), audit 4 คอลัมน์</td>
+          <td class="c"><span class="tag wait">ต้องสร้าง</span></td>
+          <td>PK = DELIVER_NO VARCHAR2(13); <code>BP_CODE VARCHAR2(5)</code> ตรงกับความยาว 5 หลักในสูตรเลขที่พอดี
+            <br><strong>ที่อยู่ 1 คอลัมน์</strong> ตามที่ระบบเก็บจริง (ตัดสิน 23/09/2026, หัวข้อ 5 ข้อ 16 / หัวข้อ 3.1)</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">2</td>
+          <td><code>PM_DELIVER_ITEM</code></td>
+          <td>รายการรับชำระเงิน 1 บรรทัด = 1 รหัสบัญชี: ACC_CODE, จำนวนเงิน, MAT_NO,
+            <strong><code>DETAIL</code> = รายละเอียดรายการทุกบรรทัด คั่นด้วย <code>\n</code></strong> (เพิ่ม 29/09/2026)</td>
+          <td class="c"><span class="tag wait">ต้องสร้าง</span></td>
+          <td>requirement ระบุ &ldquo;สามารถเลือกรหัสบัญชีซ้ำได้&rdquo; PK จึงต้องมี running seq ไม่ใช่ ACC_CODE
+            <br><code>DETAIL</code> เป็น <code>CLOB</code> (ตัดสิน 29/09/2026, หัวข้อ 5 ข้อ 18) &mdash; กติกาการเก็บดูกล่องใต้ตาราง</td>
+        </tr>
+        <tr class="none">
+          <td class="c">3</td>
+          <td><s><code>PM_DELIVER_ITEM_DETAIL</code></s></td>
+          <td>รายละเอียดรายการรายบรรทัด: LINE_NO, DETAIL VARCHAR2(70)</td>
+          <td class="c"><span class="tag none">ไม่ต้องสร้าง</span></td>
+          <td>ตัดออก 29/09/2026 &mdash; ย้ายไปเป็นคอลัมน์ <code>DETAIL</code> ใน <code>PM_DELIVER_ITEM</code>
+            เพราะไม่มี requirement ที่ต้องค้นหา/แก้ไข/join ทีละบรรทัด และฝั่งใบเสร็จก็เก็บคอลัมน์เดียว
+            (<code>PM_BILL_ITEM.DETAIL VARCHAR2(500)</code>, <span class="path">existing_schema.sql:69484</span>)</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">4</td>
+          <td><code>PM_DELIVER_RETURN</code></td>
+          <td>ประวัติส่งกลับแก้ไข: วันที่/เวลา, ผู้ส่งแก้ไข, รายละเอียด</td>
+          <td class="c"><span class="tag wait">ต้องสร้าง</span></td>
+          <td>Section 3.5 แสดงเป็นตาราง &rarr; ตีกลับได้หลายครั้ง จึงต้องเป็นตารางลูก</td>
+        </tr>
+        <tr class="none">
+          <td class="c">5</td>
+          <td><s><code>PM_DELIVER_RUNNING</code></s></td>
+          <td>ตัวนับ running no. ต่อ BP_CODE ต่อปี พ.ศ.</td>
+          <td class="c"><span class="tag none">ไม่ต้องสร้าง</span></td>
+          <td>ตัดออก 29/09/2026 &mdash; ใช้ตัวนับกลาง <code>CL_RUNNING</code> (<code>TABLE_NAME = 'PM_DELIVER_NOTE'</code>,
+            <code>FIELD_NAME = 'DELIVER_NO'</code>, <code>VALUE = beYY + bpCode</code>) ชุดเดียวกับเลขที่ใบเสร็จ ดูหัวข้อ 2.3</td>
+        </tr>
+        <tr class="none">
+          <td class="c">6</td>
+          <td><s><code>PM_DELIVER_RECEIPT</code></s></td>
+          <td>เลขที่ใบเสร็จที่ผูกกับใบนำส่ง</td>
+          <td class="c"><span class="tag none">ไม่ต้องสร้าง</span></td>
+          <td>ตัดออก 23/09/2026 &mdash; BA ยืนยัน 1 ใบนำส่ง : 1 ใบเสร็จ (หัวข้อ 5 ข้อ 1) จึงใช้คอลัมน์ <code>BILL_NO</code> ใน <code>PM_DELIVER_NOTE</code></td>
+        </tr>
+      </table>
+
+      <h4 style="margin:18px 0 6px">ข้อมูล Table <code>PM_DELIVER_NOTE</code> <span class="tag wait">ร่าง 29/09/2026</span></h4>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:15%">Column</th>
+          <th style="width:17%">PK / FK</th>
+          <th style="width:12%">Data Type</th>
+          <th style="width:8%" class="c">NOT NULL</th>
+          <th>Description</th>
+        </tr>
+        <tr>
+          <td class="c">1</td>
+          <td><code>DELIVER_NO</code></td>
+          <td><strong>PK</strong></td>
+          <td><code>VARCHAR2(13)</code></td>
+          <td class="c">Y</td>
+          <td>เลขที่ใบนำส่ง 13 หลัก = ปี พ.ศ. 2 หลัก + BP_CODE 5 หลัก + running 6 หลัก (ออกเลขจาก <code>CL_RUNNING</code> ดูหัวข้อ 2.3) &mdash; <strong>PK</strong></td>
+        </tr>
+        <tr>
+          <td class="c">2</td>
+          <td><code>BP_CODE</code></td>
+          <td>FK &rarr; <code>CL_BUSINESS_PLACE.BP_CODE</code></td>
+          <td><code>VARCHAR2(5)</code></td>
+          <td class="c">Y</td>
+          <td>รหัสหน่วยงานต้นเรื่อง (<code>CL_BUSINESS_PLACE.BP_CODE</code>) &mdash; ใช้คุมการมองเห็น Record เฉพาะหน่วยงานตนเอง; ชื่อหน่วยงาน join จาก <code>CL_BUSINESS_PLACE.BP_NAME</code> ไม่เก็บซ้ำ</td>
+        </tr>
+        <tr>
+          <td class="c">3</td>
+          <td><code>SENDER_NAME</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(100)</code></td>
+          <td class="c">Y</td>
+          <td>ชื่อผู้นำส่ง &mdash; Default = ชื่อผู้ใช้งานที่กดเพิ่มข้อมูล แต่แก้ไขได้ จึงต้องเก็บค่าไว้ (ขนาดตาม <code>FW_USER.USERNAME</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">4</td>
+          <td><code>SENDER_POSITION</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(100)</code></td>
+          <td class="c">N</td>
+          <td>ตำแหน่งผู้นำส่ง ณ วันที่บันทึก (snapshot จาก <code>FW_USER.POSITION</code>) &mdash; เก็บไว้เพื่อพิมพ์ใบนำส่งย้อนหลังได้ตรงแม้ผู้ใช้เปลี่ยนตำแหน่ง</td>
+        </tr>
+        <tr>
+          <td class="c">5</td>
+          <td><code>SENDER_TEL</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(30)</code></td>
+          <td class="c">N</td>
+          <td>เบอร์โทรติดต่อ (ผู้ใช้พิมพ์เอง; requirement ไม่กำหนดความยาว)</td>
+        </tr>
+        <tr>
+          <td class="c">6</td>
+          <td><code>PAYER_TYPE</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(1)</code></td>
+          <td class="c">Y</td>
+          <td>ประเภทผู้ชำระเงิน 1-กรณีเจ้าหนี้, 2-กรณีลูกหนี้, 3-กรณีอื่น &mdash; กำหนดว่าใบนำส่งไปออกใบเสร็จที่ PM2I010 / PM2I020 / PM2I011</td>
+        </tr>
+        <tr>
+          <td class="c">7</td>
+          <td><code>VENDOR_CODE</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(20)</code></td>
+          <td class="c">N</td>
+          <td>รหัส Vendor ของระบบ SAP &mdash; กรณีที่ 1 (บังคับเมื่อ <code>PAYER_TYPE = 1</code>; ขนาดตาม <code>PM_BILL.VENDOR_CODE</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">8</td>
+          <td><code>CUSTOMER_CODE</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(20)</code></td>
+          <td class="c">N</td>
+          <td>รหัสลูกหนี้ (Customer ของระบบ SAP) &mdash; กรณีที่ 2 (บังคับเมื่อ <code>PAYER_TYPE = 2</code>; ขนาดตาม <code>PM_BILL.CUSTOMER_CODE</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">9</td>
+          <td><code>PROJ_ID</code></td>
+          <td>FK &rarr; <code>CL_PROJECT.PROJ_ID</code></td>
+          <td><code>VARCHAR2(10)</code></td>
+          <td class="c">N</td>
+          <td>ID โครงการ &mdash; บังคับกรณีที่ 2, ไม่บังคับกรณีที่ 3; ชื่อโครงการ join ตอนแสดง ไม่เก็บซ้ำ (ขนาดตาม <code>PM_BILL.PROJ_ID</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">10</td>
+          <td><code>HOUSE_NO_STD</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(12)</code></td>
+          <td class="c">N</td>
+          <td>บ้านเลขที่ตามผัง &mdash; กรณีที่ 2 (ขนาดตาม <code>PM_BILL.HOUSE_NO_STD</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">11</td>
+          <td><code>HOUSE_NO_ACT</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(12)</code></td>
+          <td class="c">N</td>
+          <td>บ้านเลขที่จริง &mdash; กรณีที่ 2 ได้มาพร้อมผลค้นหาลูกหนี้; แบบฟอร์มใบนำส่งแสดง &ldquo;บ้านเลขที่จริงและตามผัง&rdquo; (ขนาดตาม <code>PM_BILL.HOUSE_NO_ACT</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">12</td>
+          <td><code>PAYER_NAME</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(300)</code></td>
+          <td class="c">Y</td>
+          <td>ชื่อผู้ชำระเงิน / ชื่อลูกหนี้ / ชื่อเจ้าหนี้ ตามประเภท &mdash; เก็บเป็นก้อนเดียวเหมือนที่ PM2I010 บันทึก <code>PM_BILL.NAME</code> (<span class="path">pm2i010-mapper.xml:79</span>)</td>
+        </tr>
+        <tr>
+          <td class="c">13</td>
+          <td><code>PERSONAL_ID</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(13)</code></td>
+          <td class="c">N</td>
+          <td>เลขที่บัตรประชาชน &mdash; บังคับกรณีที่ 2 และ 3 (บังคับใน service ตาม <code>PAYER_TYPE</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">14</td>
+          <td><code>TAX_ID</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(13)</code></td>
+          <td class="c">N</td>
+          <td>เลขประจำตัวผู้เสียภาษี &mdash; กรณีที่ 1 และ 3 (ขนาดตาม <code>PM_BILL.TAX_ID</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">15</td>
+          <td><code>TAX_BRANCH</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(5)</code></td>
+          <td class="c">N</td>
+          <td>สาขา &mdash; กรณีที่ 1 (Default จาก Vendor แก้ไขได้) และกรณีที่ 3 (ขนาดตาม <code>PM_BILL.TAX_BRANCH</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">16</td>
+          <td><code>ADDR</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(300)</code></td>
+          <td class="c">N</td>
+          <td>ที่อยู่ผู้ชำระเงิน 1 คอลัมน์ &mdash; กรณี 1/2 เป็นสำเนาจาก BAPI ตอนเลือก (ไม่ join ตาราง temp), กรณี 3 ผู้ใช้พิมพ์เอง (ตัดสิน 23/09/2026; ขนาดตาม <code>PM_BILL.ADDR</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">17</td>
+          <td><code>STATUS</code></td>
+          <td>FK &rarr; <code>TB_CODEBOOK.CODE_ID</code><br>(CODE_TYPE สถานะใบนำส่ง)</td>
+          <td><code>VARCHAR2(2)</code></td>
+          <td class="c">Y</td>
+          <td>สถานะใบนำส่ง 01-ร่าง, 02-ออกใบนำส่ง, 03-ยกเลิกใบนำส่ง, 04-อยู่ระหว่างออกใบเสร็จ, 05-ส่งกลับแก้ไขใบนำส่ง, 06-ออกใบเสร็จสำเร็จ (<code>TB_CODEBOOK</code> หัวข้อ 3.3)</td>
+        </tr>
+        <tr>
+          <td class="c">18</td>
+          <td><code>ISSUE_DATE</code></td>
+          <td>&mdash;</td>
+          <td><code>DATE</code></td>
+          <td class="c">N</td>
+          <td>วันที่ออกใบนำส่ง &mdash; บันทึกเฉพาะตอนสถานะเปลี่ยนเป็น 02 (จาก 01 หรือ 05); พิมพ์ซ้ำไม่เปลี่ยน</td>
+        </tr>
+        <tr>
+          <td class="c">19</td>
+          <td><code>BILL_NO</code></td>
+          <td>FK &rarr; <code>PM_BILL.BILL_NO</code></td>
+          <td><code>VARCHAR2(25)</code></td>
+          <td class="c">N</td>
+          <td>เลขที่ใบเสร็จที่ออกจากใบนำส่งนี้ (1 : 1) &mdash; เขียนโดย PM2I010 / PM2I011 / PM2I020 เมื่อออกใบเสร็จสำเร็จ (ขนาดตาม <code>PM_BILL.BILL_NO</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">20</td>
+          <td><code>CREATE_BY</code></td>
+          <td>FK &rarr; <code>FW_USER.USERID</code></td>
+          <td><code>VARCHAR2(20)</code></td>
+          <td class="c">Y</td>
+          <td>รหัสผู้บันทึกครั้งแรก (<code>FW_USER.USERID</code>) &mdash; แสดงเป็น &ldquo;ชื่อผู้สร้าง&rdquo; ในหน้ารายละเอียด</td>
+        </tr>
+        <tr>
+          <td class="c">21</td>
+          <td><code>CREATE_DATE</code></td>
+          <td>&mdash;</td>
+          <td><code>DATE</code></td>
+          <td class="c">Y</td>
+          <td>วันเวลาที่บันทึกครั้งแรก</td>
+        </tr>
+        <tr>
+          <td class="c">22</td>
+          <td><code>UPDATE_BY</code></td>
+          <td>FK &rarr; <code>FW_USER.USERID</code></td>
+          <td><code>VARCHAR2(20)</code></td>
+          <td class="c">N</td>
+          <td>รหัสผู้แก้ไขล่าสุด (<code>FW_USER.USERID</code>) &mdash; แสดงเป็น &ldquo;ชื่อผู้แก้ไข&rdquo;</td>
+        </tr>
+        <tr>
+          <td class="c">23</td>
+          <td><code>UPDATE_DATE</code></td>
+          <td>&mdash;</td>
+          <td><code>DATE</code></td>
+          <td class="c">N</td>
+          <td>วันเวลาที่แก้ไขล่าสุด</td>
+        </tr>
+      </table>
+      <div class="note">
+        <strong>หลักการออกแบบ</strong>
+        <ul style="margin:6px 0 0">
+          <li><strong>FK เป็น FK เชิงตรรกะ (ไม่สร้าง constraint):</strong> ตาม convention ของระบบเดิม &mdash; <span class="path">existing_schema.sql</span>
+            ไม่มี <code>FOREIGN KEY</code> / <code>REFERENCES</code> แม้แต่ตัวเดียว และตารางปลายทาง (<code>CL_BUSINESS_PLACE</code>, <code>PM_BILL</code>, <code>FW_USER</code>) ก็ไม่ได้ประกาศ PK ไว้
+            จึงตรวจความถูกต้องใน service; <code>STATUS</code> อ้าง <code>TB_CODEBOOK</code> ที่ key เป็นคู่ (<code>CODE_TYPE</code>, <code>CODE_ID</code>) ทำ FK จริงไม่ได้อยู่แล้ว
+            &mdash; <code>VENDOR_CODE</code> / <code>CUSTOMER_CODE</code> อ้าง master ใน SAP ไม่มีตารางใน NHA ให้อ้าง</li>
+          <li><strong>ตารางลูกที่อ้างมาที่ตารางนี้:</strong> <code>PM_DELIVER_ITEM.DELIVER_NO</code> และ <code>PM_DELIVER_RETURN.DELIVER_NO</code> &rarr; <code>PM_DELIVER_NOTE.DELIVER_NO</code></li>
+          <li><strong>ขนาด <code>PROJ_ID</code>:</strong> ใช้ <code>VARCHAR2(10)</code> ตาม <code>PM_BILL.PROJ_ID</code> (ปลายทางที่คัดลอกไป) แม้ <code>CL_PROJECT.PROJ_ID</code> จะเป็น <code>VARCHAR2(20)</code></li>
+          <li><strong>PK:</strong> <code>DELIVER_NO</code>; INDEX แนะนำ (<code>BP_CODE</code>, <code>STATUS</code>) สำหรับหน้าจอหลักที่กรองตามหน่วยงาน + Filter สถานะ และ <code>BILL_NO</code> สำหรับย้อนหาใบนำส่งจากใบเสร็จ</li>
+          <li><strong>ขนาดคอลัมน์ข้อมูลผู้ชำระเงินยึดตาม <code>PM_BILL</code></strong> เพราะค่าชุดนี้ถูกคัดลอกไปใบเสร็จตอนออกใบเสร็จ &mdash; ถ้าใหญ่กว่าปลายทางจะถูกตัด</li>
+          <li><strong>ไม่เก็บ:</strong> ชื่อหน่วยงาน / ชื่อโครงการ (join ได้),
+            ยอดรับชำระรวม (<code>SUM(PM_DELIVER_ITEM.AMOUNT)</code> &mdash; ถ้าเก็บซ้ำต้องคอย sync ทุกครั้งที่แก้รายการ),
+            เลขที่ใบจองของกรณีที่ 3 (เป็นแค่ตัวช่วยค้นหาเพื่อเติมข้อมูลผู้ชำระเงิน requirement ไม่ได้ให้แสดงย้อนหลัง)</li>
+          <li><strong>NOT NULL ตามประเภทผู้ชำระเงิน</strong> (<code>VENDOR_CODE</code>, <code>CUSTOMER_CODE</code>, <code>PROJ_ID</code>, <code>HOUSE_NO_STD</code>, <code>PERSONAL_ID</code>)
+            ทำเป็น NOT NULL ระดับตารางไม่ได้ เพราะบังคับเฉพาะบางกรณี &mdash; ตรวจใน service ตาม <code>PAYER_TYPE</code></li>
+          <li><strong>Audit 4 คอลัมน์</strong> ต่างจาก pattern <span class="path">PM_BP_ACC_OPTION.sql</span> (<code>USER_ID</code> / <code>LAST_DATE</code>)
+            เพราะหน้ารายละเอียดต้องแสดงทั้งผู้สร้างและผู้แก้ไข</li>
+          <li><strong>ยังเปิด:</strong> ความยาว <code>SENDER_TEL</code> และชื่อคอลัมน์ทั้งหมดเป็นข้อเสนอของ Dev &mdash; ยืนยันตอนเขียน DDL</li>
+        </ul>
+      </div>
+
+      <h4 style="margin:18px 0 6px">ข้อมูล Table <code>PM_DELIVER_ITEM</code> <span class="tag wait">ร่าง 29/09/2026</span></h4>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:15%">Column</th>
+          <th style="width:17%">PK / FK</th>
+          <th style="width:12%">Data Type</th>
+          <th style="width:8%" class="c">NOT NULL</th>
+          <th>Description</th>
+        </tr>
+        <tr>
+          <td class="c">1</td>
+          <td><code>DELIVER_NO</code></td>
+          <td><strong>PK</strong><br>FK &rarr; <code>PM_DELIVER_NOTE.DELIVER_NO</code></td>
+          <td><code>VARCHAR2(13)</code></td>
+          <td class="c">Y</td>
+          <td>เลขที่ใบนำส่งที่รายการนี้สังกัด &mdash; <strong>PK</strong> ร่วมกับ <code>SEQ</code></td>
+        </tr>
+        <tr>
+          <td class="c">2</td>
+          <td><code>SEQ</code></td>
+          <td><strong>PK</strong></td>
+          <td><code>NUMBER(3)</code></td>
+          <td class="c">Y</td>
+          <td>ลำดับรายการในใบนำส่ง 1, 2, 3, ... ตามลำดับที่แสดงในตาราง Section รายการรับชำระเงิน &mdash; <strong>PK</strong> ร่วมกับ <code>DELIVER_NO</code>
+            (ต้องมีเพราะ requirement ให้ &ldquo;เลือกรหัสบัญชีซ้ำได้&rdquo; ใช้ <code>ACC_CODE</code> เป็น key ไม่ได้;
+            ชนิดตาม <code>PM_BILL_ITEM.SEQ</code> ซึ่งเป็นปลายทางที่คัดลอกไป)</td>
+        </tr>
+        <tr>
+          <td class="c">3</td>
+          <td><code>ACC_CODE</code></td>
+          <td>FK &rarr; <code>PM_MAPPING.ACC_CODE</code><br>(ต้องอยู่ใน <code>PM_BP_ACC_OPTION</code> ของ <code>BP_CODE</code>)</td>
+          <td><code>VARCHAR2(10)</code></td>
+          <td class="c">Y</td>
+          <td>รหัสบัญชี &mdash; เลือกจาก Master data ของ PM6I010 ที่กำหนดให้หน่วยงานของใบนำส่ง (<code>PM_BP_ACC_OPTION.ACC_CODE</code>);
+            ชื่อรายการบัญชี join จาก <code>PM_MAPPING.BILL_NAME</code> ไม่เก็บซ้ำ (ขนาดตาม <code>PM_BP_ACC_OPTION.ACC_CODE</code> / <code>PM_BILL_ITEM.ACCOUNT_CODE</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">4</td>
+          <td><code>AMOUNT</code></td>
+          <td>&mdash;</td>
+          <td><code>NUMBER(14,2)</code></td>
+          <td class="c">Y</td>
+          <td>จำนวนเงินรับชำระของรายการ &mdash; แสดง Format 9,999.00 ชิดขวา; ยอดรวมเงินของใบนำส่ง = <code>SUM(AMOUNT)</code> (ขนาดตาม <code>PM_BILL_ITEM.AMOUNT</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">5</td>
+          <td><code>MAT_NO</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(20)</code></td>
+          <td class="c">N</td>
+          <td>Material No. ที่ผู้ใช้พิมพ์เอง &mdash; บังคับเมื่อรหัสบัญชีมี <code>PM_MAPPING.MAT_NO = 'Y'</code> (ตรวจใน service), label ของฟิลด์ = <code>PM_MAPPING.MAT_LABEL</code>
+            (ตัดสิน 23/09/2026 หัวข้อ 5 ข้อ 4); ขนาดตามช่องเลขที่วัสดุของใบเสร็จเดิม
+            (<span class="path">PM2I010_8.component.html:8</span> <code>maxlength="20"</code>)
+            <br><em>ชื่อเหมือน <code>PM_MAPPING.MAT_NO</code> แต่ความหมายต่างกัน: ที่นี่เก็บค่า Material จริง ส่วนใน <code>PM_MAPPING</code> เป็นธง Y/N</em></td>
+        </tr>
+        <tr>
+          <td class="c">6</td>
+          <td><code>DETAIL</code></td>
+          <td>&mdash;</td>
+          <td><code>CLOB</code></td>
+          <td class="c">N</td>
+          <td>รายละเอียดรายการทุกบรรทัดใน Popup รวมเป็นคอลัมน์เดียว คั่นด้วย <code>\n</code> (บรรทัดละไม่เกิน 70 ตัวอักษร) &mdash;
+            แทนตาราง <code>PM_DELIVER_ITEM_DETAIL</code> ที่ตัดออก 29/09/2026; ใช้ <code>CLOB</code> (ตัดสิน 29/09/2026, หัวข้อ 5 ข้อ 18) ไม่ต้องรอผล character set;
+            กติกาการเก็บดูกล่องด้านล่าง</td>
+        </tr>
+      </table>
+      <div class="note">
+        <strong>หลักการออกแบบ</strong>
+        <ul style="margin:6px 0 0">
+          <li><strong>FK เป็น FK เชิงตรรกะ (ไม่สร้าง constraint)</strong> ตาม convention เดียวกับ <code>PM_DELIVER_NOTE</code> &mdash;
+            ตรวจใน service; <code>ACC_CODE</code> ใน <code>PM_MAPPING</code> <strong>ไม่ unique</strong> (1 รหัสบัญชีมีได้หลาย <code>MAPPING_ID</code>)
+            จึงอ้างเป็น FK จริงไม่ได้อยู่แล้ว</li>
+          <li><strong>การ join ชื่อรายการบัญชีและธง Material:</strong> ใช้รูปแบบเดียวกับ PM6I010 คือ
+            <code>SELECT ACC_CODE, MIN(BILL_NAME) ... FROM PM_MAPPING GROUP BY ACC_CODE</code>
+            (<span class="path">pm6i010-mapper.xml:17-21</span>) &mdash; ธง <code>MAT_NO</code> / <code>MAT_LABEL</code> ต้อง group แบบเดียวกันเพื่อไม่ให้แถวรายการซ้ำ</li>
+          <li><strong>PK:</strong> (<code>DELIVER_NO</code>, <code>SEQ</code>) ใช้เป็น index สำหรับดึงรายการของใบนำส่งได้เลย ไม่ต้องสร้าง index เพิ่ม</li>
+          <li><strong>การบันทึก:</strong> ลบรายการเดิมของใบนำส่งทั้งชุดแล้ว insert ใหม่ตามลำดับในตาราง (<code>SEQ</code> เริ่ม 1 ใหม่ทุกครั้ง)
+            ใน transaction เดียวกับการบันทึก <code>PM_DELIVER_NOTE</code> &mdash; รูปแบบเดียวกับ PM6I010
+            (<code>deleteByBpCode</code> + <code>insert</code>, <span class="path">pm6i010-mapper.xml:94-101</span>)
+            ทำได้เพราะไม่มีตารางอื่นอ้าง <code>SEQ</code> ของตารางนี้ (ใบเสร็จคัดลอกค่าไป ไม่ได้อ้าง key)</li>
+          <li><strong>ไม่มีคอลัมน์ audit:</strong> รายการแก้ได้เฉพาะผ่านการบันทึกใบนำส่งทั้งใบ ผู้สร้าง/ผู้แก้ไขจึงดูจาก
+            <code>PM_DELIVER_NOTE.CREATE_BY</code> / <code>UPDATE_BY</code> ได้ และการ delete + insert ทำให้ audit รายแถวไม่มีความหมาย</li>
+          <li><strong>ไม่เก็บ:</strong> <code>BP_CODE</code> (มีที่ header), ชื่อรายการบัญชี / <code>MAT_LABEL</code> (join ได้),
+            <code>MAPPING_ID</code> (requirement ให้เลือกแค่รหัสบัญชี &mdash; ถ้าหน้าออกใบเสร็จต้องการ <code>MAPPING_ID</code> ตอนคัดลอกไป
+            <code>PM_BILL_ITEM</code> ให้ตัดสินใน ticket จอเดิม NHADEV-139 / 140 / 141)</li>
+          <li><strong>ข้อจำกัดจำนวนบรรทัด:</strong> ใบเสร็จแสดงรหัสบัญชีรวมกับรายละเอียดได้สูงสุด 30 บรรทัด
+            (นับ 1 บรรทัดต่อรายการ + จำนวนบรรทัดใน <code>DETAIL</code>) &mdash; ตรวจรวมทั้งใบนำส่งใน frontend และ backend ไม่ใช่ระดับตาราง</li>
+          <li><strong>ยังเปิด:</strong> ชื่อคอลัมน์ทั้งหมดเป็นข้อเสนอของ Dev &mdash; ยืนยันตอนเขียน DDL</li>
+        </ul>
+      </div>
+      <div class="note">
+        <strong>กติกาการเก็บ <code>PM_DELIVER_ITEM.DETAIL</code> (ตัดสิน 29/09/2026)</strong>
+        <ul style="margin:6px 0 0">
+          <li>รูปแบบ: ทุกบรรทัดต่อกันคั่นด้วย <code>\n</code> (<code>CHR(10)</code>) อย่างเดียว &mdash; ใช้ตัวคั่นเดียวกันทั้งตอนบันทึก, ตอนส่งให้ Report server และตอนคัดลอกไปใบเสร็จ</li>
+          <li>&ldquo;บรรทัดที่&rdquo; ใน Popup = ลำดับหลัง <code>split('\n')</code> ไม่ต้องเก็บ LINE_NO; บรรทัดว่างกลางข้อความ (<code>\n\n</code>) ต้องคงไว้ เพราะใช้กำหนดตำแหน่งในแบบฟอร์ม</li>
+          <li>ตารางใน PM6I020_1 แสดงบรรทัดที่ 1 แค่ 30 ตัวอักษร = <code>split('\n')[0]</code> ตัดเหลือ 30 + tooltip ข้อความเต็ม</li>
+          <li>Validation ย้ายจาก DB มาอยู่ในแอปทั้งหมด (ทำทั้ง frontend และ backend): ไม่เกิน 70 ตัวอักษรต่อบรรทัด,
+            แปลง <code>\r\n</code> เป็น <code>\n</code>, ห้ามมี <code>\n</code> ในข้อความของบรรทัดเดียว (input เป็นบรรทัดเดียวอยู่แล้ว),
+            ตัดบรรทัดว่างท้ายสุดก่อนบันทึก</li>
+          <li>ชนิดคอลัมน์: <strong><code>CLOB</code></strong> (ตัดสิน 29/09/2026, หัวข้อ 5 ข้อ 18) &mdash; ใบเสร็จรวมรหัสบัญชีและรายละเอียดได้สูงสุด 30 บรรทัด
+            รายละเอียดจึงมีได้ราว 29 &times; 70 = 2,030 ตัวอักษร (+ ตัวคั่น) ถ้า DB เป็น <code>AL32UTF8</code> ไทยใช้ 3 byte = ราว 6,100 byte
+            เกินขีด 4,000 byte ของ <code>VARCHAR2</code>; ใช้ <code>CLOB</code> จึงไม่ต้องรอผล character set และรองรับถ้า Template เปลี่ยนจำนวนบรรทัด
+            <br>ผลต่อ backend: MyBatis map <code>CLOB</code> &harr; <code>String</code> ได้เอง (ใส่ <code>jdbcType=CLOB</code> ตอน insert ค่า <code>null</code>);
+            ห้ามใช้ <code>DETAIL</code> ใน <code>WHERE</code> / <code>ORDER BY</code> / <code>DISTINCT</code> / <code>GROUP BY</code> ตรง ๆ
+            (Oracle ไม่รองรับ <code>CLOB</code> ในคำสั่งเหล่านี้) &mdash; ปัจจุบันไม่มี requirement ที่ต้องทำ</li>
+          <li>ข้อแลก: DB ไม่บังคับความยาวต่อบรรทัดให้แล้ว และถ้าวันหน้าต้อง query ทีละบรรทัดต้องย้อนกลับไปทำตารางลูก &mdash; ปัจจุบันไม่มี requirement ข้อนั้น</li>
+        </ul>
+      </div>
+
+      <h4 style="margin:18px 0 6px">ข้อมูล Table <code>PM_DELIVER_RETURN</code> <span class="tag wait">ร่าง 29/09/2026</span></h4>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:15%">Column</th>
+          <th style="width:17%">PK / FK</th>
+          <th style="width:12%">Data Type</th>
+          <th style="width:8%" class="c">NOT NULL</th>
+          <th>Description</th>
+        </tr>
+        <tr>
+          <td class="c">1</td>
+          <td><code>DELIVER_NO</code></td>
+          <td><strong>PK</strong><br>FK &rarr; <code>PM_DELIVER_NOTE.DELIVER_NO</code></td>
+          <td><code>VARCHAR2(13)</code></td>
+          <td class="c">Y</td>
+          <td>เลขที่ใบนำส่งที่ถูกส่งกลับแก้ไข &mdash; <strong>PK</strong> ร่วมกับ <code>SEQ</code></td>
+        </tr>
+        <tr>
+          <td class="c">2</td>
+          <td><code>SEQ</code></td>
+          <td><strong>PK</strong></td>
+          <td><code>NUMBER(3)</code></td>
+          <td class="c">Y</td>
+          <td>ครั้งที่ส่งกลับแก้ไขของใบนำส่งนี้ 1, 2, 3, ... = <code>NVL(MAX(SEQ), 0) + 1</code> ต่อ <code>DELIVER_NO</code> &mdash; <strong>PK</strong> ร่วมกับ <code>DELIVER_NO</code>
+            (ใบนำส่ง 1 ใบตีกลับได้หลายครั้ง ตาม Section 3.5 ที่แสดงเป็นตาราง)</td>
+        </tr>
+        <tr>
+          <td class="c">3</td>
+          <td><code>RETURN_DATE</code></td>
+          <td>&mdash;</td>
+          <td><code>DATE</code></td>
+          <td class="c">Y</td>
+          <td>วันที่และเวลาที่ส่งกลับแก้ไข (<code>SYSDATE</code> ตอนกดยืนยันใน Popup) &mdash; แสดงเป็น &ldquo;วันที่ส่งแก้ไข&rdquo; ทั้งวันที่และเวลา
+            (<code>DATE</code> ของ Oracle เก็บเวลาถึงวินาทีอยู่แล้ว)</td>
+        </tr>
+        <tr>
+          <td class="c">4</td>
+          <td><code>RETURN_BY</code></td>
+          <td>FK &rarr; <code>FW_USER.USERID</code></td>
+          <td><code>VARCHAR2(20)</code></td>
+          <td class="c">Y</td>
+          <td>รหัสผู้ใช้งานกลุ่มหน่วยงานรับเงินส่วนกลางที่ส่งกลับแก้ไข &mdash; &ldquo;ชื่อผู้ส่งแก้ไข&rdquo; (ชื่อจริง นามสกุล) join จาก <code>FW_USER.USERNAME</code> ไม่เก็บซ้ำ
+            (แบบเดียวกับ <code>PM_DELIVER_NOTE.CREATE_BY</code> / <code>UPDATE_BY</code>)</td>
+        </tr>
+        <tr>
+          <td class="c">5</td>
+          <td><code>DETAIL</code></td>
+          <td>&mdash;</td>
+          <td><code>VARCHAR2(1000)</code></td>
+          <td class="c">N</td>
+          <td>สาเหตุหรือรายละเอียดเพื่อแจ้งแก้ไข ที่กรอกใน Text area ของ Popup ส่งกลับแก้ไขใบนำส่ง &mdash; requirement ให้ Required = N จึงเป็นค่าว่างได้;
+            requirement ไม่กำหนดความยาว Dev เสนอจำกัด 300 ตัวอักษรในหน้าจอ (300 &times; 3 byte = 900 byte พอแม้ DB เป็น <code>AL32UTF8</code>)</td>
+        </tr>
+      </table>
+      <div class="note">
+        <strong>หลักการออกแบบ</strong>
+        <ul style="margin:6px 0 0">
+          <li><strong>FK เป็น FK เชิงตรรกะ (ไม่สร้าง constraint)</strong> ตาม convention เดียวกับ <code>PM_DELIVER_NOTE</code> &mdash; ตรวจใน service</li>
+          <li><strong>เป็นตารางประวัติแบบ insert อย่างเดียว:</strong> ไม่มีหน้าจอแก้ไขหรือลบประวัติการตีกลับ
+            และใบนำส่งไม่ถูกลบ (ยกเลิกใช้สถานะ 03) จึงไม่ต้องมีคอลัมน์ audit แยก &mdash; <code>RETURN_BY</code> / <code>RETURN_DATE</code> คือ audit ของแถวนั้นเอง</li>
+          <li><strong>การบันทึก (กดยืนยันใน Popup):</strong> ใน transaction เดียวกัน
+            (1) ตรวจสถานะปัจจุบันเป็น 02-ออกใบนำส่ง หรือ 04-อยู่ระหว่างออกใบเสร็จ (สถานะที่ปุ่มส่งกลับแก้ไขแสดง ตามตาราง 6.4 ของ requirement)
+            (2) insert แถวใหม่ใน <code>PM_DELIVER_RETURN</code>
+            (3) update <code>PM_DELIVER_NOTE.STATUS = '05'</code> พร้อม <code>UPDATE_BY</code> / <code>UPDATE_DATE</code></li>
+          <li><strong>การออก <code>SEQ</code>:</strong> ใช้ <code>MAX(SEQ) + 1</code> ได้ เพราะผู้ส่งกลับแก้ไขใบนำส่งใบเดียวกันพร้อมกันเกิดยาก
+            และถ้าชนกัน PK จะกันไว้ให้ (อีกฝั่งได้ error แล้วลองใหม่) &mdash; ไม่ต้องใช้ <code>CL_RUNNING</code></li>
+          <li><strong>PK:</strong> (<code>DELIVER_NO</code>, <code>SEQ</code>) ใช้ดึงประวัติของใบนำส่งได้เลย ไม่ต้องสร้าง index เพิ่ม</li>
+          <li><strong>การแสดงผล Section 3.5:</strong> แสดงเมื่อมีอย่างน้อย 1 แถว; requirement ไม่ได้ระบุการเรียงลำดับ
+            Dev เสนอเรียงล่าสุดก่อน (<code>ORDER BY SEQ DESC</code>)</li>
+          <li><strong>ไม่เก็บ:</strong> ชื่อผู้ส่งแก้ไข (join <code>FW_USER</code>), สถานะก่อนตีกลับ (requirement ไม่ได้ให้แสดง)</li>
+          <li><strong>ยังเปิด:</strong> ความยาว <code>DETAIL</code> (300 ตัวอักษร), การเรียงลำดับ และชื่อคอลัมน์ทั้งหมดเป็นข้อเสนอของ Dev &mdash; ยืนยันตอนเขียน DDL</li>
+        </ul>
+      </div>
+
+      <h3>3.3 Codebook สถานะใบนำส่ง</h3>
+      <p>ใช้ <code>TB_CODEBOOK</code> เดิม เพิ่มเป็นข้อมูล 6 แถว &mdash; ไม่ต้องแก้ schema ใด ๆ</p>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:16%">CODE_TYPE</th>
+          <th style="width:12%" class="c">CODE_ID (เสนอ)</th>
+          <th style="width:26%">CODE_NAME</th>
+          <th>ใช้ที่ไหน</th>
+        </tr>
+        <tr class="ok"><td class="c">1</td><td rowspan="6"><code>PM_REQUEST_FORM_STATUS</code></td><td class="c">01</td><td>ร่าง</td><td>กล่องหน่วยงานต้นเรื่อง; บันทึกครั้งแรก</td></tr>
+        <tr class="ok"><td class="c">2</td><td class="c">02</td><td>ออกใบนำส่ง</td><td>กล่องหน่วยงานต้นเรื่อง; กดพิมพ์ใบนำส่งครั้งแรก</td></tr>
+        <tr class="ok"><td class="c">3</td><td class="c">03</td><td>ยกเลิกใบนำส่ง</td><td>กล่องหน่วยงานต้นเรื่อง</td></tr>
+        <tr class="ok"><td class="c">4</td><td class="c">04</td><td>อยู่ระหว่างออกใบเสร็จ</td><td>กล่องหน่วยงานรับเงินส่วนกลาง; ตั้งตอนกดยืนยันเลือกใบนำส่ง</td></tr>
+        <tr class="ok"><td class="c">5</td><td class="c">05</td><td>ส่งกลับแก้ไขใบนำส่ง</td><td>กล่องหน่วยงานรับเงินส่วนกลาง</td></tr>
+        <tr class="ok"><td class="c">6</td><td class="c">06</td><td>ออกใบเสร็จสำเร็จ</td><td>กล่องหน่วยงานรับเงินส่วนกลาง; ออกใบเสร็จสำเร็จใน PM2I0xx</td></tr>
+      </table>
+      <div class="note">
+        <strong>ยืนยัน 14/09/2026:</strong> <code>CODE_TYPE</code> ชุดนี้ <strong>ยังไม่มีในฐานข้อมูลจริง</strong> &mdash;
+        ปัจจุบัน <code>TB_CODEBOOK</code> มี <code>CODE_TYPE</code> ที่ขึ้นต้นด้วย <code>PM</code> เพียง 3 ค่า
+        (<code>PM_BILL_PAY_TYPE</code>, <code>PM_BILL_REQUIRE_TRAN</code>, <code>PM_SP_GL_Advance_REASON</code>)
+        จึงเป็นงาน INSERT 6 แถวใหม่ ไม่ใช่การแก้ schema และไม่มีข้อมูลเดิมให้อ้างอิงค่า <code>CODE_ID</code>
+        &mdash; ค่า <code>01</code>&ndash;<code>06</code> ที่เสนอยังปรับได้ถ้า BA กำหนดมาเป็นอย่างอื่น
+        (ตรงกับ requirement หัวข้อ 6.1)
+        <br>ชื่อ type ใน requirement เขียนว่า <code>PM_PM Request Form_Status</code> ซึ่งมีช่องว่างและขีดล่างปน &mdash;
+        <code>TB_CODEBOOK.CODE_TYPE</code> เป็น VARCHAR2(50) ใส่ได้ แต่ค่าที่มีช่องว่างจะอ่านยากในโค้ด
+        แนะนำใช้ <code>PM_REQUEST_FORM_STATUS</code>
+      </div>
+
+      <h3>3.4 ข้อมูลที่ต้องใช้จากตารางเดิม (ไม่ต้องแก้)</h3>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:26%">ตาราง / แหล่งข้อมูล</th>
+          <th style="width:26%">ใช้กับฟิลด์ไหน</th>
+          <th>หลักฐาน</th>
+        </tr>
+        <tr class="none">
+          <td class="c">1</td>
+          <td><code>CL_BUSINESS_PLACE</code></td>
+          <td>รหัส/ชื่อหน่วยงานต้นเรื่อง (CL1I010)</td>
+          <td><code>BP_CODE VARCHAR2(5)</code>, <code>BP_NAME VARCHAR2(100)</code>;
+            LOV <code>LovType.BUSINESS_PLACE</code> มีอยู่แล้ว
+            (<span class="path">modal-lov.model.ts:148</span>)</td>
+        </tr>
+        <tr class="none">
+          <td class="c">2</td>
+          <td><code>PM_BP_ACC_OPTION</code> JOIN <code>PM_MAPPING</code></td>
+          <td>รหัสบัญชี / รายการบัญชี ใน Popup รายการรับชำระเงิน</td>
+          <td>กรองด้วย <code>BP_CODE</code> ของผู้ใช้; ชื่อรายการอยู่ที่ <code>PM_MAPPING.BILL_NAME</code>
+            VARCHAR2(100)</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">3</td>
+          <td><code>PM_MAPPING.MAT_NO</code> / <code>MAT_LABEL</code></td>
+          <td>Material No. ใน Popup รายการรับชำระเงิน</td>
+          <td><code>MAT_NO VARCHAR2(1)</code> เป็น<strong>ธง Y/N</strong> ไม่ใช่เลข material;
+            <code>MAT_LABEL VARCHAR2(20)</code> เป็นป้ายกำกับ &mdash; ไม่มีคอลัมน์เก็บค่า material จริง
+            <br><strong>ตัดสินแล้ว 23/09/2026:</strong> <code>MAT_NO='Y'</code> = บังคับกรอก, ผู้ใช้พิมพ์เอง, label = <code>MAT_LABEL</code>
+            (ดูหัวข้อ 5 ข้อ 4)</td>
+        </tr>
+        <tr class="none">
+          <td class="c">4</td>
+          <td><code>TB_CODEBOOK</code></td>
+          <td>Dropdown สถานะใบนำส่ง</td>
+          <td>เรียกผ่าน <code>/api/codebook/searchCodebook</code>
+            (<span class="path">admin/codebook/codebook.service.ts:17</span>)</td>
+        </tr>
+        <tr class="none">
+          <td class="c">5</td>
+          <td><code>FW_USERGROUP</code></td>
+          <td>กลุ่มหน่วยงานรับเงินส่วนกลาง</td>
+          <td><code>GROUPCODE VARCHAR2(50)</code>, <code>USERID VARCHAR2(20)</code>;
+            โหลดเข้า <code>profile.groupCodes</code> แล้ว</td>
+        </tr>
+        <tr class="none">
+          <td class="c">6</td>
+          <td><code>PM_BILL_PAY.PAY_TYPE</code></td>
+          <td>ข้อความ &ldquo;ชำระเงินโดย ...&rdquo; ในใบเสร็จ (หัวข้อ 8.1 ของ requirement)</td>
+          <td>comment ใน schema ระบุชุดรหัสครบ: <code>CH</code>-เงินสด, <code>CK</code>-เช็ค, <code>PI</code>-Payin,
+            <code>CC</code>-แคชเชียร์เช็ค, <code>DF</code>-ตั๋วแลกเงิน, <code>QR</code>-QRCode
+            (<span class="path">existing_schema.sql:69971</span>) และมีตัวอย่างการประกอบข้อความอยู่แล้วที่
+            <span class="path">pm2i020-mapper.xml:983-990</span></td>
+        </tr>
+      </table>
+      <div class="note">
+        วิธีชำระเงิน 6 แบบใน requirement ตรงกับรหัสที่ระบบเขียนจริงทั้ง 6 ตัว (เงินสด=CH, เช็คธนาคาร=CK,
+        ใบรับฝากเงิน=PI, แคชเชียร์เช็ค=CC, ตั๋วแลกเงิน=DF, QR Code=QR) &mdash; <strong>ไม่ต้องเพิ่ม master data</strong>
+      </div>
+
+      <h3>3.5 การเก็บค่า Config &mdash; ใช้ INITIAL_PROGRAM_CONFIG</h3>
+      <p>
+        ค่า Config ที่ต้องเพิ่มใหม่ในงานใบนำส่ง เช่น <strong>ชื่อเอกสารของแบบฟอร์มใบนำส่งเงินทั่วไป</strong>
+        (&ldquo;กคช.กค.18&rdquo; ซึ่ง RSD ข้อ 2.4.3 กำหนดให้เปลี่ยนแปลงหรือแก้ไขได้ (Config) &mdash; ใช้ในแบบฟอร์มที่เปิดจากปุ่ม &ldquo;พิมพ์ใบนำส่ง&rdquo;)
+        ให้เก็บในตาราง config กลาง <code>INITIAL_PROGRAM_CONFIG</code> ไม่สร้างตารางใหม่ และไม่ใช้ <code>PM_CONFIG</code>
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%">ตาราง</th>
+            <th style="width:30%">โครงสร้าง</th>
+            <th>การใช้งาน</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="ok">
+            <td><code>INITIAL_PROGRAM_CONFIG</code><br>ค่าเริ่มต้นระบบ (config กลาง) &mdash; <strong>ใช้ตารางนี้</strong></td>
+            <td><code>NAME VARCHAR2(50)</code> (PK), <code>VALUE VARCHAR2(200)</code></td>
+            <td>
+              ใช้ร่วมกันหลาย module (CL, CT, PM, batch) &mdash; PM เดิมใช้ key เช่น <code>DamageActionCode</code>,
+              <code>StartBillDamage</code>, <code>PM_NEW_BILL_CONTROL</code>, <code>PostingDate</code>,
+              <code>PmTransferBillControl</code>, <code>PmSwPaymentControlDate</code>
+              (<span class="path">nhaWEB/src/nha/pm/action/query/utils/PMQueryUtils.java</span>,
+              <span class="path">PMQueryUtils1.java</span>)<br>
+              <strong>มีหน้าจอจัดการแล้ว:</strong> CL1I080 กำหนดค่าเริ่มต้นระบบ
+              (<span class="path">src/app/pages/cl/CL1I080</span>) เรียก API <code>api/cl/config</code>
+              (getAll / getByName / save / delete &mdash; <span class="path">../nha-backend/src/main/java/th/co/locus/jlo/cl/config/ConfigController.java</span>)
+              ผู้ใช้จึงแก้ค่าได้เองโดยไม่ต้องพัฒนาหน้าจอเพิ่ม
+            </td>
+          </tr>
+          <tr class="none">
+            <td><code>PM_CONFIG</code><br>config ของระบบรับชำระ &mdash; ไม่ใช้</td>
+            <td><code>CF_KEY VARCHAR2(20)</code>, <code>CF_VALUE VARCHAR2(100)</code>, <code>CF_DESC</code>,
+              <code>USER_ID</code>, <code>LAST_DATE</code></td>
+            <td>
+              พบการใช้เพียง key เดียว <code>TOTAL_CANCEL_BILL</code> (<code>PMQueryUtils.queryCancelDate()</code>,
+              <span class="path">pm5i010-mapper.xml</span> <code>getCancelDateLimit</code>)
+              และไม่มีหน้าจอจัดการ &mdash; ถ้าใช้ตารางนี้ต้องแก้ค่าผ่าน SQL เท่านั้น
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>ตัวอย่าง SQL เพิ่มค่า (ชื่อ key เป็นข้อเสนอ รอ BA ยืนยัน):</p>
+      <pre><code>INSERT INTO INITIAL_PROGRAM_CONFIG (NAME, VALUE)
+VALUES ('PM_DELIVER_DOC_NAME', 'กคช.กค.18');</code></pre>
+      <div class="note">
+        ฝั่ง backend ของหน้าพิมพ์ใบนำส่งอ่านค่าด้วย <code>SELECT VALUE FROM INITIAL_PROGRAM_CONFIG WHERE NAME = 'PM_DELIVER_DOC_NAME'</code>
+        (หรือเรียก <code>getConfigByName</code> ของ <span class="path">cl/config/mapper/oracle/config-mapper.xml</span>)
+        &mdash; ค่าเก็บได้ไม่เกิน 200 ตัวอักษร
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. ส่วนที่ทำไม่ได้ในงาน Application</h2>
+      <div class="warn">
+        <strong>ขอบเขตใหม่ 14/09/2026 &mdash; งานเอกสาร/พิมพ์ทั้งหมดอยู่นอก phase นี้:</strong>
+        ทั้งการผูก Template (<code>WordTemplateService</code>), การ clone แถวในตาราง และการออก PDF
+        จะทำที่ <strong>Report server</strong> ซึ่งยังไม่อยู่ใน phase นี้
+        ข้อ 1, 3 และ 4 ด้านล่างจึง<strong>ไม่ใช่ข้อติดของงานนี้อีกต่อไป</strong> แต่เก็บไว้เป็นข้อมูลส่งต่อให้เฟส Report server
+        <br><strong>สิ่งที่ยังเป็นงานของเฟสนี้:</strong> ปุ่ม &ldquo;พิมพ์ใบนำส่ง&rdquo; / &ldquo;ดูตัวอย่างใบเสร็จรับเงิน&rdquo;
+        ต้องมีอยู่บนหน้าจอ และ <strong>status transition ที่ผูกกับการกดปุ่มพิมพ์ (ร่าง &rarr; ออกใบนำส่ง)</strong> ยังต้องทำ
+        โดยไม่ขึ้นกับว่าเอกสารจะถูก generate ที่ไหน
+      </div>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:22%">เรื่อง</th>
+          <th style="width:20%">ระบบ / ผู้รับผิดชอบภายนอก</th>
+          <th>ต้องทำอะไร และทำไมถึงติด</th>
+        </tr>
+        <tr class="ok">
+          <td class="c">1</td>
+          <td>ไฟล์ Template .docx 2 ไฟล์ <span class="tag ok">นอก phase</span></td>
+          <td>ทีมออกแบบเอกสาร / BA &mdash; ส่งมอบให้เฟส Report server</td>
+          <td>
+            <strong>อัปเดต 14/09/2026:</strong> ไฟล์ใบนำส่ง
+            <code>NHADEV-77_New-NHA-FrontEnd_Template_ใบนำส่งเงินทั่วไป_2.docx</code> ถูก commit เข้ามาใน
+            <span class="path">Spec/jira/</span> แล้ว (13c28eba) &mdash; ตรวจเนื้อไฟล์แล้วเป็น <strong>mockup ไม่ใช่ template ที่ใช้งานได้</strong>:
+            4 ตาราง 10 แถว, <strong>ไม่มี bookmark และไม่มี <code>{{...}}</code> แม้แต่ตัวเดียว</strong>,
+            ใช้ <code>[ข้อความบรรยายภาษาไทย]</code> แทนทุกจุด
+            <br><s>ยังขาด <code>NHA-New FrontEnd_Template_ใบเสร็จเขียน_v3_26052026.docx</code></s>
+            <strong>ได้แล้ว 22/09/2026</strong> ในชื่อ <code>New NHA-FrontEnd_Template_ใบเสร็จหน้างาน ต้นฉบับ_v3_26052026.docx</code>
+            (Jira attachment 49753) &mdash; เป็น mockup เหมือนไฟล์ใบนำส่ง; ข้อสังเกตส่งต่อ: แคชเชียร์เช็คในไฟล์ Word มี &ldquo;ลงวันที่&rdquo;
+            แต่ภาพใน Excel ไม่มี
+            <br>ทั้งสองไฟล์ยังไม่อยู่ใน <span class="path">resources/templates/</span> (มีเพียง <code>101000.docx</code>,
+            <code>tempPageTransfer.xls</code>, <code>tempPageTransfer.xlsx</code>)
+            <br>สิ่งที่ต้องขอเพิ่ม: <strong>รายชื่อ bookmark/placeholder ที่ตกลงกัน</strong> (ไฟล์ใบเสร็จได้แล้ว)
+            (<code>WordTemplateService.generateDocument()</code> รับได้เฉพาะ 2 รูปแบบนี้ ดู javadoc บรรทัด 34-51)
+          </td>
+        </tr>
+        <tr class="block">
+          <td class="c">2</td>
+          <td>Backend ของ PM2I011</td>
+          <td>ทีมพัฒนา (งานนอก NHADEV-77)</td>
+          <td>
+            PM2I011 มีแค่ frontend &mdash; service เรียก <code>/api/pm/pm2i011/</code> 16 endpoint แต่ไม่มี package
+            <code>pm2i011</code> ใน backend เลย การเพิ่มฟิลด์ &ldquo;เลขที่ใบนำส่ง&rdquo; และการตั้งสถานะ
+            &ldquo;อยู่ระหว่างออกใบเสร็จ&rdquo; / &ldquo;ออกใบเสร็จสำเร็จ&rdquo; ในหน้านี้จึงเขียน UI ได้ แต่ทดสอบจบไม่ได้
+          </td>
+        </tr>
+        <tr class="ok">
+          <td class="c">3</td>
+          <td>ตารางในเอกสารที่จำนวนแถวไม่คงที่ <span class="tag ok">นอก phase</span></td>
+          <td>Report server (นอก phase นี้)</td>
+          <td>
+            <strong>ไม่ใช่ข้อติดของงานนี้แล้ว</strong> &mdash; ไม่ต้องแก้ <code>WordTemplateService</code> ในเฟสนี้
+            บันทึกข้อจำกัดไว้ให้เฟส Report server ตัดสินใจว่าจะใช้เครื่องมือใด:
+            <br><code>WordTemplateService</code> ทำได้แค่แทนที่ placeholder ในเซลล์ของแถวที่มีอยู่แล้ว
+            (<span class="path">WordTemplateService.java:139-142</span> วน <code>table.getRows()</code>)
+            ไม่มีการ clone แถว ดังนั้นใบเสร็จ &ldquo;สูงสุด 30 บรรทัด&rdquo; และใบนำส่ง &ldquo;มากกว่า 1 หน้า&rdquo;
+            ต้องเพิ่มความสามารถ clone row/หน้า ลงใน service ก่อน ซึ่งกระทบทุกหน้าจอที่ใช้ service นี้ร่วมกัน
+            (โมดูล CT ใช้อยู่หลายสิบจุด) จึงต้องทำแบบเติมเมธอดใหม่ ไม่แก้ของเดิม
+          </td>
+        </tr>
+        <tr class="ok">
+          <td class="c">4</td>
+          <td>PDF Preview (ปุ่ม &ldquo;ดูตัวอย่างใบเสร็จรับเงิน&rdquo; และ &ldquo;พิมพ์ใบนำส่ง&rdquo;)</td>
+          <td>Report server (นอก phase นี้)</td>
+          <td>
+            <strong>สรุป 14/09/2026 &mdash; ไม่ใช่ข้อติดของงานนี้แล้ว:</strong> การออก PDF จะทำผ่าน
+            <strong>Report server</strong> ซึ่ง<strong>ยังไม่อยู่ใน phase นี้</strong>
+            จึงไม่ต้องหาตัวแปลง .docx &rarr; PDF ใน backend และไม่ต้องติดตั้ง LibreOffice บนเครื่อง server
+            <br><strong>ขอบเขตของเฟสนี้:</strong> generate เป็น <code>.docx</code> ด้วย
+            <code>WordTemplateService</code> แล้วส่งให้ browser ดาวน์โหลด ตาม pattern ที่ใช้จริงในโมดูล CT
+            &mdash; ข้อจำกัดที่ยังเหลืออยู่จริงคือเรื่อง clone row (ข้อ 3) ไม่ใช่เรื่อง PDF
+            <br><em>อ้างอิงสภาพ backend ปัจจุบัน (ไว้ใช้ตอนทำเฟส Report server):</em>
+            <span class="path">pom.xml</span> มีเพียง Apache POI (อ่าน/เขียน docx) และ PDFBox (stamp PDF ที่มีอยู่)
+          </td>
+        </tr>
+        <tr class="wait">
+          <td class="c">5</td>
+          <td>ทดสอบสถานะ &ldquo;ออกใบเสร็จสำเร็จ&rdquo; บน UAT</td>
+          <td>SAP (ฝั่ง NHA)</td>
+          <td>
+            สถานะสุดท้ายจะเกิดก็ต่อเมื่อออกใบเสร็จสำเร็จจริงใน PM2I010/PM2I020 ซึ่ง post เอกสารเข้า SAP
+            ปัจจุบัน company 1000 เปิดรับเฉพาะงวด 2026/10/11 &mdash; ถ้าช่วงทดสอบไม่ตรงงวด test case ปลายทางจะไม่ผ่าน
+            ด้วยสาเหตุที่ไม่ใช่ข้อบกพร่องของหน้าจอ
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>5. ประเด็นที่ต้องให้ BA ยืนยัน</h2>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:20%">ประเด็น</th>
+          <th style="width:44%">รายละเอียด + ค่าที่แนะนำให้ใช้ไปก่อน</th>
+          <th style="width:16%">ผลกระทบ</th>
+          <th class="c" style="width:10%">บล็อก</th>
+        </tr>
+        <tr class="ok">
+          <td class="c">1</td>
+          <td>1 ใบนำส่ง ออกใบเสร็จได้กี่ใบ <span class="tag ok">BA ตอบแล้ว 22/09</span></td>
+          <td>
+            <strong>คำตอบ BA:</strong> BA แก้ mockup แล้ว &mdash; ใบนำส่ง 1 ใบแสดงเลขที่ใบเสร็จที่เกี่ยวข้อง<strong>เพียง 1 เลข</strong> (ยืนยันกฎ 1 : 1)
+            <br><strong>ผลต่องาน:</strong> เก็บเลขที่ใบเสร็จเป็นคอลัมน์ <code>BILL_NO</code> ใน <code>PM_DELIVER_NOTE</code> ตัด <code>PM_DELIVER_RECEIPT</code> ออก (หัวข้อ 3.2);
+            ตารางผลลัพธ์ไม่ต้อง aggregate หลายเลข; สถานะ &lsquo;อยู่ระหว่างออกใบเสร็จ&rsquo; เกิดตอนกดยืนยันเลือกใบนำส่ง และ &lsquo;ออกใบเสร็จสำเร็จ&rsquo; เกิดเมื่อออกใบเสร็จใบนั้นสำเร็จ
+            &mdash; ข้อความใน Flow diagram ที่พูดถึงการทยอยออกใบเสร็จ (&ldquo;ครบทุกรายการรับชำระฯ&rdquo;) ไม่ใช้แล้ว
+          </td>
+          <td>โครงสร้างตาราง, query ตารางผลลัพธ์, <code>updateDeliverNoteStatus</code></td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">2</td>
+          <td>ไฟล์ Template ตัวจริง <span class="tag ok">ย้ายไป Report server</span></td>
+          <td>
+            <strong>อัปเดต 14/09/2026 &mdash; ไม่บล็อกเฟสนี้แล้ว:</strong> งาน Template ย้ายไปอยู่ที่ Report server
+            (ดูหัวข้อ 4) ได้ครบ 2 ไฟล์แล้ว (ใบเสร็จได้เพิ่ม 22/09/2026) แต่ทั้งคู่เป็น mockup ที่ยังไม่มี bookmark/placeholder
+            &mdash; ส่งต่อทั้งสองข้อให้เฟส Report server
+            <br><strong>ที่ยังต้องถาม BA ในเฟสนี้:</strong> ตัวเลข &ldquo;70 ตัวอักษรต่อบรรทัด&rdquo;
+            ใช้เป็น <code>maxlength</code> ของฟิลด์รายละเอียดรายการหรือไม่ &mdash; ข้อนี้เป็น validation บนหน้าจอ
+            จึงอยู่ในเฟสนี้แม้ตัวเอกสารจะไม่อยู่
+            <br><strong>อัปเดต 29/09/2026:</strong> หลังรวมรายละเอียดเป็นคอลัมน์เดียว (หัวข้อ 3.2) ตัวเลข 70 จะถูกบังคับในแอปเท่านั้น
+            ไม่ใช่ความยาวคอลัมน์ &mdash; ถ้า BA เปลี่ยนตัวเลขนี้ ไม่ต้องแก้ DDL
+          </td>
+          <td>validation ความยาวรายละเอียดรายการ (ส่วนเอกสารย้ายไป Report server)</td>
+          <td class="c">ไม่บล็อก</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">3</td>
+          <td>สถานะหลังกดปุ่ม &ldquo;พิมพ์ใบนำส่ง&rdquo; <span class="tag ok">BA ตอบแล้ว 22/09</span></td>
+          <td>
+            <strong>คำตอบ BA:</strong> ปุ่มแสดงที่สถานะ ร่าง / ส่งกลับแก้ไขใบนำส่ง / ออกใบนำส่ง; กดแล้ว ร่าง &rarr; ออกใบนำส่ง,
+            ส่งกลับแก้ไขใบนำส่ง &rarr; ออกใบนำส่ง, ออกใบนำส่ง &rarr; คงเดิม &mdash; ตรงกับค่าที่ Dev แนะนำ และตรงกับตาราง StatusDisplay ทุกช่อง
+            <br><strong>ค่าที่ Dev ใช้ต่อ (ไม่บล็อก):</strong> บันทึก &ldquo;วันที่ออกใบนำส่ง&rdquo; เฉพาะตอนสถานะเปลี่ยนเป็น ออกใบนำส่ง;
+            การพิมพ์ซ้ำจากสถานะ ออกใบนำส่ง ไม่เปลี่ยนวันที่ (ไม่มีการเปลี่ยนสถานะ)
+          </td>
+          <td>Flow สถานะ, การแสดงปุ่มตามสถานะ</td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">4</td>
+          <td>Material No. ดึงมาจากคอลัมน์ไหน <span class="tag ok">ตัดสินแล้ว 23/09</span></td>
+          <td>
+            <strong>ตัดสิน 23/09/2026: ใช้ตามค่าที่ Dev แนะนำ</strong> &mdash; <code>MAT_NO='Y'</code> = ฟิลด์ Material No. บังคับกรอก,
+            ผู้ใช้พิมพ์เอง (ไม่มีค่า default), ใช้ <code>MAT_LABEL</code> เป็น label ของฟิลด์
+            <br><s>requirement เขียน &ldquo;หากรหัสบัญชีมี <code>MAT_NO = 'Y'</code> ที่ PM_Mapping ให้ระบบดึงข้อมูลมา Default&rdquo;
+            แต่ในตารางจริง <code>MAT_NO</code> เป็น VARCHAR2(1) ใช้เป็นธง ส่วน <code>MAT_LABEL</code> เป็น VARCHAR2(20)
+            ที่เป็นป้ายกำกับ &mdash; ไม่มีคอลัมน์ใดเก็บ &ldquo;เลข material&rdquo;
+            <br><strong>แนะนำ:</strong> ตีความว่า <code>MAT_NO='Y'</code> = &ldquo;ฟิลด์นี้บังคับกรอก&rdquo; และให้ผู้ใช้พิมพ์เอง
+            โดยเอา <code>MAT_LABEL</code> ไปเป็น label ของฟิลด์ ถ้าจะให้ default ค่าจริงต้องระบุแหล่งข้อมูลเพิ่ม</s>
+          </td>
+          <td>Popup รายการรับชำระเงิน (1 ฟิลด์)</td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">5</td>
+          <td>ค่า group code ของ &ldquo;บัญชี &gt; รับชำระส่วนกลาง&rdquo; <span class="tag ok">ปิดแล้ว</span></td>
+          <td>
+            <strong>ปิดแล้ว 14/09/2026 &mdash; ค่าคือ <code>'4_5'</code></strong>
+            ไฟล์ <span class="path">Spec/jira/ตารางเมตริกซ์ กลุ่มงาน_BA edit.xlsx</span> ถูกส่งมาแล้ว
+            กลุ่ม &ldquo;รับชำระส่วนกลาง&rdquo; = <code>FW_GROUP.GROUPCODE = '4_5'</code>
+            (ใต้ บช. ฝ่าย รช. ลำดับ 7, เมนู XML เดิม <code>bl_counter.xml</code>, มีผู้ใช้ 41 คนใน <code>FW_USERGROUP</code>)
+            <br><strong>ทำ:</strong> ประกาศ <code>export const GROUP_CENTRAL_RECEIPT = '4_5';</code> ใน
+            <span class="path">globals.ts</span> ข้าง ๆ <code>RIGHT_STATUS_*</code> แล้วเรียกผ่าน <code>IS_IN_GROUP()</code>
+            <br><strong>ข้อควรระวัง (ยังคงเดิมแม้จะแก้ <code>IS_ROLE()</code> แล้ว):</strong> ฟิลด์นี้ต้องคุมด้วย
+            <code>IS_IN_GROUP('4_5')</code> เท่านั้น <strong>ห้ามเปลี่ยนไปใช้ <code>IS_ROLE('4_5')</code></strong>
+            เพราะ <code>'4_5'</code> เป็นค่าใน <code>FW_GROUP</code> ไม่ใช่ <code>FW_ROLE</code>
+            (ตรวจฐานข้อมูลจริง 14/09/2026: <code>FW_ROLE</code> ไม่มีแถว <code>ROLEID = '4_5'</code>;
+            Role ที่ผูกกับกลุ่มนี้คือ <code>bl_counter</code> &ldquo;รช.รับชำระเคาน์เตอร์&rdquo;
+            ซึ่งเป็นคนละขอบเขตกับกลุ่ม)
+            <br><strong>อัปเดต 14/09/2026:</strong> การแก้ <code>IS_ROLE()</code> ที่เคยคืน <code>true</code> เสมอ
+            (<span class="path">base.component.ts:113</span>) ถูกรับเข้ามาอยู่ใน ticket นี้แล้ว &mdash; ดูหัวข้อ 1 ข้อ 5
+            และหัวข้อ 2.3
+            <br><strong>ยังเหลือ:</strong> กลุ่มไหนคือ &ldquo;หน่วยงานต้นเรื่อง&rdquo; &mdash; ดูข้อ 13
+          </td>
+          <td>การมองเห็น Record, ปุ่มส่งกลับแก้ไข, ฟิลด์เลขที่ใบนำส่งใน PM2I0xx</td>
+          <td class="c">ปิดงาน</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">6</td>
+          <td>หน้าจอ &ldquo;รับชำระ&rdquo; คือ PM2I020 หรือ PM2I110</td>
+          <td>
+            เอกสารอ้าง PM2I020 แต่ภาพระบบเดิมที่แนบเป็น PM2I110
+            <br><strong>ตรวจสอบแล้ว &mdash; PM2I020 ถูกต้อง:</strong>
+            <span class="path">PM2I020.component.ts:52</span> คือ <code>menuName = 'รับชำระ'</code> ส่วน
+            <span class="path">PM2I110.component.ts:51</span> คือ <code>'รับชำระ(แทน สช.)'</code> ซึ่งเป็นคนละหน้าจอ
+            <br>ต้องถามเพิ่มเพียงข้อเดียว: <strong>ต้องเพิ่มฟิลด์ให้ PM2I110 ด้วยหรือไม่</strong>
+            <br><strong>อัปเดต 14/09/2026:</strong> คำตอบนี้ยังต้องได้ แต่ใช้ไปตั้ง ticket ของหน้าจอนั้น
+            ไม่ได้ขยายขอบเขต NHADEV-77 &mdash; ดูหัวข้อ 2.4
+          </td>
+          <td>ขอบเขตหน้าจอที่ต้องแก้ (3 หรือ 4 หน้า)</td>
+          <td class="c">ปิดงาน</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">7</td>
+          <td>เงื่อนไขกรองใน Popup ใบนำส่งเงินทั่วไป <span class="tag ok">BA ตอบแล้ว 22/09</span></td>
+          <td>
+            <strong>คำตอบ BA:</strong> สถานะ = &ldquo;ออกใบนำส่ง&rdquo; คู่กับประเภทผู้ชำระเงิน &mdash; PM2I010 = กรณี เจ้าหนี้,
+            PM2I011 = กรณี อื่น, PM2I020 = กรณี ลูกหนี้ (ตรงกับค่าที่ Dev แนะนำ)
+            <br><strong>อัปเดตเพิ่มเติมจาก BA:</strong> ช่องค้นหาใน Popup เหลือ<strong>ช่องเดียว คือ เลขที่ใบนำส่ง</strong>
+            (mockup <span class="path">Spec/jira/NHADEV-77_popup_deliver_search_20260922.png</span>) คอลัมน์ในตารางผลลัพธ์เท่าเดิม
+          </td>
+          <td>Query ของ Popup ในทั้ง 3 หน้าจอเดิม, parameter ของ API LOV (หัวข้อ 2.4)</td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">8</td>
+          <td>รูปแบบเลขที่ใบนำส่งไม่ตรงกันในเอกสาร <span class="tag ok">ตัดสินแล้ว 23/09</span></td>
+          <td>
+            <strong>ตัดสิน 23/09/2026: ยึด 13 หลัก</strong> (2 ปี พ.ศ. + 5 BP_CODE + 6 running) &mdash;
+            <code>DELIVER_NO VARCHAR2(13)</code>; ตัวอย่าง 10/11 หลักใน Excel/mockup ถือเป็นตัวอย่างเก่า ไม่ใช้
+            <br>คำอธิบายบอก 13 หลัก (2+5+6) แต่ตัวอย่างในชีต Format เป็น <code>6910000001</code> (10 หลัก)
+            และ mockup หน้าจอหลักเป็น <code>69020100002</code> (11 หลัก)
+            &mdash; <strong>mockup Popup ฉบับใหม่ 22/09/2026 และ mockup หน้าจอหลักใน Excel ฉบับ 23/09/2026 ก็ยังแสดง <code>69020100001</code> (11 หลัก)</strong> และ comment 43727 ไม่ได้ตอบข้อนี้
+            <br><strong>แนะนำ:</strong> ยึด 13 หลักตามคำอธิบาย เพราะ <code>CL_BUSINESS_PLACE.BP_CODE</code> เป็น
+            VARCHAR2(5) พอดีกับช่อง 5 หลัก และ BA ยืนยันแล้วว่ารหัสหน่วยงานคือรหัส สช. 5 หลัก (ข้อ 13) ตัวอย่างที่สั้นกว่าน่าจะเป็นตัวอย่างเก่า
+          </td>
+          <td>ความยาวคอลัมน์ PK, logic สร้างเลข, ความยาว LIKE search</td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">9</td>
+          <td>Section ที่ 6 ของหน้ารายละเอียด <span class="tag ok">BA ตอบแล้ว 22/09</span></td>
+          <td>
+            <strong>คำตอบ BA:</strong> มี <strong>5 ส่วน</strong> (Header + Status button / หน่วยงานต้นเรื่อง / รายละเอียดสำหรับออกใบเสร็จ /
+            รายการรับชำระเงิน / รายละเอียดส่งกลับแก้ไขใบนำส่ง) &mdash; &ldquo;6 ส่วน&rdquo; พิมพ์ผิด
+            <br><strong>ผลต่องาน:</strong> แถบ ชื่อผู้สร้าง / วันที่สร้าง / ชื่อผู้แก้ไข / วันที่แก้ไข ใน mockup อยู่ท้ายส่วนที่ 3 ไม่ใช่ส่วนแยก
+            ยังแสดงตาม mockup และใช้ audit 4 คอลัมน์ของตาราง header ที่เตรียมไว้แล้ว
+          </td>
+          <td>การจัดหน้ารายละเอียด</td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">10</td>
+          <td>Popup ค้นหาเจ้าหนี้ / ลูกหนี้ / ใบจอง ใช้ของเดิมได้หรือไม่</td>
+          <td>
+            เอกสารบอกเพียง &ldquo;อ้างอิงรูปแบบการค้นหาจาก PM2I010 / PM2I020 / PM2I011&rdquo; ไม่ได้ระบุคอลัมน์
+            <br><strong>ตรวจสอบแล้ว:</strong> ทั้งสามหน้าไม่ได้ใช้ <code>ModalLovComponent</code> ร่วมกัน
+            แต่ละหน้ามี modal ของตัวเอง (<span class="path">PM2I010/modals/</span> 9 ตัว,
+            <span class="path">PM2I020/modals/</span> 8 ตัว) และไม่มี <code>LovType.VENDOR</code> ในระบบ
+            <br><strong>แนะนำ:</strong> เขียน modal ใหม่ใต้ <span class="path">PM6I020/modals/</span>
+            โดยเรียก API ค้นหาเดิมซ้ำ (<code>/api/pm/PM2I010/searchcustomer</code> เป็นต้น) ไม่ copy ตัว component
+          </td>
+          <td>3 Popup ในหน้ารายละเอียด</td>
+          <td class="c">ปิดงาน</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">11</td>
+          <td>PM6I010 ควรย้ายมาอยู่ใต้เมนู &ldquo;ใบนำส่ง&rdquo; ด้วยหรือไม่ <span class="tag ok">ตัดสินแล้ว 23/09</span></td>
+          <td>
+            <strong>ตัดสิน 23/09/2026: ปล่อยไว้ที่เดิม</strong> &mdash; PM6I010 อยู่ใต้ &ldquo;ตารางรหัส&rdquo; ต่อไป
+            ไม่ย้ายเมนู ไม่แก้ <code>FW_ROLE_MENU_ITEM</code>
+            <br>ปัจจุบัน PM6I010 อยู่ใต้เมนูย่อย &ldquo;ตารางรหัส&rdquo; (parent 251,
+            <span class="path">globals.ts:501</span>) ทั้งที่เป็น master data ของใบนำส่ง
+            <br><strong>แนะนำ:</strong> ปล่อยไว้ที่เดิม เพราะเป็นตารางรหัสตามธรรมชาติ และการย้ายกระทบ
+            <code>FW_ROLE_MENU_ITEM</code> ที่ผูกสิทธิ์ไว้แล้ว
+          </td>
+          <td>โครงสร้างเมนู</td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">12</td>
+          <td>ที่อยู่ที่แสดงใน PM6I020_1 ต้องแก้ไขได้หรือไม่</td>
+          <td>
+            กรณีเจ้าหนี้/ลูกหนี้ระบุ Read only = Y แต่กรณีอื่นเป็น Text area แก้ไขได้ ขณะที่ข้อมูลที่อยู่มาจาก SAP
+            ซึ่งเปลี่ยนได้ภายหลัง
+            <br><strong>แนะนำ:</strong> เก็บสำเนาที่อยู่ลงตารางใบนำส่งตอนบันทึก และแสดงจากสำเนานั้นเสมอ
+            เพื่อให้เอกสารที่พิมพ์ย้อนหลังตรงกับตอนออกใบนำส่ง
+          </td>
+          <td>โครงสร้าง header, การแสดงผลย้อนหลัง</td>
+          <td class="c">เริ่มงาน (กระทบ DDL)</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">13</td>
+          <td>&ldquo;หน่วยงานต้นเรื่อง&rdquo; คือกลุ่มงานใด <span class="tag ok">BA ตอบแล้ว 22/09</span></td>
+          <td>
+            <strong>คำตอบ BA:</strong> คือหน่วยงานและกลุ่มงานที่ได้รับสิทธิ์เข้าใช้หน้าจอนั้น ๆ; ที่ทราบตอนนี้ = หน่วยงานรับผิดชอบ &ldquo;กม.&rdquo; /
+            กลุ่มงาน &ldquo;สร้างร่างสัญญา&rdquo; (BA จะสรุปรายชื่อกับ User อีกครั้ง); รหัสหน่วยงาน = <strong>รหัส สช. 5 หลัก</strong> (CL1I010)
+            &mdash; ตรงกับทางเลือก (ก) <code>bpCode</code> และตรงกับค่าที่ Dev ใช้ไปก่อน
+            <br><strong>Dev ตรวจต่อ 23/09/2026:</strong> ไฟล์เมตริกซ์ ชีต <code>กลุ่มงาน</code> แถว 49 = กม. / สร้างร่างสัญญา / XML <code>lawc_menu</code>;
+            ในฐานข้อมูล <code>FW_ROLE.ROLEID = 'lawc_menu'</code> (งานสร้างร่างสัญญา) ผูกกับกลุ่ม <code>FW_GROUP.GROUPCODE = '3'</code> (กฎหมาย, 12 คน)
+            และผูกกับผู้ใช้โดยตรง 14 แถว (ยังอยู่ 12 คน อีก 2 แถวเป็นผู้ใช้ที่ถูกลบ) &mdash; ผู้ใช้ทั้ง 12 คนมี BP_CODE 5 หลักครบ
+            กระจาย 5 สช.: 31100 กองนิติการ 7, 22100 กองพัฒนาระบบสารสนเทศองค์กร 2, 31000 ฝ่ายกฎหมาย 1, 31200 กองกฎหมายและคดี 1, 39200 กองบริหารหนี้ 1
+            <br><strong>ผลต่องาน:</strong> ไม่ต้องเขียนรายชื่อกลุ่มต้นเรื่องลงในโค้ด &mdash; ผู้มีสิทธิ์เข้าเมนู PM6I020 ที่ไม่ใช่ <code>4_5</code>
+            คือหน่วยงานต้นเรื่อง และกรอง Record ด้วย <code>profile.bpCode</code>; รายชื่อที่เหลือเป็นงานตั้งค่า <code>FW_ROLE_MENU_ITEM</code>
+            (ขั้นต่ำ: Role <code>lawc_menu</code> และ <code>bl_counter</code> ของกลุ่ม <code>4_5</code>)
+            <br><strong>ข้อควรแจ้ง BA:</strong> ผู้ใช้กลุ่มเดียวกันแต่อยู่คนละ สช. (เช่น 31100 กับ 31000) จะไม่เห็นใบนำส่งของกันและกัน
+          </td>
+          <td>การตั้งค่า <code>FW_ROLE_MENU_ITEM</code> (ข้อมูล ไม่ใช่โค้ด)</td>
+          <td class="c">ปิดงาน (ทดสอบสิทธิ์)</td>
+        </tr>
+        <tr class="block">
+          <td class="c">14</td>
+          <td>ฟิลด์ &ldquo;เลขที่ใบนำส่ง&rdquo; ในจอเดิม ต้องซ่อนจากกลุ่มอื่นด้วยหรือไม่ <span class="tag block">ใหม่ 14/09</span></td>
+          <td>
+            ตารางเมตริกซ์ให้สิทธิ์ PM2I010 / PM2I011 / PM2I020 กับ <strong>9&ndash;10 กลุ่ม</strong>
+            (IT-Develop, IT-Helpdesk, ขาย-กลุ่มเฉพาะ, ขาย-พนักงาน, สช.-หัวหน้า, สช.-พนักงาน, บัญชีลูกหนี้พิเศษ,
+            รับชำระส่วนกลาง, หนี้-จัดการทั่วไป(เฉพาะ), และ PM2I011/PM2I020 เพิ่ม สช.-จ้างจัดเก็บฯ)
+            ไม่ใช่เฉพาะ <code>4_5</code>
+            <br>ดังนั้นฟิลด์และ Popup ใบนำส่ง <strong>ต้องซ่อน/แสดงระดับฟิลด์ด้วย <code>IS_IN_GROUP('4_5')</code>
+            ไม่ใช่ซ่อนทั้งเมนู</strong> &mdash; กระทบจุดแทรกฟิลด์ทั้ง 3 จุดในหัวข้อ 2.2 (ข้อ 3, 5, 6)
+            <br><strong>ต้องยืนยัน:</strong> กลุ่มอื่นทั้งหมดต้องไม่เห็นฟิลด์นี้ใช่หรือไม่
+            <br><strong>อัปเดต 14/09/2026:</strong> ข้อสรุปนี้ยังถูกต้อง แต่<strong>ไปทำใน ticket ของแต่ละหน้าจอ</strong>
+            &mdash; NHADEV-77 รับผิดชอบแค่ประกาศ <code>GROUP_CENTRAL_RECEIPT = '4_5'</code> ที่เดียว
+            ให้ ticket ปลายทางเรียกใช้ (หัวข้อ 2.4 ก. ข้อ 5) คำตอบของ BA ยังต้องได้ก่อน ticket ปลายทางจะปิด
+          </td>
+          <td>PM2I010 / PM2I011 / PM2I020 (เงื่อนไขแสดงฟิลด์) &mdash; <strong>ticket แยก</strong></td>
+          <td class="c">ปิดงาน</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">15</td>
+          <td>PM2I110 ต้องเพิ่มฟิลด์ด้วยหรือไม่ (ต่อจากข้อ 6) <span class="tag block">ใหม่ 14/09</span></td>
+          <td>
+            ตารางเมตริกซ์ยืนยันว่ากลุ่ม <code>4_5</code> <strong>มีสิทธิ์เข้า PM2I110 &ldquo;รับชำระ (แทน สช.)&rdquo; ด้วย</strong>
+            (ร่วมกับ บัญชีลูกหนี้, บัญชีลูกหนี้ (กลุ่มเฉพาะ), รับชำระผ่านธนาคาร, รับชำระผ่านตัวแทน)
+            แต่ requirement ระบุแค่ 3 จอ
+            <br><strong>แนะนำ (แก้ 14/09/2026):</strong> ถ้า BA ตอบว่าต้องเพิ่ม ให้<strong>เปิดเป็น ticket ที่ 4
+            ของ PM2I110</strong> ไม่ใช่ขยายขอบเขต NHADEV-77 &mdash; เดิมประเมินไว้ +0.5&ndash;1 วัน
+            ให้ย้ายตัวเลขนี้ไปอยู่กับ ticket นั้น
+          </td>
+          <td>ขอบเขตหน้าจอเดิมที่ต้องแก้</td>
+          <td class="c">ปิดงาน</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">16</td>
+          <td>ที่อยู่ผู้ชำระเงิน 1 ช่อง หรือ 4 ช่อง <span class="tag ok">ตัดสินแล้ว 23/09</span></td>
+          <td>
+            <strong>ตัดสิน 23/09/2026: ใช้ 1 ช่องตามที่ระบบเก็บจริง</strong> &mdash; PM6I020_1 แสดงที่อยู่ช่องเดียว
+            (ไม่ตาม mockup 4 ช่อง), <code>PM_DELIVER_NOTE</code> เก็บที่อยู่ 1 คอลัมน์,
+            ใช้ API ค้นหาเจ้าหนี้/ลูกหนี้เดิมได้เลย ไม่มีงาน +0.5 วัน
+            <br>ถามใน comment 42707 ข้อ 6 แต่ comment 43727 <strong>ไม่ได้ตอบ</strong> &mdash; ระบบเก็บจริงเป็น 1 ช่อง
+            (<code>PM_BILL.ADDR VARCHAR2(300)</code>, จอเดิมแสดงช่องเดียว) ขณะที่ mockup PM6I020_1 ยังแสดง 4 ช่อง (ที่อยู่ / ตำบล/แขวง / อำเภอ/เขต/จังหวัด / รหัสไปรษณีย์)
+            <br><strong>แนะนำ:</strong> ใช้ <strong>1 ช่อง</strong> ตามที่ระบบเก็บจริง &mdash; เพราะ PM6I020_1 เรียก API ค้นหาเจ้าหนี้/ลูกหนี้เดิม (ข้อ 10)
+            ซึ่งคืนที่อยู่เป็นสตริงเดียวอยู่แล้ว (<span class="path">Pm2i010ServiceImpl.java:137</span>), จอ PM2I010 / PM2I011 / PM2I020 ที่รับใบนำส่งไปออกใบเสร็จแสดงช่องเดียว
+            และ <code>PM_BILL.ADDR</code> เก็บช่องเดียว &mdash; ถ้า BA เลือก 4 ช่อง ต้องเพิ่ม API ค้นหาของ PM6I020 เองที่คืน 4 ส่วน (+0.5 วัน) แต่ยังไม่ต้องแก้ <code>PM_BILL</code>
+          </td>
+          <td>คอลัมน์ของ <code>PM_DELIVER_NOTE</code>, Section 3 ของหน้ารายละเอียด (ดูหัวข้อ 3.1)</td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">17</td>
+          <td>ไฟล์ PM6I020.xlsx ฉบับที่ BA แก้แล้ว <span class="tag ok">ได้แล้ว 23/09</span></td>
+          <td>
+            ได้ไฟล์ฉบับแก้แล้ว วางแทน <span class="path">Spec/jira/NHADEV-77_PM6I020.xlsx</span> (Jira attachment 44500 ยังเป็นฉบับ 04/08/2026)
+            &mdash; เทียบทุกเซลล์และทุกภาพกับฉบับเดิม:
+            <table>
+      <tr><th class="c" style="width:4%">No</th><th style="width:24%">ตำแหน่งใน Excel ฉบับ 23/09/2026</th><th>สิ่งที่เปลี่ยน</th><th class="c" style="width:130px">ตรงกับ comment 43727</th></tr>
+      <tr><td class="c">1</td><td>ชีต PM6I020 แถว H289&ndash;H291</td><td>เงื่อนไข Popup ใบนำส่งเงินทั่วไป เปลี่ยนจาก สถานะ = "เลขที่ใบนำส่ง" เป็น สถานะ = <strong>"ออกใบนำส่ง"</strong> (เจ้าหนี้ / อื่น / ลูกหนี้ ตามจอ)</td><td class="c">ตรง</td></tr>
+      <tr><td class="c">2</td><td>ชีต PM6I020 ภาพหน้าจอหลัก (แถว 19 และ 62)</td><td>ภาพ mockup ใหม่ (<code>NHADEV-77_main_20260922.png</code>) &mdash; ตารางผลลัพธ์แสดงเลขที่ใบเสร็จ<strong>แถวละ 1 เลข</strong> (1100016900001 / 1100006900002)</td><td class="c">ตรง</td></tr>
+      <tr><td class="c">3</td><td>ชีต PM6I020 ภาพ Popup (แถว 293) + ชีต FieldDetail H104, H106&ndash;H110</td><td>ภาพ Popup ใหม่ (ไฟล์เดียวกับภาพใน comment 43727) และหมายเหตุ "ตัดออก ไม่ใช้แล้ว" ที่ช่องค้นหา 6 ช่อง เหลือ เลขที่ใบนำส่ง ช่องเดียว</td><td class="c">ตรง</td></tr>
+      <tr><td class="c">4</td><td>ชีต ปุ่ม พิมพ์ใบนำส่ง B2&ndash;B4</td><td>สถานะหลังกดพิมพ์ = <strong>"ออกใบนำส่ง"</strong> (เดิมค่าว่าง); ปุ่มแสดง 3 สถานะ ร่าง / ส่งกลับแก้ไขใบนำส่ง / ออกใบนำส่ง; ถ้าเป็น ออกใบนำส่ง อยู่แล้ว กดพิมพ์ซ้ำได้จนกว่าสถานะจะเปลี่ยน</td><td class="c">ตรง</td></tr>
+      <tr><td class="c">5</td><td>ชีต StatusDisplay D9, B11</td><td>ชื่อสถานะ "ส่งกลับแก้ไข" แก้เป็น "ส่งกลับแก้ไขใบนำส่ง" (ชื่อเต็มเหมือนจุดอื่น ไม่เปลี่ยนความหมาย)</td><td class="c">&mdash;</td></tr>
+      <tr><td class="c">6</td><td>ชีต "Flow การบันทึกใบนำส่งและออกใบเส"</td><td><strong>ถูกลบออกทั้งชีต</strong> (ไฟล์เหลือ 6 ชีตจาก 7) &mdash; comment 43727 ไม่ได้กล่าวถึง; เนื้อหา Flow เดิมที่พูดถึงการทยอยออกใบเสร็จขัดกับกฎ 1 : 1 อยู่แล้ว จึงน่าจะตั้งใจลบ แต่ควรให้ BA ยืนยัน</td><td class="c">ไม่ได้กล่าวถึง</td></tr>
+      <tr><td class="c">7</td><td>ชีต PM6I020 C99</td><td><strong>ยังไม่แก้:</strong> ยังเขียน "แบ่งเป็น 6 ส่วน" ขณะที่ BA ตอบว่า 5 ส่วน (ส่วนย่อยที่ระบุจริงมี 2.1&ndash;2.5)</td><td class="c">ยังไม่ตรง</td></tr>
+      <tr><td class="c">8</td><td>ชีต PM6I020 ทั้งชีต</td><td>แถวเลื่อนลง 1 แถวจากการแทรกภาพ (เช่น C288 เดิม &rarr; C289) ข้อความอื่นไม่เปลี่ยน; ชีต Format เลขที่ใบนำส่ง และ ปุ่ม ดูตัวอย่างใบเสร็จรับเงิน ไม่เปลี่ยน</td><td class="c">&mdash;</td></tr>
+    </table>
+            <strong>ที่ยังต้องขอ BA (ไม่บล็อก):</strong> ยืนยันการลบชีต Flow, แก้ C99 เป็น 5 ส่วน และแนบฉบับนี้ใน Jira แทน attachment 44500
+          </td>
+          <td>ไม่เปลี่ยนโครงสร้างตาราง / API / ประมาณการ &mdash; ยืนยันข้อ 1, 3, 7 ด้วยเอกสารทางการ</td>
+          <td class="c">ไม่บล็อก</td>
+        </tr>
+        <tr class="ok">
+          <td class="c">18</td>
+          <td>ขนาดคอลัมน์ <code>PM_DELIVER_ITEM.DETAIL</code> <span class="tag ok">ตัดสินแล้ว 29/09</span></td>
+          <td>
+            <strong>ตัดสิน 29/09/2026: ใช้ <code>CLOB</code></strong> &mdash; ไม่ต้องรอผลตรวจ character set
+            <br><s><strong>ถาม DBA / IT NHA (ไม่ใช่ BA):</strong> character set ของ DB
+            (<code>SELECT value FROM nls_database_parameters WHERE parameter = 'NLS_CHARACTERSET'</code>)
+            &mdash; ไม่มีข้อมูลนี้ใน repo (<span class="path">application.properties</span> มีแค่ HTTP encoding UTF-8)
+            <br><strong>แนะนำ:</strong> <code>TH8TISASCII</code> &rarr; <code>VARCHAR2(2100)</code>;
+            <code>AL32UTF8</code> &rarr; <code>CLOB</code> (หรือให้ BA ลดจำนวนบรรทัดจนไม่เกิน 4,000 byte)</s>
+            <br><strong>ส่งต่อ ticket จอเดิม (NHADEV-139 / 140 / 141):</strong> ปลายทาง <code>PM_BILL_ITEM.DETAIL</code> ยาวแค่ <code>VARCHAR2(500)</code>
+            ถ้าจะคัดลอกรายละเอียดจากใบนำส่งไปเก็บในใบเสร็จ ต้องขยายคอลัมน์หรือจำกัดความยาวรวม
+            &mdash; ตรวจแล้วยังไม่พบโค้ดใน nha-backend ที่อ่าน/เขียนคอลัมน์นี้
+          </td>
+          <td>DDL คอลัมน์ <code>DETAIL</code></td>
+          <td class="c">ปิดแล้ว</td>
+        </tr>
+        <tr class="wait">
+          <td class="c">19</td>
+          <td>ตาราง <code>CL_RUNNING</code> (ตัวนับกลาง) <span class="tag wait">ใหม่ 29/09</span></td>
+          <td>
+            ใช้แทน <code>PM_DELIVER_RUNNING</code> (หัวข้อ 2.3) &mdash; <code>CL_RUNNING</code> <strong>ยังไม่ได้สร้าง</strong>
+            ตามแบบ <span class="path">NHA_Documents/Payment/CL_RUNNING.png</span> (สร้างร่วมกับงานเลขที่ใบเสร็จ)
+            <br><strong>ที่ต้องยืนยันกับเจ้าของตาราง:</strong> (1) มี PK / unique key (<code>TABLE_NAME</code>, <code>FIELD_NAME</code>, <code>VALUE</code>) หรือไม่
+            &mdash; ถ้าไม่มี ใบแรกของ prefix อาจได้ 2 แถวเมื่อสร้างพร้อมกัน, (2) ใครเป็นผู้สร้างและสร้างเสร็จเมื่อไร
+            <br>หมายเหตุ: <span class="path">existing_schema.sql:8337</span> มีนิยาม <code>CL_RUNNING</code> 4 คอลัมน์เดียวกันแต่ไม่มี PK
+            และ <span class="path">contract-no-mapper.xml</span> (CT3I070 / CT3I080) อ่านโดยไม่มี <code>FOR UPDATE</code> &mdash; ห้ามเรียกผ่าน <code>ContractNoGenerator</code> เดิม
+          </td>
+          <td>การออกเลขที่ใบนำส่ง (บันทึกใบนำส่งใหม่)</td>
+          <td class="c">บล็อกการทดสอบบันทึก</td>
+        </tr>
+      </table>
+      <div class="warn">
+        <strong>สิทธิ์เข้าโปรแกรมตามตารางเมตริกซ์</strong> &mdash; รายละเอียดเต็มอยู่ใน
+        <span class="path">Spec/jira/NHADEV-77_PM6I020_requirement.html</span> หัวข้อ 6.7
+        รวมถึงรายชื่อกลุ่มใกล้เคียงที่ต้องระวังอย่าสลับกัน
+        (<code>4_3</code> ตรวจสอบรับชำระ(เฉพาะ), <code>4_3_1</code> ตรวจสอบรับชำระ(พนักงาน),
+        <code>4_4</code> ควบคุมใบเสร็จ, <code>4_6</code> รับชำระผ่านธนาคาร, <code>4_7</code> รับชำระผ่านตัวแทน)
+        &mdash; ใช้เฉพาะ <code>4_5</code> เท่านั้น
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>6. ข้อเสนอแนวทางดำเนินงาน</h2>
+      <ol>
+        <li><strong>อัปเดต 23/09/2026 &mdash; ถาม BA ต่อเฉพาะข้อที่ยังเปิด:</strong>
+          ข้อ 17 (ยืนยันการลบชีต Flow + แก้ข้อความ 6 ส่วน + แนบ Excel ใน Jira; ได้ไฟล์แล้ว) และรายชื่อหน่วยงานต้นเรื่องที่เหลือ (ข้อ 13) &mdash; ข้อ 1, 3, 4, 7, 8, 9, 11, 16 ปิดแล้ว (ข้อ 4 ใช้ค่าที่ Dev แนะนำ, ข้อ 8 ยึด 13 หลัก, ข้อ 11 PM6I010 อยู่ที่เดิม, ข้อ 16 ที่อยู่ 1 ช่อง)
+          <br><s>ส่งคำถามหัวข้อ 5 ให้ BA ทันที</s> (ข้อความเดิม 14/09/2026) โดยแยกชัดว่าข้อ 1, 2, 3, 8, 12 บล็อกการเริ่มงาน
+          ส่วนที่เหลือใช้ค่าที่แนะนำไปก่อนได้ (ข้อ 2 ไม่บล็อกแล้ว &mdash; ย้ายไป Report server)
+          &mdash; <strong>เพิ่มข้อ 13 (นิยามหน่วยงานต้นเรื่อง + เพิ่ม PM6I020 ในตารางเมตริกซ์)
+          ซึ่งต้องส่งถึง IT NHA ไม่ใช่ BA</strong> ส่วนข้อ 14 (ซ่อนฟิลด์จากกลุ่มอื่น) และข้อ 15 (PM2I110)
+          <strong>ยังต้องถาม แต่คำตอบไปใช้ที่ ticket ของจอเดิม ไม่ใช่ ticket นี้</strong>
+          ส่วนข้อ 5 (group code) ปิดแล้ว ไม่ต้องถามซ้ำ
+          <br><s>คำถามที่ต้องถามเพิ่มจากคำตอบเรื่องที่อยู่: PM6I020_1 จะแสดงที่อยู่เป็น 1 ช่อง หรือ 4 ช่องแยก</s>
+          <strong>&mdash; ตัดสินแล้ว 23/09/2026: 1 ช่อง</strong></li>
+        <li><strong>ส่งต่องานเอกสารให้เฟส Report server</strong> &mdash; ไฟล์ Template ทั้งสอง, การผูก placeholder
+          และการ clone แถวในตาราง ไม่อยู่ใน phase นี้ ให้ส่งสถานะไฟล์ปัจจุบัน (ได้ครบ 2 ไฟล์แล้ว 22/09/2026 แต่ทั้งคู่ยังเป็น mockup ไม่มี placeholder)
+          ไปให้เฟสนั้นตั้งแต่ตอนนี้ เพราะเป็น lead time ที่ไม่ขึ้นกับเรา</li>
+        <li><strong>เขียน DDL 3 ตาราง</strong> (<code>PM_DELIVER_NOTE</code>, <code>PM_DELIVER_ITEM</code>, <code>PM_DELIVER_RETURN</code>
+          &mdash; ไม่มี <code>PM_DELIVER_RECEIPT</code>, <code>PM_DELIVER_ITEM_DETAIL</code> และ <code>PM_DELIVER_RUNNING</code> แล้ว;
+          ตัวนับเลขที่ใช้ <code>CL_RUNNING</code> ซึ่งต้องสร้างเสร็จก่อน (หัวข้อ 5 ข้อ 19);
+          <code>PM_DELIVER_ITEM.DETAIL</code> เป็น <code>CLOB</code> ตามหัวข้อ 5 ข้อ 18) ลง <span class="path">../nha-backend/db/</span> ได้ทันที
+          &mdash; ข้อ 1 ตอบแล้ว, ข้อ 8 ตัดสินแล้ว (13 หลัก), ข้อ 16 ตัดสินแล้ว (ที่อยู่ 1 คอลัมน์)
+          ตาม pattern <span class="path">PM_BP_ACC_OPTION.sql</span> (PK + INDEX + COMMENT ไทยครบทุกคอลัมน์)
+          พร้อม insert codebook 6 แถว</li>
+        <li><strong>ทำหน้าจอหลัก PM6I020 ก่อน</strong> (ค้นหา + Filter by สถานะ + ตาราง) เพราะไม่ขึ้นกับ Template
+          และเห็นผลเร็ว &mdash; ใช้ <span class="path">admin/codebook/codebook.component</span> เป็นต้นแบบ theme</li>
+        <li><strong>ทำหน้ารายละเอียด PM6I020_1 + Popup รายการรับชำระเงิน</strong> ซึ่งเป็นแกนของงานทั้งหมด
+          เริ่มจากกรณีที่ 3 (&ldquo;กรณี อื่น&rdquo;) ที่ผู้ใช้พิมพ์เองได้ทั้งหมด แล้วค่อยต่อกรณีเจ้าหนี้/ลูกหนี้
+          ที่ต้องเรียก BAPI</li>
+        <li><s><strong>เรื่องที่อยู่ &mdash; ทำต่อเมื่อ BA เลือก &ldquo;4 ช่องแยก&rdquo; เท่านั้น:</strong>
+          เพิ่มการคืนที่อยู่แยก 4 ฟิลด์ ใน <span class="path">Pm2i010ServiceImpl.searchCustomer()</span> และฝั่ง PM2I020</s>
+          <strong>&mdash; ย้ายไป ticket ของ PM2I010 / PM2I020 แล้ว 14/09/2026</strong> แต่คำตอบของ BA
+          (1 ช่อง หรือ 4 ช่อง) <s>ยังต้องได้ก่อนที่ ticket นี้จะเขียน DDL</s>
+          <strong>&mdash; ตัดสินแล้ว 23/09/2026: 1 ช่อง จึงไม่มีงานส่วนนี้ทั้งใน ticket นี้และ ticket ของ PM2I010 / PM2I020</strong> &mdash; ดูหัวข้อ 3.1</li>
+        <li><strong>ทำ Popup ใบนำส่งเงินทั่วไป + Popup ยืนยัน เป็น component ที่ใช้ร่วมกัน</strong>
+          พร้อม service ที่ ticket ปลายทางเรียกได้ (<code>updateDeliverNoteStatus</code> + API ค้นหาใบนำส่งสำหรับ LOV)
+          <br><s>แล้วต่อเข้ากับ PM2I010 และ PM2I020 (เว้น PM2I011 ไว้ก่อนจนกว่า backend จะมี)
+          พร้อม status transition ทั้ง 2 จังหวะ</s>
+          <strong>&mdash; การต่อเข้าจอเดิม (wiring) ย้ายไป ticket ของแต่ละหน้าจอแล้ว</strong> ticket นี้ส่งมอบเฉพาะ
+          ตัว component + API ให้เขาเรียก &mdash; ดูหัวข้อ 2.4</li>
+        <li><strong>งานพิมพ์ไม่อยู่ใน phase นี้</strong> &mdash; ทั้ง Word template, clone row และ PDF
+          ทำที่ Report server เฟสนี้ทำเฉพาะ<strong>ปุ่มบนหน้าจอ + status transition ที่ผูกกับการกดพิมพ์
+          (ร่าง / ส่งกลับแก้ไข &rarr; ออกใบนำส่ง)</strong> และปล่อยจุดเรียกเอกสารไว้เป็น TODO ไม่ต้องกันเวลาไว้ในประมาณการ</li>
+        <li><strong>เมนูและสิทธิ์เป็นงานปิดท้าย</strong> &mdash; เติม <code>createMenuItem()</code>, route,
+          <code>FW_MENU_ITEM</code> + <code>FW_ROLE_MENU_ITEM</code> และประกาศ
+          <code>GROUP_CENTRAL_RECEIPT = '4_5'</code> (ได้ค่าแล้ว ไม่ต้องรอ)
+          &mdash; ส่วนที่ยังต้องรอ IT NHA คือแถว PM6I020 ในตารางเมตริกซ์ (หัวข้อ 5 ข้อ 13)</li>
+        <li><strong>แก้ <code>IS_ROLE()</code> ให้ใช้งานได้จริง</strong> (รับเข้า ticket นี้ 14/09/2026)
+          &mdash; ทำได้<strong>ขนานกับงานอื่นตั้งแต่วันแรก</strong> เพราะไม่ผูกกับ DDL และไม่ผูกกับคำตอบของ BA
+          ลำดับการแก้: mapper <code>getUserRoles</code> &rarr; <code>UserAccessRightBean.roleIds</code> &rarr;
+          <code>UserAccessRightService</code> &rarr; <code>globals.ts:130</code> &rarr;
+          <code>profile.model.ts</code> &rarr; <code>base.component.ts</code> (แก้ฝั่งที่ให้ข้อมูลก่อน ฝั่งที่ใช้ทีหลัง)
+          <br><strong>ไม่มี regression:</strong> ยังไม่มีจอใดเรียก <code>IS_ROLE()</code> เลย
+          การเปลี่ยนจาก <code>return true</code> เป็นการตรวจจริงจึงไม่เปลี่ยนพฤติกรรมของจอที่มีอยู่
+          <br><strong>ทดสอบ:</strong> login ด้วยผู้ใช้ในกลุ่ม <code>4_5</code> แล้วตรวจว่า
+          <code>IS_ROLE('bl_counter')</code> คืน <code>true</code> (ได้ Role มาทางขา <code>'g'</code>)
+          และ <code>IS_ROLE('4_5')</code> คืน <code>false</code> (เพราะเป็นรหัสกลุ่ม ไม่ใช่รหัส Role)</li>
+      </ol>
+      <div class="warn">
+        <strong>ลำดับที่ห้ามสลับ:</strong> ข้อ 3 (DDL) ต้องเสร็จก่อนข้อ 4&ndash;7 ทั้งหมด
+        &mdash; ส่วนข้อ 2 (ส่งต่องานเอกสาร) และข้อ 10 (แก้ <code>IS_ROLE()</code>) ทำขนานไปตั้งแต่วันแรกได้
+        เพราะไม่ผูกลำดับกับข้ออื่น
+        <br><strong>ลำดับกับ ticket ของจอเดิม:</strong> ข้อ 3 (DDL) และข้อ 7 (component + API) ของ ticket นี้
+        ต้องเสร็จก่อน ticket ของ PM2I010 / PM2I011 / PM2I020 จะเริ่มได้ &mdash; ถ้า ticket ปลายทางถูกเปิดขนานกัน
+        ให้เริ่มจากงาน UI ที่ไม่ต้องใช้ API ก่อน แล้วค่อยต่อ API เมื่อข้อ 7 ส่งมอบ (ดูหัวข้อ 2.4)
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>7. ไฟล์ที่ใช้อ้างอิงในการวิเคราะห์</h2>
+      <table>
+        <tr>
+          <th style="width:4%" class="c">No</th>
+          <th style="width:46%">ไฟล์</th>
+          <th>ใช้พิสูจน์อะไร</th>
+        </tr>
+        <tr>
+          <td class="c">1</td>
+          <td class="path">Spec/jira/NHADEV-77_PM6I020_requirement.html</td>
+          <td>ขอบเขตงานทั้ง 9 รายการ, ตาราง StatusDisplay, Format เลขที่, ข้อขัดแย้งในเอกสารที่ยกมาในหัวข้อ 5</td>
+        </tr>
+        <tr>
+          <td class="c">2</td>
+          <td class="path">Jira NHADEV-77 (description + attachment + comment)</td>
+          <td><s>ยืนยันว่ามี attachment ไฟล์เดียว (PM6I020.xlsx, id 44500) และไม่มี comment ใด ๆ</s>
+            <strong>ข้อมูล ณ 23/09/2026:</strong> มี comment 2 รายการ (42707 คำถามจาก Dev, 43727 คำตอบ BA) และ attachment เพิ่ม
+            49752 / 49753 (Template Word 2 ไฟล์), 49754 (mockup Popup) &mdash; PM6I020.xlsx ยังเป็น id 44500 ฉบับ 04/08/2026</td>
+        </tr>
+        <tr>
+          <td class="c">3</td>
+          <td class="path">Spec/jira/NHADEV-33_PM6I010_dev_analysis.html</td>
+          <td>สถานะ dependency: PM6I010 พัฒนาเสร็จแล้ว และ PM_BP_ACC_OPTION จะถูก join ด้วย BP_CODE ของผู้ใช้</td>
+        </tr>
+        <tr>
+          <td class="c">4</td>
+          <td class="path">src/app/pages/pm/ (ls)</td>
+          <td>ยืนยันว่าไม่มี PM6I020 และมี PM2I010 / PM2I011 / PM2I020 / PM2I110 / PM6I010 อยู่จริง</td>
+        </tr>
+        <tr>
+          <td class="c">5</td>
+          <td class="path">src/app/pages/pm/delivery-note-menu/</td>
+          <td>โฟลเดอร์ว่างและไม่ถูกอ้างถึงที่ใด &mdash; เมนูย่อย &ldquo;ใบนำส่ง&rdquo; ยังไม่ถูกสร้าง</td>
+        </tr>
+        <tr>
+          <td class="c">6</td>
+          <td class="path">src/app/shared/globals.ts:494-501, 130</td>
+          <td>ตำแหน่งที่ต้องเติมเมนู, PM6I010 อยู่ใต้ parent 251, และ <code>groupCodes</code> ถูกโหลดเข้า profile</td>
+        </tr>
+        <tr>
+          <td class="c">7</td>
+          <td class="path">src/app/model/profile.model.ts</td>
+          <td>Profile มี <code>userId / userName / position / orgCode / orgName / bpCode / groupCodes</code>
+            ครบตาม Section หน่วยงานต้นเรื่อง</td>
+        </tr>
+        <tr>
+          <td class="c">8</td>
+          <td class="path">src/app/shared/base.component.ts:107, 113-122</td>
+          <td><code>IS_IN_GROUP()</code> ใช้ได้จริง ส่วน <code>IS_ROLE()</code> ถูกทำให้คืน <code>true</code> เสมอ
+            &mdash; ตัวหลังรับมาแก้ใน ticket นี้แล้ว (หัวข้อ 1 ข้อ 5)</td>
+        </tr>
+        <tr>
+          <td class="c">9</td>
+          <td class="path">src/app/app-routing.ts:1849-1857</td>
+          <td>รูปแบบการลง route ของหน้าหลัก + หน้ารายละเอียด (pattern PM6I010)</td>
+        </tr>
+        <tr>
+          <td class="c">10</td>
+          <td class="path">src/app/pages/pm/PM2I010/PM2I010.component.html:52 / .component.ts:128</td>
+          <td>จุดแทรกฟิลด์ &ldquo;เลขที่ใบนำส่ง&rdquo; หน้า <code>vendorCode</code> และ FormGroup ที่ต้องเพิ่ม control</td>
+        </tr>
+        <tr>
+          <td class="c">11</td>
+          <td class="path">src/app/pages/pm/PM2I011/PM2I011.component.html:44 และ PM2I011.service.ts:47-270</td>
+          <td>จุดแทรกฟิลด์หน้า <code>projCode</code> และ endpoint 16 ตัวที่ยังไม่มี backend รองรับ</td>
+        </tr>
+        <tr>
+          <td class="c">12</td>
+          <td class="path">src/app/pages/pm/PM2I020/PM2I020.component.html:43 / .component.ts:52</td>
+          <td>จุดแทรกฟิลด์ และหลักฐานว่า PM2I020 คือหน้า &ldquo;รับชำระ&rdquo; จริง (PM2I110 = &ldquo;รับชำระ(แทน สช.)&rdquo;)</td>
+        </tr>
+        <tr>
+          <td class="c">13</td>
+          <td class="path">src/app/pages/common/modal-lov/modal-lov.model.ts</td>
+          <td>มี <code>BUSINESS_PLACE</code>, <code>PROJECT</code>, <code>CUSTOMER</code>, <code>HOUSE_NO_*</code>,
+            <code>ACCOUNT_CODE</code> ให้ใช้ แต่ไม่มี <code>VENDOR</code></td>
+        </tr>
+        <tr>
+          <td class="c">14</td>
+          <td class="path">src/app/pages/pm/bank-deposit-menu/bank-deposit-menu.component.ts</td>
+          <td>Pattern ของ component เมนูย่อยแบบ inline template</td>
+        </tr>
+        <tr>
+          <td class="c">15</td>
+          <td class="path">../nha-backend/src/main/java/th/co/locus/jlo/pm/ (ls)</td>
+          <td>มี <code>pm6i010</code>, <code>pm2i010</code>, <code>pm2i020</code> แต่ไม่มี <code>pm6i020</code>
+            และไม่มี <code>pm2i011</code></td>
+        </tr>
+        <tr>
+          <td class="c">16</td>
+          <td class="path">../nha-backend/.../pm/pm2i010/Pm2i010ServiceImpl.java:101-140</td>
+          <td>เจ้าหนี้ค้นผ่าน <code>BAPI_ZAP_I_002</code> (LFA1) และที่อยู่ถูกรวมเป็น string เดียวอยู่ในปัจจุบัน</td>
+        </tr>
+        <tr>
+          <td class="c">17</td>
+          <td class="path">../nha-backend/.../pm/pm2i020/mapper/oracle/pm2i020-mapper.xml:10-50, 970-995</td>
+          <td>ลูกหนี้เขียนลง <code>PM_AR_TEMP</code> จาก <code>BAPI_ZAR_I_027</code> และมีตัวอย่างประกอบข้อความ
+            &ldquo;ชำระเงินโดย ...&rdquo; จาก <code>PAY_TYPE</code> อยู่แล้ว</td>
+        </tr>
+        <tr>
+          <td class="c">18</td>
+          <td class="path">../nha-backend/.../common/service/WordTemplateService.java:40-142</td>
+          <td>รองรับแทนค่า placeholder และ bookmark แต่ไม่มี clone row &mdash; บันทึกไว้ส่งต่อเฟส Report server
+            ไม่ใช่งานของ phase นี้</td>
+        </tr>
+        <tr>
+          <td class="c">19</td>
+          <td class="path">../nha-backend/pom.xml:123-148</td>
+          <td>มี POI และ PDFBox แต่ไม่มีตัวแปลง .docx &rarr; PDF &mdash; ไม่กระทบเฟสนี้ เพราะ PDF ใช้ Report server (นอก phase)</td>
+        </tr>
+        <tr>
+          <td class="c">20</td>
+          <td class="path">../nha-backend/src/main/resources/templates/ (ls)</td>
+          <td>มีเพียง <code>101000.docx</code>, <code>tempPageTransfer.xls(x)</code> &mdash; Template ของ NHADEV-77
+            ยังไม่ถูกวางที่นี่ (ตรวจซ้ำ 14/09/2026)</td>
+        </tr>
+        <tr>
+          <td class="c">21</td>
+          <td class="path">../nha-backend/db/PM_BP_ACC_OPTION.sql</td>
+          <td>รูปแบบไฟล์ DDL ที่ต้องเขียนตาม (CREATE TABLE + PK + INDEX + COMMENT ไทย)</td>
+        </tr>
+        <tr>
+          <td class="c">22</td>
+          <td class="path">../nha-backend/db/existing_schema.sql:67335, 71535, 74601, 87121, 69971</td>
+          <td><code>PM_AP_TEMP</code>, <code>PM_BP_ACC_OPTION</code>, <code>PM_MAPPING</code>
+            (<code>MAT_NO</code>/<code>MAT_LABEL</code>), <code>TB_CODEBOOK</code> และชุดรหัส
+            <code>PAY_TYPE</code> ครบ 6 วิธีชำระเงิน</td>
+        </tr>
+        <tr>
+          <td class="c">23</td>
+          <td class="path">../nha-backend/db/existing_schema.sql (CL_BUSINESS_PLACE, PM_AR_TEMP, FW_USERGROUP)</td>
+          <td><code>BP_CODE VARCHAR2(5)</code> ตรงกับสูตรเลขที่ใบนำส่ง, ที่อยู่ลูกหนี้แยก 4 คอลัมน์
+            <em>ในตารางพัก</em>, กลไก group code</td>
+        </tr>
+        <tr>
+          <td class="c">24</td>
+          <td class="path">src/app/pages/admin/codebook/codebook.service.ts</td>
+          <td>รูปแบบการเรียก codebook สำหรับ dropdown สถานะใบนำส่ง</td>
+        </tr>
+        <tr>
+          <td class="c">25</td>
+          <td class="path">Spec/jira/ตารางเมตริกซ์ กลุ่มงาน_BA edit.xlsx <span class="tag block">เพิ่ม 14/09</span></td>
+          <td>ชีต <em>กลุ่มงาน</em> แถว 36 = รับชำระส่วนกลาง รหัส <code>4_5</code>;
+            ชีต <em>การให้สิทธิ์ โปรแกรม_BA edit</em> แถว 336-339 = สิทธิ์ PM2I010 / PM2I011 / PM2I020 / PM2I110;
+            ทั้งสองชีตไม่มีแถว PM6I020 / PM6I010</td>
+        </tr>
+        <tr>
+          <td class="c">26</td>
+          <td class="path">Spec/jira/NHADEV-77_New-NHA-FrontEnd_Template_ใบนำส่งเงินทั่วไป_2.docx <span class="tag block">เพิ่ม 14/09</span></td>
+          <td>ไฟล์ Template ใบนำส่งที่ได้มาแล้ว &mdash; 4 ตาราง 10 แถว, ไม่มี bookmark, ไม่มี <code>{{...}}</code>,
+            ใช้ <code>[คำอธิบายภาษาไทย]</code> ทุกจุด จึงยังเป็น mockup</td>
+        </tr>
+        <tr>
+          <td class="c">27</td>
+          <td class="path">../nha-backend/db/existing_schema.sql:67747, 67843</td>
+          <td><code>PM_BILL.ADDR VARCHAR2(300)</code> คอลัมน์เดียว comment &lsquo;ที่อยู่ ที่พิมพ์ในใบเสร็จ&rsquo;
+            &mdash; หลักฐานว่าที่จัดเก็บจริงเป็นช่องเดียว</td>
+        </tr>
+        <tr>
+          <td class="c">28</td>
+          <td class="path">../nha-backend/.../pm/pm2i010/Pm2i010ServiceImpl.java:137</td>
+          <td><code>c.setAddr(join(" ", getAddress(), getDistrict(), getCity(), getPostalCode()))</code>
+            &mdash; 4 ส่วนถูกต่อเป็นก้อนเดียวทันทีที่รับจาก BAPI</td>
+        </tr>
+        <tr>
+          <td class="c">29</td>
+          <td class="path">Spec/jira/NHADEV-77_PM6I020_requirement.html (ฉบับ 14/09/2026)</td>
+          <td>หัวข้อ 6.1 รายการสถานะ + ที่จัดเก็บ, 6.6 นิยามกลุ่มผู้ใช้งาน, 6.7 ตารางสิทธิ์เมตริกซ์,
+            10.1 ตารางที่ต้องสร้างใหม่ &mdash; เป็นที่มาของการปรับเอกสารฉบับนี้</td>
+        </tr>
+        <tr>
+          <td class="c">30</td>
+          <td class="path">Jira NHADEV-77 comment 43727 (22/09/2026)</td>
+          <td>คำตอบ BA: 1 : 1, 5 ส่วน, Popup กรองสถานะ ออกใบนำส่ง, สถานะหลังพิมพ์, นิยามหน่วยงานต้นเรื่อง, Popup ค้นหาช่องเดียว &mdash; ไม่มีคำตอบเรื่องที่อยู่และความยาวเลขที่</td>
+        </tr>
+        <tr>
+          <td class="c">31</td>
+          <td class="path">Spec/jira/NHADEV-77_popup_deliver_search_20260922.png</td>
+          <td>Mockup Popup ใบนำส่งเงินทั่วไปฉบับใหม่ (Jira attachment 49754) &mdash; ช่องค้นหาช่องเดียว และยังแสดงเลขที่ 11 หลัก</td>
+        </tr>
+        <tr>
+          <td class="c">32</td>
+          <td class="path">Spec/jira/NHADEV-77_New-NHA-FrontEnd_Template_ใบเสร็จหน้างาน_ต้นฉบับ_v3_26052026.docx</td>
+          <td>Template ใบเสร็จ (Jira attachment 49753) &mdash; mockup ไม่มี bookmark / <code>{{...}}</code>; แคชเชียร์เช็คมี &ldquo;ลงวันที่&rdquo; ต่างจากภาพใน Excel</td>
+        </tr>
+        <tr>
+          <td class="c">33</td>
+          <td class="path">Spec/jira/NHADEV-77_New-NHA-FrontEnd_Template_ใบนำส่งเงินทั่วไป_2.docx (ฉบับ 22/09/2026)</td>
+          <td>Jira attachment 49752 &mdash; เทียบกับฉบับ 14/09/2026 แล้ว ข้อความใน document / header / footer เหมือนเดิม ต่างเฉพาะรูปแบบ</td>
+        </tr>
+        <tr>
+          <td class="c">34</td>
+          <td class="path">Spec/jira/NHADEV-77_PM6I020.xlsx (ฉบับ 23/09/2026) เทียบกับฉบับเดิมใน git และ PM6I020.xlsx จาก Jira (id 44500)</td>
+          <td>ฉบับใหม่: H289&ndash;H291 = &ldquo;ออกใบนำส่ง&rdquo;, ภาพหน้าจอหลักใหม่ (เลขที่ใบเสร็จแถวละ 1 เลข), FieldDetail ตัดช่องค้นหา Popup 6 ช่อง, ชีตปุ่มพิมพ์ใบนำส่งระบุสถานะ, ชีต Flow ถูกลบ, C99 ยังเขียน 6 ส่วน &mdash; ส่วนไฟล์ใน Jira ยังเป็นฉบับเก่า</td>
+        </tr>
+        <tr>
+          <td class="c">35</td>
+          <td class="path">Spec/jira/ตารางเมตริกซ์ กลุ่มงาน_BA edit.xlsx (ชีต กลุ่มงาน แถว 49)</td>
+          <td>กม. / สร้างร่างสัญญา / XML <code>lawc_menu</code> &mdash; กลุ่มหน่วยงานต้นเรื่องที่ BA ระบุ</td>
+        </tr>
+        <tr>
+          <td class="c">36</td>
+          <td class="path">ฐานข้อมูล: FW_ROLE, FW_ROLE_MEMBERLIST, FW_GROUP, FW_USERGROUP, FW_USER, FW_ORGANIZATION, CL_BUSINESS_PLACE (ตรวจ 23/09/2026)</td>
+          <td><code>lawc_menu</code> ผูกกลุ่ม <code>3</code> กฎหมาย (12 คน) + ผู้ใช้โดยตรง 14 แถว (ยังอยู่ 12 คน); ทุกคนมี BP_CODE 5 หลัก กระจาย 5 สช.</td>
+        </tr>
+        <tr>
+          <td class="c">37</td>
+          <td class="path">Spec/jira/NHADEV-77_main_20260922.png</td>
+          <td>ภาพหน้าจอหลักจาก Excel ฉบับ 23/09/2026 (image13) &mdash; เลขที่ใบเสร็จแถวละ 1 เลข และเลขที่ใบนำส่งยังเป็น 11 หลัก</td>
+        </tr>
+        <tr>
+          <td class="c">38</td>
+          <td class="path">NHA_Documents/Payment/CL_RUNNING.png</td>
+          <td>แบบตัวนับกลาง <code>CL_RUNNING</code> ของเลขที่ใบเสร็จ (prefix, <code>FOR UPDATE</code>, seed จาก MAX, รีเซ็ตรายปี, fail เมื่อเต็ม) &mdash; ใช้เป็นกติกาของเลขที่ใบนำส่ง</td>
+        </tr>
+      </table>
+      <div class="note">
+        <strong>หมายเหตุเรื่องระบบเดิม:</strong> งานนี้<strong>ไม่มีต้นฉบับในระบบเดิม</strong> &mdash;
+        PM6I020 เป็นฟีเจอร์ใหม่ที่ออกแบบขึ้นสำหรับระบบ F/E ใหม่โดยเฉพาะ (เมนูย่อย &ldquo;ใบนำส่ง&rdquo;
+        ก็เป็นเมนูใหม่) จึงไม่มี JSP / Action / struts-config ให้เทียบ ต่างจากงาน migrate ทั่วไปในโครงการนี้
+        ส่วนที่มีต้นฉบับเดิมคือเฉพาะ 3 หน้าจอที่เกี่ยวข้อง (PM2I010 / PM2I011 / PM2I020) ซึ่ง migrate มาแล้ว
+        และงานแก้จอเหล่านี้แยกไป ticket ของแต่ละหน้าจอแล้ว (หัวข้อ 2.4)
+      </div>
+    </section>
+
+  </div>
+</body>
+
+</html>

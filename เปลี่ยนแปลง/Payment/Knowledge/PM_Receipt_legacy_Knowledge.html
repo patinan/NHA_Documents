@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>องค์ความรู้ใบเสร็จรับเงิน (Module PM)</title>
+<style>
+  :root {
+    --ink: #1f2933; --muted: #5f6b7a; --line: #d9dee5; --bg: #f6f8fa;
+    --head: #12355b; --accent: #1f6feb; --warn-bg: #fff6e0; --warn-line: #e0a800;
+    --ok-bg: #eaf6ec; --ok-line: #2e8540; --note-bg: #eef4ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Sarabun", "TH Sarabun New", "Leelawadee UI", Tahoma, sans-serif;
+    font-size: 16px; line-height: 1.7;
+  }
+  .page { max-width: 1180px; margin: 0 auto; padding: 32px 40px 64px; background: #fff; min-height: 100vh; }
+  header { border-bottom: 3px solid var(--head); padding-bottom: 12px; margin-bottom: 24px; }
+  h1 { color: var(--head); font-size: 28px; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 14px; }
+  h2 { color: var(--head); font-size: 22px; margin: 36px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  h3 { color: var(--head); font-size: 18px; margin: 24px 0 8px; }
+  p { margin: 8px 0 12px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 14px; background: #eef1f5; padding: 1px 5px; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 18px; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; vertical-align: top; text-align: left; }
+  th { background: var(--head); color: #fff; font-weight: 600; text-align: center; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.c { text-align: center; }
+  .summary { background: var(--note-bg); border-left: 5px solid var(--accent); padding: 14px 18px; margin: 0 0 20px; }
+  .warn { background: var(--warn-bg); border-left: 5px solid var(--warn-line); padding: 10px 16px; margin: 12px 0; }
+  .ok { background: var(--ok-bg); border-left: 5px solid var(--ok-line); padding: 10px 16px; margin: 12px 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 0 7px; border-radius: 10px; margin-left: 4px; white-space: nowrap; }
+  .tag-live { background: #d7f0dc; color: #1d5e2b; }
+  .tag-dead { background: #eceff3; color: #5f6b7a; }
+  .tag-unv { background: #ffe9b3; color: #7a5200; }
+  .tag-plan { background: #dde8ff; color: #1b3f8f; }
+  nav.toc { background: var(--bg); border: 1px solid var(--line); padding: 10px 18px; margin: 0 0 24px; }
+  nav.toc ol { margin: 4px 0; padding-left: 22px; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  ol li, ul li { margin: 3px 0; }
+  .small { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>องค์ความรู้ใบเสร็จรับเงิน (Module PM รับชำระ)</h1>
+  <div class="meta">
+    ปรับปรุงล่าสุด 13/12/2026 · ขอบเขต: ระบบเดิมเท่านั้น · แหล่งข้อมูล: โค้ดระบบเดิม (reference project), ฐานข้อมูล DB dev (ตรวจ 12–13/12/2026) และ <code>existing_schema.sql</code>
+  </div>
+</header>
+
+<div class="summary">
+  <p><strong>ข้อสรุป:</strong> คำว่า "ประเภทใบเสร็จ" ในระบบเดิมมีรหัส 2 ชุดที่ความหมายต่างกัน ได้แก่ ประเภทของใบเสร็จที่บันทึกแล้ว (<code>PM_BILL.BILL_TYPE</code>)
+  และประเภทของใบเสร็จเปล่าที่ลงทะเบียนในคลัง (<code>PM_REG_DET.BILL_TYPE</code>)</p>
+  <p>ข้อมูลจริงใน <code>PM_BILL</code> ยังใช้งานอยู่เพียง 3 ประเภท คือ 1 ใบเสร็จหน้างาน, 2 ใบเสร็จเขียน (รวม Counter Service และเงินประกันการจอง) และ 3 ใบเสร็จชำระผ่านธนาคาร
+  ส่วนประเภท 4, 6, 7 และ 9 ไม่มีแถวใหม่ใน DB dev มาหลายปีแล้ว แม้โค้ดระบบเดิมยังมีเส้นทางที่เขียนค่า 4 และ 6 ได้ (ดูหัวข้อ 2) เมื่อต้องการรู้ว่าใบเสร็จมาจากช่องทางใด ให้ดูตัวอักษรนำหน้าของเลขที่ใบเสร็จ (<code>C</code>, <code>R</code>, <code>B</code>, <code>TRN</code>) แทน <code>BILL_TYPE</code></p>
+  <p>เอกสารนี้อธิบายเฉพาะระบบเดิม จำนวนแถวทุกจุดนับจาก DB dev ซึ่งมีแถวที่เกิดระหว่างการพัฒนาและทดสอบปนอยู่ด้วย ตารางรูปแบบเลขที่ในหัวข้อ 3 ไม่นับข้อมูลทดสอบ 2 กลุ่มของหน่วยงาน 43100 ส่วนจำนวนอื่นยังรวมแถวเหล่านี้</p>
+</div>
+
+<nav class="toc">
+  <strong>สารบัญ</strong>
+  <ol>
+    <li><a href="#s1">รหัส "ประเภทใบเสร็จ" 2 ชุด</a></li>
+    <li><a href="#s2">ประเภทใบเสร็จที่บันทึกแล้ว (PM_BILL.BILL_TYPE)</a></li>
+    <li><a href="#s3">รูปแบบเลขที่ใบเสร็จในปัจจุบันและช่องทางที่ออก</a></li>
+    <li><a href="#s4">ใบเสร็จเปล่าในคลังและการจองเลขที่ใบเสร็จ</a></li>
+    <li><a href="#s5">สถานะใบเสร็จ (PM_BILL.STATUS)</a></li>
+    <li><a href="#s6">วงจรของใบเสร็จแต่ละประเภท</a></li>
+    <li><a href="#s7">การพิมพ์ใบเสร็จ</a></li>
+    <li><a href="#s8">ตารางที่เกี่ยวข้อง</a></li>
+    <li><a href="#s9">หน้าจอที่เกี่ยวข้อง</a></li>
+    <li><a href="#s10">เรื่องที่ยังไม่ยืนยันและข้อสังเกต</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. รหัส "ประเภทใบเสร็จ" 2 ชุด</h2>
+<p>หน้าจอหลายหน้าใช้คำว่า "ประเภทใบเสร็จ" เหมือนกัน แต่แต่ละหน้าใช้รหัสคนละชุด หากนำรหัสของชุดหนึ่งไปค้นในอีกชุดหนึ่ง ผลจะผิด ผู้อ่านจึงต้องแยกให้ออกก่อนว่าหน้าจอหรือรายงานที่กำลังดูใช้ชุดใด</p>
+<table>
+  <tr><th style="width:22%">ชุดรหัส</th><th style="width:20%">เก็บที่</th><th>ค่า</th><th style="width:24%">หน้าจอที่ใช้</th></tr>
+  <tr>
+    <td>ประเภทของใบเสร็จที่บันทึกแล้ว</td>
+    <td><code>PM_BILL.BILL_TYPE</code><br><code>PM_BILL_BATCH.BILL_TYPE</code></td>
+    <td>1 หน้างาน, 2 เขียน, 3 ชำระผ่านธนาคาร, 4 ระบบเก่า, 6 รับชำระล่วงหน้า, 7 (ไม่ทราบความหมาย), 9 Off-line (ดูหัวข้อ 2)</td>
+    <td>PM5I020 (ยกเลิก), PM2R050 (รายงาน) และทุกหน้าที่บันทึกใบเสร็จ</td>
+  </tr>
+  <tr>
+    <td>ประเภทของใบเสร็จเปล่าในคลัง</td>
+    <td><code>PM_REG_DET.BILL_TYPE</code></td>
+    <td>1 หน้างาน, 2 ระบุราคา (คูปอง)</td>
+    <td>PM1I010, PM1I020, PM1R040</td>
+  </tr>
+</table>
+<p>นอกจาก 2 ชุดนี้ รายงานบางหน้ายังมีตัวเลือกของตัวเอง ซึ่งเป็นค่าที่ส่งให้รายงานเท่านั้น ไม่ได้เก็บลงตาราง ได้แก่</p>
+<ul>
+  <li><strong>PM1R070_3</strong> ใช้ตัวเลือก 0 ถึง 6 คือ ทุกประเภทใบเสร็จ, หน้างาน, เขียน, ผ่านธนาคาร, Off-Line, ผ่านตัวแทนรับชำระ (Counter Payment) และระบุราคา (Coupon)</li>
+  <li><strong>PM2R070</strong> แสดงตัวเลือกเฉพาะหน่วยงาน 27400 คือ ใบเสร็จ B (หักบัญชีผ่านธนาคาร), ใบเสร็จ C (หักบัญชีตัวแทน) หรือทั้งสองแบบ</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. ประเภทใบเสร็จที่บันทึกแล้ว (PM_BILL.BILL_TYPE)</h2>
+<p>comment ของคอลัมน์ใน schema ระบุ 7 ค่า (1, 2, 3, 4, 5, 6, 9) แต่ข้อมูลจริงบน DB dev ไม่มีค่า 5 เลย และมีค่า 7 ซึ่งไม่อยู่ใน comment
+ตารางนี้จึงใช้ข้อมูลจริงเป็นหลัก ส่วนช่วงวันที่คือค่าต่ำสุดและสูงสุดของ <code>BILL_DATE</code> (DB dev, ตรวจ 12/12/2026)</p>
+<table>
+  <tr><th>ค่า</th><th>ความหมาย (comment)</th><th>จำนวนแถว</th><th>ช่วง BILL_DATE</th><th>สถานะการใช้งาน</th><th>ผู้เขียนค่านี้ (โค้ด)</th></tr>
+  <tr><td class="c">1</td><td>ใบเสร็จหน้างาน</td><td class="num">11,753,795</td><td>20031101 – 20261204</td><td><span class="tag tag-live">ใช้งาน</span></td>
+      <td>PM2I010, PM2I011, PM2I020 (รับชำระหน้างาน) และ PM2I110 ซึ่งสร้างหัวใบเสร็จด้วย <code>PM2I020Action.setPmBill</code> (<code>PM2I020Action.java:3488</code>), PM5I050 (ยกเลิกใบที่ไม่ได้ใช้) ใบเสร็จเลข <code>TRN{สช.}</code> ประเภท 1 ยังเกิดต่อเนื่อง แม้โค้ดของ PM2P040 / PM2P060 ตั้งค่า 6 ทุกใบ <span class="tag tag-unv">ยังไม่ยืนยัน</span> ว่าเลขเหล่านี้มาจากหน้ารับชำระ หรือโค้ดที่ใช้งานจริงต่างจาก reference project (หัวข้อ 3)</td></tr>
+  <tr><td class="c">2</td><td>ใบเสร็จเขียน</td><td class="num">3,636,323</td><td>20060603 – 20261117</td><td><span class="tag tag-live">ใช้งาน</span></td>
+      <td>PM2I060 / PM2I060NEW, PM2I070, PM2I080 (เมนูนำเข้าใบเสร็จเขียน), PM2P090_1 (Counter Service, เลข <code>C</code>) และ PM2P100_1 (เงินประกันการจอง, เลข <code>R</code>) ทุกหน้าบันทึกลง <code>PM_BILL_BATCH</code> แล้ว PM2I090 คัดลอกเข้า <code>PM_BILL</code> (ใบเสร็จ <code>R</code> ดูข้อสุดท้ายใต้ตาราง)</td></tr>
+  <tr><td class="c">3</td><td>ใบเสร็จชำระผ่านธนาคาร</td><td class="num">2,344,368</td><td>20061121 – 20261216 (มีวันที่ล่วงหน้า)</td><td><span class="tag tag-live">ใช้งาน</span></td>
+      <td>PM2I030_6 (หักบัญชีธนาคาร, เลข <code>B</code>) ผ่าน <code>ProcessPaymentUtils.processBankPayment</code> ซึ่งตั้งค่า 3 ใน <code>setPmBill</code> (<code>ProcessPaymentUtils.java:1934</code>)</td></tr>
+  <tr><td class="c">4</td><td>ใบเสร็จของระบบเก่า</td><td class="num">1,827,652</td><td>ปนกันระหว่าง พ.ศ. และ ค.ศ.</td><td><span class="tag tag-dead">ข้อมูลเก่า</span></td>
+      <td>เมนู "นำเข้าข้อมูลใบเสร็จระบบเดิม" ของ PM2I060 / PM2I070 / PM2I080 (เมื่อเมนูไม่ใช่ 1), PM2P010 และ <code>ProcessPmTransferPaymentUtils</code> (เรียกจาก PM2P010, PM2P020 และ PM2P070) เลขขึ้นต้น <code>AR</code></td></tr>
+  <tr><td class="c">5</td><td>คืนเงินบัตรเอื้ออาทร</td><td class="num">0</td><td>-</td><td><span class="tag tag-dead">ไม่มีข้อมูล</span></td><td>ไม่พบ <code>setBillType</code> ค่า 5 ในโค้ด Java ของระบบเดิม</td></tr>
+  <tr><td class="c">6</td><td>รับชำระล่วงหน้า</td><td class="num">245,790</td><td>20060801 – 20090401</td><td><span class="tag tag-dead">ไม่ออกใหม่หลังปี 2009</span></td>
+      <td>PM2P040, PM2P04X, PM2P060 และ PM2P061 ตั้งค่า 6 ทุกใบหลังเรียก <code>setPmBill</code> และตั้งยอดเงินรวมเป็น 0 (<code>PM2P040Action.java:495</code>, <code>PM2P04XAction.java:636</code>) นอกจากนี้ <code>ProcessPmClearOfflineThread</code> ซึ่ง batch <code>AutoProcessPmClearOffline</code> เรียกผ่าน <code>ProcessPmClearOfflineNewUtils</code> INSERT ลง <code>PM_BILL</code> โดยตรงด้วยค่า 6 และ USER_ID <code>ClrTmpAccProc</code> (<code>ProcessPmClearOfflineThread.java:1651</code>) DB dev มีแถวจากทางนี้ 6 แถว วันที่ 20070301 <span class="tag tag-unv">ยังไม่ยืนยัน</span> ว่าทำไมไม่มีแถวหลังปี 2009</td></tr>
+  <tr><td class="c">7</td><td>ไม่มีใน comment</td><td class="num">3,254</td><td>20061031 – 20071201</td><td><span class="tag tag-dead">ข้อมูลเก่า</span></td>
+      <td><span class="tag tag-unv">ยังไม่ยืนยัน</span> ไม่พบ <code>setBillType</code> ค่า 7 ในโค้ด Java ของระบบเดิม และไม่พบ procedure หรือ trigger ใน DB dev ที่เขียนค่านี้ ข้อมูลอยู่ในช่วงเปิดใช้ระบบปี 2006–2007 รายละเอียดอยู่ใน <a href="#bt7">ที่มาของใบเสร็จประเภท 7</a></td></tr>
+  <tr><td class="c">9</td><td>Off-line</td><td class="num">7,035</td><td>20080805 – 20130331</td><td><span class="tag tag-dead">ไม่ออกใหม่หลังปี 2013</span></td>
+      <td><span class="tag tag-unv">ยังไม่ยืนยัน</span> ไม่พบ <code>setBillType</code> ค่า 9 ในโค้ด Java ของระบบเดิม และไม่พบ procedure หรือ trigger ใน DB dev ที่เขียนค่านี้ ข้อมูลเป็นใบเสร็จเงินมัดจำของกองบริหารงานขายที่น่าจะนำเข้าจากระบบ Off-line ภายนอก รายละเอียดอยู่ใน <a href="#bt9">ที่มาของใบเสร็จประเภท 9</a></td></tr>
+</table>
+<ul>
+  <li>PM5I020 (ยกเลิกใบเสร็จข้ามวัน) ค้นเฉพาะใบเสร็จที่ <code>BILL_TYPE IN ('1','2','4','9')</code> และ <code>STATUS = '1'</code> ใบเสร็จชำระผ่านธนาคาร (3) จึงยกเลิกจากหน้านี้ไม่ได้</li>
+  <li>รายงาน PM2R050 ตั้งชื่อช่องติ๊กไว้ว่า "4-ใบเสร็จของระบบเก่า" และ "5-ใบเสร็จของระบบ OFF-LINE" ซึ่งไม่ตรงกับ comment ที่ให้ค่า 9 เป็น Off-line (ดูหัวข้อ 10)</li>
+  <li>ใบเสร็จเขียน ใบเสร็จ Counter Service (<code>C</code>) และใบเสร็จเงินประกันการจอง (<code>R</code>) บันทึกลง <code>PM_BILL_BATCH</code> ก่อน แล้ว PM2I090 จึงบันทึกบัญชีเข้า SAP และคัดลอกแถวเข้า <code>PM_BILL</code> (<code>PMCtrlBean.PM2I090SavePmBill</code>) สำหรับรายการ Counter Service PM2I090 ยังปรับ flag SAP ใน <code>PM_CSP_DETAIL</code> ด้วย (<code>updatePmCspDetailSapFlag</code>) ส่วนใบเสร็จ <code>R</code> โค้ดบันทึกบัญชีของ PM2P100_3 ถูก comment ไว้ (<code>PM2P100_3Action.java:296</code>) และ PM2I090 เรียก <code>updatePmCspWsReserve</code> จึงน่าจะผ่าน PM2I090 เช่นกัน <span class="tag tag-unv">ยังไม่ยืนยัน</span></li>
+</ul>
+
+<h3 id="bt7">ที่มาของใบเสร็จประเภท 7</h3>
+<p>ผลตรวจเมื่อ 13/12/2026 บน DB dev และโค้ดระบบเดิมยังไม่พบผู้เขียนค่า 7 ดังนี้</p>
+<ol>
+  <li>ค้น <code>ALL_SOURCE</code> ของ schema NHAFE แล้วไม่พบ procedure, function หรือ trigger ที่อ้าง <code>BILL_TYPE</code> ค่า 7</li>
+  <li>batch แปลงใบเสร็จจากระบบเก่า (<code>ProcessConvertBillUtils</code>) บันทึกประเภท 4 ไม่ใช่ 7 (<code>ProcessConvertBillUtils.java:637</code>)</li>
+  <li>โค้ด Java ของระบบเดิมไม่มีจุดใดตั้งค่า 7 ทั้งผ่าน <code>setBillType</code> และผ่าน SQL</li>
+</ol>
+<p>แถวประเภท 7 ทุกแถวมี <code>TOTAL_AMOUNT</code> = 0 และแบ่งตามเลขที่ใบเสร็จได้ 3 กลุ่ม</p>
+<table>
+  <tr><th>กลุ่มเลขที่</th><th>จำนวนแถว</th><th>BILL_DATE</th><th>USER_ID</th><th>ลักษณะข้อมูล</th></tr>
+  <tr><td><code>FE1000000001</code> – <code>FE1000006588</code></td><td class="num">3,153</td><td>20061031 – 20061230</td><td><code>cdg3716</code></td>
+      <td>หน่วยงาน (BP_CODE) 10000 หน่วยเดียว ไม่มีแถวใน <code>PM_BILL_PAY</code> มีเฉพาะรายการใน <code>PM_BILL_ITEM</code></td></tr>
+  <tr><td><code>TRNR011951</code> – <code>TRNR013537</code></td><td class="num">42</td><td>20061231</td><td><code>cdg3716</code></td>
+      <td>ทุกใบมีแถวใน <code>PM_BILL_PAY</code> ชนิดเช็ค (<code>CH</code>) รวม 21,000 บาท</td></tr>
+  <tr><td><code>TRN99999029347</code> – <code>TRN99999029405</code></td><td class="num">59</td><td>20071201</td><td><code>Auto Advance</code></td>
+      <td>BP_CODE ว่าง เกิดระหว่างการรัน PM2P04X รอบเดียวกับใบเสร็จประเภท 6</td></tr>
+</table>
+<ul>
+  <li>รายการใน <code>PM_BILL_ITEM</code> ของกลุ่ม <code>FE1</code> มีเงินรับล่วงหน้า (บัญชี 0002291102) ติดลบรวม -949,451,850 บาท และชำระเงินสดครบ (บัญชี 0001135001) รวม 1,161,977,025 บาท ที่เหลือเป็นเงินประกันและค่าเบี้ยประกันภัย ลักษณะนี้ตรงกับการโอนเงินรับล่วงหน้าไปชำระค่าบ้านมากกว่าการรับเงินจริง <span class="tag tag-unv">ยังไม่ยืนยัน</span></li>
+  <li><code>Auto Advance</code> คือ USER_ID ที่ PM2P04X ใช้เมื่อรันโดยไม่มีผู้ใช้ล็อกอิน (<code>PM2P04XAction.java:882</code>) แถวประเภท 7 ทั้ง 59 แถวมี <code>LAST_DATE</code> ระหว่าง 21:59 ถึง 22:00 ของ 29/11/2007 ซึ่งอยู่ในรอบการรันเดียวกับที่บันทึกประเภท 6 อีก 7,222 แถว (15:17 ถึง 23:35) โดยใช้เลขชุด <code>TRN99999</code> ชุดเดียวกัน แต่โค้ดปัจจุบันตั้งค่า 6 ทุกใบ (<code>PM2P04XAction.java:636</code>) แถวเหล่านี้จึงอาจมาจากโค้ดรุ่นก่อนหน้า หรือถูกแก้ค่าในฐานข้อมูลภายหลัง <span class="tag tag-unv">ยังไม่ยืนยัน</span></li>
+  <li>ผู้ใช้ <code>cdg3716</code> ยังบันทึกใบเสร็จประเภท 1 (391 แถว), 4 (110 แถว) และ 6 (694 แถว) ระหว่าง 25/05/2006 ถึง 10/08/2007 ซึ่งเป็นช่วงเปิดใช้ระบบ</li>
+</ul>
+<p>หลังเดือนธันวาคม 2007 ระบบไม่สร้างใบเสร็จประเภท 7 อีก ความหมายของค่านี้ต้องให้ BA หรือผู้ดูแลข้อมูลยืนยัน (ข้อสังเกตข้อ 1 ในหัวข้อ 10)</p>
+
+<h3 id="bt9">ที่มาของใบเสร็จประเภท 9</h3>
+<p>ผลตรวจเมื่อ 13/12/2026 บน DB dev และโค้ดระบบเดิมยังไม่พบโปรแกรมที่เขียนค่า 9 ดังนี้</p>
+<ol>
+  <li>โค้ด Java ของระบบเดิมไม่มีจุดใดตั้งค่า 9 ทั้งผ่าน <code>setBillType</code> และผ่าน SQL โค้ดที่อ้างค่า 9 มีเพียงเงื่อนไขค้นหาของ PM5I020 (<code>PMQueryUtils1.java:6223</code>)</li>
+  <li>ค้น <code>ALL_SOURCE</code> ของ schema NHAFE แล้วไม่พบ procedure, function หรือ trigger ที่เขียนค่า 9 มีเพียง procedure <code>BAT_BILL_CHANNEL</code> และ <code>PM1R060_BILL_T1</code> ที่อ่านค่านี้</li>
+  <li>โปรแกรมของระบบเดิมที่รับข้อมูลจากระบบ Off-line บันทึกเป็นค่าอื่น คือ PM2P070 อ่านไฟล์จากโฟลเดอร์ <code>data_offline\Offline2FE</code> แล้วบันทึกผ่าน <code>ProcessPmTransferPaymentUtils</code> เป็นประเภท 4 และ <code>ProcessPmClearOfflineThread</code> บันทึกเป็นประเภท 6</li>
+</ol>
+<p>ใบเสร็จประเภท 9 ทั้ง 7,035 แถวมีลักษณะร่วมกันดังนี้</p>
+<ul>
+  <li>เลขที่ใบเสร็จเป็นตัวเลข 12 หลักไม่มีตัวอักษรนำหน้า ตั้งแต่ <code>000000838990</code> ถึง <code>000004102811</code></li>
+  <li>ออกโดย 11 หน่วยงาน ได้แก่ กองบริหารงานขาย 1 (36400–36405) กองบริหารงานขาย 2 (36503, 36504, 36508) และกองการตลาดและบริหารงานขายเดิม (52300, 58300) ซึ่งยกเลิกแล้ว</li>
+  <li>รายการใน <code>PM_BILL_ITEM</code> ส่วนใหญ่เป็นเงินมัดจำ (บัญชี 0002291000) 5,552 รายการ รวม 24,206,300 บาท ที่เหลือเป็นรายการชำระล่วงหน้าและค่าประกันอัคคีภัย (บัญชี 0002291102) ยอดต่อใบที่พบมากคือ 3,000, 4,000, 6,000 และ 900 บาท</li>
+  <li><code>PM_BILL_PAY</code> มีเฉพาะชนิดเช็ค (<code>CH</code>) 7,025 แถว รวม 28,306,350 บาท เท่ากับยอด <code>TOTAL_AMOUNT</code> รวมของทุกใบ</li>
+  <li>สถานะ 1 มี 6,871 แถว สถานะ 21 มี 151 แถว สถานะ 20 มี 10 แถว และสถานะ 31 มี 3 แถว</li>
+  <li>ข้อมูลถูกบันทึกเป็นชุดในเวลาสั้น เช่น ผู้ใช้ BU2A234 บันทึก 445 แถวภายใน 32 วินาที (04/03/2013 10:19:47 ถึง 10:20:19) ค่ามัธยฐานของระยะห่างระหว่าง <code>BILL_DATE</code> กับวันที่บันทึก (<code>LAST_DATE</code>) คือ 3 วัน และสูงสุด 1,541 วัน การบันทึกครั้งหลังสุดคือ 30/06/2014</li>
+</ul>
+<p>DB dev ยังมีตารางเกี่ยวกับข้อมูล Off-line ที่โค้ดระบบเดิมไม่ได้ใช้ (ชื่อตารางพบเฉพาะใน <code>ejb-modeler-schema.xml</code>) และไม่มี procedure ใดอ้างถึง ได้แก่</p>
+<ul>
+  <li><code>PM_BILL_OFFLINE</code> 753 แถว ทุกแถวเป็นประเภท 9 วันที่ 20090225 และมีเลขที่ตรงกับใบเสร็จประเภท 9 ใน <code>PM_BILL</code> ทุกแถว ในจำนวนนี้ 489 แถวใน <code>PM_BILL</code> มีผู้บันทึกเป็น <code>cdg3884</code> ระหว่าง 02/03 ถึง 03/03/2009 ขณะที่สำเนาใน <code>PM_BILL_OFFLINE</code> ยังเป็นผู้ใช้ BU1A271 และ BU1A205 วันที่ 25/02/2009 ข้อมูลชุดนี้จึงถูกนำเข้าซ้ำหรือแก้ไขภายหลัง</li>
+  <li><code>OFL_MAPPING_OFFLINE</code> 1,806 แถว จับคู่รหัสลูกค้าและเลขที่สัญญาของระบบ Off-line (<code>OL_CUST_CODE</code>, <code>CONTRACT_NO</code>) กับของระบบเดิม (<code>FE_CUST_CODE</code>, <code>FE_CONTRACT_NO</code>, <code>FE_FI_DOC</code>) ปีบัญชี 2008–2009 ใบเสร็จประเภท 9 จำนวน 2,278 ใบมีรหัสลูกค้าอยู่ในตารางนี้</li>
+  <li><code>OFFLINE_BILL_FOR_DELETE</code> (759 แถว), <code>PM_BILL_OFFLINE_200906</code> (728 แถว) และ <code>TMP_OFFLINE_BILL_CLEAR</code> (289 แถว) ทุกแถวมีเลขที่ตรงกับใบเสร็จประเภท 9</li>
+</ul>
+<p>หลักฐานข้างต้นชี้ว่าใบเสร็จประเภท 9 คือใบเสร็จเงินมัดจำที่ฝ่ายขายออกจากระบบ Off-line ซึ่งแยกจากระบบเดิม แล้วนำเข้า <code>PM_BILL</code> ด้วยเครื่องมือที่ไม่อยู่ใน reference project <span class="tag tag-unv">ยังไม่ยืนยัน</span> ระบบ Off-line และวิธีนำเข้าต้องให้ BA หรือผู้ดูแลข้อมูลยืนยัน (ข้อสังเกตข้อ 11 ในหัวข้อ 10)</p>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. รูปแบบเลขที่ใบเสร็จในปัจจุบันและช่องทางที่ออก</h2>
+<p>ตัวอักษรนำหน้าของเลขที่ใบเสร็จบอกช่องทางที่ออกได้ละเอียดกว่า <code>BILL_TYPE</code> เพราะใบเสร็จประเภท 2 รวมทั้งใบเสร็จเขียน, Counter Service และเงินประกันการจองไว้ด้วยกัน
+ตารางนี้นับจาก <code>PM_BILL</code> เฉพาะ <code>BILL_DATE</code> ตั้งแต่ 20200101 และเฉพาะกลุ่มที่มีมากกว่า 5 แถว (DB dev, ตรวจ 12/12/2026)</p>
+<table>
+  <tr><th>BILL_TYPE</th><th>รูปแบบเลขที่</th><th>ตัวอย่าง</th><th>จำนวนแถว</th><th>ช่องทาง / ที่มาของเลข</th></tr>
+  <tr><td class="c">1</td><td>ตัวเลข 12 หลัก</td><td><code>000010767371</code></td><td class="num">2,730,423</td>
+      <td>ใบเสร็จหน้างาน เลขมาจากช่วงที่เจ้าหน้าที่รับเงินเบิกไว้ใน <code>PM_FEBILL</code> (ต่อหน่วยงานและผู้รับเงิน)</td></tr>
+  <tr><td class="c">1</td><td><code>TRNRC</code> + Running 9 หลัก</td><td><code>TRNRC100842000</code></td><td class="num">403,281</td>
+      <td>ใบเสร็จโอนทางบัญชีของหน่วยงาน 27400 กองรับชำระเงิน (เกือบทั้งหมด) ช่วงเลขลงทะเบียนใน <code>PM_BILL_TRAN</code> (หัวข้อ 4) ให้หน่วยงาน 27301 กองบัญชีลูกหนี้ ไม่ใช่ 27400 และเจ้าหน้าที่กรอกช่วงที่ใช้ไว้ใน <code>PM_FEBILL</code> ไม่พบตัวอักษร <code>RC</code> ในโค้ด ความหมายของตัวอักษรนี้ <span class="tag tag-unv">ยังไม่ยืนยัน</span> รายละเอียดอยู่ใน <a href="#trnrc">ที่มาของช่วงเลข TRNRC</a></td></tr>
+  <tr><td class="c">1</td><td><code>TRN</code> + รหัสหน่วยงาน 5 หลัก + Running 6 หลัก</td><td><code>TRN10002001826</code></td><td class="num">100,288</td>
+      <td>ใบเสร็จโอนทางบัญชี ช่วงเลข <code>TRN{สช.}000001</code> ถึง <code>TRN{สช.}999999</code> เป็นค่าเริ่มต้นของ PM2P040 / PM2P060 (ประมวลผลรับชำระกรณีมีรับล่วงหน้า) แต่โค้ดของหน้าทั้งสองตั้งประเภทเป็น 6 หน้ารับชำระก็ออกเลขนี้ได้เมื่อเจ้าหน้าที่กำหนดช่วงเลขขึ้นต้น <code>TRN</code> ใน <code>PM_FEBILL</code> <span class="tag tag-unv">ยังไม่ยืนยัน</span> ว่าแถวประเภท 1 กลุ่มนี้มาจากทางใด</td></tr>
+  <tr><td class="c">1</td><td><code>TRNZR</code> + Running 9 หลัก</td><td><code>TRNZR100040922</code></td><td class="num">12,241</td>
+      <td>ใบเสร็จโอนทางบัญชีของหน่วยงาน 27301 กองบัญชีลูกหนี้ ช่วงเลขลงทะเบียนใน <code>PM_BILL_TRAN</code> และใช้ผ่าน <code>PM_FEBILL</code> ความหมายของ <code>ZR</code> <span class="tag tag-unv">ยังไม่ยืนยัน</span></td></tr>
+  <tr><td class="c">1</td><td><code>TRNZS</code> + Running 9 หลัก</td><td><code>TRNZS200011134</code></td><td class="num">3,117</td>
+      <td>ใบเสร็จโอนทางบัญชีของหน่วยงาน 27301 กองบัญชีลูกหนี้ ช่วงเลขลงทะเบียนใน <code>PM_BILL_TRAN</code> และใช้ผ่าน <code>PM_FEBILL</code> ความหมายของ <code>ZS</code> <span class="tag tag-unv">ยังไม่ยืนยัน</span></td></tr>
+  <tr><td class="c">2</td><td>ตัวเลข 12 หลัก</td><td><code>000010733959</code></td><td class="num">49,706</td>
+      <td>ใบเสร็จเขียน (PM2I060 / PM2I070 / PM2I080) จากเล่มที่เบิกผ่าน PM1I020</td></tr>
+  <tr><td class="c">2</td><td><code>C</code> + ปี พ.ศ. 2 หลัก + Running 9 หลัก</td><td><code>C69750000218</code></td><td class="num">2,002,487</td>
+      <td>Counter Service (PM2P090) Running แบ่งเป็นชุดตาม <code>BankCounterPerBU</code></td></tr>
+  <tr><td class="c">2</td><td><code>R</code> + ปี พ.ศ. 2 หลัก + Running 9 หลัก</td><td><code>R69500000023</code></td><td class="num">1,754</td>
+      <td>เงินประกันการจองผ่าน Counter Service (PM2P100)</td></tr>
+  <tr><td class="c">3</td><td><code>B</code> + รหัส BU 1 หลัก + ปี พ.ศ. 2 หลัก + Running 8 หลัก</td><td><code>B76975000025</code></td><td class="num">208,710</td>
+      <td>หักบัญชีธนาคาร (PM2I030) ชุดเลขเก็บใน <code>PM_BILL_RESERVED</code></td></tr>
+  <tr><td class="c">4</td><td>ขึ้นต้น <code>AR</code> ความยาว 9 ถึง 14</td><td><code>AR001823128</code></td><td class="num">1,156</td>
+      <td>ใบเสร็จของระบบเก่าที่นำเข้ามา <code>BILL_DATE</code> ของกลุ่มนี้เป็นปี พ.ศ. จึงผ่านเงื่อนไขวันที่ 2020 เข้ามาด้วย</td></tr>
+</table>
+<p>ตารางนี้ไม่นับข้อมูลทดสอบของหน่วยงาน 43100 บน DB dev ได้แก่ ประเภท 1 เลข 9 หลัก 59 แถว และประเภท 2 เลข 13 หลักขึ้นต้น <code>2</code> ปี 69 จำนวน 63 แถว ส่วนใบเสร็จเขียนที่นำเข้าเป็นชุดจะอยู่ใน <code>PM_BILL_BATCH</code> ด้วย ตั้งแต่ปี 2024 ตารางนี้มีประเภท 2 ขึ้นต้น <code>C</code> 840,736 แถว ตัวเลข 13,516 แถว และ <code>R</code> 406 แถว
+นอกจากนี้ยังมีเลข <code>TRN</code> + ตัวเลข 10 หลักอีก 12 แถว ซึ่งเป็นช่วงเลขที่กรอกสั้นกว่ารูปแบบปกติ</p>
+
+<h3>ที่มาของรูปแบบเลขที่ใบเสร็จ</h3>
+<p><code>BILL_TYPE</code> บอกชนิดของใบเสร็จ แต่ไม่ได้กำหนดรูปแบบเลขที่ ระบบเดิมไม่มีตัวออกเลขกลางสำหรับใบเสร็จหน้างานและใบเสร็จเขียน
+เลขของใบเสร็จกลุ่มนี้มาจากช่วงเลขที่ลงทะเบียนเบิกให้หน่วยงานไว้ใน <code>PM_BILL_TRAN</code> แล้วเจ้าหน้าที่กรอกช่วงที่จะใช้ลง <code>PM_FEBILL</code>
+หน้าต่างกรอกช่วงเลขไม่บังคับรูปแบบ แต่ตอนบันทึกใบเสร็จ ระบบยอมรับเฉพาะเลขที่อยู่ในช่วงที่ลงทะเบียนไว้ (หัวข้อ 4) รูปแบบเลขจึงเป็นไปตามช่วงที่ลงทะเบียน ซึ่งต่างกันตามหน่วยงานและช่วงเวลา ใบเสร็จประเภทเดียวกันจึงมีเลขได้หลายรูปแบบ
+ส่วนเลขที่โปรแกรมสร้างเอง ได้แก่ <code>B</code> (PM2I030), <code>C</code> (PM2P090), <code>R</code> (PM2P100) และ <code>TRN{สช.}</code> ของ PM2P040 / PM2P060 มีรูปแบบตายตัว</p>
+<p>ระบบเดิมออกเลขที่ใบเสร็จจากช่วงเลขตามขั้นตอนต่อไปนี้</p>
+<ol>
+  <li>เจ้าหน้าที่ช่องรับเงินกรอกเลขเริ่มต้นและเลขสิ้นสุดในหน้าต่างกำหนดช่วงเลขของหน้ารับชำระ (PM2I010_1 หรือ PM2I020_1) ระบบบันทึกช่วงเลขนี้ลง <code>PM_FEBILL</code> แยกตาม <code>BP_CODE</code> และ <code>CASHIER_ID</code> (<code>PM2I010_1Action.java:38</code>, <code>PM2I020_1Action.java:46</code>)</li>
+  <li>หน้าต่างนี้ตรวจรูปแบบเพียง 3 เรื่อง คือ เมื่อพิมพ์ตัวเลขแล้วจะพิมพ์ตัวอักษรต่อไม่ได้ (<code>onKeyCheckFormat</code>) ช่องยาวได้ไม่เกิน 20 ตัว และเมื่อออกจากช่อง (<code>checkBillNo</code>) ตัวอักษรนำหน้าของเลขเริ่มต้นกับเลขสิ้นสุดต้องตรงกัน และเลขเริ่มต้นต้องไม่มากกว่าเลขสิ้นสุด (<code>PM2I020_1frm.jsp:38</code>, <code>:72</code>) หน้าต่างนี้ไม่บังคับตัวอักษรนำหน้าหรือจำนวนหลัก</li>
+  <li>เมื่อออกใบเสร็จ <code>checkPos</code> หาตำแหน่งของตัวเลขตัวแรก แล้วแยกเลขที่ใบเสร็จออกเป็นตัวอักษรนำหน้ากับส่วนตัวเลข</li>
+  <li><code>addBillNo</code> บวกส่วนตัวเลขเพิ่ม 1 แล้วเติมศูนย์ด้านหน้าให้ยาวเท่าเดิม เมื่อเลขเกินเลขสิ้นสุดจะคืนค่า <code>"E"</code> ซึ่งหมายถึงช่วงเลขหมดแล้ว (<code>PM2I020Action.java:2889</code>, <code>PM2P04XAction.java:304</code>)</li>
+  <li>ก่อนบันทึก <code>pmCheckBillNo</code> ตรวจว่าเลขยังไม่มีใน <code>PM_BILL</code> และ <code>pmCheckBillDrCr</code> ตรวจว่าเลขอยู่ในช่วงที่เบิกไว้ใน <code>PM_BILL_TRAN</code> โดยมีความยาวเท่ากับช่วงนั้น ถ้าไม่ผ่าน ระบบจะไม่บันทึกใบเสร็จ (รายละเอียดในหัวข้อ 4) การตรวจนี้ตรวจรหัสหน่วยงานเฉพาะเมื่อหน้าจอส่งรหัสหน่วยงานมา (<a href="#trnrc">ที่มาของช่วงเลข TRNRC</a>)</li>
+</ol>
+<p>ระบบเดิมแยกใบเสร็จโอนทางบัญชีด้วยตัวอักษร 3 ตัวแรกของเลขที่ใบเสร็จ ช่วงเลขของใบเสร็จโอนทางบัญชีทุกช่วงจึงขึ้นต้นด้วย <code>TRN</code> และมีตัวอักษรต่อท้ายตามช่วงที่ลงทะเบียน เช่น ช่วง <code>TRNRC</code>, <code>TRNZR</code> และ <code>TRNZS</code> ที่ผู้ใช้ IT0D012 ลงทะเบียนใน <code>PM_BILL_TRAN</code> ให้หน่วยงาน 27301 เมื่อ 01/08/2011
+ตัวอย่างจุดที่ระบบเดิมตรวจตัวอักษร <code>TRN</code> มีดังนี้</p>
+<ul>
+  <li>หน้ารับชำระ PM2I020 ให้ลงวันที่ย้อนหลังได้ถึงวัน Posting เมื่อเลขขึ้นต้น <code>TRN</code> ส่วนเลขรูปแบบอื่นย้อนหลังได้ถึงวันเริ่มต้นที่กำหนดเท่านั้น (<code>PM2I020frm.jsp:1822</code>)</li>
+  <li>การยกเลิกใบเสร็จใน PM5I090 ไม่ตรวจเงื่อนไขการ Pay-in เมื่อเลขขึ้นต้น <code>TRN</code> (<code>PM5I090Action.java:449</code>)</li>
+  <li>หน้ายกเลิกใบเสร็จ PM5I010 และ PM5I020 ให้กรอกเลขยาวได้ 20 ตัวเมื่อเลขขึ้นต้น <code>TRN</code> และ 12 ตัวสำหรับเลขรูปแบบอื่น</li>
+  <li>รายงาน PM1R010 มีตัวเลือก "ใบเสร็จโอนเงินทางบัญชี (TRNXXXX)"</li>
+</ul>
+<p>รูปแบบหลักของแต่ละประเภทในระบบเดิม เมื่อนับจากข้อมูลทั้งหมดใน <code>PM_BILL</code> (DB dev, ตรวจ 12/12/2026) มีดังนี้</p>
+<table>
+  <tr><th>BILL_TYPE</th><th>รูปแบบ</th><th>สัดส่วนหรือช่วงเวลา</th></tr>
+  <tr><td class="c">1</td><td>ตัวเลข 12 หลัก</td><td>10,143,584 จาก 11,753,795 แถว (86%) และเป็นรูปแบบหลักทุกปีตั้งแต่ 2007 ถึง 2026</td></tr>
+  <tr><td class="c">1</td><td>ขึ้นต้น <code>TRN</code></td><td>1,543,522 แถว (13%) ใช้กับใบเสร็จโอนทางบัญชี ตัวอักษรหลัง <code>TRN</code> เปลี่ยนไปตามช่วงปี เช่น <code>TRNR</code> และ <code>TRNBU</code> ใช้ถึงปี 2010 ถึง 2012 ส่วน <code>TRNRC</code>, <code>TRNZR</code> และ <code>TRNZS</code> เริ่มปี 2011</td></tr>
+  <tr><td class="c">1</td><td>รูปแบบอื่น เช่น เลข 9 หลัก, <code>FE</code>, <code>CF</code>, <code>A</code></td><td>พบมากในปี 2006 ซึ่งเป็นปีแรกของข้อมูล อาจเป็นช่วงเริ่มใช้ระบบหรือช่วงนำข้อมูลเก่าเข้า <span class="tag tag-unv">ยังไม่ยืนยัน</span></td></tr>
+  <tr><td class="c">2</td><td>ตัวเลข 12 หลัก (ใบเสร็จเขียนจากเล่ม)</td><td>ใช้ตั้งแต่ปี 2007 ปริมาณลดลงจากประมาณ 70,000 แถวต่อปีเหลือประมาณ 6,000 แถวต่อปี</td></tr>
+  <tr><td class="c">2</td><td><code>C</code> + ปี พ.ศ. + Running 9 หลัก (Counter Service)</td><td>เริ่มปี 2010 (<code>C53</code>) และเพิ่มขึ้นเป็นประมาณ 390,000 แถวต่อปี</td></tr>
+  <tr><td class="c">2</td><td><code>R</code> + ปี พ.ศ. + Running 9 หลัก (เงินประกันการจอง)</td><td>เริ่มปี 2021 (<code>R64</code>) ไม่เกิน 600 แถวต่อปี</td></tr>
+</table>
+<h3 id="trnrc">ที่มาของช่วงเลข TRNRC</h3>
+<p>ผลตรวจเมื่อ 13/12/2026 บน DB dev และโค้ดระบบเดิม มีดังนี้</p>
+<ol>
+  <li>โค้ด Java และ JSP ของระบบเดิมไม่มีตัวอักษร <code>"RC"</code>, <code>"ZR"</code> หรือ <code>"ZS"</code> โค้ดตรวจเพียง 3 ตัวแรก <code>TRN</code> ตัวอักษรหลัง <code>TRN</code> จึงเป็นเพียงส่วนหนึ่งของช่วงเลขที่ลงทะเบียนไว้ และไม่มีโปรแกรมใดกำหนดความหมายของตัวอักษรนี้</li>
+  <li><code>PM_BILL_TRAN</code> มีช่วงเลข <code>TRNRC</code> 2 ช่วง คือ <code>TRNRC100000000</code>–<code>TRNRC199999999</code> และ <code>TRNRC200000000</code>–<code>TRNRC299999999</code> ทั้งสองช่วงลงทะเบียนให้หน่วยงาน 27301 กองบัญชีลูกหนี้ โดยผู้ใช้ IT0D012 เมื่อ 01/08/2011 (<code>ACTION_NAME = 'AUTO INSERT'</code>, <code>REG_ID = 99</code>) พร้อมกับช่วง <code>TRNZR</code> และ <code>TRNZS</code> ไม่มีช่วงเลขของหน่วยงาน 27400 ช่วงใดที่ครอบเลข <code>TRNRC</code></li>
+  <li><code>pmCheckBillDrCr</code> ตรวจรหัสหน่วยงานเฉพาะเมื่อหน้าจอส่งรหัสหน่วยงานมา (<code>PMQueryUtils.java:1090</code>) PM2I020 ส่งรหัสหน่วยงานของช่องรับเงิน (<code>PM2I020Action.java:1311</code>) แต่ PM2I010, PM2I011 และ PM2I110 ส่งค่า null (<code>PM2I010Action.java:498</code>, <code>PM2I011Action.java:641</code>, <code>PM2I110Action.java:1095</code>) หน้าจอทั้ง 3 จึงยอมรับเลขในช่วงที่ลงทะเบียนให้หน่วยงานอื่น</li>
+</ol>
+<p>ใบเสร็จ <code>TRNRC</code> ใน <code>PM_BILL</code> แยกตามหน่วยงาน มีดังนี้</p>
+<table>
+  <tr><th>หน่วยงาน</th><th>ชื่อหน่วยงาน</th><th>จำนวนใบ</th><th>ช่วง BILL_DATE</th></tr>
+  <tr><td class="c">27301</td><td>กองบัญชีลูกหนี้</td><td class="num">50,714</td><td>01/09/2011–03/06/2013</td></tr>
+  <tr><td class="c">27400</td><td>กองรับชำระเงิน</td><td class="num">603,323</td><td>02/10/2012–01/03/2026 (ช่วง <code>TRNRC2</code> ใช้ถึง 01/03/2018)</td></tr>
+  <tr><td class="c">10002</td><td>เคาน์เตอร์เซอร์วิสและเคาน์เตอร์ธนาคาร</td><td class="num">1,209</td><td>10/03/2016–01/09/2023</td></tr>
+  <tr><td class="c">10000</td><td>สำนักงานใหญ่</td><td class="num">308</td><td>01/05/2012–01/08/2022</td></tr>
+</table>
+<ul>
+  <li>หน่วยงาน 27301 หยุดออกใบเสร็จ <code>TRNRC</code> ในเดือนมิถุนายน 2013 และหน่วยงาน 27400 เริ่มออกในเดือนตุลาคม 2012 ช่วงที่ทั้งสองหน่วยงานออกพร้อมกันยาว 8 เดือน งานออกใบเสร็จโอนทางบัญชีด้วยช่วงเลขนี้จึงน่าจะย้ายจากกองบัญชีลูกหนี้ไปกองรับชำระเงิน โดยไม่ได้ลงทะเบียนช่วงเลขให้หน่วยงาน 27400 ใหม่ <span class="tag tag-unv">ยังไม่ยืนยัน</span></li>
+  <li>ช่วง <code>TRNZR</code> และ <code>TRNZS</code> ยังใช้ที่หน่วยงาน 27301 ต่อเนื่องถึงปี 2026 (<code>TRNZR</code> 35,004 ใบ และ <code>TRNZS</code> 21,640 ใบ) มีเพียง <code>TRNRC</code> ที่ย้ายไปใช้ที่หน่วยงาน 27400</li>
+  <li><code>PM_BILL</code> ไม่มีคอลัมน์ที่บอกว่าใบเสร็จออกจากหน้าจอใด จึงยังไม่ทราบว่าหน่วยงาน 27400 ออกใบเสร็จ <code>TRNRC</code> ผ่านหน้าจอใด ถ้าออกผ่าน PM2I020 ซึ่งส่งรหัสหน่วยงาน เลขจะไม่ผ่าน <code>pmCheckBillDrCr</code> จึงน่าจะออกผ่าน PM2I010, PM2I011 หรือ PM2I110 <span class="tag tag-unv">ยังไม่ยืนยัน</span></li>
+  <li><code>PM_FEBILL</code> มีช่วง <code>TRNRC</code> เพียง 1 แถว คือช่องรับเงิน 113 ของหน่วยงาน 27400 ซึ่งบันทึกเมื่อ 30/04/2022 17:57 เพราะหน้าต่างกำหนดช่วงเลข update ทับช่วงเดิมของ <code>BP_CODE</code> + <code>CASHIER_ID</code> (<code>PM2I020_1Action.java:51</code>) ตารางนี้จึงไม่เก็บประวัติช่วงเลขที่เคยใช้ ช่วง <code>TRN</code> ที่หน่วยงาน 27400 กรอกไว้ในปัจจุบันอีก 9 แถวเป็น <code>TRNTF</code> ซึ่งลงทะเบียนให้หน่วยงาน 27400 เมื่อ 01/08/2012</li>
+</ul>
+<p>ความหมายของตัวอักษร <code>RC</code>, <code>ZR</code> และ <code>ZS</code> ต้องให้ BA หรือผู้ดูแลข้อมูลยืนยัน (ข้อสังเกตข้อ 8 ในหัวข้อ 10)</p>
+<h3>ชุดใบเสร็จ (BankCounterPerBU)</h3>
+<p>ค่า <code>INITIAL_PROGRAM_CONFIG.BankCounterPerBU</code> บน DB dev เป็น 4 ระบบเดิมอ่านค่านี้ใน PM2I030_6, PM2P090_3 และ PM2P100_3 ดังนั้น PM2I030 (B) และ PM2P090 (C) จึงแบ่ง Running ของแต่ละ prefix เป็น 4 ชุด
+เพื่อให้หลายเครื่องออกเลขพร้อมกันได้โดยไม่ชนกัน ตัวอย่างเช่น Running 9 หลักของ C แบ่งเป็นช่วงที่เริ่มจาก 000000001, 250000001, 500000001 และ 750000001
+ด้วยเหตุนี้เลขสูงสุดของปีหนึ่งจึงไม่จำเป็นต้องเป็นเลขล่าสุดที่ออก</p>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. ใบเสร็จเปล่าในคลังและการจองเลขที่ใบเสร็จ</h2>
+<p>ใบเสร็จหน้างานและใบเสร็จเขียนพิมพ์ลงกระดาษที่มีเลขพิมพ์มาจากโรงงาน ระบบจึงต้องควบคุมกระดาษตั้งแต่รับเข้าคลังจนถึงมือเจ้าหน้าที่รับเงิน โดยใช้หน้าจอตามลำดับดังนี้</p>
+<ol>
+  <li>เจ้าหน้าที่คลังรับกระดาษจากโรงงานแล้วบันทึกที่ PM1I010 "ลงทะเบียนควบคุมใบเสร็จ" โดยเลือก "ประเภทใบเสร็จ" เป็น "หน้างาน" หรือ "ระบุราคา" ระบบบันทึกลง <code>PM_REG_DET</code> (DB dev มีประเภท 1 จำนวน 54 แถว และประเภท 2 จำนวน 62 แถว)</li>
+  <li>หน่วยงานเบิกเล่มที่ PM1I020 "บันทึกการเบิกใบเสร็จรับเงิน" ระบบบันทึกช่วงเลขที่เบิกลง <code>PM_BILL_TRAN</code> (<code>DR_CR = 'CR'</code>)</li>
+  <li>เจ้าหน้าที่รับเงินกำหนดช่วงเลขที่จะใช้ในหน้ารับชำระ (ปุ่ม "กำหนดค่า") ระบบเก็บช่วงนั้นใน <code>PM_FEBILL</code> ต่อหน่วยงานและผู้รับเงิน เมื่อบันทึกใบเสร็จแต่ละใบ ระบบเลื่อน <code>NO_START</code> ไปเลขถัดไป</li>
+  <li>เล่มที่ไม่ใช้ส่งคืนที่ PM1I030 "บันทึกการส่งคืนใบเสร็จ"</li>
+  <li>ใบที่เสียหรือไม่ได้ใช้ ยกเลิกที่ PM5I050 "ยกเลิกใบเสร็จหน้างานที่ไม่ได้ใช้" ระบบสร้างแถวใน <code>PM_BILL</code> ด้วย <code>STATUS = '20'</code> และ <code>BILL_TYPE = '1'</code> เพื่อให้เลขนั้นตรวจสอบย้อนได้</li>
+  <li>ผู้ตรวจสอบดูการใช้เลขที่ PM1I040 "ตรวจสอบการใช้ใบเสร็จ" และทวงถามใบที่ไม่ได้ส่งคืนที่ PM1I070 "บันทึกการทวงถามใบเสร็จ"</li>
+</ol>
+<p>ใบเสร็จระบุราคา (คูปอง) ลงทะเบียนและเบิกผ่านหน้าจอชุดเดียวกัน แต่ยอดคงเหลือเก็บใน <code>PM_COUPON_TOTAL</code> การเบิกและการคืนเก็บใน <code>PM_COUPON_TRAN</code>
+ส่วนการรับชำระด้วยคูปองบันทึกที่ PM2I040 และการยกเลิกคูปองทำที่ PM5I040 (ดูหัวข้อย่อย "การตัดเลขคูปองของ PM2I040" ท้ายหัวข้อนี้)</p>
+
+<h3>ตารางที่ใช้จองเลขที่ใบเสร็จในระบบเดิม</h3>
+<p>ระบบเดิมไม่มีตารางจองเลขกลางเพียงตารางเดียว แต่ละช่องทางหาเลขถัดไปจากตารางต่างกัน และมีเพียงใบเสร็จหักบัญชีธนาคาร (B) ที่จองเลขทีละใบจริง
+ตารางที่ทุกช่องทางใช้ร่วมกันคือ <code>PM_BILL_TRAN</code> ซึ่งเป็นทะเบียนช่วงเลขที่เบิกให้แต่ละหน่วยงาน ตารางนี้เก็บทั้งช่วงเลขของเล่มกระดาษและช่วงเลขที่ไม่มีกระดาษจริงของ <code>TRN</code>, <code>B</code>, <code>C</code> และ <code>R</code>
+ข้อมูลในหัวข้อย่อยนี้ตรวจจากโค้ดระบบเดิมและ DB dev เมื่อ 13/12/2026</p>
+<table>
+  <tr><th style="width:14%">ช่องทาง (ประเภท)</th><th style="width:12%">หน้าจอ</th><th style="width:18%">ช่วงเลขตั้งต้น</th><th style="width:19%">วิธีหาเลขถัดไป</th><th style="width:19%">ตารางที่จองหรือล็อก</th><th>การตรวจก่อนใช้เลข</th></tr>
+  <tr><td>ใบเสร็จหน้างาน (1) เลข 12 หลัก และเลข <code>TRN</code> ที่กรอกเอง</td>
+      <td>PM2I010, PM2I011, PM2I020, PM2I110</td>
+      <td><code>PM_FEBILL</code> หนึ่งแถวต่อ <code>BP_CODE</code> + <code>CASHIER_ID</code> เจ้าหน้าที่กรอกช่วงเลขในหน้าต่างกำหนดช่วงเลข (PM2I010_1, PM2I020_1 เป็นต้น)</td>
+      <td><code>addBillNo</code> บวกส่วนตัวเลขเพิ่ม 1 แล้วบันทึกเลขใหม่ทับ <code>PM_FEBILL.NO_START</code> หลังบันทึกใบเสร็จ (<code>PM2I020Action.java:2043</code>)</td>
+      <td>ไม่มีตารางล็อก ช่วงเลขผูกกับช่องรับเงินแต่ละช่อง</td>
+      <td rowspan="2"><code>pmCheckBillNo</code>: เลขต้องยังไม่มีใน <code>PM_BILL</code><br><code>pmCheckBillDrCr</code>: แถวล่าสุดของ <code>PM_BILL_TRAN</code> ที่ครอบเลขนั้น ต้องเป็น <code>DR_CR = 'CR'</code> ของหน่วยงานเดียวกัน (ตรวจหน่วยงานเฉพาะเมื่อหน้าจอส่งรหัสหน่วยงานมา PM2I020 ส่ง แต่ PM2I010, PM2I011 และ PM2I110 ส่งค่า null จึงไม่ตรวจหน่วยงาน), <code>DISPLAY_FLAG = 'Y'</code>, ความยาวเลขเท่ากัน และ <code>TRAN_DATE</code> ไม่เกินวันที่ใบเสร็จ</td></tr>
+  <tr><td>ใบเสร็จเขียน (2) เลข 12 หลัก</td>
+      <td>PM2I060 (เมนูของระบบเดิมเกือบทุกเมนูเปิด <code>PM2I060NEW</code>), PM2I070, PM2I080</td>
+      <td>เลขบนเล่มที่เบิกผ่าน PM1I020 ลง <code>PM_BILL_TRAN</code> ส่วน <code>PM2I060NEW</code> แสดงช่วงเลขจาก <code>PM_FEBILL</code> ของช่องรับเงินเป็นค่าเริ่มต้น</td>
+      <td>เจ้าหน้าที่กรอกเลขตามใบที่เขียนจริง <code>PM2I060NEW</code> ไม่เลื่อน <code>NO_START</code> เพราะคำสั่ง update ถูก comment ไว้พร้อมหมายเหตุ "ใบเสร็จเขียนไม่ต้องทำ"</td>
+      <td>ไม่มี</td></tr>
+  <tr><td>ใบเสร็จโอนทางบัญชีจากการตัดเงินรับล่วงหน้า (1 หรือ 6)</td>
+      <td>PM2P040, PM2P041, PM2P060, PM2P061</td>
+      <td>PM2P040 / PM2P060 ตั้งค่าเริ่มต้นเป็น <code>TRN{สช.}000001</code> ถึง <code>TRN{สช.}999999</code> ส่วน PM2P041 / PM2P061 ให้ผู้ใช้กรอกช่วงเลขเอง</td>
+      <td>ลูปใน <code>PM2P04XAction.process</code> ซึ่งทั้ง 4 หน้าจอเรียกใช้ เริ่มจากเลขแรกของช่วง ถ้าเลขนั้นมีใน <code>PM_BILL</code> แล้วจะบวกเพิ่มทีละ 1 (<code>PM2P04XAction.java:856</code>)</td>
+      <td>ไม่มี</td>
+      <td><code>pmCheckBillNo</code> และ <code>pmCheckBillDrCr</code> ถ้า <code>PM_BILL_TRAN</code> ไม่มีช่วง <code>TRN</code> ของหน่วยงานในสถานะ CR ระบบจะแจ้ง "ยังไม่มีการเบิกใบเสร็จ"</td></tr>
+  <tr><td>หักบัญชีธนาคาร (3) <code>B</code></td>
+      <td>PM2I030_6</td>
+      <td>แถวของ <code>PM_BILL_TRAN</code> ที่ <code>NO_START</code> ขึ้นต้น <code>B{BU}{ปี}</code> แบ่งเป็นชุดตาม <code>BankCounterPerBU</code></td>
+      <td>เลขสูงสุดใน <code>PM_BILL</code> ประเภท 3 ภายในช่วงของชุดที่ผู้ใช้เลือก แล้วบวก 1</td>
+      <td><code>PM_BILL_RESERVED</code> มี 2 แบบ<br>1) แถวล็อกชุด: <code>BILL_NO_START</code> = BA, <code>BILL_NO_END</code> = เลขชุด, <code>PROCESS = 'Y'</code> มีผล 3 ชั่วโมง<br>2) แถวจองทีละใบ: <code>BILL_NO_START</code> = <code>BILL_NO_END</code> = เลขที่ใบเสร็จ<br>ทั้งสองแบบเปลี่ยนเป็น <code>'N'</code> เมื่อประมวลผลเสร็จ</td>
+      <td>ก่อนจองแต่ละใบ ตรวจว่าเลขนั้นไม่มีแถว <code>'Y'</code> ใน <code>PM_BILL_RESERVED</code> และไม่มีใน <code>PM_BILL</code> ถ้าชนจะหาเลขใหม่ โดยลองจองได้สูงสุด 5 ครั้งรวมครั้งแรก และตรวจทั้งช่วงด้วย <code>pmCheckBillNo</code> + <code>pmCheckBillDrCr</code> (<code>isValidBillNoList</code>)</td></tr>
+  <tr><td>Counter Service (2) <code>C</code></td>
+      <td>PM2P090_3 เสนอเลขเริ่มต้น, PM2P090_1 ออกเลขและบันทึกลง <code>PM_BILL_BATCH</code></td>
+      <td>แถวของ <code>PM_BILL_TRAN</code> ที่ <code>NO_START</code> ขึ้นต้น <code>C{ปี}</code> แบ่งเป็นชุดตาม <code>BankCounterPerBU</code></td>
+      <td>PM2P090_3 หาเลขสูงสุดใน <code>PM_BILL_BATCH</code> ประเภท 2 ภายในช่วงของชุด แล้วบวก 1 เป็นเลขเริ่มต้น จากนั้น PM2P090_1 บวกเลขทีละ 1 ตามลำดับรายการในไฟล์ (<code>getBillNo</code>)</td>
+      <td rowspan="2">ไม่จองเลขจริง โค้ดล็อกชุดและจองทีละใบลง <code>PM_BILL_RESERVED</code> อยู่ใน <code>fwProcess</code> ของ PM2P090_3 / PM2P100_3 ซึ่งถูก comment ไว้ทั้งหมด DB dev จึงไม่มีแถว C หรือ R ในตารางนี้<br>หน้าจอเพียงอ่านล็อกชุด ตอนเปิดหน้าจออ่านจาก <code>PM_BILL_RESERVED</code> (<code>PreparePM2P090_3Action.java:96</code>) ซึ่งเป็นล็อกของใบเสร็จ B ที่ใช้ BA เดียวกัน และตอนค้นหาอ่านจาก <code>PM_CSP_BILL_RESERVED</code> ซึ่งระบบเดิมไม่มีโค้ดเขียน</td>
+      <td rowspan="2">PM2P090_1 / PM2P100_1 ไม่เรียก <code>pmCheckBillNo</code> และ <code>pmCheckBillDrCr</code> และการเรียก <code>isValidBillNoList</code> ของ PM2P090_3 / PM2P100_3 ถูก comment ไว้ เลขซ้ำจึงถูกกันโดย unique index <code>XPKPM_BILL</code> บน <code>PM_BILL_BATCH.BILL_NO</code> เท่านั้น</td></tr>
+  <tr><td>เงินประกันการจอง (2) <code>R</code></td>
+      <td>PM2P100_3 เสนอเลขเริ่มต้น, PM2P100_1 ออกเลขและบันทึกลง <code>PM_BILL_BATCH</code></td>
+      <td>แถวของ <code>PM_BILL_TRAN</code> ที่ <code>NO_START</code> ขึ้นต้น <code>R{ปี}</code></td>
+      <td>วิธีเดียวกับ <code>C</code></td></tr>
+  <tr><td>ใบเสร็จระบุราคา (คูปอง)</td>
+      <td>PM2I040</td>
+      <td>ช่วงเลขของเล่มคูปองที่หน่วยงานเบิกไว้ใน <code>PM_COUPON_TRAN</code> ซึ่งเบิกจาก <code>PM_COUPON_TOTAL</code> และ <code>PM_REG_DET</code> ประเภท 2 (ดูต้นหัวข้อนี้)</td>
+      <td>ไม่หาเลขถัดไป ระบบเสนอช่วงเลขเต็มของเล่มจากแถวเบิก เจ้าหน้าที่แก้เป็นช่วงที่ขายจริง แล้วระบบบันทึกช่วงนั้นลง <code>PM_COUPON_USE</code> เล่มละแถว ไม่บันทึกลง <code>PM_BILL</code> (ดูหัวข้อย่อย "การตัดเลขคูปองของ PM2I040")</td>
+      <td>ไม่มีตารางล็อก มีเพียง PK ของ <code>PM_COUPON_USE</code> (<code>PRICE</code>, <code>BOOK_NO</code>, <code>NO_START</code>) ซึ่งไม่มี <code>BP_CODE</code></td>
+      <td>ตอนบันทึก เล่มต้นต้องมีแถวเบิก (CR) ของหน่วยงานและราคาใน <code>PM_COUPON_TRAN</code> และเลขที่ต้องไม่ซ้ำกับแถวเดิมตามเงื่อนไขที่ไม่ครบทุกกรณี ไม่ตรวจว่าเลขที่อยู่ในช่วงที่เบิก และไม่เรียก <code>pmCheckBillNo</code> และ <code>pmCheckBillDrCr</code></td></tr>
+</table>
+
+<p><code>PM_BILL_TRAN</code> ทำงานเป็นทะเบียนช่วงเลขดังนี้</p>
+<ol>
+  <li>PM1I020 บันทึกการเบิก และ PM1I030 บันทึกการคืน ตาม comment ของคอลัมน์ <code>DR_CR = 'CR'</code> หมายถึงเบิก และ <code>'DR'</code> หมายถึงคืน การตรวจเลขใช้แถวที่ <code>LAST_DATE</code> ล่าสุดซึ่งครอบเลขนั้น ดังนั้นเลขที่คืนแล้วจะใช้ไม่ได้จนกว่าจะเบิกใหม่</li>
+  <li>ช่วงเลขของ <code>B</code>, <code>C</code> และ <code>R</code> บันทึกเป็นแถว <code>REG_ID = 999</code> ปีละชุด ส่วนใหญ่ลงวันที่ 1 มกราคม แถวของ <code>B</code> มีตั้งแต่ปี 2006 (BU ละแถว ปีละ 4 แถวถึงปี 2015, 5 แถวในปี 2016–2021 และ 7 แถวตั้งแต่ปี 2022) แถวของ <code>C</code> มีตั้งแต่ปี 2010 และแถวของ <code>R</code> มีตั้งแต่ปี 2017 ผู้บันทึกคือ IT0D006 (ถึงปี 2017), PNTN และ porton (ตั้งแต่ปี 2022)</li>
+  <li>ตัวอย่างปี 2026 (พ.ศ. 2569) ได้แก่ <code>C69000000001</code>–<code>C69999999999</code> ของหน่วยงาน 27400, <code>R69000000001</code>–<code>R69999999999</code> ของหน่วยงาน 10000 และ <code>B{BU}69…</code> ของ BU 1 ถึง 7 ของหน่วยงาน 27400</li>
+  <li>PM2I030_6, PM2P090_3 และ PM2P100_3 ใช้แถวนี้เป็นขอบเขตของชุดเลข (<code>findMinMaxBillNo</code> อ่านแถว CR แถวแรกที่พบซึ่ง <code>NO_START</code> ขึ้นต้นด้วย prefix ของปี) ถ้ายังไม่มีแถวของปีใหม่ ระบบจะคำนวณช่วงของชุดเลขไม่ได้</li>
+  <li>ช่วงเลข <code>TRN</code> ก็ลงทะเบียนไว้ในตารางนี้เช่นกัน ได้แก่ <code>TRN{สช.}</code> 208 แถว และ <code>TRNRC</code>, <code>TRNZR</code>, <code>TRNZS</code> ที่ผู้ใช้ IT0D012 ลงทะเบียนให้หน่วยงาน 27301 เมื่อ 01/08/2011 ด้วย <code>REG_ID = 99</code> นอกจากนี้ยังมีช่วงเลขที่ลงทะเบียนในปี 2006 เช่น <code>AR…</code> ซึ่งตรงกับรูปแบบเลขใบเสร็จประเภท 4 ของระบบเก่า</li>
+</ol>
+<p>ไม่พบแถว <code>REG_ID</code> 99 และ 999 ใน <code>PM_REG_DET</code> และไม่พบโค้ดระบบเดิมที่สร้างแถวเหล่านี้ จึงน่าจะเป็นการเพิ่มข้อมูลตรงในฐานข้อมูล <span class="tag tag-unv">ยังไม่ยืนยัน</span></p>
+
+<p>รายละเอียดของตารางที่ใช้จองและตรวจเลขที่ใบเสร็จในระบบเดิมมีดังนี้ (จำนวนแถวนับด้วย COUNT(*) บน DB dev เมื่อ 13/12/2026)</p>
+<table>
+  <tr><th style="width:17%">ตาราง</th><th style="width:20%">คีย์ใน DB dev</th><th>คอลัมน์หลักและความหมาย</th><th style="width:20%">ผู้เขียนในระบบเดิม</th><th style="width:9%">จำนวนแถว</th></tr>
+  <tr><td><code>PM_FEBILL</code></td><td>ไม่มี PK หรือ index โค้ดใช้ <code>BP_CODE</code> + <code>CASHIER_ID</code> เป็นคีย์</td>
+      <td><code>NO_START</code> เลขถัดไปที่จะใช้, <code>NO_END</code> เลขสุดท้ายของช่วง, <code>CASHIER_ID</code> ช่องรับเงิน, <code>LAST_DATE</code></td>
+      <td>หน้าต่างกำหนดช่วงเลข (PM2I010_1, PM2I011_1, PM2I020_1, PM2I060NEW_1, PM2I110_1) และหน้ารับชำระ PM2I010, PM2I011, PM2I020, PM2I110 ที่เลื่อน <code>NO_START</code></td><td class="num">29,602</td></tr>
+  <tr><td><code>PM_BILL_TRAN</code></td><td>unique (<code>REG_ID</code>, <code>SEQ_NO</code>, <code>BP_CODE</code>, <code>TRAN_DATE</code>)</td>
+      <td><code>NO_START</code> / <code>NO_END</code> ช่วงเลข, <code>BP_CODE</code> หน่วยงานที่เบิก, <code>DR_CR</code> CR เบิก / DR คืน, <code>DISPLAY_FLAG</code>, <code>TRAN_DATE</code>, <code>REG_ID</code> ล็อตใน <code>PM_REG_DET</code> (99 และ 999 ไม่มีล็อตจริง)</td>
+      <td>PM1I020 (เบิก), PM1I030 (คืน) ส่วนแถว <code>REG_ID</code> 99 และ 999 ไม่พบผู้เขียนในโค้ด</td><td class="num">21,924</td></tr>
+  <tr><td><code>PM_BILL_RESERVED</code></td><td>PK <code>SEQ_NO</code> จาก <code>PM_BILL_RESERVED_SEQ</code></td>
+      <td><code>BILL_NO_START</code> เลขที่ใบเสร็จ หรือ BA ในแถวล็อกชุด, <code>BILL_NO_END</code> เลขที่ใบเสร็จ หรือเลขชุดในแถวล็อกชุด, <code>PROCESS</code> Y ระหว่างประมวลผล / N เสร็จแล้ว, <code>USER_ID</code>, <code>LAST_DATE</code></td>
+      <td>PM2I030_6 (<code>insertPmBillReserved</code>, <code>insertPmBillReservedByBUSuit</code>, <code>updatePmBillReservedStatus</code>)</td><td class="num">2,443,249</td></tr>
+  <tr><td><code>PM_CSP_BILL_RESERVED</code></td><td>PK <code>SEQ_NO</code></td>
+      <td>โครงสร้างเดียวกับ <code>PM_BILL_RESERVED</code> comment ของ <code>PROCESS</code> ระบุ Y = Success / N = Failure แต่โค้ดที่อ่านถือว่า Y คือกำลังประมวลผล</td>
+      <td>ไม่มี ระบบเดิมอ่านอย่างเดียว</td><td class="num">0</td></tr>
+  <tr><td><code>PM_REG_DET</code></td><td>unique (<code>REG_ID</code>, <code>BILL_TYPE</code>, <code>PRICE</code>)</td>
+      <td>ล็อตกระดาษที่รับจากโรงงาน <code>BILL_TYPE</code> 1 หน้างาน / 2 กำหนดราคา, <code>NO_START</code> / <code>NO_END</code>, <code>BOOK_START</code> / <code>BOOK_END</code></td>
+      <td>PM1I010</td><td class="num">116</td></tr>
+  <tr><td><code>PM_COUPON_TOTAL</code> / <code>PM_COUPON_TRAN</code></td><td><code>PM_COUPON_TOTAL</code> unique (<code>REG_ID</code>, <code>PRICE</code>, <code>SEQ_NO</code>) / <code>PM_COUPON_TRAN</code> unique (<code>TRAN_DATE</code>, <code>PRICE</code>, <code>BP_CODE</code>, <code>SEQ_NO</code>, <code>REG_ID</code>)</td>
+      <td>ยอดคงเหลือของเล่มคูปองต่อราคา และการเบิก / คืนเล่มคูปองของแต่ละหน่วยงาน (<code>DR_CR</code>, <code>BOOK_START</code> / <code>BOOK_END</code>, <code>NO_START</code> / <code>NO_END</code> ช่วงเลขที่ในเล่ม ปกติ 001–100)</td>
+      <td>PM1I020 ส่วนเบิกคูปอง (<code>savePM1I020_2</code>) และ PM1I030 ส่วนคืนคูปอง (<code>savePM1I030_2</code>) การขายคูปองไม่แก้ตารางทั้งสอง</td><td class="num">7 / 2,202</td></tr>
+  <tr><td><code>PM_COUPON_USE</code></td><td>PK (<code>PRICE</code>, <code>BOOK_NO</code>, <code>NO_START</code>) ไม่มี <code>BP_CODE</code></td>
+      <td>ช่วงเลขคูปองที่ขายหรือยกเลิกแล้ว (<code>BOOK_NO</code>, <code>NO_START</code> / <code>NO_END</code>, <code>PRICE</code>, <code>BP_CODE</code>), <code>STATUS</code> 1 ขาย / 20, 21 ยกเลิก, <code>FIDOC</code> / <code>FIYEAR</code>, <code>REFERENCE_NO</code></td>
+      <td>PM2I040 (<code>savePM2I040</code>) INSERT การขาย, PM5I040 (<code>savePM5I040</code>) INSERT หรือ UPDATE แถวยกเลิก และหน้าต่าง PM5I040_4 (<code>deletePmCouponUsePM5I040</code>) DELETE ตาม <code>FIDOC</code></td><td class="num">111,360</td></tr>
+</table>
+<p><code>PM_BILL_RESERVED</code> ยังมีแถวจองเลขตัวเลข 12 หลัก 15,459 แถวของผู้ใช้ FI4D204 เมื่อ 20–21/08/2012 ซึ่งไม่ใช่ทั้งเลข B และแถวล็อกชุด ยังไม่ทราบว่าหน้าจอใดสร้าง <span class="tag tag-unv">ยังไม่ยืนยัน</span></p>
+
+<h3>การตัดเลขคูปองของ PM2I040</h3>
+<p>คูปองไม่มีเลขที่ใบเสร็จที่เรียงต่อกันแบบใบเสร็จประเภทอื่น คูปองหนึ่งใบระบุด้วยราคา เล่มที่ และเลขที่ในเล่ม 3 หลัก (ปกติ 001–100)
+PM2I040 ไม่หาเลขถัดไป และไม่หักยอดใน <code>PM_COUPON_TOTAL</code> หรือ <code>PM_COUPON_TRAN</code> ระบบเสนอช่วงเลขเต็มของเล่มจากแถวเบิก เจ้าหน้าที่แก้เป็นช่วงที่ขายจริง แล้วระบบบันทึกช่วงนั้นลง <code>PM_COUPON_USE</code> เล่มละแถว
+การ "ตัดเลข" คูปองจึงเป็นการเพิ่มแถวใน <code>PM_COUPON_USE</code> เพียงอย่างเดียว ข้อมูลในหัวข้อย่อยนี้ตรวจจากโค้ดระบบเดิม (<code>PM2I040_1Action</code>, <code>PMQueryUtils</code>, <code>PMCtrlBean</code>, <code>PM2I040_1frm.jsp</code>) และ DB dev เมื่อ 13/12/2026</p>
+
+<p>ขั้นตอนในหน้าต่างบันทึกของ PM2I040 (PM2I040_1) มีดังนี้</p>
+<ol>
+  <li>เจ้าหน้าที่เลือก "ราคาใบเสร็จ" รายการราคามาจาก <code>PM_REG_DET</code> ประเภท 2 ที่หน่วยงานมีแถวใน <code>PM_COUPON_TRAN</code> (<code>queryPM2I040DropdownList</code>)</li>
+  <li>เจ้าหน้าที่ระบุ "เล่มที่" ระบบเรียก <code>queryPM2I040CheckBook</code> ซึ่งอ่านแถว <code>PM_COUPON_TRAN</code> ของหน่วยงานและราคาที่ครอบเล่มนั้น ทั้งแถวเบิก (CR) และแถวคืน (DR) แล้วเติม "เลขที่" และ "ถึงเลขที่" ด้วย <code>MIN(NO_START)</code> และ <code>MAX(NO_END)</code> ของแถวเหล่านั้น ถ้าไม่พบแถว ระบบแจ้ง "ไม่พบข้อมูล กรุณาระบุใบเสร็จเล่มอื่น" การตรวจนี้ทำเมื่อเปลี่ยนค่าในช่องเท่านั้น</li>
+  <li>เจ้าหน้าที่แก้ "เลขที่" และ "ถึงเลขที่" เป็นช่วงที่ขายจริง JavaScript ตรวจเพียงว่ากรอกครบและเลขต้นไม่มากกว่าเลขปลาย ระบบคำนวณจำนวนเงินเป็น (เลขปลาย − เลขต้น + 1) × ราคา (<code>queryPM2I040CheckNo</code>) ช่องเลขที่ไม่มี maxlength และตอนบันทึกระบบเติม 0 เฉพาะเลขที่ยาว 1–2 หลักให้ครบ 3 หลัก (<code>getRealNoStartAndNoEnd</code>) เลขที่ยาว 4 หลัก เช่น 0057 จึงเก็บตามที่พิมพ์</li>
+  <li>ถ้าขายหลายเล่ม เจ้าหน้าที่ระบุ "ถึงเล่มที่" และเลขที่ของเล่มปลาย เล่มกลางทุกเล่มใช้ช่วงเลขเดียวกันจาก <code>queryPM2I040GetNoStartMidAndNoEndMid</code> ซึ่งอ่านทุกแถวของ <code>PM_COUPON_TRAN</code> ของหน่วยงานและราคาโดยไม่กรอง <code>DR_CR</code> และคืนช่วงเลขเมื่อแถวที่ครอบเล่มปลายมี <code>REG_ID</code>, <code>NO_START</code> และ <code>NO_END</code> เท่ากับแถวที่ครอบเล่มต้น ซึ่งอาจเป็นแถวเดียวกันหรือคนละแถวก็ได้ ถ้าไม่เท่ากันและมีเล่มกลาง เลขที่ของเล่มกลางว่าง และการ INSERT ล้มหลังจาก SAP บันทึกบัญชีแล้ว</li>
+  <li>เมื่อกด "ตกลง" (<code>fwOk</code>) หรือ "เพิ่ม" (<code>fwAdd</code>) ระบบตรวจตามตารางด้านล่าง</li>
+  <li>ระบบเรียก <code>BAPI_ZAR_I_005</code> ครั้งเดียวต่อการบันทึก ด้วยประเภทเอกสาร RI เดบิต <code>H0261</code> และเครดิต <code>MAPPING_ID</code> ที่เลือก จำนวนเงินมาจากช่อง "จำนวนเงิน" บนจอ และส่ง <code>REFERENCE_NO</code> เป็น <code>XBLNR</code></li>
+  <li>เมื่อ SAP คืนเลขเอกสาร <code>savePM2I040</code> INSERT <code>PM_COUPON_USE</code> เล่มละแถว ทุกแถวใช้ <code>FIDOC</code>, <code>FIYEAR</code> และ <code>REFERENCE_NO</code> เดียวกัน <code>STATUS = '1'</code>, <code>TOT_NO</code> = เลขปลาย − เลขต้น + 1 และ <code>TOT_BTH</code> = <code>TOT_NO</code> × ราคาของแถวนั้น ถ้า INSERT ล้ม ระบบกลับรายการบัญชีด้วย <code>BAPI_ZAR_I_016</code> (<code>keepAnError</code>)</li>
+</ol>
+
+<p>การตรวจตอนบันทึกของระบบเดิมแยกตามจำนวนเล่มที่ระบุดังนี้</p>
+<table>
+  <tr><th style="width:16%">การตรวจ</th><th>ระบุเล่มเดียว</th><th>ระบุหลายเล่ม ("ถึงเล่มที่")</th></tr>
+  <tr><td>แถวเบิก</td>
+      <td colspan="2"><code>getSeqNoAndRegId</code> ต้องพบแถว <code>DR_CR = 'CR'</code> ของหน่วยงานและราคาที่ครอบ "เล่มที่" (เล่มต้นเท่านั้น) โดยไม่ดู <code>DISPLAY_FLAG</code> และแถวคืนที่ตามมา ถ้าไม่พบ เกิด <code>IndexOutOfBoundsException</code> ที่ถูกจับไว้ ระบบไม่แจ้งข้อความ ปุ่ม "ตกลง" ปิดหน้าต่าง ส่วนปุ่ม "เพิ่ม" คงหน้าต่างไว้ <code>REG_ID</code> และ <code>SEQ_NO</code> ที่อ่านได้ไม่ได้บันทึกลง <code>PM_COUPON_USE</code></td></tr>
+  <tr><td>เลขที่ซ้ำ</td>
+      <td><code>queryPM2I040PrepareBeforeSave</code> หาแถวที่ <code>BOOK_NO</code>, <code>NO_START</code>, <code>NO_END</code> และ <code>PRICE</code> ตรงกันทุกค่า โดยไม่กรองหน่วยงาน ถ้าพบ ระบบแจ้ง "ไม่สามารถเพิ่มหรือปรับปรุงข้อมูลได้" ช่วงที่ซ้อนกับแถวเดิมบางส่วนจึงบันทึกได้</td>
+      <td><code>queryPM2I040PrepareBeforeSaveRange</code> อ่านแถวของราคาและช่วงเล่ม โดยไม่กรองหน่วยงาน แล้ว <code>checkCanInsert</code> ปฏิเสธเมื่อเลขต้นหรือเลขปลายที่ระบุของเล่มต้นหรือเล่มปลายตกอยู่ในช่วงของแถวเดิม ช่วงใหม่ที่ครอบแถวเดิมทั้งช่วงจึงผ่าน และไม่มีเงื่อนไขใดที่ปฏิเสธเล่มกลาง</td></tr>
+  <tr><td>PK ของ <code>PM_COUPON_USE</code></td>
+      <td colspan="2">ปฏิเสธเฉพาะแถวที่ <code>PRICE</code>, <code>BOOK_NO</code> และ <code>NO_START</code> ตรงกันแบบข้อความ ข้อผิดพลาดเกิดหลังจาก SAP บันทึกบัญชีแล้ว ระบบจึงกลับรายการด้วย <code>BAPI_ZAR_I_016</code> เลขต้นที่พิมพ์ต่างกัน เช่น 057 และ 0057 ไม่ชนกัน</td></tr>
+  <tr><td>ช่วงที่เบิก</td>
+      <td colspan="2">ไม่ตรวจว่าเลขที่ที่ขายอยู่ในช่วงเลขของแถวเบิก เช่นเล่มที่เบิก 001–100 บันทึก 001–999 ได้ และไม่เรียก <code>pmCheckBillNo</code> หรือ <code>pmCheckBillDrCr</code> เพราะคูปองไม่อยู่ใน <code>PM_BILL</code></td></tr>
+</table>
+
+<p><code>REFERENCE_NO</code> เท่ากับ <code>"CPN"</code> + <code>BP_CODE</code> + ราคาเป็นจำนวนเต็ม + วันที่รับชำระรูปแบบ YYMMDD (ค.ศ.) เช่น <code>CPN4410310251001</code>
+การบันทึกหลายครั้งในวันเดียวกันของหน่วยงานและราคาเดียวกันจึงได้ <code>REFERENCE_NO</code> เดียวกัน (ปี 2025 มี 3,011 ค่า ขณะที่ <code>FIDOC</code> มี 6,288 ค่า) <code>REFERENCE_NO</code> จึงไม่ใช่เลขที่ใบเสร็จ รายการรับชำระแต่ละครั้งแยกกันด้วย <code>FIDOC</code> / <code>FIYEAR</code></p>
+
+<p>นอกจาก PM2I040 โค้ดระบบเดิมและ procedure ใน DB dev ที่อ่านหรือเขียน <code>PM_COUPON_USE</code> มีดังนี้ ผู้เขียนมีเพียง PM2I040 และ PM5I040</p>
+<ul>
+  <li>PM5I040 "ยกเลิกใบเสร็จระบุราคา" (<code>savePM5I040</code>) ยกเลิกคูปองที่ไม่ได้ขาย โดย INSERT แถว <code>STATUS = '20'</code> ด้วย <code>MAPPING_ID = 'E0592'</code> และไม่มี <code>FIDOC</code> หรือเปลี่ยนแถวที่ <code>FIDOC</code> ว่างเป็น <code>STATUS = '21'</code> เลขเหล่านี้จึงยังเป็นเลขที่ใช้แล้ว</li>
+  <li>หน้าต่าง PM5I040_4 ยกเลิกรายการรับชำระ โดย DELETE <code>PM_COUPON_USE</code> ตาม <code>FIDOC</code> / <code>FIYEAR</code> แล้วเรียก <code>BAPI_ZAR_I_016</code> ใน transaction เดียวกัน ถ้า SAP ไม่ผ่าน ระบบ rollback การลบ เลขที่ถูกลบกลับมาขายได้อีก</li>
+  <li>PM1I020 ไม่ให้แก้แถวเบิก และ PM1I030 ไม่ให้คืนเล่ม เมื่อพบแถวใน <code>PM_COUPON_USE</code> ของราคาและช่วงเล่มนั้น โดยไม่กรองหน่วยงานและสถานะ ระบบแจ้ง "ไม่สามารถทำการแก้ไขได้ เนื่องจากใบเสร็จมีการใช้งานไปแล้วบางส่วน"</li>
+  <li>PM8I010 และ PM8I012 (<code>queryPM8I010_1Table</code>) อ่านแถว <code>STATUS = '1'</code> ตามหน่วยงานและวันที่รับชำระ เป็นกลุ่มรายการ <code>COUPON</code> ของเงินที่ต้องนำส่ง</li>
+  <li>procedure รายงาน เช่น <code>PM1R060_COUPON</code>, <code>INSERT_COUPON_REMAIN</code> และ <code>GEN_REPORT_PM_REAL</code> อ่าน <code>PM_COUPON_USE</code> เพื่อนับคูปองที่ใช้แล้วและรายได้ ยอดคงเหลือของคูปองในรายงานจึงได้จากการเทียบ <code>PM_COUPON_TRAN</code> กับ <code>PM_COUPON_USE</code> ไม่ใช่จากการหักยอดตอนขาย</li>
+</ul>
+
+<p>ข้อมูลใน DB dev เมื่อ 13/12/2026 มีดังนี้</p>
+<ul>
+  <li><code>STATUS = '1'</code> 109,764 แถว (06/09/2006 ถึง 10/11/2026), <code>'20'</code> 1,589 แถว และ <code>'21'</code> 7 แถว ในแถว <code>STATUS = '1'</code> ขายทั้งเล่ม (001–100) 48,082 แถว และขายบางส่วนของเล่ม 61,682 แถว ราคาที่ขายมี 5, 10, 15 และ 20 บาท (ราคา 1 บาท 4 แถวในปี 2008)</li>
+  <li>แถว <code>STATUS = '1'</code> ที่ไม่มี <code>FIDOC</code> 1,018 แถว เป็นของปี 2006–2007 จำนวน 1,011 แถว และแถวทดสอบของหน่วยงาน 43100 ปี 2026 จำนวน 7 แถว การค้นหาของ PM2I040 กรอง <code>FIDOC IS NOT NULL</code> แถวเหล่านี้จึงไม่แสดงบนจอ</li>
+  <li>เลขที่ที่ไม่ใช่ 3 หลัก 29 แถว ส่วนใหญ่เป็น 4 หลัก เช่น 0057</li>
+  <li>ช่วงเลขที่ซ้อนกันในเล่มและราคาเดียวกัน (เทียบเป็นตัวเลข) ของระบบเดิมมี 5 คู่ ได้แก่ การขายซ้อนกันในหน่วยงานเดียวกัน 3 คู่ (เล่ม 16005 และ 16738 ราคา 20 บาทของหน่วยงาน 43103 และเล่ม 30383 ราคา 10 บาทของหน่วยงาน 43106), การขายทับเลขที่หน่วยงานอื่นยกเลิกไว้ 1 คู่ (เล่ม 19871 ราคา 20 บาท) และแถวยกเลิกที่บันทึกเลขต้นเป็น 66 ทับแถวขายเลขต้น 066 อีก 1 คู่ (เล่ม 1697 ราคา 5 บาท) ไม่นับแถวทดสอบของหน่วยงาน 43100</li>
+  <li>ไม่พบการขายเล่มที่คืนแล้ว (DR) และไม่ได้เบิกซ้ำ แม้โค้ดไม่ตรวจกรณีนี้</li>
+  <li><code>STATUS = '20'</code> ที่มี <code>FIDOC</code> 26 แถว เป็นของหน่วยงาน 58210 ช่วง 12/2014–07/2015 ผู้ใช้ <code>admin</code> และ <code>MAPPING_ID = 'E0262'</code> ซึ่ง <code>savePM5I040</code> สร้างไม่ได้ ไม่พบโค้ดที่เปลี่ยนแถวขายเป็นสถานะ 20 จึงน่าจะแก้ตรงในฐานข้อมูล <span class="tag tag-unv">ยังไม่ยืนยัน</span></li>
+  <li>คอลัมน์ <code>APPROVE_NO</code>, <code>APPROVE_DATE</code> และ <code>APPROVE_REMARK</code> (การทวงถาม) ว่างทุกแถว และไม่พบโค้ดที่เขียน</li>
+</ul>
+
+
+<!-- ============================================================ -->
+<h2 id="s5">5. สถานะใบเสร็จ (PM_BILL.STATUS)</h2>
+<p>ใบเสร็จทุกประเภทใช้สถานะชุดเดียวกัน ใบเสร็จที่ใช้งานได้มีสถานะ 1 ส่วนสถานะกลุ่ม 2x คือการยกเลิก และกลุ่ม 3x คือการคืนเงิน จำนวนแถวด้านล่างเป็นผลรวมทุก <code>BILL_TYPE</code> (DB dev, ตรวจ 12/12/2026)</p>
+<table>
+  <tr><th>STATUS</th><th>ความหมาย (comment)</th><th>จำนวนแถว</th><th>หน้าจอที่ตั้งค่า / หมายเหตุ</th></tr>
+  <tr><td class="c">1</td><td>ใช้งาน</td><td class="num">19,467,490</td><td>ทุกหน้าที่บันทึกใบเสร็จ</td></tr>
+  <tr><td class="c">20</td><td>ยกเลิก ไม่ได้ใช้งาน</td><td class="num">78,251</td><td>PM5I050 (ยกเลิกใบเสร็จหน้างานที่ไม่ได้ใช้)</td></tr>
+  <tr><td class="c">21</td><td>ยกเลิกในวันเดียวกัน (ปกติ)</td><td class="num">221,228</td><td>PM5I010 (ยกเลิกใบเสร็จหน้างานภายในวันที่ออกใบเสร็จ)</td></tr>
+  <tr><td class="c">22</td><td>ไม่มีใน comment</td><td class="num">12</td><td><span class="tag tag-unv">ยังไม่ยืนยัน</span> ข้อมูลปี 2006–2007 PM5I040 ค้นสถานะ 20, 21, 22 ร่วมกันเมื่อยกเลิกคูปอง</td></tr>
+  <tr><td class="c">23</td><td>ยกเลิกข้ามวัน (ปกติ)</td><td class="num">12,762</td><td>PM5I020 (ยกเลิกใบเสร็จหน้างานข้ามวัน)</td></tr>
+  <tr><td class="c">24</td><td>ยกเลิกข้ามวัน กรณีพิเศษ</td><td class="num">200</td><td>PM5I020 เมนู "ยกเลิกใบเสร็จประเภทเช็คและไม่ออกแทน" (<code>PM5I020_2Action.java:130</code>)</td></tr>
+  <tr><td class="c">31</td><td>คืนเงินบน FE</td><td class="num">30,460</td><td>PM3I010 (คืนเงินสด ออกใบเสร็จ) ตั้ง 31 หรือ 32 ตามรายการที่ผู้ใช้เลือก (<code>PM3I010_1Action.java:562</code>) ยกเลิกการคืนเงินได้ที่ PM3I020</td></tr>
+  <tr><td class="c">32</td><td>คืนเงินบน SAP</td><td class="num">7,811</td><td>PM3I010 เช่นเดียวกับสถานะ 31</td></tr>
+  <tr><td class="c">4</td><td>โอนเงิน</td><td class="num">0</td><td>ไม่มีข้อมูล</td></tr>
+  <tr><td class="c">5</td><td>ทวงถามใบเสร็จ</td><td class="num">1</td><td>ข้อมูลปี 2007 แถวเดียว</td></tr>
+  <tr><td class="c">2</td><td>ไม่มีใน comment</td><td class="num">2</td><td><span class="tag tag-unv">ยังไม่ยืนยัน</span> ใบเสร็จประเภท 3 ปี 2007</td></tr>
+</table>
+<p>PM3I020 ยกเลิกการคืนเงินโดยเปลี่ยนสถานะกลับเป็น 1 (<code>PM3I020Action.java:168</code>) ส่วน PM8I010 (นำเงินส่งธนาคาร) นับใบเสร็จสถานะ 1, 31 และ 32 เป็นเงินที่ต้องนำส่ง (<code>queryPM8I010_1Table</code>)</p>
+<p>คอลัมน์ที่บันทึกการยกเลิกและการออกแทน ได้แก่ <code>CANCEL_DATE</code>, <code>CANCEL_TYPE</code>, <code>CANCEL_REMARK</code>, <code>FIDOC_REF</code> / <code>FIYEAR_REF</code> (เอกสารบัญชีของการยกเลิก),
+<code>REPLACE_BILL_NO</code> (ใบนี้ออกแทนใบเลขใด) และ <code>REPLACE_BY_NO</code> (ใบนี้ถูกออกแทนด้วยเลขใด)</p>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. วงจรของใบเสร็จแต่ละประเภท</h2>
+
+<h3>6.1 ใบเสร็จหน้างาน (ประเภท 1)</h3>
+<ol>
+  <li>เจ้าหน้าที่รับเงินเปิดการรับชำระประจำวันที่ PM2I120</li>
+  <li>เจ้าหน้าที่รับเงินค้นลูกหนี้ที่ PM2I020 "รับชำระ" (หรือ PM2I110 สำหรับรับชำระแทน สช. / เทแบงก์ / พนักงาน, PM2I010 สำหรับเจ้าหนี้, PM2I011 สำหรับกรณีอื่น) ระบบดึงหนี้ค้างจาก SAP</li>
+  <li>เจ้าหน้าที่รับเงินเลือกรายการ วิธีชำระ (เงินสด เช็ค เงินโอน) แล้วกดบันทึก</li>
+  <li>ระบบบันทึก <code>PM_BILL</code>, <code>PM_BILL_ITEM</code> (รายการ), <code>PM_BILL_PAY</code> (วิธีชำระ) และข้อมูลที่ส่ง SAP ลง <code>PM_BILL_POST</code> / <code>PM_BILL_DOC</code> / <code>PM_BILL_ACTION</code> เลื่อนเลขใน <code>PM_FEBILL</code> และเรียก <code>BAPI_ZAR_I_005</code> เพื่อบันทึกบัญชีใน SAP แล้วเก็บเลขเอกสารที่ได้ลง <code>PM_BILL.FIDOC</code> / <code>FIYEAR</code> เลขที่ใบเสร็จส่งเข้า SAP เป็น <code>XBLNR</code> ในโค้ดพบการเลื่อนเลข (<code>PM2I020Action.java:2043</code>) ก่อนการเรียก SAP (<code>:2178</code>) <span class="tag tag-unv">ยังไม่ยืนยัน</span> ว่าบันทึก <code>PM_BILL</code> ก่อนหรือหลังการเรียก SAP</li>
+  <li>ระบบสร้างไฟล์ Excel ของใบเสร็จจากแบบฟอร์ม แล้วสั่งพิมพ์ที่เครื่องของเจ้าหน้าที่ (ดูหัวข้อ 7)</li>
+  <li>เจ้าหน้าที่นำเงินส่งธนาคารที่ PM8I010 / PM8I011 / PM8I012</li>
+  <li>หากต้องยกเลิก เจ้าหน้าที่ใช้ PM5I010 เมื่อยกเลิกในวันเดียวกัน หรือ PM5I020 เมื่อยกเลิกข้ามวัน ทั้งสองหน้าเรียก <code>BAPI_ZAR_I_016</code> เพื่อกลับรายการบัญชีใน SAP</li>
+</ol>
+
+<h3>6.2 ใบเสร็จเขียน (ประเภท 2)</h3>
+<ol>
+  <li>เจ้าหน้าที่ได้เลขใบเสร็จเขียนจากเล่มที่เบิกผ่าน PM1I020</li>
+  <li>เจ้าหน้าที่เขียนใบเสร็จด้วยมือให้ผู้ชำระ แล้วบันทึกรายการเข้าระบบที่ PM2I060 (ลูกหนี้), PM2I070 (เจ้าหนี้) หรือ PM2I080 (กรณีอื่น)</li>
+  <li>ระบบบันทึกลง <code>PM_BILL_BATCH</code>, <code>PM_BILL_ITEM_BATCH</code>, <code>PM_BILL_PAY_BATCH</code> และ <code>PM_BILL_POST_BATCH</code> ยังไม่บันทึก <code>PM_BILL</code></li>
+  <li>เจ้าหน้าที่บันทึกบัญชีชุดนั้นเข้า SAP ที่ PM2I090 ระบบเรียก <code>BAPI_ZAR_I_005</code> แล้วคัดลอกข้อมูลจาก <code>PM_BILL_BATCH</code> เข้า <code>PM_BILL</code></li>
+  <li>หากต้องยกเลิกเพื่อนำเลขกลับมาใช้ใหม่ เจ้าหน้าที่ใช้ PM5I090</li>
+</ol>
+
+<h3>6.3 ใบเสร็จจากช่องทางนำเข้าไฟล์ (C, R)</h3>
+<p>Counter Service (PM2P090) และเงินประกันการจองผ่าน Counter Service (PM2P100) ทำงานแบบเดียวกัน หน้าย่อย PM2P090_1 / PM2P100_1 นำเข้าไฟล์จากผู้ให้บริการลงตาราง <code>PM_CSP_*</code>
+หน้าย่อย PM2P090_3 / PM2P100_3 เสนอเลขเริ่มต้นของชุด แล้ว PM2P090_1 / PM2P100_1 ออกเลขตาม prefix ของช่องทาง (หัวข้อ 3) และบันทึกลง <code>PM_BILL_BATCH</code> เป็นใบเสร็จประเภท 2 (<code>PM2P090_1Action.java:277</code>)
+โค้ดบันทึกบัญชีเข้า SAP ในหน้าย่อย _3 (<code>processSAP</code>) ถูก comment ไว้ (<code>PM2P090_3Action.java:298</code>) การบันทึกบัญชีและการคัดลอกใบเสร็จ <code>C</code> เข้า <code>PM_BILL</code> จึงทำที่ PM2I090 ส่วนใบเสร็จ <code>R</code> น่าจะใช้เส้นทางเดียวกัน <span class="tag tag-unv">ยังไม่ยืนยัน</span> (หัวข้อ 2) ระบบเดิมไม่มีช่องทางหักเงินเดือน (<code>S</code>)</p>
+
+<h3>6.4 ใบเสร็จชำระผ่านธนาคาร (ประเภท 3)</h3>
+<p>PM2I030 รับข้อมูลการหักบัญชีจากธนาคาร แล้วหน้าย่อย PM2I030_6 ออกใบเสร็จเลข <code>B</code> ให้ลูกหนี้แต่ละราย ระบบหาเลขถัดไปภายในชุดเลขของ BU (หัวข้อ 4) จองเลขลง <code>PM_BILL_RESERVED</code> โดยใช้ sequence <code>PM_BILL_RESERVED_SEQ</code> เป็นเลขลำดับของแถว
+แล้วบันทึก <code>PM_BILL</code> ผ่าน <code>ProcessPaymentUtils.processBankPayment</code></p>
+
+<h3>6.5 ใบเสร็จโอนทางบัญชี (TRN)</h3>
+<p>PM2P040 และแบบ Batch PM2P060 ประมวลผลรับชำระของลูกหนี้ที่มีเงินรับล่วงหน้า และออกใบเสร็จเลข <code>TRN</code> โดยโค้ดตั้งประเภทเป็น 6 และยอดเงินรวมเป็น 0 ทุกใบ ส่วน PM2P041 / PM2P061 (ไม่จำกัด สช.) ใช้ช่วงเลขที่ผู้ใช้กรอกเอง (หัวข้อ 4) นอกจากนี้หน้ารับชำระยังออกเลข TRN ได้เมื่อเจ้าหน้าที่กำหนดช่วงเลขขึ้นต้น <code>TRN</code> ใน <code>PM_FEBILL</code> (หัวข้อ 3)</p>
+
+<h3>6.6 ใบเสร็จระบุราคา (คูปอง)</h3>
+<ol>
+  <li>เจ้าหน้าที่คลังลงทะเบียนเล่มคูปองที่ PM1I010 (<code>PM_REG_DET</code> ประเภท 2) และหน่วยงานเบิกเล่มที่ PM1I020 ระบบบันทึก <code>PM_COUPON_TOTAL</code> และแถว CR ใน <code>PM_COUPON_TRAN</code></li>
+  <li>หน่วยงานขายคูปองให้ผู้ชำระ แล้วบันทึกรับชำระที่ PM2I040 ระบบเรียก <code>BAPI_ZAR_I_005</code> แล้วบันทึกช่วงเลขที่ขายลง <code>PM_COUPON_USE</code> โดยไม่บันทึก <code>PM_BILL</code> (ดูหัวข้อ 4)</li>
+  <li>คูปองที่ไม่ได้ขายยกเลิกที่ PM5I040 ส่วนรายการรับชำระที่ต้องยกเลิกใช้หน้าต่าง PM5I040_4 ซึ่งลบแถวตาม <code>FIDOC</code> และเรียก <code>BAPI_ZAR_I_016</code></li>
+  <li>เล่มที่ยังไม่ได้ใช้ส่งคืนที่ PM1I030 (แถว DR) ระบบไม่ให้คืนเล่มที่มีแถวใน <code>PM_COUPON_USE</code> แล้ว</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. การพิมพ์ใบเสร็จ</h2>
+<p>ระบบเดิมพิมพ์ใบเสร็จเป็นไฟล์ Excel ที่สร้างจากแบบฟอร์ม ไม่ใช้รายงาน <code>.rpt</code> ขั้นตอนมีดังนี้</p>
+<ol>
+  <li>หลังบันทึกใบเสร็จ หน้าจอเปิด <code>nha/pm/report/ReportBill.jsp</code> ในหน้าต่างใหม่ (<code>PM2I020frm.jsp:86</code>)</li>
+  <li><code>ReportBill.jsp</code> เรียก <code>ReportBillPM2I010.runExcel()</code> ซึ่งเติมข้อมูลของใบเสร็จเลขที่ใน session <code>PM2I010BillNo</code> ลงแบบฟอร์ม <code>tempPageBillNew.xls</code> หรือ <code>tempPageBillNew2.xls</code> แล้วบันทึกเป็นไฟล์ <code>{เลขที่ใบเสร็จ}.xls</code> บน server</li>
+  <li>ActiveX control <code>AppsupportXVB</code> บนเครื่องผู้ใช้ดาวน์โหลดไฟล์ผ่าน FTP ไปที่ <code>d:\temp</code> เปิดไฟล์ แล้วสั่ง macro <code>Auto_Open</code> ของแบบฟอร์ม</li>
+</ol>
+<p>หน้าจอที่ยังเปิด <code>ReportBill.jsp</code> (ไม่นับบรรทัดที่ถูก comment) ได้แก่ PM2I010, PM2I011, PM2I020, PM2I060NEW, PM2I070, PM2I100 (พิมพ์ใบเสร็จซ่อม) และ PM2I110 คำสั่งเปิดหน้าพิมพ์ของ PM2I060 และ PM2I080 ถูก comment ไว้ทั้งหมด ส่วน PM1I040 ใช้คลาส <code>ReportBillPM1I040</code> (เรียกจาก <code>PM1I040_1Action</code>)
+การพิมพ์วิธีนี้จึงต้องใช้ browser ที่รัน ActiveX ได้ และต้องมี Microsoft Excel บนเครื่องผู้ใช้</p>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. ตารางที่เกี่ยวข้อง</h2>
+<table>
+  <tr><th style="width:26%">ตาราง</th><th>ใช้เก็บ</th><th style="width:16%">จำนวนแถว (DB dev)</th></tr>
+  <tr><td><code>PM_BILL</code></td><td>หัวใบเสร็จรับชำระ เลขที่ วันที่ ประเภท สถานะ ผู้ชำระ และเลขเอกสาร SAP</td><td class="num">19.8 ล้าน</td></tr>
+  <tr><td><code>PM_BILL_ITEM</code></td><td>รายการที่รับชำระในใบเสร็จ</td><td>-</td></tr>
+  <tr><td><code>PM_BILL_PAY</code></td><td>วิธีชำระ (เงินสด เช็ค pay-in และการโอนจากใบเสร็จเดิม)</td><td>-</td></tr>
+  <tr><td><code>PM_BILL_POST</code> / <code>PM_BILL_DOC</code> / <code>PM_BILL_ACTION</code></td><td>ข้อมูลที่ส่ง <code>BAPI_ZAR_I_005</code> ส่วน Header / Document / Action</td><td>-</td></tr>
+  <tr><td><code>PM_BILL_BATCH</code> (และ <code>_ITEM_BATCH</code>, <code>_PAY_BATCH</code>, <code>_POST_BATCH</code>)</td><td>ใบเสร็จเขียน ใบเสร็จจากช่องทางนำเข้าไฟล์ และใบเสร็จจากระบบเก่า ก่อนบันทึกบัญชีเข้า SAP</td><td class="num">4,613,235*</td></tr>
+  <tr><td><code>PM_BILL_DELETE</code></td><td>สำเนาแถวที่ถูกลบจาก <code>PM_BILL</code> (trigger <code>TD_PM_BILL</code> เป็นผู้เขียน)</td><td class="num">28,076*</td></tr>
+  <tr><td><code>PM_BILL_TRANSFERED</code></td><td>อ้างอิงการโอนใบเสร็จรับเงิน ระบบตั้ง <code>'Y'</code> ตอนบันทึก ไม่มีขั้นที่เปลี่ยนจาก N เป็น Y</td><td>-</td></tr>
+  <tr><td><code>PM_REG_DET</code></td><td>คลังกระดาษใบเสร็จที่รับจากโรงงาน แยกประเภท 1 หน้างาน / 2 ระบุราคา</td><td class="num">116</td></tr>
+  <tr><td><code>PM_BILL_TRAN</code></td><td>ทะเบียนช่วงเลขที่เบิก (CR) และคืน (DR) ของแต่ละหน่วยงาน รวมช่วงเลขประจำปีของ <code>B</code>, <code>C</code>, <code>R</code> (<code>REG_ID = 999</code>) และช่วงเลข <code>TRN</code> (ดูหัวข้อ 4)</td><td class="num">21,924</td></tr>
+  <tr><td><code>PM_FEBILL</code></td><td>ช่วงเลขที่เจ้าหน้าที่รับเงินแต่ละคนกำหนดไว้ใช้ในหน้ารับชำระ</td><td class="num">29,602</td></tr>
+  <tr><td><code>PM_BILL_RESERVED</code></td><td>การจองเลขใบเสร็จหักบัญชีผ่านธนาคาร (B) ทีละใบ และการล็อกชุดเลขต่อ BU ของ PM2I030_6 รวมถึงแถวจองเลขตัวเลข 12 หลัก 15,459 แถวเมื่อปี 2012 ที่ยังไม่ทราบที่มา (ดูหัวข้อ 4)</td><td class="num">2,443,249</td></tr>
+  <tr><td><code>PM_CSP_BILL_RESERVED</code></td><td>ล็อกชุดใบเสร็จของ Counter Service ต่อ BU ระบบเดิมอ่านแต่ไม่มีโค้ดเขียน</td><td class="num">0</td></tr>
+  <tr><td><code>PM_COUPON_TOTAL</code> / <code>PM_COUPON_TRAN</code></td><td>ยอดคงเหลือ และการเบิก / คืน ใบเสร็จระบุราคา (คูปอง)</td><td class="num">7 / 2,202</td></tr>
+  <tr><td><code>PM_COUPON_USE</code></td><td>ช่วงเลขคูปองที่ขายแล้วจาก PM2I040 (ไม่บันทึกลง <code>PM_BILL</code>) และคูปองที่ยกเลิกจาก PM5I040 (<code>STATUS</code> 20, 21) ดูหัวข้อ 4</td><td class="num">111,360</td></tr>
+</table>
+<p class="small">* ค่าจาก <code>ALL_TABLES.NUM_ROWS</code> ซึ่งเป็นสถิติของ Oracle และอาจไม่ตรงกับจำนวนจริง ณ วันที่ตรวจ แถวที่ไม่มีเครื่องหมายนับด้วย <code>COUNT(*)</code></p>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. หน้าจอที่เกี่ยวข้อง</h2>
+<table>
+  <tr><th style="width:18%">กลุ่ม</th><th>หน้าจอ</th></tr>
+  <tr><td>คลังใบเสร็จ</td><td>PM1I010 ลงทะเบียนควบคุมใบเสร็จ · PM1I020 บันทึกการเบิกใบเสร็จรับเงิน · PM1I030 บันทึกการส่งคืนใบเสร็จ · PM1I040 ตรวจสอบการใช้ใบเสร็จ · PM1I070 บันทึกการทวงถามใบเสร็จ</td></tr>
+  <tr><td>ออกใบเสร็จหน้างาน</td><td>PM2I010 ออกใบเสร็จสำหรับเจ้าหนี้ · PM2I011 ออกใบเสร็จกรณีอื่น · PM2I020 รับชำระ · PM2I110 รับชำระ (แทน สช. / เทแบงก์ / พนักงาน) · PM2I100 พิมพ์ใบเสร็จซ่อม · PM2I120 เปิด-ปิด การรับชำระประจำวัน</td></tr>
+  <tr><td>ใบเสร็จเขียน</td><td>PM2I060 / PM2I070 / PM2I080 ออกใบเสร็จเขียนสำหรับลูกหนี้ / เจ้าหนี้ / กรณีอื่น · PM2I090 บันทึกบัญชีใบเสร็จเขียนเข้าระบบ SAP</td></tr>
+  <tr><td>ช่องทางอื่น</td><td>PM2I030 รับชำระผ่านธนาคาร · PM2I040 รับชำระจากใบเสร็จระบุราคา · PM2P040 / PM2P041 / PM2P060 / PM2P061 ประมวลผลรับชำระกรณีมีรับล่วงหน้า · PM2P090 Counter Service กรณีลูกหนี้ · PM2P100 Counter Service เงินประกันการจอง</td></tr>
+  <tr><td>ยกเลิก / คืนเงิน</td><td>PM5I010 ยกเลิกภายในวัน · PM5I020 ยกเลิกข้ามวัน และยกเลิกประเภทเช็คไม่ออกแทน · PM5I040 ยกเลิกใบเสร็จระบุราคา · PM5I050 ยกเลิกใบเสร็จหน้างานที่ไม่ได้ใช้ · PM5I070 ยกเลิกเพื่อนำกลับมาใช้ใหม่ · PM5I090 ยกเลิกใบเสร็จเขียนเพื่อนำกลับมาใช้ใหม่ · PM3I010 คืนเงินสด ออกใบเสร็จ · PM3I020 ยกเลิกการคืนเงินสด</td></tr>
+  <tr><td>นำเงินส่ง</td><td>PM8I010 นำเงินส่งธนาคาร · PM8I011 (หักบัญชีธนาคาร) · PM8I012 (เช็ค)</td></tr>
+  <tr><td>รายงาน</td><td>PM1R040, PM1R070_3, PM1R110, PM2R050, PM2R070 (มีตัวเลือกประเภทใบเสร็จ ดูหัวข้อ 1)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. เรื่องที่ยังไม่ยืนยันและข้อสังเกต</h2>
+<table>
+  <tr><th style="width:4%">#</th><th>เรื่อง</th><th style="width:22%">ผู้ที่ต้องยืนยัน</th></tr>
+  <tr><td class="c">1</td><td>ความหมายของ <code>BILL_TYPE = '7'</code> (3,254 แถว ปี 2006–2007) ไม่อยู่ใน comment และไม่พบผู้เขียนค่านี้ทั้งในโค้ด Java ของระบบเดิมและใน procedure หรือ trigger ของ DB dev ใบเสร็จกลุ่ม <code>FE1</code> มีลักษณะเป็นการโอนเงินรับล่วงหน้าไปชำระ ส่วน 59 แถวของ <code>Auto Advance</code> เกิดในรอบเดียวกับที่ PM2P04X ตั้งค่า 6 ให้ใบอื่น (ดู <a href="#bt7">ที่มาของใบเสร็จประเภท 7</a>)</td><td>BA / ผู้ดูแลข้อมูล</td></tr>
+  <tr><td class="c">2</td><td>comment ให้ค่า 5 เป็น "คืนเงินบัตรเอื้ออาทร" และ 9 เป็น "Off-line" แต่ช่องติ๊กของ PM2R050 ใช้ "5-ใบเสร็จของระบบ OFF-LINE" ต้องตรวจว่ารายงานกรองค่า 5 หรือ 9 เพราะ DB ไม่มีค่า 5 เลย</td><td>ผู้พัฒนา</td></tr>
+  <tr><td class="c">3</td><td>ใบเสร็จประเภท 6 ไม่มีแถวหลัง 20090401 แม้โค้ดของ PM2P040 / PM2P060 ยังตั้งค่า 6 ทุกใบ ขณะที่ใบเสร็จเลข <code>TRN{สช.}</code> ประเภท 1 ยังเกิดต่อเนื่อง</td><td>ผู้พัฒนา</td></tr>
+  <tr><td class="c">4</td><td>สถานะ 2 และ 22 ไม่อยู่ใน comment </td><td>BA</td></tr>
+  <tr><td class="c">5</td><td>ใบเสร็จประเภท 3 มี <code>BILL_DATE</code> สูงสุด 20261216 ซึ่งเลยวันที่ตรวจ (12/12/2026) อาจเป็นข้อมูลทดสอบหรือวันที่ประมวลผลล่วงหน้า</td><td>ผู้ดูแลข้อมูล</td></tr>
+  <tr><td class="c">6</td><td>ผู้สร้างแถวช่วงเลขประจำปีของ <code>B</code>, <code>C</code>, <code>R</code> ใน <code>PM_BILL_TRAN</code> (<code>REG_ID = 999</code>) ไม่พบหน้าจอหรือโค้ดที่สร้างแถวนี้ ต้องยืนยันว่ามีขั้นตอนเพิ่มข้อมูลทุกต้นปีหรือไม่</td><td>BA / ผู้ดูแลข้อมูล</td></tr>
+  <tr><td class="c">7</td><td>ระบบเดิมไม่ล็อกชุดเลขของ <code>C</code> และ <code>R</code> และไม่ตรวจเลขก่อนใช้ หากประมวลผลชุดเดียวกันพร้อมกัน 2 เครื่อง ทั้งสองเครื่องจะเริ่มจากเลขเดียวกัน และ unique index <code>XPKPM_BILL</code> ของ <code>PM_BILL_BATCH</code> จะปฏิเสธรายการที่ชน ผลต่อการประมวลผลส่วนที่เหลือ <span class="tag tag-unv">ยังไม่ยืนยัน</span></td><td>ผู้พัฒนา</td></tr>
+  <tr><td class="c">8</td><td>ช่วงเลข <code>TRNRC</code> ลงทะเบียนใน <code>PM_BILL_TRAN</code> ให้หน่วยงาน 27301 แต่ตั้งแต่ปี 2012 ใบเสร็จ <code>TRNRC</code> เกือบทั้งหมดเป็นของหน่วยงาน 27400 ที่เป็นไปได้คือหน่วยงาน 27400 ออกใบผ่าน PM2I010, PM2I011 หรือ PM2I110 ซึ่งไม่ส่งรหัสหน่วยงานให้ <code>pmCheckBillDrCr</code> <span class="tag tag-unv">ยังไม่ยืนยัน</span> ต้องยืนยันว่าหน่วยงาน 27400 ออกใบเสร็จ <code>TRNRC</code> ผ่านหน้าจอใด งานนี้ย้ายจาก 27301 มา 27400 เมื่อใด และตัวอักษร <code>RC</code>, <code>ZR</code>, <code>ZS</code> หมายถึงอะไร (<a href="#trnrc">ที่มาของช่วงเลข TRNRC</a>)</td><td>BA / ผู้พัฒนา / ผู้ดูแลข้อมูล</td></tr>
+  <tr><td class="c">9</td><td>PM2I040 ของระบบเดิมไม่ตรวจว่าเลขที่ที่ขายอยู่ในช่วงที่เบิก และตรวจเลขซ้ำไม่ครบทุกกรณี (หัวข้อ 4) DB dev มีช่วงเลขซ้อนกัน 5 คู่ ต้องยืนยันว่าการขายเลขซ้อนกันและเลขนอกช่วงที่เบิกเป็นข้อผิดพลาด หรือเป็นกรณีที่ยอมรับได้</td><td>BA</td></tr>
+  <tr><td class="c">10</td><td>แถวขายคูปอง 22 แถวไม่มีแถวเบิก (CR) ของหน่วยงานเดียวกันครอบอยู่ ได้แก่ 15 แถวของหน่วยงาน 58210 เล่ม 23736 ราคา 10 บาท ปี 2016 ซึ่งแถวเบิกบันทึก <code>BP_CODE</code> เป็น <code>5821-</code> และ 7 แถวของปี 2008–2009 (หน่วยงาน 8104 และเล่ม 0) ยังไม่ทราบว่าแถวเหล่านี้ผ่าน <code>getSeqNoAndRegId</code> ได้อย่างไร นอกจากนี้ยังมีแถว <code>STATUS = '20'</code> ที่มี <code>FIDOC</code> 26 แถวของหน่วยงาน 58210 ซึ่งไม่มีโค้ดใดสร้าง</td><td>ผู้ดูแลข้อมูล</td></tr>
+  <tr><td class="c">11</td><td>ที่มาของ <code>BILL_TYPE = '9'</code> (7,035 แถว ปี 2008–2013) ไม่พบโปรแกรมที่เขียนค่านี้ทั้งในโค้ด Java ของระบบเดิมและใน procedure หรือ trigger ของ DB dev ข้อมูลเป็นใบเสร็จเงินมัดจำของกองบริหารงานขายที่บันทึกเป็นชุด และ DB dev มีตาราง <code>PM_BILL_OFFLINE</code> กับ <code>OFL_MAPPING_OFFLINE</code> ที่ไม่มีโค้ดใช้ ต้องยืนยันว่าระบบ Off-line คือระบบใดและนำเข้าข้อมูลด้วยเครื่องมือใด (ดู <a href="#bt9">ที่มาของใบเสร็จประเภท 9</a>)</td><td>BA / ผู้ดูแลข้อมูล</td></tr>
+</table>
+
+</div>
+</body>
+</html>
